@@ -378,9 +378,9 @@ else:
 					|| gagal "tailscale serve gagal"
 				SESUDAH=$(tailscale serve status --json 2>/dev/null || echo '{}')
 				# Semua entri lama harus tetap sama persis.
-				printf '%s\n%s\n' "$SEBELUM" "$SESUDAH" | python3 -c 'import json,sys
-a, b = [json.loads(x) if x.strip() else {} for x in sys.stdin.read().split("\n", 1)]
-a = a or {}; b = b or {}
+				SEBELUM="$SEBELUM" SESUDAH="$SESUDAH" python3 -c 'import json,os,sys
+a = json.loads(os.environ["SEBELUM"].strip() or "{}") or {}
+b = json.loads(os.environ["SESUDAH"].strip() or "{}") or {}
 def walk(x, y, path):
     if isinstance(x, dict):
         if not isinstance(y, dict): sys.exit("berubah: " + path)
