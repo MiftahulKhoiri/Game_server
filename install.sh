@@ -413,7 +413,7 @@ cat <<EOF
   Layanan      : gameserver.service ($STATUS), berjalan sebagai $OWNER
   Lokal        : http://127.0.0.1:$PORT
 EOF
-[ -n "$LAN" ] && echo "  Jaringan     : http://$LAN:$PORT   (APK rilis hanya menerima https://; pakai alamat Tailscale)"
+[ -n "$LAN" ] && echo "  Jaringan     : http://$LAN:$PORT   (isi di HP: Sambungkan ke server / Pengaturan > Server; HP di wifi yang sama)"
 [ -n "$TS_URL" ] && echo "  Tailscale    : ${B}$TS_URL${N}   (isi di APK: Pengaturan > Alamat server)"
 cat <<EOF
   Database     : $ROOT/data/game.db
