@@ -1,4 +1,4 @@
-.PHONY: maps build run test vet fmt check client-test patch game-pack game-keys platform-test sd-test install-user-service install-backup-timer uninstall restart clean backup backup-all restore bench cover smoke test-all logs
+.PHONY: maps build run test vet fmt check client-test patch game-pack game-keys platform-test sd-test install uninstall restart status clean backup backup-all restore bench cover smoke test-all logs
 
 BIN := bin/gameserver
 GODOT ?= godot
@@ -6,7 +6,7 @@ COMMIT := $(shell git rev-parse --short HEAD 2>/dev/null || echo dev)
 LDFLAGS := -X github.com/MiftahulKhoiri/Game_server/internal/version.Commit=$(COMMIT)
 
 build:
-	go build -ldflags "$(LDFLAGS)" -o $(BIN) ./cmd/gameserver
+	CGO_ENABLED=0 go build -ldflags "$(LDFLAGS)" -o $(BIN) ./cmd/gameserver
 
 run: build
 	./$(BIN)
@@ -49,8 +49,8 @@ client-test:
 	GODOT=$(GODOT) bash scripts/client-test.sh
 
 # Platform multi-game (docs/PCK_PACKAGE_FORMAT.md): bangun, tandatangani, dan terbitkan paket game unduhan.
-#   make game-pack GODOT=/path/ke/godot GAMES="education_sd education_smp"
-GAMES ?= education_sd education_smp
+#   make game-pack GODOT=/path/ke/godot GAMES="education_sd education_smp"   (bawaan: semua game)
+GAMES ?= adventure education_sd education_smp
 game-pack:
 	GODOT=$(GODOT) bash scripts/build-game-pack.sh $(GAMES)
 
@@ -73,20 +73,23 @@ smoke:
 # Pengujian akhir lengkap (roadmap no. 275): server, klien, lalu uji asap server yang berjalan.
 test-all: check client-test smoke
 
-# Pasang server sebagai layanan pengguna systemd (tanpa sudo), lalu nyalakan.
-install-user-service: build
-	mkdir -p $(HOME)/.config/systemd/user
-	cp deploy/gameserver.user.service $(HOME)/.config/systemd/user/gameserver.service
-	systemctl --user daemon-reload
-	systemctl --user enable --now gameserver
+# Pasang / perbarui server sebagai layanan sistem (bangun dari sumber, Go dipasang otomatis bila perlu).
+#   sudo make install                      (= sudo ./install.sh)
+#   sudo make install PORT=8091 ARGS=--tailscale
+install:
+	@if [ "$$(id -u)" -ne 0 ]; then echo "Pakai: sudo make install  (lihat dulu: ./install.sh --dry-run)"; exit 1; fi
+	$(if $(PORT),PORT=$(PORT)) ./install.sh $(ARGS)
 
 # Bangun ulang lalu mulai ulang layanan (setelah mengubah kode server).
 restart: build
-	systemctl --user restart gameserver
+	sudo systemctl restart gameserver
 
-# Log server (layanan pengguna; "journalctl --user -u" tidak membaca jurnal pengguna di Pi ini).
+status:
+	systemctl --no-pager status gameserver
+
+# Log server (layanan sistem).
 logs:
-	journalctl _SYSTEMD_USER_UNIT=gameserver.service -n 100 -f
+	journalctl -u gameserver -n 100 -f
 
 backup:
 	bash scripts/backup-db.sh
@@ -95,17 +98,10 @@ backup:
 backup-all:
 	bash scripts/backup-all.sh
 
-# Jadwal mingguan untuk backup-all (systemd tingkat pengguna).
-install-backup-timer:
-	mkdir -p $(HOME)/.config/systemd/user
-	cp deploy/gameserver-backup.service deploy/gameserver-backup.timer $(HOME)/.config/systemd/user/
-	systemctl --user daemon-reload
-	systemctl --user enable --now gameserver-backup.timer
-
 restore:
 	bash scripts/restore-db.sh $(FILE)
 
-# Copot layanan systemd + bin/ (data tetap). Hapus data juga: make uninstall ARGS=--hapus-data
+# Copot layanan sistem + bin/ (data tetap). Hapus data juga: sudo make uninstall ARGS=--hapus-data
 # Lihat dulu tanpa mengubah: make uninstall ARGS=--coba
 uninstall:
 	bash scripts/uninstall.sh $(ARGS)

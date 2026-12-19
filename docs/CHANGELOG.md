@@ -2,6 +2,33 @@
 
 Riwayat rilis sebelum v0.84.0 ada di pesan commit dan tag Git (`git log --oneline`).
 
+## Server 0.86.1 — pemasang satu perintah untuk PC Linux apa pun (19 Desember 2026)
+
+Hanya cara memasang server (tanpa paket game / APK baru; logika game, akun, dan klien tidak berubah).
+Server kini dipasang di STB HG680P (Armbian), Pi 5 menjadi mesin editor. Panduan: [docs/INSTALL.md](INSTALL.md).
+
+- **`sudo ./install.sh`** (atau `sudo make install`): satu perintah, tanpa pertanyaan, idempoten, pesan bahasa
+  Indonesia + ringkasan akhir. Deteksi distro (apt/dnf/pacman/zypper/apk) & arsitektur, pasang prasyarat yang
+  kurang (git, make, curl, python3, tar), pakai Go sistem bila ≥ `go.mod`, lalu paket distro bila cukup, lalu
+  Go resmi go.dev (sha256 diperiksa) ke `/usr/local/go`. Build tanpa cgo sebagai pemilik repo (bukan root).
+  Opsi: `--port`/`PORT=`, `--tailscale` (`tailscale serve` HTTPS khusus tailnet di :8443, bukan funnel; entri
+  serve/funnel lain diperiksa tidak berubah), `--tailscale-port`, `--no-backup-timer`, `--dry-run`.
+- **Layanan sistem dari templat**: `deploy/gameserver.service.in` & `gameserver-backup.service.in` (pengguna,
+  folder repo, berkas env diisi pemasang; tidak lagi tertulis `pi5`/`/home/pi5`). Pengaturan di
+  `/etc/game_server/gameserver.env` (dari `deploy/gameserver.env.example`, tidak pernah ditimpa). Port terpakai
+  program lain → pemasang berhenti dan menyarankan `PORT=`. Layanan pengguna lama dimatikan otomatis.
+- Dihapus: `deploy/gameserver.user.service`, `make install-user-service`, `make install-backup-timer` (jadwal
+  cadangan kini dipasang `install.sh`). Baru: `make install`, `make status`; `make restart`/`make logs` memakai
+  layanan sistem.
+- `scripts/uninstall.sh` untuk layanan sistem (+ entri `tailscale serve` buatan pemasang); database & pengaturan
+  tetap kecuali `--hapus-data` / `--hapus-config`. `restore-db.sh` memakai layanan sistem dan port dari berkas env.
+- README ditulis ulang lengkap (arsitektur, instalasi, konfigurasi semua `GAME_*`, layanan, akses HP, alur
+  mesin editor ↔ server, pengembangan, pemecahan masalah); `make game-pack` bawaan kini semua game
+  (`adventure education_sd education_smp`); `gofmt` `worldtime_test.go`.
+- Tes stabil di mesin lambat: `TestRateLimitPerIPAndPlayer` memakai jam pembatas beku (`api.LimitClock`) dan kini
+  memeriksa tepat 10 kali 429; batas p95 `TestServerLatencyUnderLoad` 500 ms (dulu 250 ms, STB 253–334 ms),
+  bisa diatur `GAME_TEST_P95_MS`.
+
 ## Paket adventure 1.4.0 + server 0.86.0 — serangan udara & Sambaran Petir (19 November 2026)
 
 Game lewat unduhan (tombol UPDATE di launcher), tanpa APK baru. Server di-restart (aksi pertarungan baru).

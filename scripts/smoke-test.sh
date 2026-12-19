@@ -24,7 +24,7 @@ fi
 
 if [ "$(code "$URL/v1/time")" = 200 ]; then
 	drift=$(python3 -c "import json,time;print(abs(int(json.load(open('/tmp/smoke.$$'))['unix'])-int(time.time())))" 2>/dev/null || echo 999)
-	[ "$drift" -le 5 ] && pass "jam dunia sesuai jam Pi (selisih ${drift} d)" || fail "jam server melenceng ${drift} detik"
+	[ "$drift" -le 5 ] && pass "jam dunia sesuai jam server (selisih ${drift} d)" || fail "jam server melenceng ${drift} detik"
 else
 	fail "/v1/time tidak menjawab 200"
 fi

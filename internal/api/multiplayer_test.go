@@ -10,7 +10,9 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"sort"
+	"strconv"
 	"sync"
 	"testing"
 	"time"
@@ -179,7 +181,8 @@ func TestTradeWhileOthersPlay(t *testing.T) {
 }
 
 // TestServerLatencyUnderLoad (no. 269): 8 pemain x 25 simpan bersamaan. Mencatat waktu tiap
-// permintaan; batasnya longgar (p95 < 250 ms) supaya tetap lolos di CI dengan -race.
+// permintaan. Batas p95 bawaan 500 ms (lolos di CI dengan -race dan di mesin ARM lemah seperti STB/Pi);
+// atur dengan GAME_TEST_P95_MS, mis. GAME_TEST_P95_MS=250 go test ./internal/api -run Latency.
 func TestServerLatencyUnderLoad(t *testing.T) {
 	if testing.Short() {
 		t.Skip("uji beban dilewati pada -short")
@@ -224,8 +227,12 @@ func TestServerLatencyUnderLoad(t *testing.T) {
 	sort.Slice(lat, func(i, j int) bool { return lat[i] < lat[j] })
 	p50, p95 := lat[len(lat)/2], lat[len(lat)*95/100]
 	t.Logf("%d simpan bersamaan oleh %d pemain: p50 %v, p95 %v, maks %v", len(lat), n, p50, p95, lat[len(lat)-1])
-	if p95 > 250*time.Millisecond {
-		t.Errorf("p95 terlalu lambat: %v", p95)
+	limit := 500 * time.Millisecond
+	if v, err := strconv.Atoi(os.Getenv("GAME_TEST_P95_MS")); err == nil && v > 0 {
+		limit = time.Duration(v) * time.Millisecond
+	}
+	if p95 > limit {
+		t.Errorf("p95 terlalu lambat: %v (batas %v, atur GAME_TEST_P95_MS)", p95, limit)
 	}
 }
 

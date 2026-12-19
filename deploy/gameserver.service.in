@@ -1,0 +1,33 @@
+# Templat layanan sistem server game. JANGAN disalin langsung: install.sh mengisi @USER@, @ROOT@, dst.
+# lalu menulisnya ke /etc/systemd/system/gameserver.service.
+#
+#   Pasang / perbarui : sudo ./install.sh
+#   Kendali           : sudo systemctl status|restart|stop gameserver
+#   Log               : journalctl -u gameserver -f
+#   Pengaturan        : @ENV_FILE@ (lalu sudo systemctl restart gameserver)
+[Unit]
+Description=Game_server (server game)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=@USER@
+Group=@GROUP@
+WorkingDirectory=@ROOT@
+# Path relatif di berkas env (data/game.db, catalog, patches) dihitung dari WorkingDirectory.
+EnvironmentFile=-@ENV_FILE@
+ExecStart=@ROOT@/bin/gameserver
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=20
+
+# Pengerasan dasar: sistem & home hanya-baca, kecuali folder data server.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=read-only
+ReadWritePaths=-@ROOT@/data
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,15 @@
+# Templat cadangan lengkap mingguan (kode + database), dijalankan gameserver-backup.timer.
+# install.sh mengisi @USER@, @ROOT@, dst. Tujuan cadangan: BACKUP_DEST di @ENV_FILE@
+# (bawaan @HOME@/cadangan_game). Jalankan sekarang: sudo systemctl start gameserver-backup
+[Unit]
+Description=Cadangan lengkap Game_server (kode + database)
+
+[Service]
+Type=oneshot
+User=@USER@
+Group=@GROUP@
+WorkingDirectory=@ROOT@
+Environment=BACKUP_DEST=@HOME@/cadangan_game
+Environment=BACKUP_KEEP=8
+EnvironmentFile=-@ENV_FILE@
+ExecStart=/bin/bash @ROOT@/scripts/backup-all.sh

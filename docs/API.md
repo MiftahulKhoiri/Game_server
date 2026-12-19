@@ -33,11 +33,12 @@ Authorization: Bearer <token>
 
 ## Alamat server
 
-Sejak v0.77.1 aplikasi memakai `https://raspberrypi.tail3e263f.ts.net:8443` (Tailscale Funnel di Pi: HTTPS dengan
-sertifikat sah, bisa dari internet, meneruskan ke `127.0.0.1:8090`). HP yang masih menyimpan alamat wifi lama
-`http://192.168.225.3:8090` dipindahkan otomatis. Pasang/lepas di Pi: `tailscale funnel --bg --https=8443
-http://127.0.0.1:8090` / `tailscale funnel --https=8443 off`. Funnel 443 dipakai layanan lain (MCP), jangan diubah.
-APK sekarang APK rilis, yang menolak alamat `http://` biasa; alamat lain harus `https://`.
+Alamat bawaan APK (sejak v0.77.1): `https://raspberrypi.tail3e263f.ts.net:8443` (server lama di Pi, Tailscale
+Funnel). Server lain: pasang dengan `sudo ./install.sh --tailscale` (lihat [INSTALL.md](INSTALL.md)), lalu isi
+`https://<mesin>.<tailnet>.ts.net:8443` di Pengaturan > Alamat server. Itu `tailscale serve` (hanya perangkat di
+tailnet yang sama) yang meneruskan ke `127.0.0.1:8090`. HP yang masih menyimpan alamat wifi lama
+`http://192.168.225.3:8090` dipindahkan otomatis ke alamat bawaan. APK rilis menolak alamat `http://` biasa;
+alamat lain harus `https://`.
 
 ## Versi klien
 

@@ -32,7 +32,7 @@ di Pi, CI menjalankannya dengan `-race`.
 | 266 | Koneksi server | `TestHealth`, `TestVersionEndpoint`, `TestOldClientMustUpdate`, `TestPanicRecovered` | "v0.61: server & koneksi" (putus/tersambung, sesi kedaluwarsa); `scripts/smoke-test.sh` |
 | 267 | Multiplayer | `TestManyPlayersAtOnce` (12 pemain bersamaan), `TestTradeWhileOthersPlay`, `TestTradeFlow`, `TestTokensAreIsolated`, `TestWorldEventsAndSecret` | — |
 | 268 | Keamanan | `security_test.go` (injeksi SQL, token palsu, badan raksasa, IP palsu, panic), `TestSaveOnlyAppliesPosition`, `TestClientIPNotSpoofable` | "token salah" |
-| 269 | Performa | `TestServerLatencyUnderLoad` (8 pemain × 25 simpan, p95 < 250 ms), `make bench` | "v0.62: Android dan performa" (profil kualitas, uji ketahanan 8× pindah peta) |
+| 269 | Performa | `TestServerLatencyUnderLoad` (8 pemain × 25 simpan, p95 < 500 ms, atur `GAME_TEST_P95_MS`), `make bench` | "v0.62: Android dan performa" (profil kualitas, uji ketahanan 8× pindah peta) |
 | 270 | Kompatibilitas Android | — | CI "Periksa APK": arm64-v8a, API minimum/target, tanda tangan sama, izin, HTTP |
 
 ## Audit keamanan v0.77.0

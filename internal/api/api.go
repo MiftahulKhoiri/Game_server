@@ -66,6 +66,9 @@ type Server struct {
 var (
 	IPRate, IPBurst         = 60.0, 120
 	PlayerRate, PlayerBurst = 20.0, 60
+	// LimitClock: jam pembatas laju umum; nil = jam nyata. Tes memakai jam beku supaya hasil tidak
+	// bergantung kecepatan mesin (di mesin lambat token sempat terisi ulang di tengah tes).
+	LimitClock func() time.Time
 )
 
 // Option mengatur server yang dibuat New.
@@ -111,6 +114,10 @@ func newServer(st *store.Store, log *slog.Logger, info version.Info, rng game.Ra
 		signupByIP:  auth.NewLimiter(20, time.Hour),
 		reqByIP:     auth.NewBucket(IPRate, IPBurst),
 		reqByPlayer: auth.NewBucket(PlayerRate, PlayerBurst),
+	}
+	if LimitClock != nil {
+		s.reqByIP.SetClock(LimitClock)
+		s.reqByPlayer.SetClock(LimitClock)
 	}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", s.health)

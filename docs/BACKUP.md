@@ -28,7 +28,7 @@ dulu sebelum memasang versi server baru:
 
 ```bash
 make backup            # atau make backup-all
-git pull && make restart
+git pull && sudo ./install.sh
 ```
 
 Bila server lama dipasang lagi di atas database yang sudah dimigrasikan versi baru, server menolak menyala
@@ -37,13 +37,12 @@ yang dibuat sebelum pembaruan.
 
 ## Simpan di tempat lain (disarankan)
 
-Semua cadangan di atas (kecuali GitHub) ada di disk yang sama dengan database. Bila disk Pi rusak,
+Semua cadangan di atas (kecuali GitHub) ada di disk yang sama dengan database. Bila disk server rusak,
 cadangan ikut hilang. Salin sesekali ke flashdisk/HP/cloud:
 
 ```bash
-BACKUP_DEST=/media/pi5/FLASHDISK/cadangan_game make backup-all
-# atau ubah tujuan jadwal mingguan:
-systemctl --user edit gameserver-backup     # tambahkan: [Service] Environment=BACKUP_DEST=/media/...
+BACKUP_DEST=/media/<pengguna>/FLASHDISK/cadangan_game make backup-all
+# atau ubah tujuan jadwal mingguan: isi BACKUP_DEST=/media/... di /etc/game_server/gameserver.env
 ```
 
 ## Memulihkan database saja
@@ -56,7 +55,7 @@ Cadangan diperiksa `integrity_check` dulu (berkas rusak ditolak, database sekara
 server dihentikan, database lama beserta `-wal`/`-shm`-nya disimpan sebagai `game.db.sebelum-pulih-*`,
 cadangan disalin ke berkas sementara dan diganti nama (atomik), lalu server dinyalakan lagi.
 
-## Memulihkan semuanya (Pi baru / disk baru)
+## Memulihkan semuanya (mesin baru / disk baru)
 
 ```bash
 tar -xzf game-YYYYMMDD-HHMMSS.tar.gz && cd game-YYYYMMDD-HHMMSS
@@ -65,8 +64,7 @@ git clone kode.bundle ~/Game_server && cd ~/Game_server
 git remote set-url origin https://github.com/MiftahulKhoiri/Game_server.git
 mkdir -p data && cp ../game-YYYYMMDD-HHMMSS/game.db data/game.db
 cp -r ../game-YYYYMMDD-HHMMSS/patches .        # bila ada
-make install-user-service                      # bangun + pasang layanan + nyalakan
-make install-backup-timer
+sudo ./install.sh                              # bangun + pasang layanan + jadwal cadangan + nyalakan
 make smoke                                     # periksa server menjawab
 ```
 

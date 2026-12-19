@@ -48,8 +48,8 @@ Penyimpanan: tabel `game_progress (player_id, game_id)` (skema database v5), ter
 ## Contoh
 
 ```bash
-curl -s https://raspberrypi.tail3e263f.ts.net:8443/v1/games | head
-curl -s -o sd.pck https://raspberrypi.tail3e263f.ts.net:8443/v1/games/education_sd/download
+curl -s https://<host>/v1/games | head
+curl -s -o sd.pck https://<host>/v1/games/education_sd/download
 curl -s -H 'Range: bytes=100000-' -o sisa.bin .../v1/games/education_sd/download   # 206
 ```
 

@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/MiftahulKhoiri/Game_server/internal/store"
 )
@@ -192,13 +193,18 @@ func TestClientIPTrustedProxies(t *testing.T) {
 }
 
 // Batas laju umum (audit no. 20) dengan nilai produksi: spam dari satu IP atau satu akun dihentikan 429
-// (dengan Retry-After), pemakaian normal tidak.
+// (dengan Retry-After), pemakaian normal tidak. Jam pembatas dibekukan: hasilnya sama di mesin cepat maupun
+// lambat (dulu gagal acak di STB karena token terisi ulang selagi 70 permintaan dikirim).
 func TestRateLimitPerIPAndPlayer(t *testing.T) {
 	old := [4]float64{IPRate, float64(IPBurst), PlayerRate, float64(PlayerBurst)}
+	oldClock := LimitClock
 	t.Cleanup(func() {
 		IPRate, IPBurst, PlayerRate, PlayerBurst = old[0], int(old[1]), old[2], int(old[3])
+		LimitClock = oldClock
 	})
 	IPRate, IPBurst, PlayerRate, PlayerBurst = 60, 120, 20, 60
+	frozen := time.Unix(1_700_000_000, 0)
+	LimitClock = func() time.Time { return frozen }
 
 	// Satu akun: lebih dari 60 permintaan sekaligus -> 429, pemain lain tetap dilayani.
 	ts := newTestServer(t)
@@ -213,8 +219,8 @@ func TestRateLimitPerIPAndPlayer(t *testing.T) {
 			}
 		}
 	}
-	if limited == 0 {
-		t.Fatal("spam satu akun harus terkena 429")
+	if limited != 10 {
+		t.Fatalf("spam satu akun: 70 permintaan dengan jatah 60 harus 10 kali 429, dapat %d", limited)
 	}
 	if resp, _ := do(t, "GET", ts.URL+"/v1/players/me", b.Token, nil); resp.StatusCode != http.StatusOK {
 		t.Fatalf("pemain lain tidak boleh ikut terhenti: %d", resp.StatusCode)

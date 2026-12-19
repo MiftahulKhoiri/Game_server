@@ -228,7 +228,7 @@ func TestRaidBonesAndGuardWounds(t *testing.T) {
 	}
 	for _, c := range []struct {
 		name, enemy, mapID string
-		unix                int64
+		unix               int64
 	}{
 		{"bukan serbuan", "goblin_penyerbu", MapDesaAwal, at(0, 21)},
 		{"siang", "goblin_penyerbu", MapDesaAwal, at(1, 12)},

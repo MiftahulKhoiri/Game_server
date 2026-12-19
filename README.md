@@ -1,99 +1,190 @@
 # Game_server
 
-Platform multi-game Android (Godot 4.7) dengan **server utama di Raspberry Pi 5** (Go + SQLite). Satu APK berisi
-launcher dan game RPG 3D bergaya fantasi **The Last Dragon**; game tambahan (Pembelajaran SD dan SMP) diunduh
-dari server, diverifikasi tanda tangannya, lalu bisa dimainkan tanpa internet (sejak v0.84.0, lihat
-[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#platform-multi-game-v0840)).
-Server adalah sumber kebenaran: level, emas, barang, pertarungan, misi, dan dagang antarpemain dihitung di server.
+Platform multi-game Android: **satu APK launcher (Godot 4.7)** + **server Go + SQLite** yang bisa dipasang di
+PC/STB/Raspberry Pi Linux apa pun. Game dikirim sebagai **paket PCK bertanda tangan** yang diunduh launcher dari
+server, diverifikasi, lalu bisa dimainkan tanpa internet.
 
 [![CI](https://github.com/MiftahulKhoiri/Game_server/actions/workflows/ci.yml/badge.svg)](https://github.com/MiftahulKhoiri/Game_server/actions/workflows/ci.yml)
 [![Klien Android](https://github.com/MiftahulKhoiri/Game_server/actions/workflows/client.yml/badge.svg)](https://github.com/MiftahulKhoiri/Game_server/actions/workflows/client.yml)
 
-## Status
+Daftar isi: [Ringkasan](#1-ringkasan--arsitektur) · [Persyaratan](#2-persyaratan) ·
+[Instalasi](#3-instalasi-cepat) · [Konfigurasi](#4-konfigurasi) · [Mengelola layanan](#5-mengelola-layanan) ·
+[Akses dari HP](#6-akses-dari-hp) · [Mesin editor & paket game](#7-mesin-editor-vs-server-paket-game) ·
+[Pengembangan](#8-pengembangan) · [Pemecahan masalah](#9-pemecahan-masalah) · [Lisensi](#10-lisensi--kontribusi)
 
-| Bagian | Keadaan |
-|--------|---------|
-| Server (Go) | Akun (nama/email + kata sandi, sesi berbatas waktu), simpan posisi, pertarungan langsung, 5 pahlawan dengan gaya senjata, pendamping, toko, tempa, bank, peti simpan, dagang antarpemain, misi, pencapaian, jam dunia bersama, serbuan desa, tempat rahasia, cadangan otomatis |
-| Klien Android | Dunia 3D (Desa Awal, Perbatasan, Hutan Lebat, Gunung Batu, Gua Batu, Gua Goblin, toko & ruangan), NPC berjadwal, musuh berkeliaran, bos, HUD, Jurnal (Misi/Peta/Kabar), pengaturan grafis/kontrol/suara, pembaruan & patch dalam aplikasi |
-| APK | Dibangun otomatis oleh GitHub Actions; unduh dari [Releases](https://github.com/MiftahulKhoiri/Game_server/releases/latest) |
-| Aset 3D | Model CC0 KayKit, Quaternius & OpenGameArt; "Grasshopper" oleh Poly by Google (CC-BY 3.0). Lisensi di `client/assets/models/LISENSI_*.txt` |
+## 1. Ringkasan & arsitektur
 
-## Mulai cepat
+```
+ HP Android (APK launcher)  ──HTTPS (Tailscale)──▶  server Go (bin/gameserver, :8090)
+   launcher, akun, unduh &                            ├─ akun, sesi, simpan permainan (SQLite data/game.db)
+   verifikasi paket, pembaruan                        ├─ logika game The Last Dragon (server = sumber kebenaran)
+                                                      ├─ katalog game: catalog/ (paket .pck + manifest bertanda tangan)
+                                                      └─ patch klien: patches/
+ Mesin editor (Godot 4.7 + kunci penerbit) ──make game-pack──▶ catalog/ ──dikirim──▶ server
+```
 
-Butuh Go 1.24 atau lebih baru.
+| Bagian | Isi |
+|--------|-----|
+| **Server** (`cmd/gameserver`, `internal/`) | Go 1.24, SQLite tanpa cgo (`modernc.org/sqlite`). Akun (nama/email + kata sandi, sesi berbatas waktu), simpan posisi, pertarungan langsung, pahlawan & gaya senjata, pendamping, toko, tempa, bank, peti, dagang antarpemain, misi, pencapaian, jam dunia, serbuan desa, katalog game, progres game, cadangan otomatis. Kontrak API: [docs/API.md](docs/API.md), [docs/API_DOCUMENTATION.md](docs/API_DOCUMENTATION.md) |
+| **Launcher APK** (`client/`) | Godot 4.7: launcher (`client/launcher`), mesin platform (`client/core`: unduh, verifikasi tanda tangan & SHA-256, pemuat paket, rollback), skrip bersama (`client/shared`). APK dibangun GitHub Actions: [Releases](https://github.com/MiftahulKhoiri/Game_server/releases/latest) |
+| **Paket game** (`client/games/<id>`) | `adventure` — **The Last Dragon** (RPG 3D fantasi; progres di server) · `education_sd` — **Petualangan Ilmu SD** · `education_smp` — **Game Pembelajaran SMP**. Diperbarui lewat tombol UPDATE di launcher, tanpa APK baru |
+
+Detail: [arsitektur](docs/ARCHITECTURE.md) · [format paket PCK](docs/PCK_PACKAGE_FORMAT.md) ·
+[sistem unduh](docs/DOWNLOAD_SYSTEM.md) · [keamanan paket](docs/SECURITY.md) · [desain game](docs/GAME_DESIGN.md).
+
+## 2. Persyaratan
+
+**Server:** Linux dengan systemd (Debian/Ubuntu/Armbian/Raspberry Pi OS, Fedora, Arch, openSUSE; Alpine tanpa
+systemd hanya dibangun), amd64/arm64/armv6-7/386/riscv64, akses `sudo`, internet saat memasang.
+Semua prasyarat (git, make, curl, python3, tar, Go sesuai `go.mod`) **dipasang otomatis** oleh pemasang.
+Opsional: [Tailscale](https://tailscale.com/download) untuk akses HTTPS dari HP.
+
+**Mesin editor** (membangun paket game / APK): Godot 4.7.2 + export templates, Python 3, OpenSSL, kunci
+penerbit (lihat [bagian 7](#7-mesin-editor-vs-server-paket-game)); Android SDK + JDK untuk APK.
+
+## 3. Instalasi cepat
 
 ```bash
-git clone https://github.com/MiftahulKhoiri/Game_server.git
+git clone https://github.com/MiftahulKhoiri/Game_server
 cd Game_server
-make run            # server di :8090, database di data/game.db
+sudo ./install.sh --tailscale        # tanpa --tailscale bila tidak memakai Tailscale
 ```
 
-Coba dari terminal lain:
+Clone sebagai pengguna biasa (bukan root): layanan berjalan sebagai pemilik folder repo. Satu perintah, tanpa
+pertanyaan, aman diulang. Pemasang: memasang prasyarat yang kurang → memakai Go sistem bila cukup baru, kalau
+tidak paket distro, kalau tidak Go resmi go.dev ke `/usr/local/go` → membangun `bin/gameserver` → membuat
+`/etc/game_server/gameserver.env` → memasang & menyalakan layanan `gameserver` + jadwal cadangan mingguan →
+memeriksa `/healthz` → (opsional) `tailscale serve` → ringkasan (alamat, status, cara mencopot).
+**Build pertama di mesin ARM lemah (STB/Pi) bisa ±10 menit.**
 
-```bash
-curl -s localhost:8090/healthz
-curl -s -X POST localhost:8090/v1/players \
-  -d '{"name":"Petualang","email":"petualang@contoh.id","password":"sandi-rahasia-1"}'
-curl -s -H "Authorization: Bearer <token>" localhost:8090/v1/players/me
-```
+| Opsi | Variabel | Guna |
+|------|----------|------|
+| `--port N` | `PORT=N` | port server (bawaan 8090) |
+| `--tailscale` | `TAILSCALE=1` | HTTPS khusus tailnet `https://<host>:8443` (`tailscale serve`, bukan funnel) |
+| `--tailscale-port N` | `TS_PORT=N` | port HTTPS tailnet (bawaan 8443) |
+| `--no-backup-timer` | | tanpa jadwal cadangan mingguan |
+| `--dry-run` | | tampilkan langkah tanpa mengubah apa pun (boleh tanpa sudo) |
 
-Menjalankan sebagai layanan di Pi (tanpa sudo): `make install-user-service`, lalu `make restart` setelah mengubah kode. Mencopot: `make uninstall` (data tetap; `ARGS=--hapus-data` untuk ikut menghapus data setelah dicadangkan, `ARGS=--coba` untuk melihat dulu).
+Contoh: `sudo PORT=8091 ./install.sh --tailscale` · `sudo make install ARGS=--tailscale` · `./install.sh --dry-run`.
+Detail lengkap: [docs/INSTALL.md](docs/INSTALL.md).
 
-## Alamat server untuk aplikasi (HTTPS)
+Periksa: `curl -s localhost:8090/healthz` dan `curl -s localhost:8090/v1/version`.
 
-Sejak v0.77.1 aplikasi tersambung lewat **https://raspberrypi.tail3e263f.ts.net:8443**, bisa dari mana saja
-(tidak hanya wifi rumah). Alamat ini sudah jadi bawaan APK; HP yang masih menyimpan alamat wifi lama
-(`http://192.168.225.3:8090`) dipindahkan otomatis. Mengganti manual: layar awal > **Pengaturan** >
-**Alamat server** > isi alamat > **Tes server**.
+## 4. Konfigurasi
 
-APK sekarang APK rilis, yang hanya mau alamat `https://` (alamat `http://` biasa ditolak Android).
+Berkas: **`/etc/game_server/gameserver.env`** (dibuat dari [`deploy/gameserver.env.example`](deploy/gameserver.env.example),
+tidak pernah ditimpa pemasang). Setelah mengubah: `sudo systemctl restart gameserver`. Path relatif dihitung dari
+folder repo. Sumber: [`internal/config/config.go`](internal/config/config.go).
 
-HTTPS disediakan [Tailscale Funnel](https://tailscale.com/kb/1223/funnel) di Pi, yang meneruskan ke server di
-`127.0.0.1:8090` dengan sertifikat sah. Sekali saja di Pi: `sudo tailscale set --operator=pi5`. Lalu:
+| Variabel | Bawaan | Arti |
+|----------|--------|------|
+| `GAME_ADDR` | `:8090` | alamat dengar HTTP (`127.0.0.1:8090` = hanya mesin ini / lewat Tailscale serve) |
+| `GAME_DB` | `data/game.db` | database SQLite pemain (harus di dalam `data/`: hanya folder itu yang boleh ditulis layanan) |
+| `GAME_CATALOG_DIR` | `catalog` | folder katalog game (`catalog.json`, `catalog.sig`, `<id>/manifest.json` + `.pck`) |
+| `GAME_PATCH_DIR` | `patches` | folder patch klien (`latest.json` + `.pck`) |
+| `GAME_BACKUP_DIR` | `data/backup` | cadangan otomatis database oleh server; `off` = mati |
+| `GAME_BACKUP_HOURS` | `24` | jarak antar cadangan otomatis (jam) |
+| `GAME_BACKUP_KEEP` | `7` | jumlah cadangan otomatis yang disimpan |
+| `GAME_MIN_CLIENT` | dari `internal/version` | klien di bawah versi ini wajib update |
+| `GAME_LATEST_CLIENT` | dari `internal/version` | versi klien terbaru (pemberitahuan update) |
+| `GAME_UPDATE_URL` | halaman Releases | alamat unduh APK yang ditampilkan ke pemain |
+| `GAME_TRUSTED_PROXIES` | `127.0.0.0/8,::1` | proxy tepercaya untuk IP asli (IP/CIDR dipisah koma; `none` = tidak ada) |
+| `GAME_DB_CHECK` | `strict` | `strict` = menolak menyala bila database rusak; `warn` = tetap menyala (darurat) |
+| `BACKUP_DEST` | `~/cadangan_game` | tujuan cadangan lengkap mingguan (`gameserver-backup.timer`) |
+| `BACKUP_KEEP` | `8` | jumlah arsip cadangan lengkap yang disimpan |
 
-```bash
-tailscale funnel --bg --https=8443 http://127.0.0.1:8090   # nyalakan (tetap aktif setelah Pi restart)
-tailscale funnel status                                    # lihat yang sedang aktif
-tailscale funnel --https=8443 off                          # matikan (server kembali hanya untuk jaringan rumah)
-curl -s https://raspberrypi.tail3e263f.ts.net:8443/healthz # periksa dari mana saja
-```
-
-Funnel di port 443 (alamat tanpa `:8443`) dipakai layanan lain di Pi; jangan diubah. Server terbuka ke
-internet, tetapi tetap dilindungi login, batas laju, dan pemeriksaan gerakan (lihat
-[docs/AUDIT_KEAMANAN.md](docs/AUDIT_KEAMANAN.md)). Detail: [docs/API.md](docs/API.md#alamat-server).
-
-## Perintah penting
+## 5. Mengelola layanan
 
 | Perintah | Guna |
 |----------|------|
-| `make check` | format + vet + semua tes server (sama dengan CI) |
-| `make client-test GODOT=...` | uji ujung-ke-ujung klien Godot ↔ server asli |
-| `make bench` / `make cover` | tolok ukur endpoint & database / cakupan tes |
-| `make smoke` | uji asap server yang sedang berjalan (hanya membaca) |
-| `make patch GODOT=...` | patch skrip klien tanpa APK baru (lihat [docs/PATCH.md](docs/PATCH.md)) |
-| `make game-pack GODOT=...` | bangun, tandatangani & terbitkan paket game unduhan ([docs/PCK_PACKAGE_FORMAT.md](docs/PCK_PACKAGE_FORMAT.md)) |
-| `make platform-test GODOT=...` | uji platform multi-game: launcher, unduh, verifikasi, update, offline |
-| `make backup` / `make restore FILE=...` | cadangkan / pulihkan database |
-| `make backup-all` / `make install-backup-timer` | cadangan lengkap kode + database (mingguan otomatis) |
+| `systemctl status gameserver` / `make status` | status layanan |
+| `journalctl -u gameserver -f` / `make logs` | log |
+| `sudo systemctl restart gameserver` | mulai ulang (mis. setelah mengubah berkas env) |
+| `git pull && sudo ./install.sh` | **perbarui**: bangun ulang + mulai ulang; database & pengaturan tetap |
+| `make restart` | bangun ulang dari kode lokal lalu mulai ulang |
+| `make smoke` | uji asap server yang berjalan (hanya membaca, tidak membuat akun) |
+| `make backup` · `make backup-all` · `make restore FILE=...` | cadangan database · cadangan lengkap · pulihkan ([docs/BACKUP.md](docs/BACKUP.md)) |
+| `systemctl list-timers gameserver-backup` | jadwal cadangan lengkap (Minggu 03:00) |
+| `sudo ./scripts/uninstall.sh` | **copot**: layanan, entri tailscale serve buatan pemasang, `bin/`. Database & pengaturan tetap |
+| `sudo ./scripts/uninstall.sh --hapus-data` | ikut menghapus `data/` (setelah cadangan lengkap); `--hapus-config` menghapus `/etc/game_server`; `--coba` melihat dulu |
 
-## Dokumen
+## 6. Akses dari HP
 
-- [Arsitektur, audit server, Android & performa](docs/ARCHITECTURE.md)
-- Platform multi-game: [audit](docs/AUDIT_REPORT.md) · [panduan modul game](docs/GAME_MODULE_GUIDE.md) · [format paket PCK](docs/PCK_PACKAGE_FORMAT.md) · [API katalog](docs/API_DOCUMENTATION.md) · [sistem unduh](docs/DOWNLOAD_SYSTEM.md) · [keamanan paket](docs/SECURITY.md) · [build Android](docs/ANDROID_BUILD.md) · [laporan uji](docs/TEST_REPORT.md) · [CHANGELOG](docs/CHANGELOG.md) · [Game SD Pulau Ilmu](docs/SD_PULAU_ILMU.md)
-- [Kontrak API](docs/API.md)
-- [Pengujian](docs/TESTING.md)
-- [Cadangan & pemulihan](docs/BACKUP.md)
-- [Versi dan update APK](docs/VERSIONING.md) · [Patch](docs/PATCH.md)
-- [Klien Android](client/README.md)
-- [Character Creator, perlengkapan & toko](docs/CHARACTER_CREATOR.md)
-- [Desain game](docs/GAME_DESIGN.md) · [Referensi peta & aset](docs/MAP_REFERENCES.md)
-- [Alat yang terpasang di Pi](docs/ALAT_TERPASANG.md)
-- [Cara berkontribusi](CONTRIBUTING.md)
+APK rilis hanya menerima alamat `https://`. Cara paling mudah: server dan HP sama-sama tersambung ke
+Tailscale, lalu pasang dengan `--tailscale`. Server tersedia di **`https://<host>:8443`** (`<host>` = nama
+Tailscale mesin, mis. `server.tailnet-anda.ts.net`, tampil di ringkasan pemasang). Ini `tailscale serve`:
+hanya perangkat di tailnet Anda, tidak terbuka ke internet. Entri serve/funnel lain tidak diubah; bila port 8443
+sudah dipakai, pakai `--tailscale-port 8444`. HTTPS harus aktif di tailnet (admin console > DNS > HTTPS Certificates).
 
-## Berkontribusi
+Di HP: buka aplikasi > layar awal **Pengaturan** > **Alamat server** > isi `https://<host>:8443` > **Tes server**.
+Akun tersimpan di database server: server baru = **daftar akun baru**. (Alamat bawaan APK menunjuk ke server
+lama; cukup ganti di Pengaturan, tidak perlu APK baru.)
 
-Repo ini publik dan terbuka untuk kolaborasi. Baca [CONTRIBUTING.md](CONTRIBUTING.md).
+## 7. Mesin editor vs server (paket game)
 
-## Lisensi
+Server hanya **menyajikan** folder `catalog/`. Paket dibangun & ditandatangani di **mesin editor** yang
+memiliki Godot 4.7 dan **kunci privat penerbit** `~/.config/game_server/publisher_private.pem`; pasangan kunci
+publiknya (`client/config/publisher_public.pem`) tertanam di APK.
 
-[GPL-3.0](LICENSE)
+> **Jangan membuat kunci baru** (`make game-keys` / `FORCE=1`) bila kunci sudah ada: APK yang sudah terpasang
+> akan menolak semua paket yang ditandatangani kunci baru. Cadangkan kunci privat di tempat aman, jangan di-commit.
+
+```bash
+# di mesin editor
+make game-pack GODOT=/path/ke/godot                 # semua game; atau GAMES="education_sd"
+tar -C catalog -czf /tmp/katalog.tgz . && sha256sum /tmp/katalog.tgz
+# kirim ke server (scp, atau http.server sementara lewat Tailscale), lalu di server sebagai pemilik repo:
+cd ~/Game_server && mkdir catalog.baru && tar -C catalog.baru -xzf /tmp/katalog.tgz
+rm -rf catalog.lama; [ -d catalog ] && mv catalog catalog.lama; mv catalog.baru catalog
+curl -s localhost:8090/v1/games                     # langsung terbaca, tanpa restart
+```
+
+Langkah lengkap & cara kirim tanpa SSH: [docs/INSTALL.md](docs/INSTALL.md#katalog-game-paket-pck-dari-mesin-editor).
+Membuat game baru: [docs/GAME_MODULE_GUIDE.md](docs/GAME_MODULE_GUIDE.md). Patch bagian APK (launcher, `core/`)
+tanpa APK baru: `make patch` ([docs/PATCH.md](docs/PATCH.md)).
+
+## 8. Pengembangan
+
+```
+cmd/gameserver/      program server            internal/api/      HTTP, auth, batas laju, katalog
+internal/game/       logika game (server)      internal/store/    SQLite, migrasi, sesi, cadangan
+internal/catalog/    pembaca katalog paket     internal/config/   pengaturan dari env
+internal/version/    versi server & klien      client/            proyek Godot (launcher, core, shared, games/)
+scripts/             build paket/patch, uji, cadangan, uninstall      deploy/   templat layanan + env, Android
+tools/               genmaps, gamepack (cek & tanda tangan), generator aset      docs/   dokumentasi
+install.sh           pemasang server
+```
+
+| Perintah | Guna |
+|----------|------|
+| `make run` | jalankan server di terminal (:8090, `data/game.db`) tanpa layanan |
+| `make check` | gofmt + vet + semua tes server (sama dengan CI) |
+| `make test` · `make bench` · `make cover` | tes · tolok ukur · cakupan |
+| `make maps` | bentuk ulang petak peta server dari `maps.gd` (wajib bila peta berubah) |
+| `make client-test GODOT=...` | uji ujung-ke-ujung klien Godot ↔ server |
+| `make platform-test GODOT=...` · `make sd-test GODOT=...` | uji platform multi-game · uji game SD |
+| `make game-pack GODOT=...` · `make patch GODOT=...` | paket game · patch klien |
+
+Tes yang bergantung kecepatan mesin: batas p95 `TestServerLatencyUnderLoad` bawaan 500 ms, atur dengan
+`GAME_TEST_P95_MS`. **APK**: dibangun CI saat tag `v*` (lihat [docs/ANDROID_BUILD.md](docs/ANDROID_BUILD.md));
+lokal: `godot --headless --path client --export-release Android out.apk`. Versi & rilis:
+[docs/VERSIONING.md](docs/VERSIONING.md) · [CHANGELOG](docs/CHANGELOG.md) · [pengujian](docs/TESTING.md).
+
+## 9. Pemecahan masalah
+
+| Gejala | Penyebab & solusi |
+|--------|-------------------|
+| `GAGAL: port 8090 sudah dipakai program lain` | `sudo PORT=8091 ./install.sh` (atau hentikan program itu: `sudo ss -ltnp 'sport = :8090'`) |
+| Go terlalu tua / build gagal mengunduh | pemasang memasang Go resmi ke `/usr/local/go` otomatis; pastikan internet ke `go.dev` & `proxy.golang.org` |
+| `server tidak menjawab /healthz` | `journalctl -u gameserver -n 50`. Sering: `database rusak` → pulihkan cadangan ([docs/BACKUP.md](docs/BACKUP.md)); `GAME_DB` di luar `data/` → pindahkan ke `data/` |
+| Layanan mati setelah boot | `systemctl is-enabled gameserver` harus `enabled`; ulangi `sudo ./install.sh` |
+| `/v1/games` kosong / `404` saat unduh | `catalog/` belum dikirim dari mesin editor atau salah folder (`GAME_CATALOG_DIR`); lihat [bagian 7](#7-mesin-editor-vs-server-paket-game) |
+| Launcher menolak paket (tanda tangan) | paket ditandatangani kunci yang bukan pasangan kunci publik di APK; bangun ulang dengan kunci penerbit asli |
+| HP tidak tersambung | HP harus tersambung Tailscale; alamat `https://<host>:8443`; cek `tailscale serve status` di server |
+| `port tailnet 8443 sudah dipakai entri lain` | `sudo ./install.sh --tailscale --tailscale-port 8444` |
+
+## 10. Lisensi & kontribusi
+
+Kode: [GPL-3.0](LICENSE). Aset 3D: model CC0 KayKit, Quaternius & OpenGameArt; "Grasshopper" oleh Poly by Google
+(CC-BY 3.0); lisensi di `client/assets/models/LISENSI_*.txt`. Repo publik dan terbuka untuk kolaborasi: baca
+[CONTRIBUTING.md](CONTRIBUTING.md).
