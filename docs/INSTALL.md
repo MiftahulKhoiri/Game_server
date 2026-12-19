@@ -67,10 +67,14 @@ Menghentikan & melepas layanan, entri `tailscale serve` buatan pemasang, dan `bi
 Ikut menghapus: `--hapus-data` (cadangan lengkap dulu, lalu hapus `data/`), `--hapus-config`.
 Lihat dulu: `./scripts/uninstall.sh --coba`. Go di `/usr/local/go` dan folder repo tidak dihapus.
 
-## Alamat untuk aplikasi (HTTPS lewat Tailscale)
+## Alamat untuk aplikasi
 
-APK rilis hanya menerima alamat `https://`. Cara paling mudah: server dan HP sama-sama di
-[Tailscale](https://tailscale.com/download), lalu pasang dengan `--tailscale`:
+Aplikasi (APK 0.87.0+) tidak membawa alamat server; pemain mengisinya sekali (layar **Sambungkan ke server**
+atau **Pengaturan > Server**). `make info` di server menampilkan alamatnya.
+
+- **Wifi yang sama:** `http://<IP LAN server>:8090` (cukup ketik IP-nya; port 8090 ditambahkan otomatis).
+- **Tailscale (dari mana saja):** server dan HP sama-sama di [Tailscale](https://tailscale.com/download), lalu
+  pasang dengan `--tailscale`:
 
 ```bash
 sudo ./install.sh --tailscale
@@ -83,9 +87,10 @@ Pemasang hanya menambah entri port 8443 dan memeriksa bahwa entri serve/funnel l
 8443 sudah dipakai entri lain, pemasang berhenti (pakai `--tailscale-port 8444`). Butuh HTTPS diaktifkan di
 tailnet (admin console > DNS > HTTPS Certificates).
 
-Di HP (Tailscale tersambung): layar awal > **Pengaturan** > **Alamat server** > isi
-`https://<mesin>.<tailnet>.ts.net:8443` > **Tes server**. Akun berasal dari database server; server baru = daftar
-akun baru.
+Di HP: layar **Sambungkan ke server** (muncul sendiri bila belum ada alamat) atau launcher > **Pengaturan** >
+**Server** > isi alamat > **Tes server** > **Simpan**. Akun berasal dari database server; server baru = daftar
+akun baru. APK lama (≤ 0.85.0) menunjuk server Pi lama: isi alamat baru sekali di Pengaturan, lalu perbarui
+aplikasi dari Pengaturan > Pembaruan aplikasi.
 
 ## Katalog game (paket .pck) dari mesin editor
 

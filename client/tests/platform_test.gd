@@ -13,6 +13,8 @@ const PckReader := preload("res://core/pck_reader.gd")
 const SaveManager := preload("res://core/save_manager.gd")
 const PackageManager := preload("res://core/package_manager.gd")
 const QuestionGen := preload("res://shared/edu/question_gen.gd")
+const ServerAddress := preload("res://scripts/server_address.gd")
+const DownloadManager := preload("res://core/download_manager.gd")
 const State := GameRegistry.State
 
 var _failed := false
@@ -84,6 +86,7 @@ func _wait_scene(path: String, limit := 10.0) -> bool:
 # --- Uji unit (tanpa jaringan) ------------------------------------------------------------------
 
 func _unit_tests() -> void:
+	_address_tests()
 	print("== Versi")
 	_check(VersionManager.compare("1.2.0", "1.10.0") < 0, "1.2.0 < 1.10.0")
 	_check(VersionManager.compare("0.84.0", "0.84.0") == 0, "versi sama")
@@ -186,6 +189,90 @@ func _unit_tests() -> void:
 
 # --- Fase 1: katalog, unduh (putus + lanjut), verifikasi, pasang, main, kembali --------------------
 
+## 0.87.0: tanpa alamat bawaan; normalisasi isian alamat & migrasi alamat server Pi lama.
+func _address_tests() -> void:
+	print("== Alamat server (normalisasi & migrasi)")
+	var cases := {
+		"192.168.11.86": "http://192.168.11.86:8090",
+		" 192.168.11.86:8090/ ": "http://192.168.11.86:8090",
+		"stb.tail3e263f.ts.net": "https://stb.tail3e263f.ts.net:8443",
+		"STB.Tail3e263f.TS.net:8443": "https://stb.tail3e263f.ts.net:8443",
+		"https://stb.tail3e263f.ts.net:8443/healthz": "https://stb.tail3e263f.ts.net:8443",
+		"http://192.168.11.86": "http://192.168.11.86:8090",
+		"HTTP://192.168.11.86:9000": "http://192.168.11.86:9000",
+		"https://game.contoh.id": "https://game.contoh.id",
+		"localhost:8099": "http://localhost:8099",
+		"100.73.67.114": "http://100.73.67.114:8090",
+		"[::1]:8090": "http://[::1]:8090",
+	}
+	for input: String in cases:
+		var r := ServerAddress.normalize(input)
+		_check(r.url == cases[input] and r.error == "", "alamat \"%s\" -> %s (dapat %s)" % [input, cases[input], r.url])
+	for bad: String in ["", "   ", "ftp://x.y", "192.168.1.5:abc", "192.168.1.5:70000", "a b.c", "user@host:8090", "http://", "..x", "host!:8090"]:
+		var r := ServerAddress.normalize(bad)
+		_check(r.url == "" and r.error != "", "alamat tidak sah ditolak: \"%s\" (%s)" % [bad, r.error])
+	var api_src := FileAccess.get_file_as_string("res://scripts/api.gd") + FileAccess.get_file_as_string("res://scripts/patcher.gd") \
+		+ FileAccess.get_file_as_string("res://scripts/session.gd") + FileAccess.get_file_as_string("res://core/api_client.gd")
+	_check(not api_src.contains("raspberrypi") and not api_src.contains("192.168.") and not api_src.contains("DEFAULT_URL"),
+		"tidak ada alamat server bawaan di Api/Patcher/Session/api_client")
+	_check(ServerAddress.is_legacy("https://raspberrypi.tail3e263f.ts.net:8443") and ServerAddress.is_legacy("http://192.168.225.3:8090/")
+		and not ServerAddress.is_legacy("http://192.168.11.86:8090"), "alamat server Pi lama dikenali")
+	_check(ServerAddress.connect_reason("", true).begins_with("Belum ada alamat"), "tanpa alamat -> layar sambung")
+	_check(ServerAddress.connect_reason("https://raspberrypi.tail3e263f.ts.net:8443", false).contains("tidak bisa dihubungi"),
+		"alamat Pi lama & mati -> layar sambung dengan pesan server lama")
+	_check(ServerAddress.connect_reason("https://raspberrypi.tail3e263f.ts.net:8443", true) == "",
+		"alamat Pi lama yang masih hidup tetap dipakai")
+	_check(ServerAddress.connect_reason("http://10.0.0.9:8090", false) == "", "alamat lain yang sedang mati tidak memunculkan layar sambung")
+	var cfg_path := "user://uji_alamat.cfg"
+	var cfg := ConfigFile.new()
+	cfg.set_value("server", "url", "https://raspberrypi.tail3e263f.ts.net:8443")
+	cfg.save(cfg_path)
+	_check(ServerAddress.saved(cfg_path) == "https://raspberrypi.tail3e263f.ts.net:8443", "alamat tersimpan dibaca apa adanya (tidak diganti diam-diam)")
+	DirAccess.remove_absolute(cfg_path)
+	_check(ServerAddress.saved("user://tidak_ada.cfg") == "", "belum ada pengaturan -> alamat kosong")
+	_check(DownloadManager.is_allowed_url("http://100.73.67.114:8090", "/v1/games/x/download") == ""
+		and DownloadManager.is_allowed_url("http://100.20.1.1:8090", "/v1/games/x/download") != ""
+		and DownloadManager.is_allowed_url("http://192.168.11.86:8090", "/v1/games/x/download") == "",
+		"unduh paket lewat http: LAN & IP Tailscale boleh, IP publik ditolak")
+
+
+## Layar "Sambungkan ke server" di launcher (alamat kosong, alamat Pi lama mati, tes, simpan).
+func _connect_screen_tests(launcher: Node) -> void:
+	print("== Layar Sambungkan ke server")
+	var api_node := root.get_node("Api")
+	var good: String = GM.api.base_url()
+	var saved_override: String = GM.api.base_url_override
+	GM.api.base_url_override = ""
+	api_node.base_url = ""
+	await launcher._start_server()
+	var cs = launcher.connect_screen
+	_check(cs != null and cs.visible and str(cs.reason).begins_with("Belum ada alamat") and launcher._net_label.text.contains("belum diatur"),
+		"tanpa alamat: layar sambung tampil sebelum masuk")
+	cs.url_edit.text = "127.0.0.1:1"
+	var ok: bool = await cs.test()
+	_check(not ok and cs.status_label.text.contains("127.0.0.1:1") and api_node.base_url == "", "tes alamat salah: pesan galat jelas, tidak disimpan (%s)" % cs.status_label.text)
+	cs.url_edit.text = "bukan alamat!"
+	await cs.save()
+	_check(is_instance_valid(cs) and launcher.connect_screen == cs and cs.status_label.text != "", "simpan alamat tidak sah ditolak")
+	cs.url_edit.text = good.trim_prefix("http://")
+	ok = await cs.test()
+	_check(ok and cs.status_label.text.contains("Server tersambung") and cs.status_label.text.contains("server v"),
+		"tes server: versi server tampil (%s)" % cs.status_label.text)
+	await cs.save()
+	_check(api_node.base_url == good and launcher.connect_screen == null and ServerAddress.saved() == good,
+		"simpan: alamat dipakai Api & tersimpan di settings.cfg")
+	api_node.base_url = "http://192.168.225.3:8090"
+	await launcher._start_server()
+	cs = launcher.connect_screen
+	_check(cs != null and str(cs.reason).contains("Server lama") and api_node.base_url == "http://192.168.225.3:8090",
+		"alamat Pi lama mati: layar sambung + pesan, alamat tidak diganti diam-diam")
+	cs._close(false)
+	_check(launcher.connect_screen == null, "Nanti saja menutup layar sambung")
+	api_node.base_url = good
+	GM.api.base_url_override = saved_override
+	root.get_node("Session").save_config()
+
+
 func _phase_install() -> void:
 	print("== Launcher tanpa katalog / sebelum online")
 	var ids: Array = []
@@ -254,6 +341,7 @@ func _phase_install() -> void:
 	await ls.test_server()
 	_check(ls.server_msg.text.begins_with("Server tersambung") and GM.api.base_url() == good, "alamat benar: server tersambung & disimpan")
 	await _wait(0.5)
+	await _connect_screen_tests(launcher)
 
 	print("== Pengaturan launcher: akun (daftar, keluar, masuk)")
 	var settings_parent: Node = launcher.settings_btn.get_parent()

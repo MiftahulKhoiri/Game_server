@@ -2,8 +2,8 @@ extends Control
 ## Pengaturan launcher (berlaku untuk semua game di aplikasi):
 ##   Akun              : masuk / daftar / keluar. Satu akun untuk semua game (The Last Dragon, SD, SMP);
 ##                       token disimpan Session seperti layar masuk The Last Dragon, kata sandi tidak disimpan.
-##   Server            : alamat server Raspberry Pi + tombol tes. Dipakai bersama oleh semua game
-##                       (sebelumnya ada di Pengaturan The Last Dragon).
+##   Server            : alamat server game (PC Linux mana pun) + tombol tes. Dipakai bersama oleh semua game
+##                       (satu sumber: Api.base_url, lihat res://scripts/server_address.gd).
 ##   Pembaruan aplikasi: versi terpasang, versi terbaru dari server, unduh & pasang APK baru
 ##                       (alur Updater yang sama dengan The Last Dragon; bukan Android: buka halaman unduhan).
 
@@ -12,7 +12,7 @@ signal update_state(available: bool)
 
 const Version := preload("res://scripts/version.gd")
 const Updater := preload("res://scripts/updater.gd")
-const ApiScript := preload("res://scripts/api.gd")
+const ServerAddress := preload("res://scripts/server_address.gd")
 
 const BG := Color("141a24")
 const PANEL := Color("1f2836")
@@ -105,7 +105,7 @@ func _ready() -> void:
 	_build_account(v)
 
 	v.add_child(_panel_title("Server (untuk semua game)"))
-	v.add_child(_label("Alamat server Raspberry Pi. Dipakai untuk katalog game, akun, dan menyimpan progres.", 20, true))
+	v.add_child(_label("Alamat server game. Dipakai untuk katalog game, akun, dan menyimpan progres. Contoh: %s (Tailscale) atau %s (wifi yang sama)." % [ServerAddress.EXAMPLE_TAILSCALE, ServerAddress.EXAMPLE_LAN], 20, true))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	url_edit = LineEdit.new()
@@ -194,14 +194,12 @@ func _api_base() -> String:
 
 
 func _default_url() -> String:
-	return ApiScript.DEFAULT_URL
+	return ServerAddress.EXAMPLE_LAN
 
 
+## Isian -> alamat rapi ("" bila tidak sah). Aturan lengkap: ServerAddress.normalize.
 static func clean_url(text: String) -> String:
-	var url := text.strip_edges().rstrip("/")
-	if url != "" and not url.contains("://"):
-		url = "http://" + url
-	return url
+	return str(ServerAddress.normalize(text).url)
 
 
 ## GET /v1/version lewat alamat server yang dipakai launcher. {ok, data, error}
@@ -217,9 +215,10 @@ func _version() -> Dictionary:
 func test_server() -> void:
 	if _busy:
 		return
-	var url := clean_url(url_edit.text)
+	var norm := ServerAddress.normalize(url_edit.text)
+	var url := str(norm.url)
 	if url == "":
-		_msg(server_msg, "Isi alamat server dulu.", ERR_COL)
+		_msg(server_msg, str(norm.error), ERR_COL)
 		return
 	url_edit.text = url
 	var api := _api()
@@ -240,7 +239,8 @@ func test_server() -> void:
 		if api != null:
 			api.base_url = old
 		GameManager.api.base_url_override = old_override
-		_msg(server_msg, "Server tidak terjangkau: %s. Alamat lama tetap dipakai." % str(res.error), ERR_COL)
+		_msg(server_msg, "Server tidak terjangkau: %s. %s" % [str(res.error),
+			"Alamat lama tetap dipakai." if old != "" or old_override != "" else "Alamat belum disimpan."], ERR_COL)
 		return
 	var session := get_node_or_null("/root/Session")
 	if session != null and session.has_method("save_config"):

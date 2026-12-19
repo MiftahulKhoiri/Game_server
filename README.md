@@ -111,15 +111,24 @@ folder repo. Sumber: [`internal/config/config.go`](internal/config/config.go).
 
 ## 6. Akses dari HP
 
-APK rilis hanya menerima alamat `https://`. Cara paling mudah: server dan HP sama-sama tersambung ke
-Tailscale, lalu pasang dengan `--tailscale`. Server tersedia di **`https://<host>:8443`** (`<host>` = nama
-Tailscale mesin, mis. `server.tailnet-anda.ts.net`, tampil di ringkasan pemasang). Ini `tailscale serve`:
+Aplikasi (APK 0.87.0 ke atas) **tidak membawa alamat server bawaan**. Saat pertama dibuka (atau bila alamat
+tersimpan adalah server Pi lama yang sudah mati) launcher menampilkan layar **Sambungkan ke server**: isi
+alamat, tekan **Tes server** (memanggil `/healthz`, menampilkan versi server atau galat yang jelas), lalu
+**Simpan**. Alamat bisa diganti kapan saja di **Pengaturan > Server**. Alamat server tampil di mesin server
+dengan `make info`.
+
+| Cara | Alamat di HP | Syarat |
+|------|--------------|--------|
+| Wifi yang sama | `http://<IP LAN server>:8090` (cukup ketik `192.168.x.x`, port 8090 ditambahkan otomatis) | HP & server satu jaringan |
+| Tailscale (dari mana saja) | `https://<host>.<tailnet>.ts.net:8443` (cukup ketik nama `*.ts.net`) | pasang server dengan `--tailscale`; HP tersambung Tailscale |
+
+Tailscale: `<host>` = nama Tailscale mesin (tampil di ringkasan pemasang & `make info`). Ini `tailscale serve`:
 hanya perangkat di tailnet Anda, tidak terbuka ke internet. Entri serve/funnel lain tidak diubah; bila port 8443
 sudah dipakai, pakai `--tailscale-port 8444`. HTTPS harus aktif di tailnet (admin console > DNS > HTTPS Certificates).
 
-Di HP: buka aplikasi > layar awal **Pengaturan** > **Alamat server** > isi `https://<host>:8443` > **Tes server**.
-Akun tersimpan di database server: server baru = **daftar akun baru**. (Alamat bawaan APK menunjuk ke server
-lama; cukup ganti di Pengaturan, tidak perlu APK baru.)
+Akun tersimpan di database server: server baru = **daftar akun baru**. APK lama (≤ 0.85.0) masih menunjuk
+server Pi lama: isi alamat server baru sekali di **Pengaturan > Server > Tes & simpan**, lalu perbarui aplikasi
+di **Pengaturan > Pembaruan aplikasi** (lihat [docs/VERSIONING.md](docs/VERSIONING.md)).
 
 ## 7. Mesin editor vs server (paket game)
 
@@ -181,7 +190,7 @@ lokal: `godot --headless --path client --export-release Android out.apk`. Versi 
 | Layanan mati setelah boot | `systemctl is-enabled gameserver` harus `enabled`; ulangi `sudo ./install.sh` |
 | `/v1/games` kosong / `404` saat unduh | `catalog/` belum dikirim dari mesin editor atau salah folder (`GAME_CATALOG_DIR`); lihat [bagian 7](#7-mesin-editor-vs-server-paket-game) |
 | Launcher menolak paket (tanda tangan) | paket ditandatangani kunci yang bukan pasangan kunci publik di APK; bangun ulang dengan kunci penerbit asli |
-| HP tidak tersambung | HP harus tersambung Tailscale; alamat `https://<host>:8443`; cek `tailscale serve status` di server |
+| HP tidak tersambung | Wifi: `http://<IP LAN>:8090` & HP di jaringan yang sama. Tailscale: HP tersambung Tailscale, alamat `https://<host>.<tailnet>.ts.net:8443`, cek `tailscale serve status` di server. Pesan di layar **Tes server** menyebut penyebabnya |
 | `port tailnet 8443 sudah dipakai entri lain` | `sudo ./install.sh --tailscale --tailscale-port 8444` |
 
 ## 10. Lisensi & kontribusi

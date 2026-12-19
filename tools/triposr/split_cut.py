@@ -1,4 +1,4 @@
-"""Potong latar semua gambar dan pisahkan karakter terpisah (komponen alpha).
+"""Potong latar semua gambar ($GAMBAR_DIR, bawaan ~/Gambar_game) dan pisahkan karakter terpisah (komponen alpha).
 Hasil: ~/Claude/triposr/new/<idx>_<k>.png + ringkasan new/ringkas.json"""
 import sys, os, glob, json
 import numpy as np
@@ -6,7 +6,7 @@ from PIL import Image
 from scipy import ndimage
 import rembg
 
-SRC = sorted(glob.glob("/home/pi5/Gambar_game/*"))
+SRC = sorted(glob.glob(os.path.expanduser(os.environ.get("GAMBAR_DIR", "~/Gambar_game")) + "/*"))
 OUT = os.path.expanduser("~/Claude/triposr/new")
 os.makedirs(OUT, exist_ok=True)
 only = [int(x) for x in sys.argv[1:]] if len(sys.argv) > 1 else list(range(len(SRC)))

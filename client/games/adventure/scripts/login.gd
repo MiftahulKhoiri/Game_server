@@ -258,7 +258,8 @@ func _build_home() -> void:
 	# Kaki beranda (roadmap no. 201): versi aplikasi dan petunjuk singkat.
 	if not _judul_gambar:
 		p.add_child(_filler())
-	var foot := _make_label("Versi %s  ·  Raspberry Pi 5 sebagai server" % str(ProjectSettings.get_setting("application/config/version", "")), 20)
+	var foot := _make_label("Versi %s  ·  Server: %s" % [str(ProjectSettings.get_setting("application/config/version", "")),
+		Api.base_url if Api.base_url != "" else "belum diatur (Pengaturan launcher)"], 20)
 	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	foot.modulate = Color(1, 1, 1, 0.7)
 	foot.add_theme_color_override("font_outline_color", Color("1a0d05"))
@@ -793,13 +794,6 @@ func _set_busy(busy: bool, message: String) -> void:
 	var s := _cur_status()
 	s.text = message
 	s.modulate = Color.WHITE
-
-
-func _clean_url(text: String) -> String:
-	var url := text.strip_edges().rstrip("/")
-	if url != "" and not url.contains("://"):
-		url = "http://" + url
-	return url
 
 
 func _make_label(text: String, font_size: int) -> Label:

@@ -4,7 +4,8 @@ extends Node
 ## PackageManager setelah unduhan selesai. Aturan: docs/DOWNLOAD_SYSTEM.md
 ##
 ## Sumber dibatasi: hanya server game yang dikonfigurasi, path di bawah /v1/games/, dan HTTPS (HTTP biasa
-## hanya untuk alamat lokal/LAN: 127.x, 10.x, 192.168.x, 172.16-31.x — tanda tangan tetap diperiksa).
+## hanya untuk alamat lokal/LAN: 127.x, 10.x, 192.168.x, 172.16-31.x, dan IP Tailscale 100.64-127.x — tanda tangan
+## tetap diperiksa).
 
 signal progress(id: String, received: int, total: int)
 signal finished(id: String, ok: bool, error: String, path: String)
@@ -46,6 +47,10 @@ static func is_allowed_url(base_url: String, path: String) -> String:
 	if host.begins_with("172."):
 		var second := int(host.split(".")[1]) if host.split(".").size() > 1 else 0
 		if second >= 16 and second <= 31:
+			return ""
+	if host.begins_with("100."):  # 100.64.0.0/10: IP Tailscale (jaringan pribadi terenkripsi)
+		var second := int(host.split(".")[1]) if host.split(".").size() > 1 else 0
+		if second >= 64 and second <= 127:
 			return ""
 	return "Unduhan paket wajib lewat HTTPS"
 

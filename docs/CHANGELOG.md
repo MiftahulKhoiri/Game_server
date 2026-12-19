@@ -2,6 +2,35 @@
 
 Riwayat rilis sebelum v0.84.0 ada di pesan commit dan tag Git (`git log --oneline`).
 
+## APK 0.87.0 + server 0.87.0 + paket adventure 1.4.1 — tanpa alamat server bawaan (19 Desember 2026)
+
+Server bisa dipasang di PC Linux mana pun, jadi aplikasi tidak lagi menanam alamat server Pi. **Butuh APK baru**
+(alamat bawaan ada di launcher/autoload, dan APK lama menunjuk server Pi yang sudah mati sehingga patch pun tidak
+bisa sampai). Logika game, akun, dan progres tidak berubah.
+
+- **Layar "Sambungkan ke server"** (launcher, sebelum masuk/daftar): tampil bila belum ada alamat tersimpan, atau
+  alamat tersimpan = alamat server Pi lama (`raspberrypi…ts.net:8443` / `192.168.225.3:8090`) **dan** server itu
+  tidak menjawab (pesan: server lama tidak bisa dihubungi). Kolom alamat + contoh, **Tes server** (`/healthz`:
+  versi server atau galat yang jelas — nama tidak ditemukan, tidak bisa tersambung, https/http salah, waktu
+  habis, bukan server game), **Simpan**, **Nanti saja** (game terpasang tetap bisa dimainkan). Alamat tetap bisa
+  diubah di Pengaturan > Server.
+- **Satu sumber alamat** `client/scripts/server_address.gd`: normalisasi isian (`host`, `host:port`, http/https;
+  tanpa skema: `*.ts.net` → https, lainnya http; tanpa port: http → 8090, `*.ts.net` → 8443; jalur dibuang),
+  baca `user://settings.cfg`, kenali alamat Pi lama. Api (akun/progres), GameManager (katalog, unduh paket, ikon),
+  Patcher, dan pembaruan APK memakai alamat yang sama. Tidak ada lagi `DEFAULT_URL`/`OLD_DEFAULT_URL`; alamat
+  tersimpan tidak pernah diganti diam-diam (dulu `192.168.225.3:8090` dipindah otomatis ke alamat Pi).
+- Unduh paket lewat `http://` kini juga boleh untuk IP Tailscale 100.64–127.x (selain LAN); tanda tangan tetap
+  diperiksa.
+- Paket adventure 1.4.1: kaki layar masuk menampilkan alamat server, bukan "Raspberry Pi 5 sebagai server".
+- Server 0.87.0: hanya `DefaultLatestClient` = 0.87.0 (pemain melihat ajakan update).
+- CI selalu memakai APK rilis (pemeriksaan `DEFAULT_URL` https dihapus). Alamat `http://` LAN tetap jalan di APK
+  rilis: HTTPClient Godot memakai soket native; templat rilis & debug sama-sama tanpa `usesCleartextTraffic`.
+- Dokumen: README §6, INSTALL, API, ARCHITECTURE, DOWNLOAD_SYSTEM; `tools/triposr/split_cut.py` memakai
+  `$GAMBAR_DIR` (bawaan `~/Gambar_game`), bukan `/home/pi5`.
+- Uji: `platform-test` +38 pemeriksaan (normalisasi alamat, alamat tidak sah, migrasi alamat Pi lama, layar
+  sambung: kosong / tes gagal / tes berhasil / simpan / Pi lama mati / Nanti saja); semua fase LULUS.
+  `client-test` 1193 ok, `make check` LULUS.
+
 ## Tanpa rilis — `make info` (19 Desember 2026)
 
 - **`./scripts/info.sh`** / **`make info`**: ringkasan keadaan server sekali lihat — folder, commit, status layanan,

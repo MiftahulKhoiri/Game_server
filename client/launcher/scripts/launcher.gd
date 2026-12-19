@@ -6,6 +6,8 @@ extends Control
 
 const GameRegistry := preload("res://core/game_registry.gd")
 const LauncherSettings := preload("res://launcher/scripts/launcher_settings.gd")
+const ConnectScreen := preload("res://launcher/scripts/connect_screen.gd")
+const ServerAddress := preload("res://scripts/server_address.gd")
 const State := GameRegistry.State
 
 const BG := Color("141a24")
@@ -36,6 +38,7 @@ var _net_label: Label
 var _refresh_btn: Button
 var settings_btn: Button
 var settings: Control  # halaman Pengaturan yang sedang terbuka (null bila tertutup)
+var connect_screen: Control  # layar "Sambungkan ke server" (null bila tertutup)
 var update_available := false
 var _msg: Label
 var _d_cover: TextureRect
@@ -69,8 +72,41 @@ func _ready() -> void:
 	GameManager.exit_to_launcher.call_deferred(false)  # pastikan tidak ada game aktif / musik game
 	_selected = GameManager.last_played()
 	_reload()
+	_start_server.call_deferred()
+
+
+## Tanpa alamat server -> layar sambung dulu. Alamat server Pi lama -> dites; bila mati, layar sambung dengan
+## pesannya (tidak pernah diganti diam-diam). Selain itu langsung muat katalog & cek pembaruan seperti biasa.
+func _start_server() -> void:
+	var url := GameManager.api.base_url()
+	var reachable := true
+	if url != "" and ServerAddress.is_legacy(url):
+		reachable = bool((await ServerAddress.probe(self, url, 5.0)).ok)
+		if not is_inside_tree():
+			return
+	var why := ServerAddress.connect_reason(url, reachable)
+	if why != "":
+		open_connect(why)
+		_update_net()
+		return
 	_refresh()
-	_check_update.call_deferred()
+	_check_update()
+
+
+## Layar "Sambungkan ke server" di atas launcher. Setelah Simpan: katalog dimuat ulang & versi dicek.
+func open_connect(why := "") -> void:
+	if connect_screen != null and is_instance_valid(connect_screen):
+		return
+	connect_screen = ConnectScreen.new()
+	connect_screen.name = "ConnectScreen"
+	connect_screen.reason = why
+	connect_screen.finished.connect(func(saved: bool) -> void:
+		connect_screen = null
+		if saved:
+			_on_notice("Server tersimpan: " + GameManager.api.base_url(), false)
+			_refresh()
+			_check_update())
+	add_child(connect_screen)
 
 
 func _build() -> void:
@@ -297,7 +333,10 @@ func _refresh() -> void:
 
 func _update_net() -> void:
 	var gen := str(GameManager.registry.catalog_meta.get("generated", ""))
-	if GameManager.online:
+	if GameManager.api.base_url() == "":
+		_net_label.text = "● Server belum diatur"
+		_net_label.add_theme_color_override("font_color", ERR_COL)
+	elif GameManager.online:
 		_net_label.text = "● Server tersambung"
 		_net_label.add_theme_color_override("font_color", OK_COL)
 	else:

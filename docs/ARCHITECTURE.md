@@ -115,8 +115,8 @@ Token yang ditolak (kedaluwarsa/dicabut) membawa pemain ke beranda untuk masuk l
 
 - **APK rilis.** CI mengekspor dengan templat rilis (`--export-release`), ditandatangani kunci yang sama
   dengan APK lama (`deploy/android/debug.keystore`) supaya APK baru tetap bisa menimpa tanpa uninstall.
-  Bila ekspor rilis gagal, atau manifest rilis tidak mengizinkan HTTP biasa (`usesCleartextTraffic`),
-  CI kembali ke ekspor debug. Langkah "Periksa APK" memeriksa sertifikat (harus sama dengan kunci),
+  Bila ekspor rilis gagal, CI kembali ke ekspor debug. (Alamat `http://` LAN tetap jalan di APK rilis:
+  HTTPClient Godot memakai soket native, bukan tumpukan jaringan Java yang tunduk `usesCleartextTraffic`.) Langkah "Periksa APK" memeriksa sertifikat (harus sama dengan kunci),
   nama paket, versionCode/versionName, izin INTERNET, dan mencatat ukuran serta isi terbesar.
 - **Profil kualitas** ada di `client/scripts/perf.gd` (satu tempat): batas FPS (Hemat 30), jarak pandang
   kamera, jarak gambar bangunan, jumlah musuh berkeliaran, jarak LOD warga/musuh, jumlah partikel,

@@ -25,7 +25,7 @@ tersimpan.
 - **Batal** (tombol BATAL): koneksi ditutup dan `.part` dihapus.
 - **Ruang**: sebelum mulai, `DirAccess.get_space_left()` harus ≥ sisa unduhan + 8 MB.
 - **Sumber**: hanya server game yang dipakai aplikasi, jalur `/v1/games/...`; HTTPS wajib kecuali alamat
-  lokal/LAN (127.x, 10.x, 192.168.x, 172.16–31.x) untuk uji. Tanpa pengalihan (redirect).
+  lokal/LAN/Tailscale (127.x, 10.x, 192.168.x, 172.16–31.x, 100.64–127.x). Tanpa pengalihan (redirect).
 - Progres diteruskan ke launcher (bilah + "x / y MB").
 
 ## Pemasangan atomik & update (`client/core/package_manager.gd`)

@@ -14,8 +14,8 @@ extends Node
 const DIR := "user://patch"
 const STATE := "user://patch/state.cfg"
 const SETTINGS := "user://settings.cfg"
-const DEFAULT_URL := "https://raspberrypi.tail3e263f.ts.net:8443"  # sama dengan Api.DEFAULT_URL (v0.77.1)
-const OLD_DEFAULT_URL := "http://192.168.225.3:8090"
+## Alamat server dari sumber yang sama dengan Api (user://settings.cfg); tanpa alamat = lewati cek patch.
+const ServerAddress := preload("res://scripts/server_address.gd")
 const CONNECT_TIMEOUT_MS := 4000
 const MANIFEST_TIMEOUT_MS := 5000
 const DOWNLOAD_TIMEOUT_MS := 40000
@@ -96,6 +96,8 @@ func _forget(st: ConfigFile) -> void:
 
 
 func _check_server(url: String, apk: String, st: ConfigFile) -> void:
+	if url == "":
+		return  # alamat server belum diisi pemain: pakai patch terpasang bila ada
 	var res := _http_get(url, "/v1/patch?apk=" + apk.uri_encode(), MANIFEST_TIMEOUT_MS, "")
 	if not res.ok:
 		return  # server tak terjangkau: pakai patch terpasang bila ada
@@ -143,11 +145,7 @@ func _check_server(url: String, apk: String, st: ConfigFile) -> void:
 # --- HTTP sinkron kecil -------------------------------------------------------------------
 
 func _saved_url() -> String:
-	var cfg := ConfigFile.new()
-	if cfg.load(SETTINGS) != OK:
-		return DEFAULT_URL
-	var url := str(cfg.get_value("server", "url", DEFAULT_URL))
-	return DEFAULT_URL if url == OLD_DEFAULT_URL else url
+	return ServerAddress.saved(SETTINGS)
 
 
 ## GET sinkron. `to_file` kosong = isi dikembalikan di `body`; berisi path = ditulis ke berkas.

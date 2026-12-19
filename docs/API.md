@@ -33,12 +33,19 @@ Authorization: Bearer <token>
 
 ## Alamat server
 
-Alamat bawaan APK (sejak v0.77.1): `https://raspberrypi.tail3e263f.ts.net:8443` (server lama di Pi, Tailscale
-Funnel). Server lain: pasang dengan `sudo ./install.sh --tailscale` (lihat [INSTALL.md](INSTALL.md)), lalu isi
-`https://<mesin>.<tailnet>.ts.net:8443` di Pengaturan > Alamat server. Itu `tailscale serve` (hanya perangkat di
-tailnet yang sama) yang meneruskan ke `127.0.0.1:8090`. HP yang masih menyimpan alamat wifi lama
-`http://192.168.225.3:8090` dipindahkan otomatis ke alamat bawaan. APK rilis menolak alamat `http://` biasa;
-alamat lain harus `https://`.
+Sejak APK 0.87.0 aplikasi **tidak membawa alamat server bawaan** (server bisa dipasang di PC Linux mana pun,
+lihat [INSTALL.md](INSTALL.md)). Pemain mengisi alamat di layar "Sambungkan ke server" (launcher) atau di
+Pengaturan > Server; satu sumber untuk semua bagian klien (`client/scripts/server_address.gd`, disimpan di
+`user://settings.cfg` `[server] url`). Isian dirapikan: tanpa skema → `https://` untuk `*.ts.net`, selain itu
+`http://`; tanpa port → `:8090` (http) atau `:8443` (`*.ts.net`). Tombol Tes server memanggil `GET /healthz`.
+
+- Wifi/LAN: `http://<IP LAN>:8090`. Tailscale: `sudo ./install.sh --tailscale` lalu
+  `https://<mesin>.<tailnet>.ts.net:8443` (`tailscale serve`, hanya tailnet, meneruskan ke `127.0.0.1:8090`).
+- Alamat tersimpan tidak pernah diganti diam-diam. Bila alamat tersimpan adalah alamat bawaan APK lama (server di
+  Pi: `https://raspberrypi.<tailnet>.ts.net:8443` atau `http://192.168.225.3:8090`) dan tidak menjawab, layar
+  sambung tampil dengan pesan bahwa server lama tidak bisa dihubungi.
+- Unduhan paket game lewat `http://` hanya untuk alamat lokal/LAN/Tailscale (127.x, 10.x, 172.16–31.x,
+  192.168.x, 100.64–127.x); tanda tangan paket tetap diperiksa.
 
 ## Versi klien
 

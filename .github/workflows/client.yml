@@ -145,19 +145,9 @@ jobs:
           "$GODOT" --headless --path client --export-release "Android" "$out" 2>&1 | tee export.log
           status=${PIPESTATUS[0]}
           mode=release
-          # Sejak v0.77.1 alamat bawaan server memakai HTTPS (Tailscale Funnel), jadi APK rilis cukup.
-          # Bila alamat bawaan masih http:// (no. 242), APK rilis wajib mengizinkan lalu lintas tanpa TLS;
-          # kalau tidak, pakai ekspor debug (perilaku lama).
-          if grep -qE '^const DEFAULT_URL := "https://' client/scripts/api.gd; then
-            echo "Alamat bawaan server HTTPS: APK rilis dipakai"
-          elif [ "$status" = 0 ] && [ -f "$out" ]; then
-            ct="$("$ANDROID_HOME/build-tools/${ANDROID_BUILD_TOOLS}/aapt2" dump xmltree --file AndroidManifest.xml "$out" | grep -i usesCleartextTraffic || true)"
-            echo "usesCleartextTraffic: ${ct:-tidak ada}"
-            if ! echo "$ct" | grep -qiE '(=true|0xffffffff)'; then
-              echo "::warning title=APK rilis menolak HTTP::memakai ekspor debug supaya tetap tersambung ke server"
-              rm -f "$out"; status=1
-            fi
-          fi
+          # Sejak 0.87.0 aplikasi tidak membawa alamat server (diisi pemain: https://...ts.net:8443 atau
+          # http://<IP LAN>:8090). HTTP biasa tetap jalan di APK rilis: HTTPClient Godot memakai soket native, dan
+          # templat rilis & debug sama-sama tanpa usesCleartextTraffic (manifest identik untuk hal ini).
           if [ "$status" != 0 ] || [ ! -f "$out" ]; then
             echo "::warning title=Ekspor rilis gagal::mencoba ekspor debug sebagai cadangan"
             "$GODOT" --headless --path client --export-debug "Android" "$out" 2>&1 | tee -a export.log
