@@ -11,11 +11,14 @@
 #   4. buat /etc/game_server/gameserver.env (tidak menimpa yang sudah ada)
 #   5. pasang & nyalakan layanan sistem gameserver.service (+ jadwal cadangan mingguan), periksa /healthz
 #   6. (opsional) --tailscale: HTTPS khusus tailnet lewat `tailscale serve` (bukan funnel/publik)
+#      atau --funnel: HTTPS PUBLIK lewat `tailscale funnel` (HP tidak perlu aplikasi Tailscale)
 #
 # Opsi (boleh juga lewat variabel lingkungan):
 #   --port N            port server (PORT=N; bawaan 8090)
 #   --tailscale         sediakan https://<nama-mesin>.<tailnet>.ts.net:8443 khusus perangkat di tailnet
-#   --tailscale-port N  port HTTPS tailnet (TS_PORT=N; bawaan 8443)
+#   --funnel            sama seperti --tailscale tetapi PUBLIK (internet) lewat Tailscale Funnel;
+#                       HP cukup buka https://<nama-mesin>.<tailnet>.ts.net:8443 tanpa aplikasi Tailscale
+#   --tailscale-port N  port HTTPS tailnet (TS_PORT=N; bawaan 8443; untuk --funnel hanya 443/8443/10000)
 #   --no-backup-timer   jangan pasang jadwal cadangan mingguan
 #   --dry-run           hanya tampilkan apa yang akan dilakukan (boleh tanpa sudo)
 #   -h, --help          bantuan ini
@@ -27,6 +30,7 @@ cd "$ROOT"
 
 PORT=${PORT:-}
 TAILSCALE=${TAILSCALE:-0}
+FUNNEL=${FUNNEL:-0}
 TS_PORT=${TS_PORT:-8443}
 BACKUP_TIMER=1
 DRY=${DRY_RUN:-0}
@@ -41,11 +45,12 @@ while [ $# -gt 0 ]; do
 	--port) PORT=${2:?--port butuh angka}; shift ;;
 	--port=*) PORT=${1#*=} ;;
 	--tailscale) TAILSCALE=1 ;;
+	--funnel) TAILSCALE=1; FUNNEL=1 ;;
 	--tailscale-port) TS_PORT=${2:?--tailscale-port butuh angka}; shift ;;
 	--tailscale-port=*) TS_PORT=${1#*=} ;;
 	--no-backup-timer) BACKUP_TIMER=0 ;;
 	--dry-run | --coba) DRY=1 ;;
-	-h | --help) sed -n '2,23p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+	-h | --help) sed -n '2,27p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
 	*) echo "Opsi tidak dikenal: $1 (lihat --help)" >&2; exit 2 ;;
 	esac
 	shift
@@ -66,6 +71,10 @@ jalan() {
 
 case "$PORT" in "" | *[!0-9]*) [ -z "$PORT" ] || gagal "PORT harus angka: $PORT" ;; esac
 case "$TS_PORT" in "" | *[!0-9]*) gagal "port Tailscale harus angka: $TS_PORT" ;; esac
+[ "$FUNNEL" = 1 ] && TAILSCALE=1
+if [ "$FUNNEL" = 1 ]; then
+	case "$TS_PORT" in 443 | 8443 | 10000) ;; *) gagal "Tailscale Funnel hanya boleh port 443, 8443, atau 10000 (diminta: $TS_PORT)" ;; esac
+fi
 
 if [ "$(id -u)" -ne 0 ] && [ "$DRY" != 1 ]; then
 	gagal "jalankan dengan sudo:  sudo ./install.sh  (atau lihat dulu: ./install.sh --dry-run)"
@@ -94,6 +103,7 @@ info "folder   : $ROOT"
 info "pengguna : $OWNER (server berjalan sebagai pengguna ini)"
 [ "$OWNER" = root ] && warn "folder repo milik root; server akan berjalan sebagai root. Lebih aman: clone sebagai pengguna biasa."
 [ "$DRY" = 1 ] && info "mode     : ${Y}--dry-run${N} (tidak ada yang diubah)"
+[ "$FUNNEL" = 1 ] && warn "--funnel: server akan bisa diakses PUBLIK dari internet (siapa pun yang tahu alamatnya)"
 
 MULAI=$(date +%s)
 
@@ -338,10 +348,18 @@ else
 fi
 
 # ---------- 6. Tailscale (opsional) ----------
-langkah "Tailscale (HTTPS khusus tailnet)"
+if [ "$FUNNEL" = 1 ]; then
+	langkah "Tailscale Funnel (HTTPS publik)"
+	TS_MODE=funnel TS_CMD=funnel TS_KET="PUBLIK lewat internet"
+else
+	langkah "Tailscale (HTTPS khusus tailnet)"
+	TS_MODE=serve TS_CMD=serve TS_KET="hanya tailnet, bukan funnel"
+fi
 TS_URL=
+TS_LABEL=
 if [ "$TAILSCALE" != 1 ]; then
-	info "lewati (tambahkan --tailscale untuk https://<mesin>.<tailnet>.ts.net:$TS_PORT)"
+	info "lewati (tambahkan --tailscale untuk https://<mesin>.<tailnet>.ts.net:$TS_PORT khusus tailnet,"
+	info "        atau --funnel untuk alamat yang sama tetapi publik tanpa aplikasi Tailscale di HP)"
 elif ! command -v tailscale >/dev/null 2>&1; then
 	warn "perintah tailscale tidak ada; pasang & login Tailscale dulu (https://tailscale.com/download/linux), lalu ulangi"
 else
@@ -351,33 +369,44 @@ print(d.get("Self", {}).get("DNSName", "").rstrip(".") if d.get("BackendState") 
 	if [ -z "$TS_HOST" ]; then
 		warn "Tailscale belum login/berjalan (sudo tailscale up), bagian ini dilewati"
 	else
+		[ "$FUNNEL" = 1 ] && warn "Funnel membuka https://$TS_HOST:$TS_PORT ke INTERNET; akun game tetap butuh kata sandi"
 		SEBELUM=$(tailscale serve status --json 2>/dev/null || echo '{}')
 		TARGET="http://127.0.0.1:$PORT"
-		# Periksa entri yang sudah ada di port ini: milik kita (lewati), milik layanan lain (berhenti), atau kosong.
+		# Periksa entri yang sudah ada di port ini:
+		#   serve-kita / funnel-kita = sudah menunjuk ke server ini (tailnet / publik), lain = milik layanan lain, kosong.
 		CEK=$(printf '%s' "$SEBELUM" | python3 -c 'import json,sys
 d = json.loads(sys.stdin.read() or "{}") or {}
 host, port, target = sys.argv[1], sys.argv[2], sys.argv[3]
 key = "%s:%s" % (host, port)
 web = (d.get("Web") or {}).get(key)
-if key in (d.get("AllowFunnel") or {}):
-    print("funnel")
-elif web:
+funnel = key in (d.get("AllowFunnel") or {})
+if web:
     h = web.get("Handlers") or {}
-    print("milik-kita" if list(h) == ["/"] and h["/"].get("Proxy", "").rstrip("/") == target else "lain")
-elif port in (d.get("TCP") or {}):
+    kita = list(h) == ["/"] and h["/"].get("Proxy", "").rstrip("/") == target
+    print(("funnel-kita" if funnel else "serve-kita") if kita else "lain")
+elif funnel or port in (d.get("TCP") or {}):
     print("lain")
 else:
     print("kosong")' "$TS_HOST" "$TS_PORT" "$TARGET")
-		case "$CEK" in
-		milik-kita) ok "tailscale serve :$TS_PORT -> $TARGET sudah ada" ;;
-		kosong)
-			info "tailscale serve --bg --https=$TS_PORT $TARGET (hanya tailnet, bukan funnel)"
+		PASANG=0
+		case "$TS_MODE:$CEK" in
+		serve:serve-kita) ok "tailscale serve :$TS_PORT -> $TARGET sudah ada (khusus tailnet)" ;;
+		funnel:funnel-kita) ok "tailscale funnel :$TS_PORT -> $TARGET sudah ada (publik)" ;;
+		funnel:serve-kita) info "entri serve :$TS_PORT -> $TARGET sudah ada (khusus tailnet); dijadikan publik (funnel)"; PASANG=1 ;;
+		serve:funnel-kita) gagal "port $TS_PORT sudah PUBLIK (funnel) ke server ini. Pakai: sudo ./install.sh --funnel
+       atau jadikan khusus tailnet dulu: sudo tailscale funnel --https=$TS_PORT off" ;;
+		*:kosong) PASANG=1 ;;
+		*) gagal "port Tailscale $TS_PORT sudah dipakai entri lain ($CEK). Pilih port lain: --tailscale-port 8444 (funnel: 443/8443/10000)" ;;
+		esac
+		if [ "$PASANG" = 1 ]; then
+			info "tailscale $TS_CMD --bg --https=$TS_PORT $TARGET ($TS_KET)"
 			if [ "$DRY" != 1 ]; then
-				tailscale serve --bg --yes --https="$TS_PORT" "$TARGET" >/dev/null 2>&1 \
-					|| tailscale serve --bg --https="$TS_PORT" "$TARGET" >/dev/null \
-					|| gagal "tailscale serve gagal"
+				tailscale "$TS_CMD" --bg --yes --https="$TS_PORT" "$TARGET" >/dev/null 2>&1 \
+					|| tailscale "$TS_CMD" --bg --https="$TS_PORT" "$TARGET" >/dev/null \
+					|| { [ "$FUNNEL" = 1 ] && warn "Funnel butuh HTTPS & atribut \"funnel\" di kebijakan tailnet (admin console > Access controls)"
+						gagal "tailscale $TS_CMD gagal"; }
 				SESUDAH=$(tailscale serve status --json 2>/dev/null || echo '{}')
-				# Semua entri lama harus tetap sama persis.
+				# Semua entri lama harus tetap sama persis; entri baru harus sesuai mode (funnel / bukan funnel).
 				SEBELUM="$SEBELUM" SESUDAH="$SESUDAH" python3 -c 'import json,os,sys
 a = json.loads(os.environ["SEBELUM"].strip() or "{}") or {}
 b = json.loads(os.environ["SESUDAH"].strip() or "{}") or {}
@@ -388,17 +417,24 @@ def walk(x, y, path):
     elif x != y:
         sys.exit("berubah: " + path)
 walk(a, b, "")
-if sys.argv[1] in (b.get("AllowFunnel") or {}): sys.exit("port baru ikut terbuka ke internet (funnel)")' "$TS_HOST:$TS_PORT" \
-					|| gagal "pemeriksaan tailscale serve: entri lama berubah! Periksa: tailscale serve status"
+key, mode, target = sys.argv[1], sys.argv[2], sys.argv[3]
+h = ((b.get("Web") or {}).get(key) or {}).get("Handlers") or {}
+if list(h) != ["/"] or h["/"].get("Proxy", "").rstrip("/") != target: sys.exit("entri baru tidak menunjuk ke " + target)
+publik = key in (b.get("AllowFunnel") or {})
+if mode == "serve" and publik: sys.exit("port baru ikut terbuka ke internet (funnel)")
+if mode == "funnel" and not publik: sys.exit("funnel belum aktif untuk " + key)
+lain = set(b.get("AllowFunnel") or {}) - set(a.get("AllowFunnel") or {}) - {key}
+if lain: sys.exit("funnel baru di luar port ini: " + ", ".join(sorted(lain)))' "$TS_HOST:$TS_PORT" "$TS_MODE" "$TARGET" \
+					|| gagal "pemeriksaan tailscale $TS_CMD: entri lama berubah! Periksa: tailscale serve status"
 				ok "entri serve/funnel lain tidak berubah"
-			fi ;;
-		funnel | lain) gagal "port tailnet $TS_PORT sudah dipakai entri lain ($CEK). Pilih port lain: --tailscale-port 8444" ;;
-		esac
+			fi
+		fi
 		if [ "$DRY" != 1 ]; then
 			mkdir -p "$ETC_DIR"
-			printf 'TS_HOST=%s\nTS_PORT=%s\nTS_TARGET=%s\n' "$TS_HOST" "$TS_PORT" "$TARGET" > "$STATE_FILE"
+			printf 'TS_HOST=%s\nTS_PORT=%s\nTS_TARGET=%s\nTS_MODE=%s\n' "$TS_HOST" "$TS_PORT" "$TARGET" "$TS_MODE" > "$STATE_FILE"
 		fi
 		TS_URL="https://$TS_HOST:$TS_PORT"
+		if [ "$FUNNEL" = 1 ]; then TS_LABEL="publik (Funnel), HP tanpa aplikasi Tailscale"; else TS_LABEL="khusus tailnet, HP perlu aplikasi Tailscale"; fi
 	fi
 fi
 
@@ -414,7 +450,7 @@ cat <<EOF
   Lokal        : http://127.0.0.1:$PORT
 EOF
 [ -n "$LAN" ] && echo "  Jaringan     : http://$LAN:$PORT   (isi di HP: Sambungkan ke server / Pengaturan > Server; HP di wifi yang sama)"
-[ -n "$TS_URL" ] && echo "  Tailscale    : ${B}$TS_URL${N}   (isi di APK: Pengaturan > Alamat server)"
+[ -n "$TS_URL" ] && echo "  HTTPS        : ${B}$TS_URL${N}   [$TS_LABEL]"
 cat <<EOF
   Database     : $ROOT/data/game.db
   Konfigurasi  : $ENV_FILE   (ubah lalu: sudo systemctl restart gameserver)

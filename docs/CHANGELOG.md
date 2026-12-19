@@ -2,6 +2,24 @@
 
 Riwayat rilis sebelum v0.84.0 ada di pesan commit dan tag Git (`git log --oneline`).
 
+## Tanpa rilis — pemasang `--funnel`: alamat HTTPS publik tanpa aplikasi Tailscale di HP (20 Desember 2026)
+
+- **`sudo ./install.sh --funnel`**: sama seperti `--tailscale`, tetapi memakai
+  `tailscale funnel --bg --https=<TS_PORT> http://127.0.0.1:<PORT>` sehingga
+  `https://<host>.<tailnet>.ts.net:8443` bisa dibuka HP mana pun lewat internet, tanpa aplikasi Tailscale.
+  Pemasang menampilkan peringatan bahwa server jadi bisa diakses publik.
+- Port Funnel divalidasi: hanya 443, 8443, atau 10000 (`--tailscale-port`).
+- Idempoten: entri port itu yang sudah funnel ke server ini dianggap benar (tidak diubah); entri serve khusus
+  tailnet ke server ini dijadikan funnel; entri milik layanan lain → berhenti. Pemeriksaan "entri serve/funnel
+  lain tidak berubah" sebelum/sesudah tetap ada, ditambah: entri baru harus menunjuk ke server ini dan tidak
+  ada funnel baru di port lain. `--tailscale` tetap menolak port yang sudah funnel (tidak diam-diam mengubah
+  publik ↔ tailnet).
+- `/etc/game_server/install.state` mencatat `TS_MODE=funnel|serve`; `scripts/uninstall.sh` melepas funnel
+  (`tailscale funnel --https=<port> off`, lalu sisa entri serve) atau serve sesuai keadaan sebenarnya.
+- Ringkasan pemasang & `make info` menandai alamat HTTPS sebagai **"publik (Funnel)"** atau **"khusus tailnet"**.
+- Dokumen: README §3/§6/§9 (3 cara akses HP: LAN, IP Tailscale 100.x, Funnel publik; nama `.ts.net` tanpa Funnel
+  butuh MagicDNS & Private DNS Android dimatikan), docs/INSTALL.md.
+
 ## APK 0.87.0 + server 0.87.0 + paket adventure 1.4.1 — tanpa alamat server bawaan (19 Desember 2026)
 
 Server bisa dipasang di PC Linux mana pun, jadi aplikasi tidak lagi menanam alamat server Pi. **Butuh APK baru**

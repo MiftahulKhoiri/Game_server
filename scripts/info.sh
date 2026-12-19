@@ -26,7 +26,7 @@ BACKUP_DIR=$(env_val GAME_BACKUP_DIR data/backup)
 URL="http://127.0.0.1:$PORT"
 
 judul() { printf '\n\033[1;36m== %s ==\033[0m\n' "$1"; }
-baris() { printf '  %-20s %s\n' "$1" "$2"; }
+baris() { printf '  %-22s %s\n' "$1" "$2"; }
 ada() { command -v "$1" >/dev/null 2>&1; }
 
 echo -e "\033[1mInfo Game_server\033[0m  ($(date '+%d %b %Y %H:%M'))"
@@ -74,17 +74,26 @@ print((s.get('DNSName') or '').rstrip('.'), (s.get('TailscaleIPs') or [''])[0])"
 	TS_IP=${TS##* }
 	[ -n "$TS_IP" ] && baris "Tailscale (IP)" "http://$TS_IP:$PORT"
 	SERVE=$(tailscale serve status --json 2>/dev/null)
-	TS_PORT=$(echo "$SERVE" | python3 -c "
+	# Keluaran: "<port> funnel" (publik) atau "<port> serve" (khusus tailnet) untuk entri yang menunjuk ke server ini.
+	TS_ENTRI=$(echo "$SERVE" | python3 -c "
 import json,sys
 d=json.load(sys.stdin); port='$PORT'
+allow=d.get('AllowFunnel') or {}
 for hp,v in (d.get('Web') or {}).items():
     for h in (v.get('Handlers') or {}).values():
-        if h.get('Proxy','').rstrip('/').endswith(':'+port): print(hp.rsplit(':',1)[1]); raise SystemExit
+        if h.get('Proxy','').rstrip('/').endswith(':'+port):
+            print(hp.rsplit(':',1)[1], 'funnel' if hp in allow else 'serve'); raise SystemExit
 " 2>/dev/null)
+	TS_PORT=${TS_ENTRI%% *}
+	TS_JENIS=${TS_ENTRI##* }
 	if [ -n "$TS_PORT" ] && [ -n "$TS_DNS" ]; then
-		baris "Tailscale (HTTPS)" "$(printf '\033[1mhttps://%s:%s\033[0m' "$TS_DNS" "$TS_PORT")  <- untuk HP"
+		if [ "$TS_JENIS" = funnel ]; then
+			baris "HTTPS publik (Funnel)" "$(printf '\033[1mhttps://%s:%s\033[0m' "$TS_DNS" "$TS_PORT")  <- HP mana pun, tanpa aplikasi Tailscale"
+		else
+			baris "HTTPS khusus tailnet" "$(printf '\033[1mhttps://%s:%s\033[0m' "$TS_DNS" "$TS_PORT")  <- HP perlu aplikasi Tailscale + MagicDNS"
+		fi
 	elif [ -n "$TS_DNS" ]; then
-		baris "Tailscale (HTTPS)" "belum diaktifkan (sudo ./install.sh --tailscale)"
+		baris "Tailscale (HTTPS)" "belum diaktifkan (sudo ./install.sh --funnel untuk publik, --tailscale untuk tailnet)"
 	fi
 fi
 

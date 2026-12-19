@@ -15,7 +15,7 @@ Daftar isi: [Ringkasan](#1-ringkasan--arsitektur) · [Persyaratan](#2-persyarata
 ## 1. Ringkasan & arsitektur
 
 ```
- HP Android (APK launcher)  ──HTTPS (Tailscale)──▶  server Go (bin/gameserver, :8090)
+ HP Android (APK launcher)  ──HTTP(S) LAN/Funnel─▶  server Go (bin/gameserver, :8090)
    launcher, akun, unduh &                            ├─ akun, sesi, simpan permainan (SQLite data/game.db)
    verifikasi paket, pembaruan                        ├─ logika game The Last Dragon (server = sumber kebenaran)
                                                       ├─ katalog game: catalog/ (paket .pck + manifest bertanda tangan)
@@ -37,7 +37,7 @@ Detail: [arsitektur](docs/ARCHITECTURE.md) · [format paket PCK](docs/PCK_PACKAG
 **Server:** Linux dengan systemd (Debian/Ubuntu/Armbian/Raspberry Pi OS, Fedora, Arch, openSUSE; Alpine tanpa
 systemd hanya dibangun), amd64/arm64/armv6-7/386/riscv64, akses `sudo`, internet saat memasang.
 Semua prasyarat (git, make, curl, python3, tar, Go sesuai `go.mod`) **dipasang otomatis** oleh pemasang.
-Opsional: [Tailscale](https://tailscale.com/download) untuk akses HTTPS dari HP.
+Opsional: [Tailscale](https://tailscale.com/download) untuk akses dari luar rumah (IP 100.x, atau Funnel publik tanpa aplikasi Tailscale di HP).
 
 **Mesin editor** (membangun paket game / APK): Godot 4.7.2 + export templates, Python 3, OpenSSL, kunci
 penerbit (lihat [bagian 7](#7-mesin-editor-vs-server-paket-game)); Android SDK + JDK untuk APK.
@@ -47,21 +47,23 @@ penerbit (lihat [bagian 7](#7-mesin-editor-vs-server-paket-game)); Android SDK +
 ```bash
 git clone https://github.com/MiftahulKhoiri/Game_server
 cd Game_server
-sudo ./install.sh --tailscale        # tanpa --tailscale bila tidak memakai Tailscale
+sudo ./install.sh --funnel           # HTTPS publik lewat Tailscale Funnel (HP tanpa aplikasi Tailscale)
+# atau: sudo ./install.sh --tailscale (HTTPS khusus tailnet) · sudo ./install.sh (hanya LAN)
 ```
 
 Clone sebagai pengguna biasa (bukan root): layanan berjalan sebagai pemilik folder repo. Satu perintah, tanpa
 pertanyaan, aman diulang. Pemasang: memasang prasyarat yang kurang → memakai Go sistem bila cukup baru, kalau
 tidak paket distro, kalau tidak Go resmi go.dev ke `/usr/local/go` → membangun `bin/gameserver` → membuat
 `/etc/game_server/gameserver.env` → memasang & menyalakan layanan `gameserver` + jadwal cadangan mingguan →
-memeriksa `/healthz` → (opsional) `tailscale serve` → ringkasan (alamat, status, cara mencopot).
+memeriksa `/healthz` → (opsional) `tailscale serve`/`tailscale funnel` → ringkasan (alamat, status, cara mencopot).
 **Build pertama di mesin ARM lemah (STB/Pi) bisa ±10 menit.**
 
 | Opsi | Variabel | Guna |
 |------|----------|------|
 | `--port N` | `PORT=N` | port server (bawaan 8090) |
 | `--tailscale` | `TAILSCALE=1` | HTTPS khusus tailnet `https://<host>:8443` (`tailscale serve`, bukan funnel) |
-| `--tailscale-port N` | `TS_PORT=N` | port HTTPS tailnet (bawaan 8443) |
+| `--funnel` | `FUNNEL=1` | sama seperti `--tailscale` tetapi **publik** (`tailscale funnel`): HP mana pun, tanpa aplikasi Tailscale |
+| `--tailscale-port N` | `TS_PORT=N` | port HTTPS (bawaan 8443; untuk `--funnel` hanya 443, 8443, atau 10000) |
 | `--no-backup-timer` | | tanpa jadwal cadangan mingguan |
 | `--dry-run` | | tampilkan langkah tanpa mengubah apa pun (boleh tanpa sudo) |
 
@@ -106,7 +108,7 @@ folder repo. Sumber: [`internal/config/config.go`](internal/config/config.go).
 | `make smoke` | uji asap server yang berjalan (hanya membaca, tidak membuat akun) |
 | `make backup` · `make backup-all` · `make restore FILE=...` | cadangan database · cadangan lengkap · pulihkan ([docs/BACKUP.md](docs/BACKUP.md)) |
 | `systemctl list-timers gameserver-backup` | jadwal cadangan lengkap (Minggu 03:00) |
-| `sudo ./scripts/uninstall.sh` | **copot**: layanan, entri tailscale serve buatan pemasang, `bin/`. Database & pengaturan tetap |
+| `sudo ./scripts/uninstall.sh` | **copot**: layanan, entri tailscale serve/funnel buatan pemasang, `bin/`. Database & pengaturan tetap |
 | `sudo ./scripts/uninstall.sh --hapus-data` | ikut menghapus `data/` (setelah cadangan lengkap); `--hapus-config` menghapus `/etc/game_server`; `--coba` melihat dulu |
 
 ## 6. Akses dari HP
@@ -117,14 +119,26 @@ alamat, tekan **Tes server** (memanggil `/healthz`, menampilkan versi server ata
 **Simpan**. Alamat bisa diganti kapan saja di **Pengaturan > Server**. Alamat server tampil di mesin server
 dengan `make info`.
 
+Ada 3 cara (semuanya tampil di `make info`):
+
 | Cara | Alamat di HP | Syarat |
 |------|--------------|--------|
-| Wifi yang sama | `http://<IP LAN server>:8090` (cukup ketik `192.168.x.x`, port 8090 ditambahkan otomatis) | HP & server satu jaringan |
-| Tailscale (dari mana saja) | `https://<host>.<tailnet>.ts.net:8443` (cukup ketik nama `*.ts.net`) | pasang server dengan `--tailscale`; HP tersambung Tailscale |
+| 1. Wifi yang sama (LAN) | `http://<IP LAN server>:8090` (cukup ketik `192.168.x.x`, port 8090 ditambahkan otomatis) | HP & server satu jaringan. IP LAN bisa berubah bila router memberi IP baru |
+| 2. IP Tailscale | `http://100.x.y.z:8090` | HP memasang & menyalakan aplikasi Tailscale (akun tailnet yang sama). IP 100.x tetap |
+| 3. Funnel (publik) | `https://<host>.<tailnet>.ts.net:8443` | pasang server dengan `--funnel`. **HP tidak perlu aplikasi Tailscale**, cukup internet; alamat tetap |
 
-Tailscale: `<host>` = nama Tailscale mesin (tampil di ringkasan pemasang & `make info`). Ini `tailscale serve`:
-hanya perangkat di tailnet Anda, tidak terbuka ke internet. Entri serve/funnel lain tidak diubah; bila port 8443
-sudah dipakai, pakai `--tailscale-port 8444`. HTTPS harus aktif di tailnet (admin console > DNS > HTTPS Certificates).
+Funnel (`sudo ./install.sh --funnel`) memakai `tailscale funnel`: alamat HTTPS bisa dibuka **siapa pun di
+internet** yang tahu alamatnya (akun game tetap butuh kata sandi). Funnel hanya boleh port 443, 8443, atau 10000;
+butuh HTTPS aktif di tailnet (admin console > DNS > HTTPS Certificates) dan atribut `funnel` di kebijakan
+tailnet (Access controls). Entri serve/funnel lain tidak diubah; bila port itu sudah dipakai entri lain,
+pemasang berhenti (pilih `--tailscale-port 10000`). Menjalankan ulang `--funnel` saat entrinya sudah benar
+tidak mengubah apa pun.
+
+Tanpa Funnel (`--tailscale`, `tailscale serve`): alamat `https://<host>.<tailnet>.ts.net:8443` **khusus tailnet**
+— hanya HP yang menyalakan aplikasi Tailscale, dengan **MagicDNS aktif**, dan di Android **Private DNS
+dimatikan** (Pengaturan > Jaringan > DNS Pribadi = Mati), karena nama `.ts.net` tailnet hanya dikenal DNS
+Tailscale. Bila nama tidak bisa dibuka, pakai cara 2 (IP 100.x). `<host>` = nama Tailscale mesin (tampil di
+ringkasan pemasang & `make info`, ditandai "publik (Funnel)" atau "khusus tailnet").
 
 Akun tersimpan di database server: server baru = **daftar akun baru**. APK lama (≤ 0.85.0) masih menunjuk
 server Pi lama: isi alamat server baru sekali di **Pengaturan > Server > Tes & simpan**, lalu perbarui aplikasi
@@ -190,8 +204,9 @@ lokal: `godot --headless --path client --export-release Android out.apk`. Versi 
 | Layanan mati setelah boot | `systemctl is-enabled gameserver` harus `enabled`; ulangi `sudo ./install.sh` |
 | `/v1/games` kosong / `404` saat unduh | `catalog/` belum dikirim dari mesin editor atau salah folder (`GAME_CATALOG_DIR`); lihat [bagian 7](#7-mesin-editor-vs-server-paket-game) |
 | Launcher menolak paket (tanda tangan) | paket ditandatangani kunci yang bukan pasangan kunci publik di APK; bangun ulang dengan kunci penerbit asli |
-| HP tidak tersambung | Wifi: `http://<IP LAN>:8090` & HP di jaringan yang sama. Tailscale: HP tersambung Tailscale, alamat `https://<host>.<tailnet>.ts.net:8443`, cek `tailscale serve status` di server. Pesan di layar **Tes server** menyebut penyebabnya |
-| `port tailnet 8443 sudah dipakai entri lain` | `sudo ./install.sh --tailscale --tailscale-port 8444` |
+| HP tidak tersambung | Wifi: `http://<IP LAN>:8090` & HP di jaringan yang sama. IP Tailscale: aplikasi Tailscale di HP menyala, `http://100.x:8090`. Funnel: `https://<host>.<tailnet>.ts.net:8443`, cek `tailscale funnel status` di server. Nama `.ts.net` tanpa Funnel: HP perlu Tailscale + MagicDNS, Private DNS Android dimatikan. Pesan di layar **Tes server** menyebut penyebabnya |
+| `port Tailscale 8443 sudah dipakai entri lain` | `sudo ./install.sh --tailscale --tailscale-port 8444` (funnel: `--funnel --tailscale-port 10000`) |
+| `Tailscale Funnel hanya boleh port 443, 8443, atau 10000` | pilih salah satu port itu untuk `--tailscale-port` |
 
 ## 10. Lisensi & kontribusi
 
