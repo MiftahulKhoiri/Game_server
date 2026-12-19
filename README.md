@@ -97,6 +97,7 @@ folder repo. Sumber: [`internal/config/config.go`](internal/config/config.go).
 
 | Perintah | Guna |
 |----------|------|
+| `./scripts/info.sh` / `make info` | ringkasan: folder, alamat server, pemain aktif, game, cadangan, RAM/suhu |
 | `systemctl status gameserver` / `make status` | status layanan |
 | `journalctl -u gameserver -f` / `make logs` | log |
 | `sudo systemctl restart gameserver` | mulai ulang (mis. setelah mengubah berkas env) |

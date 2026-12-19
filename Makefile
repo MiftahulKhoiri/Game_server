@@ -1,4 +1,4 @@
-.PHONY: maps build run test vet fmt check client-test patch game-pack game-keys platform-test sd-test install uninstall restart status clean backup backup-all restore bench cover smoke test-all logs
+.PHONY: maps build run test vet fmt check client-test patch game-pack game-keys platform-test sd-test install uninstall restart status clean backup backup-all restore bench cover smoke test-all logs info
 
 BIN := bin/gameserver
 GODOT ?= godot
@@ -86,6 +86,10 @@ restart: build
 
 status:
 	systemctl --no-pager status gameserver
+
+# Ringkasan keadaan server: alamat, pemain aktif, game, cadangan, mesin.
+info:
+	@bash scripts/info.sh
 
 # Log server (layanan sistem).
 logs:

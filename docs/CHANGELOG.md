@@ -2,6 +2,12 @@
 
 Riwayat rilis sebelum v0.84.0 ada di pesan commit dan tag Git (`git log --oneline`).
 
+## Tanpa rilis — `make info` (19 Desember 2026)
+
+- **`./scripts/info.sh`** / **`make info`**: ringkasan keadaan server sekali lihat — folder, commit, status layanan,
+  alamat lokal/LAN/Tailscale (HTTPS untuk HP), jumlah akun, pemain aktif 15 menit/24 jam/7 hari, 5 pemain terakhir,
+  game di katalog, cadangan terakhir, RAM/suhu/disk. Hanya membaca, tanpa sudo.
+
 ## Server 0.86.1 — pemasang satu perintah untuk PC Linux apa pun (19 Desember 2026)
 
 Hanya cara memasang server (tanpa paket game / APK baru; logika game, akun, dan klien tidak berubah).
