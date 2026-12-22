@@ -1225,6 +1225,10 @@ func (w *statusWriter) WriteHeader(code int) {
 	w.ResponseWriter.WriteHeader(code)
 }
 
+// Unwrap membuat http.NewResponseController menemukan koneksi asli. Tanpa ini SetWriteDeadline di
+// unduhan paket/patch gagal diam-diam dan unduhan terputus pada WriteTimeout umum (15 dtk).
+func (w *statusWriter) Unwrap() http.ResponseWriter { return w.ResponseWriter }
+
 // --- util ---
 
 func playerFrom(r *http.Request) game.Player {

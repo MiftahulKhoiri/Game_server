@@ -2,7 +2,7 @@
 
 Riwayat rilis sebelum v0.84.0 ada di pesan commit dan tag Git (`git log --oneline`).
 
-## Game baru Juragan Cargo 1.0.0 + server 0.88.2 (23 Desember 2026)
+## Game baru Juragan Cargo 1.0.0 + server 0.88.3 (23 Desember 2026)
 
 - **Juragan Cargo 1.0.0** (`client/games/juragan_cargo/`, paket ±228 MB, butuh launcher 0.88.1): simulasi antar
   barang di tiga peta (Desa & Bukit, Pantai & Pelabuhan, Kota), 5 kendaraan, 67 misi berdialog, 18 jenis muatan,
@@ -10,6 +10,9 @@ Riwayat rilis sebelum v0.84.0 ada di pesan commit dan tag Git (`git log --onelin
   Uji: `make juragan-test`. Sumber aset: `client/games/juragan_cargo/ASSETS.md`. FPS di HP belum diukur.
 - **Server 0.88.2**: batas waktu satu unduhan paket 15 menit → 2 jam supaya paket besar tidak terputus di
   internet lambat.
+- **Server 0.88.3**: perpanjangan batas waktu itu ternyata tidak pernah berlaku karena pembungkus pencatat log
+  menutupi koneksi asli, sehingga setiap unduhan terputus setelah 15 detik (tidak terasa pada paket kecil).
+  Diperbaiki dengan `statusWriter.Unwrap`, dijaga tes `TestGameDownloadOutlivesWriteTimeout`.
 
 ## APK 0.88.1 + server 0.88.1 + paket adventure 1.5.1 — isian tidak lagi tertutup papan ketik (22 Desember 2026)
 
