@@ -1034,12 +1034,12 @@ func _tick_reconnect(delta: float) -> void:
 		Api.health()  # hasilnya memicu connection_changed bila sudah tersambung
 
 
-## Token ditolak (sesi kedaluwarsa atau dicabut dari perangkat lain): kembali ke beranda untuk masuk lagi.
+## Token ditolak (sesi kedaluwarsa atau dicabut dari perangkat lain): kembali ke beranda, yang mengarahkan ke launcher.
 func _on_session_expired(message: String) -> void:
 	if not is_inside_tree() or Session.offline:
 		return
 	Api.session_expired.disconnect(_on_session_expired)
-	Session.login_notice = "%s. Silakan masuk lagi." % message.trim_suffix(".")
+	Session.login_notice = "%s. Silakan masuk lagi lewat launcher." % message.trim_suffix(".")
 	Api.token = ""
 	Session.save_config()
 	_locked = true
@@ -2492,8 +2492,7 @@ func _build_ui() -> void:
 	_menu = GameMenu.new()
 	add_child(_menu)
 	_menu.resumed.connect(_close_menu)
-	_menu.go_home.connect(_leave_to_home.bind(false))
-	_menu.logout.connect(_leave_to_home.bind(true))
+	_menu.go_home.connect(_leave_to_home)
 	_menu.quit_game.connect(_quit_game)
 	_menu.settings_changed.connect(_apply_quality)
 	_menu.profile_requested.connect(_open_profile)
@@ -2848,17 +2847,11 @@ func _close_menu() -> void:
 	_locked = false
 
 
-## Simpan posisi dulu, lalu kembali ke Beranda (dan bila `forget`, keluar dari akun di HP ini).
-func _leave_to_home(forget: bool) -> void:
+## Simpan posisi dulu, lalu kembali ke Beranda. Keluar akun hanya ada di Pengaturan launcher (1.5.0).
+func _leave_to_home() -> void:
 	_menu.close()
 	_locked = true
 	await _flush_save()
-	if forget and not Session.offline:
-		await Api.logout()  # gagal terhubung pun tidak masalah: token lokal tetap dihapus
-		Api.token = ""
-		Session.saved_name = ""
-		Session.player = {}
-		Session.save_config()
 	get_tree().change_scene_to_file(LOGIN_SCENE)
 
 

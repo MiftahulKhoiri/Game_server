@@ -45,6 +45,8 @@ launcher (kecuali berkas mesin yang selalu ikut ekspor; lihat `PCK_PACKAGE_FORMA
   dan dikirim ke server saat online + sudah masuk. Jangan menulis ke folder game lain.
 - Kembali ke launcher dengan `GameManager.exit_to_launcher()`. Opsional: sediakan
   `func platform_before_exit() -> void` (boleh `await`) untuk menyimpan sebelum adegan dilepas.
+- Butuh akun? Jangan membuat layar masuk sendiri. Bila `Api.token` kosong / ditolak, panggil
+  `GameManager.exit_to_login()` (launcher 0.88.0+; periksa `has_method` dulu bila `min_launcher_version` lebih lama).
 - Tangani `NOTIFICATION_WM_GO_BACK_REQUEST` (tombol kembali Android) dan `NOTIFICATION_APPLICATION_PAUSED`
   (simpan).
 - Musik desa Petualangan dijeda otomatis; game memutar audionya sendiri dan menghentikannya saat keluar.

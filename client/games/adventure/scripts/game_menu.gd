@@ -1,7 +1,7 @@
 extends CanvasLayer
 ## Menu dalam game (dibuka tombol "Menu" atau tombol kembali Android):
 ## Lanjutkan, Pengaturan (kualitas grafis, sensitivitas kamera), Ke Beranda,
-## Keluar akun, Tutup game. Tindakan yang berisiko (keluar akun, tutup game) minta
+## Tutup game. Tindakan yang berisiko (tutup game) minta
 ## ketukan kedua dalam 3 detik. Pemilik menu (world3d.gd) yang melakukan tindakannya.
 
 signal resumed
@@ -12,7 +12,6 @@ signal atribut_requested
 signal trade_requested
 signal journal_requested(tab: int)
 signal go_home
-signal logout
 signal quit_game
 signal settings_changed
 
@@ -41,7 +40,6 @@ var _vol_music_value: Label
 var _quality_buttons: Array[Button] = []
 var _quality_hint: Label
 var _sens_value: Label
-var _btn_logout: Button
 var _btn_tas: Button
 var _btn_atribut: Button
 var _btn_dagang: Button
@@ -110,9 +108,6 @@ func _ready() -> void:
 	grid.add_child(_button("Karakter dan Toko", func() -> void: creator_requested.emit()))
 	grid.add_child(_button("Pengaturan", func() -> void: _show_page(false)))
 	grid.add_child(_button("Ke Beranda", func() -> void: go_home.emit()))
-	_btn_logout = _button("Keluar akun", Callable())
-	_btn_logout.pressed.connect(func() -> void: _ask(_btn_logout, "logout", "Yakin? Ketuk lagi", func() -> void: logout.emit()))
-	grid.add_child(_btn_logout)
 	var btn_quit := _button("Tutup game", Callable())
 	btn_quit.pressed.connect(func() -> void: _ask(btn_quit, "quit", "Yakin? Ketuk lagi", func() -> void: quit_game.emit()))
 	grid.add_child(btn_quit)
@@ -212,7 +207,6 @@ func _ready() -> void:
 func open() -> void:
 	_reset_confirm()
 	_show_page(true)
-	_btn_logout.disabled = Session.offline
 	_btn_tas.disabled = Session.offline  # tas butuh server
 	_btn_atribut.disabled = Session.offline
 	_btn_dagang.disabled = Session.offline
