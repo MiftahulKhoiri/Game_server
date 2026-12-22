@@ -35,7 +35,7 @@ Authorization: Bearer <token>
 
 Sejak APK 0.87.0 aplikasi **tidak membawa alamat server bawaan** (server bisa dipasang di PC Linux mana pun,
 lihat [INSTALL.md](INSTALL.md)). Pemain mengisi alamat di layar "Sambungkan ke server" (launcher) atau di
-Pengaturan > Server; satu sumber untuk semua bagian klien (`client/scripts/server_address.gd`, disimpan di
+Pengaturan > Alamat server; satu sumber untuk semua bagian klien (`client/scripts/server_address.gd`, disimpan di
 `user://settings.cfg` `[server] url`). Isian dirapikan: tanpa skema → `https://` untuk `*.ts.net`, selain itu
 `http://`; tanpa port → `:8090` (http) atau `:8443` (`*.ts.net`). Tombol Tes server memanggil `GET /healthz`.
 
@@ -142,6 +142,22 @@ Mencabut semua token akun ini **kecuali** token permintaan ini. `200 {"revoked":
 ### `POST /v1/players/me/password`  (login, v0.61.0)
 Body `{"old": "...", "new": "..."}`. `204` berhasil: semua sesi lain dicabut (token ini tetap). `401` kata sandi
 lama salah (dibatasi 5 kali / 15 menit, lalu `429`), `422` kata sandi baru tidak memenuhi aturan atau sama.
+
+### `POST /v1/players/me/account`  (login, v0.88.0)
+Ganti nama dan email. Body `{"name": "...", "email": "...", "password": "kata sandi saat ini"}`; aturan nama/email
+sama dengan pendaftaran. `200` = objek pemain; token tetap berlaku, versi data tidak naik.
+
+| Status | Arti |
+|--------|------|
+| 401 | Token tidak sah / sesi berakhir |
+| 403 | Kata sandi salah (5 kali / 15 menit, jatah bersama login & ganti kata sandi, lalu `429`) |
+| 409 | Nama sudah dipakai, atau email sudah terdaftar (tanpa beda huruf besar/kecil) |
+| 422 | Nama / email tidak memenuhi aturan |
+| 429 | Terlalu banyak percobaan (juga: 20 percobaan per akun per jam) |
+
+### `POST /v1/players/me/avatar`  (login, v0.88.0)
+Body `{"avatar": "naga"}`; ID harus ada di `internal/game/avatar.go`, `""` = gambar bawaan. `200` = objek pemain
+(`state.avatar`), `409` sedang bertarung, `422` ID tidak dikenal. Tidak perlu kata sandi.
 
 ### Kesalahan umum (v0.61.0)
 Semua kesalahan berbentuk JSON `{"error": "..."}`, termasuk jalur tidak dikenal (`404`) dan kesalahan tak

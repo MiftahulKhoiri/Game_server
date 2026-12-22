@@ -121,6 +121,8 @@ type State struct {
 	// EnergyUsed: energi (kekuatan) yang terpakai, 0..MaxEnergy; 0 = penuh. Disimpan sebagai
 	// "terpakai" supaya data lama otomatis berenergi penuh. Lihat energy.go.
 	EnergyUsed int `json:"energy_used,omitempty"`
+	// Avatar: ID gambar profil akun (avatar.go); kosong = gambar bawaan. Hanya diubah server.
+	Avatar string `json:"avatar,omitempty"`
 }
 
 // Player adalah pemain lengkap beserta metadata penyimpanannya.

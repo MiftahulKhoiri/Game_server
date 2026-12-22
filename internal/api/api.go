@@ -53,6 +53,8 @@ type Server struct {
 	loginByName *auth.Limiter
 	loginByIP   *auth.Limiter
 	signupByIP  *auth.Limiter
+	// accountEdits: ganti nama/email per akun (setiap percobaan dengan kata sandi benar dihitung).
+	accountEdits *auth.Limiter
 
 	// Pembatas laju umum (audit no. 20): per IP untuk semua permintaan, per pemain setelah login.
 	reqByIP     *auth.Bucket
@@ -109,11 +111,12 @@ func newServer(st *store.Store, log *slog.Logger, info version.Info, rng game.Ra
 	}
 	s := &Server{
 		store: st, log: log, info: info, rng: rng, clock: clock,
-		loginByName: auth.NewLimiter(5, 15*time.Minute),
-		loginByIP:   auth.NewLimiter(30, 15*time.Minute),
-		signupByIP:  auth.NewLimiter(20, time.Hour),
-		reqByIP:     auth.NewBucket(IPRate, IPBurst),
-		reqByPlayer: auth.NewBucket(PlayerRate, PlayerBurst),
+		loginByName:  auth.NewLimiter(5, 15*time.Minute),
+		loginByIP:    auth.NewLimiter(30, 15*time.Minute),
+		signupByIP:   auth.NewLimiter(20, time.Hour),
+		accountEdits: auth.NewLimiter(20, time.Hour),
+		reqByIP:      auth.NewBucket(IPRate, IPBurst),
+		reqByPlayer:  auth.NewBucket(PlayerRate, PlayerBurst),
 	}
 	if LimitClock != nil {
 		s.reqByIP.SetClock(LimitClock)
@@ -128,6 +131,8 @@ func newServer(st *store.Store, log *slog.Logger, info version.Info, rng game.Ra
 	mux.Handle("POST /v1/logout/others", s.auth(http.HandlerFunc(s.logoutOthers)))
 	mux.Handle("GET /v1/sessions", s.auth(http.HandlerFunc(s.listSessions)))
 	mux.Handle("POST /v1/players/me/password", s.auth(http.HandlerFunc(s.changePassword)))
+	mux.Handle("POST /v1/players/me/account", s.auth(http.HandlerFunc(s.updateAccount)))
+	mux.Handle("POST /v1/players/me/avatar", s.auth(http.HandlerFunc(s.setAvatar)))
 	mux.Handle("GET /v1/players/me", s.auth(http.HandlerFunc(s.getMe)))
 	mux.Handle("PUT /v1/players/me/save", s.auth(http.HandlerFunc(s.saveMe)))
 	mux.Handle("GET /v1/battle", s.auth(http.HandlerFunc(s.getBattle)))
@@ -257,22 +262,12 @@ func (s *Server) createPlayer(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.signupByIP.Fail(ip) // setiap percobaan daftar dihitung
-	req.Name = strings.TrimSpace(req.Name)
-	if !nameRe.MatchString(req.Name) {
-		writeError(w, http.StatusUnprocessableEntity, "nama harus 3-20 karakter: huruf, angka, atau _")
-		return
-	}
-	email, err := auth.NormalizeEmail(req.Email)
-	if err != nil {
-		writeError(w, http.StatusUnprocessableEntity, err.Error())
+	name, email, ok := accountFields(w, req.Name, req.Email, req.Password)
+	if !ok {
 		return
 	}
 	if err := auth.ValidatePassword(req.Password); err != nil {
 		writeError(w, http.StatusUnprocessableEntity, err.Error())
-		return
-	}
-	if strings.EqualFold(req.Password, req.Name) || strings.EqualFold(req.Password, email) {
-		writeError(w, http.StatusUnprocessableEntity, "kata sandi tidak boleh sama dengan nama atau email")
 		return
 	}
 	id, err := randomHex(8)
@@ -290,7 +285,7 @@ func (s *Server) createPlayer(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, r, err)
 		return
 	}
-	p, err := s.store.CreatePlayer(r.Context(), id, req.Name, email, pwHash, hashToken(token), game.NewState())
+	p, err := s.store.CreatePlayer(r.Context(), id, name, email, pwHash, hashToken(token), game.NewState())
 	switch {
 	case errors.Is(err, store.ErrNameTaken):
 		writeError(w, http.StatusConflict, "nama sudah dipakai")
@@ -743,7 +738,7 @@ func (s *Server) applyToState(w http.ResponseWriter, r *http.Request, fn func(*g
 // isRuleError: pelanggaran aturan game (bukan kesalahan server).
 func isRuleError(err error) bool {
 	for _, e := range []error{
-		game.ErrFriendSelf, game.ErrFriendsFull, game.ErrFriendDup, game.ErrNotFriend,
+		game.ErrUnknownAvatar, game.ErrFriendSelf, game.ErrFriendsFull, game.ErrFriendDup, game.ErrNotFriend,
 		game.ErrNotEquippable, game.ErrNotEnough, game.ErrNothingWorn, game.ErrBadSlot,
 		game.ErrNotUsable, game.ErrNoPotion, game.ErrFullHP, game.ErrCannotRest, game.ErrUnknownHero, game.ErrUnknownOutfit, game.ErrUnknownWarga, game.ErrHouseOwned, game.ErrHouseLocked, game.ErrHouseFar,
 		game.ErrUnknownRecipe, game.ErrCraftFar, game.ErrUnknownTalent, game.ErrTalentMax, game.ErrTalentLocked, game.ErrNoTalentPoints, game.ErrBadQty,

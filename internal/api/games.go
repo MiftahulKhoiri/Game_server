@@ -101,6 +101,8 @@ func (s *Server) registerGames(mux *http.ServeMux, dir string) {
 		_ = http.NewResponseController(w).SetWriteDeadline(time.Now().Add(15 * time.Minute))
 		w.Header().Set("Content-Type", "application/octet-stream")
 		w.Header().Set("X-Package-SHA256", m.SHA256)
+		// ETag: pengunduh sistem Android hanya mau melanjutkan unduhan yang putus bila server mengirimnya.
+		w.Header().Set("ETag", `"`+m.SHA256+`"`)
 		w.Header().Set("Content-Disposition", `attachment; filename="`+m.Package+`"`)
 		// ServeFile melayani HTTP Range (206) sehingga unduhan yang putus bisa dilanjutkan.
 		http.ServeFile(w, r, p)
