@@ -196,6 +196,8 @@ func _ready() -> void:
 	_vol_music_value = _label("")
 	_settings.add_child(_vol_music_value)
 	_settings.add_child(_button("Kembali", func() -> void: _show_page(true)))
+	if ResourceLoader.exists("res://scripts/keyboard_scroll.gd"):  # launcher 0.88.1+: isian kata sandi tidak tertutup
+		load("res://scripts/keyboard_scroll.gd").attach(_settings_scroll, _settings)
 
 	_confirm_timer = Timer.new()
 	_confirm_timer.one_shot = true

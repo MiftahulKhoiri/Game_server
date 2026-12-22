@@ -7,12 +7,13 @@ extends Control
 ##   alamat_server.gd  : alamat server (isiannya, form_server.gd, dipakai juga connect_screen.gd)
 ##   pembaruan.gd      : versi aplikasi, unduh & pasang APK baru
 ## Kerangka ini menyimpan susunan layar (tombol Kembali / kembali Android mundur satu layar), data akun, info
-## pembaruan, dan ruang papan ketik.
+## pembaruan. Papan ketik HP: res://scripts/keyboard_scroll.gd.
 
 signal closed
 signal update_state(available: bool)
 
 const Version := preload("res://scripts/version.gd")
+const KeyboardScroll := preload("res://scripts/keyboard_scroll.gd")
 const Layar := preload("res://launcher/scripts/pengaturan/layar.gd")
 const SCREENS := {
 	"menu": preload("res://launcher/scripts/pengaturan/menu.gd"),
@@ -28,7 +29,6 @@ const SCREENS := {
 const BG := Color("141a24")
 const KOLOM := 1160.0  # lebar isi paling besar; layar 20:9 mendapat ruang kosong di kiri-kanan
 const TEPI := 48.0
-const KB_MARGIN := 20.0
 const SESI_BERAKHIR := "Sesi sudah berakhir. Masuk lagi dengan nama dan kata sandimu."
 
 ## Dibuka dari game yang butuh akun (GameManager.exit_to_login): langsung layar Masuk, dan setelah berhasil
@@ -54,9 +54,7 @@ var checking_update := false
 var _scroll: ScrollContainer
 var _margin: MarginContainer
 var _holder: VBoxContainer
-var _kb_spacer: Control
-var _kb_px := -1
-var _scroll_seq := 0
+var keyboard: KeyboardScroll  # isian tetap terlihat saat papan ketik terbuka
 
 
 func _ready() -> void:
@@ -78,8 +76,7 @@ func _ready() -> void:
 	_scroll.add_child(_margin)
 	_holder = VBoxContainer.new()
 	_margin.add_child(_holder)
-	_kb_spacer = Control.new()  # ruang papan ketik layar HP supaya isian tidak tertutup
-	_holder.add_child(_kb_spacer)
+	keyboard = KeyboardScroll.attach(_scroll, _holder)
 	resized.connect(_fit)
 	_fit()
 	stack = ["menu"]
@@ -151,8 +148,6 @@ func _show() -> void:
 	_holder.add_child(screen)
 	_holder.move_child(screen, 0)
 	_scroll.scroll_vertical = 0
-	for e: Node in screen.find_children("*", "LineEdit", true, false):
-		(e as LineEdit).focus_entered.connect(_scroll_to_focus)
 
 
 func _refresh_screen() -> void:
@@ -314,47 +309,3 @@ func update_summary() -> String:
 	if update_available:
 		return "Ada versi baru: v%s" % latest
 	return "Terpasang v%s%s" % [Version.app_version(), "" if checking_update or update_failed else " (terbaru)"]
-
-
-# --- Papan ketik layar HP ------------------------------------------------------------------
-
-func _process(_delta: float) -> void:
-	if not DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD):
-		return
-	var kb := DisplayServer.virtual_keyboard_get_height()
-	if kb == _kb_px:
-		return
-	_kb_px = kb
-	var view := get_viewport().get_visible_rect().size
-	var win := Vector2(DisplayServer.window_get_size())
-	set_keyboard(maxf(0.0, kb / minf(win.x / view.x, win.y / view.y)))
-
-
-## Tinggi papan ketik dalam satuan viewport (0 = tertutup).
-func set_keyboard(h: float) -> void:
-	_kb_spacer.custom_minimum_size.y = h
-	await _scroll_to_focus()
-
-
-## Gulirkan isi supaya isian yang diketik berada di atas papan ketik; bila cukup ruang, tombol utamanya juga.
-func _scroll_to_focus() -> void:
-	_scroll_seq += 1
-	var seq := _scroll_seq
-	await get_tree().process_frame
-	await get_tree().process_frame  # tunggu tata letak (ruang papan ketik) selesai dihitung
-	if seq != _scroll_seq:
-		return  # fokus dan papan ketik berubah bersamaan: cukup gulir sekali
-	var f := get_viewport().gui_get_focus_owner()
-	if not (f is LineEdit) or screen == null or not screen.is_ancestor_of(f):
-		return
-	var limit := size.y - _kb_spacer.custom_minimum_size.y - KB_MARGIN
-	var r := f.get_global_rect()
-	var bottom := r.end.y
-	if screen.primary != null and screen.primary.is_visible_in_tree():
-		var pb := screen.primary.get_global_rect().end.y
-		if pb > bottom and pb - r.position.y <= limit - KB_MARGIN:
-			bottom = pb
-	if bottom > limit:
-		_scroll.scroll_vertical += int(ceil(bottom - limit))
-	elif r.position.y < KB_MARGIN:
-		_scroll.scroll_vertical -= int(ceil(KB_MARGIN - r.position.y))

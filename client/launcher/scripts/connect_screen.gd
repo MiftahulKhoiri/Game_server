@@ -62,6 +62,7 @@ func _ready() -> void:
 	var help := Layar.label(FormServer.help_text(), 26)
 	help.modulate = Layar.DIM
 	v.add_child(help)
+	preload("res://scripts/keyboard_scroll.gd").attach(sc, v)
 	resized.connect(_fit)
 	_fit()
 

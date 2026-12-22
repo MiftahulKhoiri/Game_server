@@ -248,6 +248,15 @@ func _connect_screen_tests(launcher: Node) -> void:
 	var cs = launcher.connect_screen
 	_check(cs != null and cs.visible and str(cs.reason).begins_with("Belum ada alamat") and launcher._net_label.text.contains("belum diatur"),
 		"tanpa alamat: layar sambung tampil sebelum masuk")
+	var ck: Node = cs.find_child("KeyboardScroll", true, false)
+	if ck == null:  # simpul internal tidak ditemukan find_child
+		ck = cs.form.get_parent().get_parent().get_parent().get_children(true).filter(func(c: Node) -> bool: return "sim" in c)[0]
+	ck.sim = root.get_visible_rect().size.y * 0.4
+	cs.form.url_edit.grab_focus()
+	await _wait(0.1)
+	_check(_kb_visible(cs.form.url_edit, 0.65) and _kb_visible(cs.form.btn_save, 0.65), "layar sambung pertama: isian & Simpan terlihat di atas papan ketik")
+	cs.form.url_edit.release_focus()
+	await _wait(0.3)
 	cs.form.url_edit.text = "127.0.0.1:1"
 	var ok: bool = await cs.form.test()
 	_check(not ok and cs.form.status_label.text.contains("127.0.0.1:1") and api_node.base_url == "", "tes alamat salah: pesan galat jelas, tidak disimpan (%s)" % cs.form.status_label.text)
@@ -325,17 +334,7 @@ func _settings_tests(launcher: Node) -> void:
 			var view: Vector2 = root.get_visible_rect().size
 			var bad := _layout_problem(ls, view)
 			_check(bad == "", "layar %s muat di %dx%d, isian & tombol besar (%s)" % [id, view.x, view.y, bad if bad != "" else "ok"])
-			# Papan ketik menutup 55% layar: isian yang diketik tetap terlihat; tombol utama juga di layar pendek.
-			for e: LineEdit in ls.screen.find_children("*", "LineEdit", true, false):
-				e.grab_focus()
-				await ls.set_keyboard(view.y * 0.55)
-				await _wait(0.05)
-				var r: Rect2 = e.get_global_rect()
-				_check(r.position.y >= 0 and r.end.y <= view.y * 0.45, "papan ketik: isian %s/%s terlihat (y %d..%d)" % [id, e.name, r.position.y, r.end.y])
-				if id in ["login", "edit"] and e.name == "Sandi":
-					_check(ls.screen.primary.get_global_rect().end.y <= view.y * 0.45, "papan ketik: tombol utama %s terjangkau" % id)
-				e.release_focus()
-				await ls.set_keyboard(0.0)
+		await _keyboard_tests(ls)
 	root.size = old_size
 	ls.account = {}
 	ls.close()
@@ -645,6 +644,111 @@ func _background_tests() -> void:
 			w.close()
 		Up.cleanup()
 		_check(FileAccess.file_exists(Up.SAVE_PATH) == t[1], "APK %s %s" % [t[0], "dipertahankan (belum dipasang)" if t[1] else "dihapus (sudah terpasang)"])
+
+
+## Papan ketik HP (0.88.1). `nyata` = bagian layar yang benar-benar tertutup; yang dilaporkan Godot boleh lebih kecil.
+func _kb_visible(c: Control, nyata: float) -> bool:
+	var r := c.get_global_rect()
+	return r.position.y >= -0.5 and r.end.y <= root.get_visible_rect().size.y * (1.0 - nyata) + 0.5
+
+
+func _kb_open(ls: Node, id: String, field: String) -> LineEdit:
+	var st: Array[String] = ["menu", id]
+	ls.stack = st
+	ls._show()
+	await _wait(0.05)
+	var e: LineEdit = ls.screen.find_child(field, true, false)
+	e.grab_focus()
+	return e
+
+
+func _kb_close(ls: Node) -> void:
+	var f := root.gui_get_focus_owner()
+	if f != null:
+		f.release_focus()
+	ls.keyboard.sim = 0.0
+	await _wait(0.3)
+
+
+func _keyboard_tests(ls: Node) -> void:
+	var kb: Node = ls.keyboard
+	var H: float = root.get_visible_rect().size.y
+	var ukuran := "%dx%d" % [root.get_visible_rect().size.x, H]
+	kb.sim = 0.0
+	# Semua layar x semua isian x tinggi 45-65%, dan tinggi yang dilaporkan 15% lebih kecil daripada kenyataan.
+	for id: String in ["login", "register", "edit", "password", "server"]:
+		var names: Array = []
+		var st: Array[String] = ["menu", id]
+		ls.stack = st
+		ls._show()
+		for e: LineEdit in ls.screen.find_children("*", "LineEdit", true, false):
+			names.append(str(e.name))
+		var bad: Array = []
+		for n: String in names:
+			for nyata: float in [0.45, 0.55, 0.65]:
+				for lapor: float in [nyata, nyata - 0.15]:
+					var e: LineEdit = await _kb_open(ls, id, n)
+					kb.sim = H * lapor
+					await _wait(0.08)
+					if not _kb_visible(e, nyata):
+						bad.append("%s %.2f/%.2f y=%d" % [n, lapor, nyata, e.get_global_rect().end.y])
+					await _kb_close(ls)
+		_check(bad.is_empty() and not names.is_empty(), "papan ketik %s %s: %d isian terlihat pada 45-65%%, juga bila tinggi dilaporkan kurang %s" % [ukuran, id, names.size(), bad])
+	for t: Array in [["login", "Sandi"], ["register", "Sandi2"], ["edit", "Nama"], ["edit", "Sandi"], ["password", "Baru2"], ["server", "Url"]]:
+		await _kb_open(ls, t[0], t[1])
+		kb.sim = H * 0.4
+		await _wait(0.08)
+		_check(_kb_visible(ls.screen.primary, 0.6), "papan ketik %s: tombol utama %s terlihat dari isian %s (60%%, dilaporkan 40%%)" % [ukuran, t[0], t[1]])
+		await _kb_close(ls)
+
+	var e: LineEdit = await _kb_open(ls, "edit", "Sandi")
+	await _wait(0.3)
+	kb.sim = H * 0.55
+	await _wait(0.08)
+	_check(_kb_visible(e, 0.55), "%s: tinggi datang terlambat 0,3 detik" % ukuran)
+	await _kb_close(ls)
+	e = await _kb_open(ls, "edit", "Sandi")
+	for i in 12:
+		kb.sim = H * 0.55 * (i + 1) / 12.0
+		await process_frame
+	await _wait(0.08)
+	_check(_kb_visible(e, 0.55), "%s: tinggi naik bertahap" % ukuran)
+	var before: int = ls._scroll.scroll_vertical
+	kb.sim = H * 0.65
+	await _wait(0.08)
+	_check(_kb_visible(e, 0.65) and ls._scroll.scroll_vertical == before, "%s: papan ketik meninggi belakangan, isian tetap terlihat tanpa loncat" % ukuran)
+	# Pindah isian selagi terbuka: tinggi tidak berubah.
+	var nama: LineEdit = ls.screen.find_child("Nama", true, false)
+	nama.grab_focus()
+	await _wait(0.08)
+	_check(_kb_visible(nama, 0.65) and ls._scroll.scroll_vertical < before, "%s: pindah ke isian di atasnya" % ukuran)
+	e.grab_focus()
+	await _wait(0.08)
+	_check(_kb_visible(e, 0.65), "%s: pindah kembali ke bawah" % ukuran)
+	# Geseran pemain tidak dilawan, sampai isian diketuk lagi.
+	ls._scroll.scroll_started.emit()
+	ls._scroll.scroll_vertical = 40
+	kb.sim = H * 0.6
+	await _wait(0.2)
+	_check(ls._scroll.scroll_vertical == 40, "%s: geseran pemain dihormati" % ukuran)
+	var tap := InputEventMouseButton.new()
+	tap.button_index = MOUSE_BUTTON_LEFT
+	tap.pressed = true
+	e.gui_input.emit(tap)
+	await _wait(0.08)
+	_check(_kb_visible(e, 0.6), "%s: isian diketuk lagi, posisi diatur ulang" % ukuran)
+	# Ditutup dengan tombol kembali (fokus tetap ada): posisi semula, tidak menganggap masih terbuka.
+	kb.sim = 0.0
+	await _wait(0.9)
+	_check(ls._scroll.scroll_vertical == 0 and not kb.is_open, "%s: papan ketik ditutup, posisi kembali" % ukuran)
+	await _kb_close(ls)
+	# Perangkat yang selalu melaporkan 0.
+	e = await _kb_open(ls, "edit", "Sandi")
+	await _wait(0.75)
+	_check(kb.is_open and _kb_visible(e, 0.65) and _kb_visible(ls.screen.primary, 0.65), "%s: tinggi selalu 0 -> perkiraan dipakai" % ukuran)
+	await _kb_close(ls)
+	_check(not kb.is_open and ls._scroll.scroll_vertical == 0, "%s: selesai mengetik, posisi kembali" % ukuran)
+	kb.sim = -1.0
 
 
 func _visible_edits(n: Node) -> int:

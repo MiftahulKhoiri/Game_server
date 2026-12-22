@@ -2,6 +2,17 @@
 
 Riwayat rilis sebelum v0.84.0 ada di pesan commit dan tag Git (`git log --oneline`).
 
+## APK 0.88.1 + server 0.88.1 + paket adventure 1.5.1 — isian tidak lagi tertutup papan ketik (22 Desember 2026)
+
+- Laporan pemain (HP sungguhan, APK 0.88.0): di Edit profil papan ketik menutupi isian dan layar harus digeser
+  sendiri. Godot 4.7.2 hanya memperbarui `virtual_keyboard_get_height()` dari animasi munculnya papan ketik; bila
+  papan ketik meninggi tanpa animasi (baris saran, isi otomatis), angkanya terlalu kecil dan guliran kurang jauh.
+- `client/scripts/keyboard_scroll.gd` (baru, satu logika untuk semua layar berisian di launcher, layar sambung
+  pertama, dan ganti kata sandi di The Last Dragon): baris yang diketik digulir ke tepi atas, tidak bergantung pada
+  tinggi yang dilaporkan; tinggi 0 terus → perkiraan; geseran pemain dihormati; ditutup → posisi semula.
+- Server: hanya `DefaultLatestClient` = 0.88.1. Paket adventure 1.5.1 tetap jalan di launcher 0.85.0+ (perbaikan
+  papan ketiknya butuh launcher 0.88.1).
+
 ## APK 0.88.0 + server 0.88.0 + paket adventure 1.5.0 — layar akun sendiri-sendiri, profil, avatar, unduhan latar belakang (22 Desember 2026)
 
 **Launcher (butuh APK 0.88.0)**

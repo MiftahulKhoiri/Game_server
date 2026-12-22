@@ -20,7 +20,7 @@ var shell: Control
 ## Sedang menunggu server: tombol dimatikan dan tombol kembali ditahan.
 var busy := false
 var msg: Label
-## Tombol utama layar; diusahakan tetap terlihat saat papan ketik terbuka.
+## Tombol utama layar; ditaruh sedekat mungkin dengan isian terakhir (papan ketik menutup separuh layar).
 var primary: Button
 var _locks: Array[Button] = []
 

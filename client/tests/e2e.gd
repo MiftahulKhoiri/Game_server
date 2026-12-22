@@ -1609,6 +1609,20 @@ func _run() -> void:
 
 	print("== v0.61: server & koneksi (roadmap no. 219-238)")
 	_check(wt._menu._akun != null, "Pengaturan dalam game punya bagian Akun")
+	wt._menu.open()
+	wt._menu._show_page(false)
+	await process_frame
+	var ks_sc: ScrollContainer = wt._menu._settings_scroll
+	var ks_kb: Node = ks_sc.get_children(true).filter(func(c: Node) -> bool: return "sim" in c)[0]
+	ks_kb.sim = root.get_visible_rect().size.y * 0.45
+	wt._menu._akun._new.grab_focus()
+	await create_timer(0.2).timeout
+	_check(wt._menu._akun._new.get_global_rect().end.y < root.get_visible_rect().size.y * 0.4, "ganti kata sandi dalam game: isian terlihat di atas papan ketik (y %d)" % wt._menu._akun._new.get_global_rect().end.y)
+	wt._menu._akun._new.release_focus()
+	ks_kb.sim = 0.0
+	await create_timer(0.3).timeout
+	ks_kb.sim = -1.0
+	wt._menu.close()
 	_check(not wt._menu.find_children("*", "Button", true, false).any(func(b: Button) -> bool: return b.text == "Keluar akun"), "menu dalam game tanpa Keluar akun (ada di launcher)")
 	var net_online: bool = Api.online
 	var net_events: Array = []
