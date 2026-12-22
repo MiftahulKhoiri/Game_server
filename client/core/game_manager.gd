@@ -21,15 +21,22 @@ const VersionManager := preload("res://core/version_manager.gd")
 const SaveManager := preload("res://core/save_manager.gd")
 const ApiClient := preload("res://core/api_client.gd")
 
+const Updater := preload("res://scripts/updater.gd")
+
 const LAUNCHER_SCENE := "res://launcher/scenes/main_menu.tscn"
 const STATE_FILE := "user://user_data/registry/launcher.cfg"
 const SYNC_FILE := "user://user_data/registry/sync_pending.json"
+const WANTED_FILE := "user://user_data/registry/downloads.json"
 const State := GameRegistry.State
+## Jeda pengambilan ulang katalog (detik) setelah gagal; katalog lama tetap dipakai selama itu.
+const CATALOG_RETRY := [5.0, 15.0, 30.0, 60.0, 120.0]
 
 var registry := GameRegistry.new()
 var packages := PackageManager.new(registry)
 var downloads: DownloadManager
 var api: ApiClient
+## Pembaruan APK; hidup di sini supaya unduhannya tidak ikut mati saat layar Pengaturan ditutup.
+var updater: Updater
 
 var active_game_id := ""
 var online := false
@@ -39,10 +46,18 @@ var _transient: Dictionary = {}   # id -> State sementara
 var _errors: Dictionary = {}      # id -> pesan error terakhir
 var _pending: Dictionary = {}     # id -> manifest bertanda tangan sah yang sedang diunduh
 var _sync_pending: Dictionary = {} # id -> true (progres lokal belum terkirim ke server)
+var _login_request := false
+var _wanted: Dictionary = {}      # id -> true: unduhan yang belum selesai (dilanjutkan otomatis, juga setelah aplikasi dibuka ulang)
+var _install_seq: Dictionary = {} # id -> nomor percobaan install() terakhir (membatalkan yang lama)
+var _notes: Dictionary = {}       # id -> keterangan saat mengambil manifest
+var _catalog_tries := 0
+var _catalog_at := 0              # waktu (msec) percobaan ulang katalog berikutnya; 0 = tidak dijadwalkan
+var _refresh_again := false
 var _restart_notes: Dictionary = {} # id -> pesan "buka ulang aplikasi"
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS  # unduhan tetap jalan walau game menjeda SceneTree
 	downloads = DownloadManager.new()
 	downloads.name = "Downloads"
 	add_child(downloads)
@@ -51,10 +66,40 @@ func _ready() -> void:
 	api = ApiClient.new()
 	api.name = "ApiClient"
 	add_child(api)
+	downloads.note_changed.connect(func(_id: String) -> void: games_changed.emit())
+	updater = Updater.new()
+	updater.name = "AppUpdater"
+	updater.downloads = downloads
+	add_child(updater)
 	registry.load_all()
 	for e in registry.load_errors:
 		push_warning("[platform] " + e)
 	_load_sync_pending()
+	_load_wanted()
+	_resume_wanted.call_deferred()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_RESUMED and downloads != null:
+		on_app_resumed()
+
+
+## Aplikasi kembali tampil. Selama tidak tampil Android membekukan aplikasi, jadi koneksi bisa sudah mati:
+## unduhan disambung lagi dan katalog yang gagal diambil dicoba lagi, tanpa pemain menekan apa pun.
+func on_app_resumed() -> void:
+	downloads.on_resumed()
+	_resume_wanted()
+	_catalog_tries = 0
+	if refreshing:
+		_refresh_again = true
+	elif last_catalog_error != "":
+		refresh_catalog()
+
+
+func _process(_delta: float) -> void:
+	if _catalog_at > 0 and Time.get_ticks_msec() >= _catalog_at and not refreshing:
+		_catalog_at = 0
+		refresh_catalog()
 
 
 # --- Daftar & katalog ---------------------------------------------------------------------------
@@ -72,14 +117,23 @@ func refresh_catalog() -> bool:
 	if refreshing:
 		return online
 	refreshing = true
+	_catalog_at = 0
 	var res: Dictionary = await api.fetch_catalog()
+	if not res.ok and _refresh_again:  # terputus karena aplikasi ditinggal: langsung sekali lagi
+		_refresh_again = false
+		res = await api.fetch_catalog()
+	_refresh_again = false
 	refreshing = false
 	if not res.ok:
 		_set_online(false)
 		last_catalog_error = str(res.error)
+		if api.base_url() != "" and _catalog_tries < CATALOG_RETRY.size():
+			_catalog_at = Time.get_ticks_msec() + int(CATALOG_RETRY[_catalog_tries] * 1000.0)
+			_catalog_tries += 1
 		games_changed.emit()
 		return false
 	_set_online(true)
+	_catalog_tries = 0
 	var why := registry.accept_catalog(res.raw, res.sig)
 	last_catalog_error = why
 	if why != "":
@@ -87,6 +141,11 @@ func refresh_catalog() -> bool:
 	games_changed.emit()
 	_flush_sync()
 	return why == ""
+
+
+## Katalog gagal diambil dan akan dicoba lagi sendiri.
+func catalog_retrying() -> bool:
+	return _catalog_at > 0
 
 
 func _set_online(v: bool) -> void:
@@ -107,10 +166,25 @@ func install(id: String) -> void:
 		return
 	_errors.erase(id)
 	_transient[id] = State.DOWNLOADING
+	_set_wanted(id, true)
+	var seq := int(_install_seq.get(id, 0)) + 1
+	_install_seq[id] = seq
 	games_changed.emit()
-	var man: Dictionary = await api.fetch_manifest(id)
+	var man: Dictionary = {}
+	for attempt in downloads.retry_delays.size() + 1:
+		man = await api.fetch_manifest(id)
+		if seq != int(_install_seq[id]):
+			return  # dibatalkan selama menunggu
+		if man.ok or int(man.get("status", 0)) in range(400, 500) or attempt >= downloads.retry_delays.size():
+			break
+		_notes[id] = "%s, menyambung lagi (%d/%d)" % [str(man.error), attempt + 1, downloads.retry_delays.size()]
+		games_changed.emit()
+		await get_tree().create_timer(float(downloads.retry_delays[attempt])).timeout
+		if seq != int(_install_seq[id]):
+			return
+	_notes.erase(id)
 	if not man.ok:
-		_finish_error(id, "Manifest tidak bisa diambil: " + str(man.error))
+		_finish_error(id, "Manifest tidak bisa diambil: " + str(man.error), int(man.get("status", 0)) == 0)
 		_set_online(false)
 		return
 	if man.raw.size() > SecurityManager.MAX_MANIFEST_BYTES or not SecurityManager.verify_signature(man.raw, man.sig):
@@ -129,7 +203,7 @@ func install(id: String) -> void:
 		return
 	_pending[id] = m
 	var part := DownloadManager.part_path(id, str(m.version))
-	var err: String = downloads.start(id, api.base_url(), "/v1/games/%s/download" % id, part, int(m.size))
+	var err: String = downloads.start(id, api.base_url(), "/v1/games/%s/download" % id, part, int(m.size), str(m.name))
 	if err != "":
 		_pending.erase(id)
 		_finish_error(id, err)
@@ -138,10 +212,24 @@ func install(id: String) -> void:
 func cancel(id: String) -> void:
 	if downloads.is_active(id):
 		downloads.cancel(id)
+	elif _transient.get(id, -1) == State.DOWNLOADING:  # masih mengambil manifest
+		_install_seq[id] = int(_install_seq.get(id, 0)) + 1
+		_notes.erase(id)
+		_finish_error(id, "Dibatalkan")
 
 
 func download_active(id: String) -> bool:
-	return downloads.is_active(id)
+	return downloads.is_active(id) or _transient.get(id, -1) == State.DOWNLOADING
+
+
+## [diterima, total] unduhan game yang berjalan; [] bila belum ada.
+func progress_of(id: String) -> Array:
+	return downloads.progress_of(id)
+
+
+## Keterangan unduhan ("" bila lancar), mis. "Koneksi terputus, menyambung lagi (1/8)".
+func download_note(id: String) -> String:
+	return str(_notes.get(id, downloads.note_of(id)))
 
 
 func _on_download_progress(id: String, received: int, total: int) -> void:
@@ -149,10 +237,12 @@ func _on_download_progress(id: String, received: int, total: int) -> void:
 
 
 func _on_download_finished(id: String, ok: bool, error: String, path: String) -> void:
+	if id == Updater.JOB_ID:
+		return
 	var m: Dictionary = _pending.get(id, {})
 	_pending.erase(id)
 	if not ok or m.is_empty():
-		_finish_error(id, error if error != "" else "Unduhan gagal")
+		_finish_error(id, error if error != "" else "Unduhan gagal", downloads.resumable.has(id))
 		return
 	_transient[id] = State.VERIFYING
 	games_changed.emit()
@@ -172,17 +262,53 @@ func _on_download_finished(id: String, ok: bool, error: String, path: String) ->
 		_finish_error(id, str(res.error))
 		return
 	_errors.erase(id)
+	_set_wanted(id, false)
 	if PackageManager.loaded.has(id):
 		_restart_notes[id] = "Versi %s terpasang. Buka ulang aplikasi untuk memakainya." % m.version
 	notice.emit(("%s diperbarui ke %s" if had else "%s terpasang (versi %s)") % [str(m.name), str(m.version)], false)
 	games_changed.emit()
 
 
-func _finish_error(id: String, why: String) -> void:
+## resumable = gangguan jaringan: dicoba lagi otomatis saat aplikasi kembali tampil / dibuka lagi.
+func _finish_error(id: String, why: String, resumable := false) -> void:
+	if not resumable:
+		_set_wanted(id, false)
 	_transient.erase(id)
 	_errors[id] = why
 	notice.emit(why, true)
 	games_changed.emit()
+
+
+func _set_wanted(id: String, on: bool) -> void:
+	if on == _wanted.has(id):
+		return
+	if on:
+		_wanted[id] = true
+	else:
+		_wanted.erase(id)
+	var f := FileAccess.open(WANTED_FILE, FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify(_wanted.keys()))
+
+
+func _load_wanted() -> void:
+	var v: Variant = JSON.parse_string(FileAccess.get_file_as_string(WANTED_FILE)) if FileAccess.file_exists(WANTED_FILE) else null
+	if v is Array:
+		for id: Variant in v:
+			if SecurityManager.is_valid_id(str(id)):
+				_wanted[str(id)] = true
+
+
+## Lanjutkan unduhan yang belum selesai (aplikasi ditutup di tengah unduhan, atau jaringan putus terlalu lama).
+func _resume_wanted() -> void:
+	if api.base_url() == "" or registry.catalog.is_empty():
+		return
+	for id: String in _wanted.keys():
+		if not registry.catalog.has(id):
+			_set_wanted(id, false)
+		elif not _transient.has(id):
+			install(id)
+	updater.resume_wanted()
 
 
 func uninstall(id: String) -> void:
@@ -251,6 +377,20 @@ func exit_to_launcher(change_scene := true) -> void:
 		get_tree().change_scene_to_file(LAUNCHER_SCENE)
 
 
+## Untuk game yang butuh akun (launcher 0.88.0+): kembali ke launcher dan langsung buka layar Masuk. Paket game
+## yang juga harus jalan di launcher lama memeriksa has_method("exit_to_login") dulu.
+func exit_to_login() -> void:
+	_login_request = true
+	await exit_to_launcher()
+
+
+## Dibaca launcher sekali saat dibuka.
+func take_login_request() -> bool:
+	var r := _login_request
+	_login_request = false
+	return r
+
+
 ## Musik desa milik Game Petualangan (autoload Sound) hanya berbunyi di game yang memintanya
 ## ("background_music": "platform"); di launcher dan game lain dijeda. Suara NPC dihentikan.
 func _stop_audio() -> void:
@@ -308,6 +448,11 @@ func restore_progress_from_server(id: String, schema: int) -> Dictionary:
 		return {}
 	SaveManager.save(id, r.data.data, int(r.data.get("schema_version", schema)))
 	return SaveManager.load_progress(id, schema).get("data", {})
+
+
+## Jumlah game yang progresnya belum terkirim ke server.
+func sync_pending_count() -> int:
+	return _sync_pending.size()
 
 
 func _flush_sync() -> void:

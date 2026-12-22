@@ -72,7 +72,7 @@ Lihat dulu: `./scripts/uninstall.sh --coba`. Go di `/usr/local/go` dan folder re
 ## Alamat untuk aplikasi
 
 Aplikasi (APK 0.87.0+) tidak membawa alamat server; pemain mengisinya sekali (layar **Sambungkan ke server**
-atau **Pengaturan > Server**). `make info` di server menampilkan alamatnya.
+atau **Pengaturan > Alamat server**). `make info` di server menampilkan alamatnya.
 
 Tiga cara (semuanya tampil di `make info`):
 
@@ -102,7 +102,7 @@ tidak berubah. Bila port itu dipakai entri lain, pemasang berhenti (`--tailscale
 Ringkasan pemasang dan `make info` menandai alamatnya "publik (Funnel)" atau "khusus tailnet".
 
 Di HP: layar **Sambungkan ke server** (muncul sendiri bila belum ada alamat) atau launcher > **Pengaturan** >
-**Server** > isi alamat > **Tes server** > **Simpan**. Akun berasal dari database server; server baru = daftar
+**Alamat server** > isi alamat > **Tes server** > **Simpan**. Akun berasal dari database server; server baru = daftar
 akun baru. APK lama (≤ 0.85.0) menunjuk server Pi lama: isi alamat baru sekali di Pengaturan, lalu perbarui
 aplikasi dari Pengaturan > Pembaruan aplikasi.
 

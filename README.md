@@ -116,7 +116,7 @@ folder repo. Sumber: [`internal/config/config.go`](internal/config/config.go).
 Aplikasi (APK 0.87.0 ke atas) **tidak membawa alamat server bawaan**. Saat pertama dibuka (atau bila alamat
 tersimpan adalah server Pi lama yang sudah mati) launcher menampilkan layar **Sambungkan ke server**: isi
 alamat, tekan **Tes server** (memanggil `/healthz`, menampilkan versi server atau galat yang jelas), lalu
-**Simpan**. Alamat bisa diganti kapan saja di **Pengaturan > Server**. Alamat server tampil di mesin server
+**Simpan**. Alamat bisa diganti kapan saja di **Pengaturan > Alamat server**. Alamat server tampil di mesin server
 dengan `make info`.
 
 Ada 3 cara (semuanya tampil di `make info`):
@@ -141,7 +141,7 @@ Tailscale. Bila nama tidak bisa dibuka, pakai cara 2 (IP 100.x). `<host>` = nama
 ringkasan pemasang & `make info`, ditandai "publik (Funnel)" atau "khusus tailnet").
 
 Akun tersimpan di database server: server baru = **daftar akun baru**. APK lama (≤ 0.85.0) masih menunjuk
-server Pi lama: isi alamat server baru sekali di **Pengaturan > Server > Tes & simpan**, lalu perbarui aplikasi
+server Pi lama: isi alamat server baru sekali di **Pengaturan > Alamat server > Simpan**, lalu perbarui aplikasi
 di **Pengaturan > Pembaruan aplikasi** (lihat [docs/VERSIONING.md](docs/VERSIONING.md)).
 
 ## 7. Mesin editor vs server (paket game)

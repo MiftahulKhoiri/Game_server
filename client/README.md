@@ -7,7 +7,8 @@ tidak ada, dipakai **placeholder** buatan kode (`scripts/models.gd`). Model lain
 
 ## Yang sudah ada
 
-- **Layar masuk** (`scenes/login.tscn`): isi alamat server, daftar nama baru, atau lanjutkan.
+- **Akun** (masuk, daftar, profil, avatar) dan alamat server ada di Pengaturan launcher
+  (`launcher/scripts/pengaturan/`, satu berkas per layar); beranda The Last Dragon hanya Mulai/Lanjutkan.
 - **Dunia 3D** (`scenes/world3d.tscn`): gerak bebas, kamera di belakang karakter;
   joystick melayang (sentuh kiri), geser di kanan untuk memutar kamera (di komputer:
   WASD/panah, Q/E). Pohon, air, dan rumah menghalangi. Peta diubah dari teks petak

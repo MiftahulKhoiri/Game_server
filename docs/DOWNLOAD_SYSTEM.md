@@ -19,13 +19,27 @@ tersimpan.
   `user://user_data/cache/downloads/<id>-<versi>.part` (streaming; berkas besar tidak dimuat ke RAM).
 - **Lanjut**: bila `.part` sudah ada, dikirim `Range: bytes=<ukuran>-`; jawaban `206` → ditambahkan,
   `200` → server tidak mendukung Range, mulai dari 0; `416` → `.part` tidak cocok, dihapus dan diulang sekali.
-- **Putus**: koneksi gagal / macet 30 detik / server 5xx → `.part` disimpan, tekan DOWNLOAD/UPDATE lagi
-  untuk melanjutkan.
+- **Putus** (koneksi gagal / macet 30 detik / 5xx / 429): `.part` disimpan dan unduhan **menyambung sendiri** dengan
+  jeda 1, 2, 4, 8, 15, 30, 30, 30 detik (hitungan diulang setiap ada data masuk). Jatah habis → `ERROR` dengan
+  pesan jelas; dilanjutkan otomatis saat aplikasi kembali tampil atau dibuka lagi (`registry/downloads.json`),
+  atau dengan menekan DOWNLOAD/UPDATE.
+- **Aplikasi ditinggal**: Godot di Android tidak memproses apa pun selama aplikasi tidak tampil. Saat kembali
+  (`NOTIFICATION_APPLICATION_RESUMED`, atau jeda antar-frame > 10 detik) waktu beku tidak dihitung sebagai macet
+  dan koneksi yang mati disambung lagi.
+- **Pengunduh sistem Android** (`client/core/system_download.gd`, 0.88.0): untuk `https://`, berkas diserahkan ke
+  `android.app.DownloadManager` lewat JavaClassWrapper (tanpa plugin): notifikasi progres, tetap jalan saat layar
+  mati / aplikasi ditutup, ID-nya dicatat di `cache/system_downloads.json` dan dipantau lagi saat dibuka. Hasilnya
+  disalin ke `.part` lalu melewati pemeriksaan yang sama. `http://` LAN tidak bisa (ditolak sistem karena APK tanpa
+  `usesCleartextTraffic`); gagal / macet 60 detik / panggilan Java gagal → pengunduh aplikasi.
+- **APK pembaruan** memakai pengunduh yang sama (`start_url`, boleh dialihkan maks. 5 kali, hanya https) dan milik
+  `GameManager.updater`, jadi layar Pembaruan boleh ditinggal; pemasang hanya terbuka bila layar itu tampil.
+- **Katalog**: gagal diambil → katalog lama tetap dipakai, dicoba lagi setelah 5, 15, 30, 60, 120 detik dan saat
+  aplikasi kembali tampil.
 - **Rusak**: data melebihi ukuran manifest, kode 4xx → `.part` dihapus.
 - **Batal** (tombol BATAL): koneksi ditutup dan `.part` dihapus.
 - **Ruang**: sebelum mulai, `DirAccess.get_space_left()` harus ≥ sisa unduhan + 8 MB.
 - **Sumber**: hanya server game yang dipakai aplikasi, jalur `/v1/games/...`; HTTPS wajib kecuali alamat
-  lokal/LAN/Tailscale (127.x, 10.x, 192.168.x, 172.16–31.x, 100.64–127.x). Tanpa pengalihan (redirect).
+  lokal/LAN/Tailscale (127.x, 10.x, 192.168.x, 172.16–31.x, 100.64–127.x). Paket tanpa pengalihan (redirect).
 - Progres diteruskan ke launcher (bilah + "x / y MB").
 
 ## Pemasangan atomik & update (`client/core/package_manager.gd`)

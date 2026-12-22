@@ -4,21 +4,38 @@ extends Node
 ##
 ## Alur Android (tanpa plugin, hanya GDScript + JavaClassWrapper):
 ##   1. Izin "Pasang aplikasi tak dikenal" (sekali saja; Android membukakan pengaturannya).
-##   2. Unduh APK dari GitHub Releases ke user:// lalu periksa ukuran dan sha256.
+##   2. Unduh APK dari GitHub Releases ke user:// (lewat GameManager.downloads: tetap jalan saat layar
+##      ditinggal) lalu periksa ukuran dan sha256.
 ##   3. Salin ke folder Download lewat MediaStore (tanpa izin penyimpanan, Android 10+),
 ##      lalu buka pemasang sistem dengan content:// URI. Pemain cukup menekan "Pasang".
 ## Di platform lain, atau bila ada langkah gagal, pemanggil membuka halaman unduhan.
 
 signal status(text: String)
 signal progress(received: int, total: int)
+## Mulai / selesai / pesan berubah (layar Pembaruan dan tombol Pengaturan launcher membaca keadaan di bawah).
+signal changed
 
+const Version := preload("res://scripts/version.gd")
+const JOB_ID := "@apk"  # bukan ID game yang sah, jadi tidak bisa bentrok dengan paket game
 const SAVE_PATH := "user://update.apk"
+const INFO_PATH := "user://update.json"  # aset rilis milik SAVE_PATH + url pembaruan yang belum selesai
 const MEDIA_PREFIX := "GamePetualang-"  # nama berkas di Download = nama aset rilis (unik per versi)
 const INSTALL_OK := "OK"
 const MIME_APK := "application/vnd.android.package-archive"
 const CHUNK := 1048576  # 1 MiB per tulis, supaya memori tetap kecil
 const UA := "User-Agent: GamePetualang"
 
+## Pengunduh bersama (GameManager.downloads): tetap jalan saat layar ditinggal, menyambung sendiri, dan di
+## Android memakai pengunduh sistem. null = unduhan sederhana (uji).
+var downloads: Node = null
+var running := false
+var message := ""
+## Layar Pembaruan sedang tampil: setelah unduhan selesai pemasang langsung dibuka. Bila tidak, pemain cukup
+## diberi tahu (pemasang tidak muncul tiba-tiba di tengah permainan).
+var screen_open := false
+## APK sudah utuh di HP dan tinggal dipasang.
+var ready_tag := ""
+static var _busy_file := false  # SAVE_PATH sedang ditulis: jangan dihapus cleanup()
 var _http: HTTPRequest
 var _expected_total := 0
 var _step := "belum mulai"  # langkah Android terakhir yang dimulai (untuk melacak kegagalan)
@@ -79,10 +96,29 @@ static func supported() -> bool:
 	return OS.get_name() == "Android" and Engine.has_singleton("AndroidRuntime")
 
 
-## Hapus sisa unduhan lama (setelah pembaruan berhasil, berkas ini tidak berguna lagi).
+## Hapus sisa unduhan lama. APK versi yang lebih baru daripada aplikasi ini dipertahankan (belum dipasang), dan
+## unduhan yang sedang berjalan tidak diganggu (paket game lama masih memanggil fungsi ini).
 static func cleanup() -> void:
-	if FileAccess.file_exists(SAVE_PATH):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
+	if _busy_file or _is_newer(str(_read_info().get("tag", ""))):
+		return
+	for p: String in [SAVE_PATH, INFO_PATH]:
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
+
+
+static func _is_newer(tag: String) -> bool:
+	return tag != "" and Version.compare(tag, Version.app_version()) > 0
+
+
+static func _read_info() -> Dictionary:
+	var v: Variant = JSON.parse_string(FileAccess.get_file_as_string(INFO_PATH)) if FileAccess.file_exists(INFO_PATH) else null
+	return v if v is Dictionary else {}
+
+
+static func _write_info(d: Dictionary) -> void:
+	var f := FileAccess.open(INFO_PATH, FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify(d))
 
 
 # --- alur utama ---
@@ -90,6 +126,44 @@ static func cleanup() -> void:
 ## Hasil: {"ok": bool, "message": String, "web": bool}. web = true berarti
 ## pemanggil sebaiknya menawarkan halaman unduhan sebagai cadangan.
 func run(update_url: String) -> Dictionary:
+	if running:
+		return {"ok": false, "message": message, "web": false}
+	running = true
+	changed.emit()
+	var res_v: Variant = await _run(update_url)
+	running = false
+	_busy_file = false
+	var res: Dictionary = res_v if res_v is Dictionary else {"ok": false, "web": true, "message": "Pembaruan terhenti."}
+	message = str(res.get("message", ""))
+	changed.emit()
+	return res
+
+
+## Aplikasi ditutup atau koneksi putus di tengah unduhan APK: lanjutkan (tanpa membuka pemasang).
+func resume_wanted() -> void:
+	var url := str(_read_info().get("wanted_url", ""))
+	if url != "" and not running and supported() and _can_install():
+		run(url)
+
+
+## Hentikan unduhan APK yang berjalan.
+func cancel() -> void:
+	if downloads != null and downloads.is_active(JOB_ID):
+		downloads.cancel(JOB_ID)
+
+
+## [diterima, total] selama mengunduh; [] bila tidak.
+func progress_now() -> Array:
+	return downloads.progress_of(JOB_ID) if downloads != null else []
+
+
+func _say(text: String) -> void:
+	message = text
+	status.emit(text)
+	changed.emit()
+
+
+func _run(update_url: String) -> Dictionary:
 	if not supported():
 		return {"ok": false, "message": "Pasang otomatis hanya tersedia di Android.", "web": true}
 	if not _can_install():
@@ -97,23 +171,38 @@ func run(update_url: String) -> Dictionary:
 		return {"ok": false, "web": false, "message":
 			"Aktifkan \"Izinkan dari sumber ini\" untuk Game Petualang, lalu kembali dan tekan tombol lagi."}
 
-	status.emit("Memeriksa versi terbaru...")
+	_say("Memeriksa versi terbaru...")
 	var info: Dictionary = await fetch_latest(update_url)
 	if not info.ok:
 		return {"ok": false, "message": str(info.error), "web": true}
 	var asset: Dictionary = info.asset
 
+	ready_tag = ""
 	if verify(asset) != "":  # unduhan sebelumnya yang utuh dipakai lagi
-		status.emit("Mengunduh %s..." % asset.name)
-		var err: String = await download(asset)
+		_say("Mengunduh %s..." % asset.name)
+		if str(_read_info().get("tag", "")) != str(asset.tag):
+			_busy_file = false
+			DirAccess.remove_absolute(SAVE_PATH)  # sisa versi lain
+		var keep := asset.duplicate()
+		keep["wanted_url"] = update_url
+		_write_info(keep)
+		_busy_file = true
+		var err: String = await _fetch(asset)
+		_busy_file = false
+		var resumable: bool = downloads != null and downloads.resumable.has(JOB_ID)
+		if err == "" or not resumable:
+			_write_info(asset)  # selesai / tidak bisa dilanjutkan: jangan dicoba lagi sendiri
 		if err != "":
-			return {"ok": false, "message": err, "web": true}
+			return {"ok": false, "message": err, "web": err != "Dibatalkan"}
 		err = verify(asset)
 		if err != "":
-			cleanup()
+			DirAccess.remove_absolute(SAVE_PATH)
 			return {"ok": false, "message": err, "web": true}
+	ready_tag = str(asset.tag)
+	if not screen_open:
+		return {"ok": true, "web": false, "message": "APK %s sudah terunduh. Tekan tombol untuk memasang." % asset.tag}
 
-	status.emit("Menyiapkan pemasangan...")
+	_say("Menyiapkan pemasangan...")
 	var file_name := str(asset.name)
 	# _install sengaja tidak bertipe: galat skrip di dalamnya menghentikan fungsi dan
 	# mengembalikan null. Sukses hanya bila hasilnya persis INSTALL_OK.
@@ -148,6 +237,24 @@ func fetch_latest(update_url: String) -> Dictionary:
 	if asset.is_empty():
 		return {"ok": false, "error": "Rilis terbaru belum memuat APK."}
 	return {"ok": true, "asset": asset}
+
+
+## Unduh APK lewat pengunduh bersama. "" = berhasil.
+func _fetch(asset: Dictionary) -> String:
+	if downloads == null:
+		return await download(asset)
+	var on_progress := func(id: String, r: int, t: int) -> void:
+		if id == JOB_ID:
+			progress.emit(r, t)
+	downloads.progress.connect(on_progress)
+	var err: String = downloads.start_url(JOB_ID, str(asset.url), SAVE_PATH, int(asset.size), str(asset.name))
+	while err == "":
+		var r: Array = await downloads.finished
+		if str(r[0]) == JOB_ID:
+			err = "" if bool(r[1]) else str(r[2])
+			break
+	downloads.progress.disconnect(on_progress)
+	return err
 
 
 ## Unduh asset ke path. "" = berhasil, selain itu pesan kesalahan.

@@ -64,6 +64,7 @@ func _ready() -> void:
 	if patcher != null:
 		patcher.confirm.call_deferred()  # patch (bila ada) berhasil sampai layar pertama
 	get_tree().quit_on_go_back = true
+	preload("res://scripts/updater.gd").cleanup()  # APK pembaruan yang sudah terpasang
 	_build()
 	GameManager.games_changed.connect(_reload)
 	GameManager.download_progress.connect(_on_progress)
@@ -72,6 +73,8 @@ func _ready() -> void:
 	GameManager.exit_to_launcher.call_deferred(false)  # pastikan tidak ada game aktif / musik game
 	_selected = GameManager.last_played()
 	_reload()
+	if GameManager.take_login_request():  # game meminta pemain masuk dulu (exit_to_login)
+		open_settings(true)
 	_start_server.call_deferred()
 
 
@@ -176,10 +179,10 @@ func _build() -> void:
 	settings_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	settings_btn.custom_minimum_size = Vector2(0, 76)
 	settings_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	settings_btn.tooltip_text = "Akun (masuk/daftar), alamat server, pembaruan aplikasi"
+	settings_btn.tooltip_text = "Akun (masuk/daftar/profil), alamat server, pembaruan aplikasi"
 	for st in ["normal", "hover", "pressed"]:
 		settings_btn.add_theme_stylebox_override(st, _box(CARD if st == "normal" else CARD_SEL, 14))
-	settings_btn.pressed.connect(open_settings)
+	settings_btn.pressed.connect(func() -> void: open_settings())
 	list.add_child(settings_btn)
 
 	# Kanan: rincian game terpilih.
@@ -264,12 +267,14 @@ func _build() -> void:
 	add_child(_confirm)
 
 
-## Pengaturan launcher: akun (masuk/daftar), server (untuk semua game), dan pembaruan aplikasi.
-func open_settings() -> void:
+## Pengaturan launcher: akun (masuk/daftar/profil), server (untuk semua game), dan pembaruan aplikasi.
+## for_game: langsung layar Masuk, lalu kembali ke daftar game setelah berhasil.
+func open_settings(for_game := false) -> void:
 	if settings != null and is_instance_valid(settings):
 		return
 	settings = LauncherSettings.new()
 	settings.name = "LauncherSettings"
+	settings.for_game = for_game
 	settings.update_state.connect(_set_update)
 	settings.closed.connect(func() -> void:
 		settings = null
@@ -340,7 +345,7 @@ func _update_net() -> void:
 		_net_label.text = "● Server tersambung"
 		_net_label.add_theme_color_override("font_color", OK_COL)
 	else:
-		_net_label.text = "● Offline" + ("  (katalog %s)" % gen.substr(0, 10) if gen != "" else "")
+		_net_label.text = ("● Menyambung ulang…" if GameManager.catalog_retrying() else "● Offline") + ("  (katalog %s)" % gen.substr(0, 10) if gen != "" else "")
 		_net_label.add_theme_color_override("font_color", ERR_COL)
 
 
@@ -483,11 +488,14 @@ func _show_detail() -> void:
 	_d_bar.visible = busy
 	_d_bar_label.visible = busy
 	if busy:
-		var p: Array = _progress.get(e.id, [0, int(m.get("size", 0))])
+		var p: Array = GameManager.progress_of(e.id)  # unduhan tetap jalan saat launcher ditinggal
+		if p.is_empty():
+			p = _progress.get(e.id, [0, int(m.get("size", 0))])
+		var dl_note := GameManager.download_note(e.id)
 		_d_bar.max_value = maxf(1.0, float(p[1]))
 		_d_bar.value = float(p[0])
 		if e.state == State.DOWNLOADING:
-			_d_bar_label.text = "%.1f / %.1f MB" % [p[0] / 1048576.0, p[1] / 1048576.0]
+			_d_bar_label.text = "%.1f / %.1f MB" % [p[0] / 1048576.0, p[1] / 1048576.0] + ("  ·  " + dl_note if dl_note != "" else "")
 		else:
 			_d_bar_label.text = STATE_TEXT[e.state]
 
@@ -516,6 +524,11 @@ func _ask_delete() -> void:
 
 func _state_text(e: Dictionary) -> String:
 	var t: String = STATE_TEXT[e.state]
+	if e.state == State.DOWNLOADING:
+		var p: Array = GameManager.progress_of(e.id)
+		if GameManager.download_note(e.id) != "":
+			return "Menyambung lagi…"
+		return "Mengunduh %d%%" % int(100.0 * p[0] / maxf(1.0, p[1])) if not p.is_empty() else t
 	if e.state == State.INSTALLED and e.installed_version != "":
 		t += " · v" + str(e.installed_version)
 	elif e.state == State.UPDATE_AVAILABLE:

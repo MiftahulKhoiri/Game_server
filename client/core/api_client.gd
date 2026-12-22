@@ -40,10 +40,10 @@ func fetch_catalog() -> Dictionary:
 func fetch_manifest(id: String) -> Dictionary:
 	var m := await get_bytes("/v1/games/%s/manifest" % id.uri_encode())
 	if not m.ok:
-		return {"ok": false, "error": m.error}
+		return {"ok": false, "status": m.status, "error": m.error}
 	var sig := await get_bytes("/v1/games/%s/manifest.sig" % id.uri_encode())
 	if not sig.ok:
-		return {"ok": false, "error": "Tanda tangan manifest tidak bisa diambil: " + str(sig.error)}
+		return {"ok": false, "status": sig.status, "error": "Tanda tangan manifest tidak bisa diambil: " + str(sig.error)}
 	return {"ok": true, "raw": m.body, "sig": (sig.body as PackedByteArray).get_string_from_utf8(), "error": ""}
 
 

@@ -43,6 +43,18 @@ func change_password(old_pw: String, new_pw: String) -> Dictionary:
 	return await _call(HTTPClient.METHOD_POST, "/v1/players/me/password", {"old": old_pw, "new": new_pw}, true)
 
 
+## Ganti avatar profil (ID dari pengaturan/avatar.gd; server 0.88.0+). Jawaban sukses: Player.
+func set_avatar(avatar: String) -> Dictionary:
+	return await _call(HTTPClient.METHOD_POST, "/v1/players/me/avatar", {"avatar": avatar}, true)
+
+
+## Ganti nama dan email akun (server 0.88.0+); password = kata sandi saat ini. Jawaban sukses: Player.
+## 403 = kata sandi salah, 409 = nama/email dipakai, 404 = server lama.
+func update_account(player_name: String, email: String, password: String) -> Dictionary:
+	var body := {"name": player_name, "email": email, "password": password}
+	return await _call(HTTPClient.METHOD_POST, "/v1/players/me/account", body, true)
+
+
 func health() -> Dictionary:
 	return await _call(HTTPClient.METHOD_GET, "/healthz", null, false)
 
@@ -376,7 +388,7 @@ func _call_once(method: HTTPClient.Method, path: String, body: Variant, auth: bo
 
 	if base_url == "":
 		req.queue_free()
-		return {"ok": false, "status": 0, "error": "Alamat server belum diisi (Pengaturan > Server)"}
+		return {"ok": false, "status": 0, "error": "Alamat server belum diisi (Pengaturan > Alamat server)"}
 	var err := req.request(base_url + path, headers, method, payload)
 	if err != OK:
 		req.queue_free()

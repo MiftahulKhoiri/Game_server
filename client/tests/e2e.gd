@@ -180,38 +180,35 @@ func _run() -> void:
 	_check(old_try.get("data", {}).has("update_url"), "426 membawa update_url")
 	Api.client_version = Version.app_version()
 
-	print("== layar masuk")
+	print("== beranda The Last Dragon (tanpa Masuk/Daftar, 1.5.0)")
+	Api.token = ""
+	Session.login_notice = ""
 	var login: Control = load("res://games/adventure/scenes/login.tscn").instantiate()
 	root.add_child(login)
 	await create_timer(0.6).timeout
-	_check(login._page == "home" and login._pages.home.visible and not login._pages.login.visible and not login._pages.register.visible and not login._pages.settings.visible, "beranda: hanya tombol utama yang tampil")
+	_check(login._page == "home" and login._pages.home.visible and login._pages.keys() == ["home", "settings"], "beranda: hanya halaman Beranda dan Pengaturan")
 	_check(login._server_ok and login._server_row.visible and not login._server_msg.visible, "server terjangkau: baris bercentang (alamat diatur di launcher)")
-	_check(login._home_status.text == "Server tersambung", "beranda memberi tahu server tersambung")
-	_check(not login._btn_continue.visible, "tanpa sesi tersimpan tidak ada tombol Lanjutkan")
-	login._open_form("login")
-	_check(login._page == "login" and login._pages.login.visible and not login._pages.home.visible, "tombol Masuk membuka halaman Masuk")
-	_check(login._pass_edit.secret, "kata sandi disamarkan")
-	login._show_page("home")
-	login._open_form("register")
-	_check(login._page == "register" and login._pages.register.visible and login._rpass_edit.secret and login._rpass2_edit.secret, "tombol Daftar membuka halaman Daftar")
+	_check(_home_buttons(login) == ["Semua Game", "Masuk lewat launcher", "Pengaturan"], "tanpa sesi: satu tombol masuk lewat launcher, tanpa Masuk/Daftar (%s)" % [_home_buttons(login)])
+	_check(login._home_status.text.begins_with("Kamu belum masuk"), "tanpa sesi: pesan jelas (%s)" % login._home_status.text)
+	_check(login.find_children("*", "LineEdit", true, false).is_empty(), "tidak ada isian akun di dalam game")
 	login._show_page("settings")
 	_check(login._pages.settings.visible and not login._pages.home.visible, "tombol Pengaturan membuka halaman Pengaturan")
 	_check(login._version_label.text.begins_with("Aplikasi "), "Pengaturan menampilkan versi aplikasi")
 	_check(not login._update_status.visible, "tidak ada ajakan update bila versi sudah terbaru")
-	_check(login._pages.settings.find_child("LauncherNote", true, false) != null and not ("_url_edit" in login), "Pengaturan Petualangan: alamat server & update dipindah ke launcher")
-	_check(login._looks_like_email("a@b.id") and not login._looks_like_email("a@b") and not login._looks_like_email("a b@c.id") and not login._looks_like_email("@b.id"), "pemeriksaan ringan email di layar")
+	_check(login._pages.settings.find_child("LauncherNote", true, false) != null and not ("_url_edit" in login), "Pengaturan Petualangan: akun, alamat server & update ada di launcher")
+	var set_txt: Array = login._pages.settings.find_children("*", "Button", true, false).map(func(b: Button) -> String: return b.text)
+	_check(not set_txt.any(func(t: String) -> bool: return t.contains("Keluar dari akun")), "Pengaturan Petualangan tanpa tombol keluar akun")
 	var good_url: String = Api.base_url
 	Api.base_url = "http://127.0.0.1:1"
 	await login._test_server()
-	_check(not login._server_ok and login._server_msg.text.begins_with("Server tidak terjangkau"), "server salah: pesan galat dan alamat tetap terbuka")
+	_check(not login._server_ok and login._server_msg.text.begins_with("Server tidak terjangkau"), "server salah: pesan galat")
 	login._show_page("home")
-	login._open_form("login")
-	_check(login._page == "home" and login._home_status.text.begins_with("Server belum terhubung"), "tanpa server, Masuk/Daftar tidak terbuka")
+	await login._on_continue()
+	_check(login._home_status.text.begins_with("Server belum terhubung"), "tanpa server, Lanjutkan ditahan dengan pesan")
 	Api.base_url = good_url
 	await login._test_server()
 	_check(login._server_ok, "tes server ulang berhasil setelah alamat dibetulkan")
-	login._open_form("register")
-	_check(login._page == "register", "setelah server pulih, Daftar terbuka lagi")
+	_check(root.get_node("GameManager").has_method("exit_to_login"), "launcher mendukung langsung ke layar Masuk")
 	login.queue_free()
 
 	var name := "Uji%d" % (Time.get_ticks_usec() % 100000)
@@ -227,6 +224,32 @@ func _run() -> void:
 
 	var dup: Dictionary = await Api.register(name, "lain_" + email, pw)
 	_check(not dup.ok and dup.status == 409, "nama kembar ditolak 409")
+
+	print("== beranda setelah daftar di launcher: langsung bisa Mulai / Lanjutkan")
+	Session.saved_name = name
+	var hm: Control = load("res://games/adventure/scenes/login.tscn").instantiate()
+	root.add_child(hm)
+	await create_timer(0.6).timeout
+	_check(_home_buttons(hm) == ["Semua Game", "Mulai sebagai " + name, "Pengaturan"], "akun baru: tombol Mulai, tanpa login lagi (%s)" % [_home_buttons(hm)])
+	hm._refresh_session()
+	_check(hm._btn_continue.text == "Lanjutkan sebagai " + name, "akun yang sudah main: tombol Lanjutkan")
+	var good_token: String = Api.token
+	Api.token = "0".repeat(64)
+	await hm._on_continue()
+	_check(Api.token == "" and _home_buttons(hm) == ["Semua Game", "Masuk lewat launcher", "Pengaturan"] and hm._home_status.text.contains("Sesi sudah berakhir"),
+		"sesi kedaluwarsa (401): pesan + tombol Masuk lewat launcher (%s)" % hm._home_status.text)
+	_check(Session.saved_name == name and Session.login_notice != "", "nama tetap diingat untuk layar Masuk launcher")
+	Api.token = good_token
+	Session.login_notice = ""
+	Session.set_player(reg.data.player)
+	hm.queue_free()
+
+	print("== akun: ganti nama & email (POST /v1/players/me/account)")
+	var bad_acc: Dictionary = await Api.update_account(name + "b", email, "salah-salah-salah")
+	_check(not bad_acc.ok and bad_acc.status == 403 and Api.token == good_token, "ganti nama dengan kata sandi salah: 403, sesi tetap")
+	var ren: Dictionary = await Api.update_account(name + "b", "b" + email, pw)
+	_check(ren.ok and str(ren.data.name) == name + "b" and str(ren.data.email) == "b" + email, "ganti nama + email berhasil")
+	_check((await Api.update_account(name, email, pw)).ok and (await Api.get_me()).data.name == name, "nama dikembalikan; token yang sama tetap berlaku")
 
 	print("== akun: email, login, logout")
 	var dup_mail: Dictionary = await Api.register(name + "x", email.to_upper(), pw)
@@ -1580,23 +1603,13 @@ func _run() -> void:
 	var lg: Node = load("res://games/adventure/scenes/login.tscn").instantiate()
 	root.add_child(lg)
 	await process_frame
-	lg._name_edit.text = "ab"
-	lg._email_edit.text = "bukan-email"
-	lg._rpass_edit.text = "123"
-	lg._rpass2_edit.text = "1234"
-	var lg_bad: bool = lg.update_reg_hints()
-	var lg_bad_text: String = lg._reg_hint.text
-	lg._name_edit.text = "Petualang_1"
-	lg._email_edit.text = "aku@contoh.id"
-	lg._rpass_edit.text = "sandi-rahasia"
-	lg._rpass2_edit.text = "sandi-rahasia"
-	_check(not lg_bad and lg_bad_text.contains("✗") and lg.update_reg_hints() and not lg._reg_hint.text.contains("✗"), "daftar: isian diperiksa saat mengetik")
 	_check(lg.home_footer != null and lg.home_footer.text.contains(str(ProjectSettings.get_setting("application/config/version"))), "beranda menampilkan versi aplikasi")
 	lg.queue_free()
 	await process_frame
 
 	print("== v0.61: server & koneksi (roadmap no. 219-238)")
 	_check(wt._menu._akun != null, "Pengaturan dalam game punya bagian Akun")
+	_check(not wt._menu.find_children("*", "Button", true, false).any(func(b: Button) -> bool: return b.text == "Keluar akun"), "menu dalam game tanpa Keluar akun (ada di launcher)")
 	var net_online: bool = Api.online
 	var net_events: Array = []
 	var net_cb := func(o: bool) -> void: net_events.append(o)
@@ -3947,3 +3960,10 @@ func _test_gender(KModels: GDScript, KT: GDScript) -> void:
 	_check(not has_beard_row, "pilihan jenggot disembunyikan untuk pahlawan perempuan")
 	k.close()
 	k.free()
+
+
+## Teks tombol yang tampil di Beranda The Last Dragon, berurutan.
+func _home_buttons(home: Node) -> Array:
+	return home._pages.home.find_children("*", "Button", true, false) \
+		.filter(func(b: Button) -> bool: return b.visible) \
+		.map(func(b: Button) -> String: return b.text)

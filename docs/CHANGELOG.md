@@ -2,6 +2,39 @@
 
 Riwayat rilis sebelum v0.84.0 ada di pesan commit dan tag Git (`git log --oneline`).
 
+## APK 0.88.0 + server 0.88.0 + paket adventure 1.5.0 — layar akun sendiri-sendiri, profil, avatar, unduhan latar belakang (22 Desember 2026)
+
+**Launcher (butuh APK 0.88.0)**
+
+- **Pengaturan** kini menu pendek (Akun, Alamat server, Pembaruan aplikasi); tiap tujuan satu layar penuh dengan
+  isian dan tombol besar: Masuk, Daftar, Profil, Edit profil, Pilih avatar, Ganti kata sandi, Alamat server,
+  Pembaruan aplikasi. Tombol kembali Android mundur satu layar. Kode dipecah ke `launcher/scripts/pengaturan/`;
+  layar "Sambungkan ke server" memakai isian yang sama (`form_server.gd`).
+- **Profil** (nama, email, tanggal bergabung, server, sinkron progres) dan **Edit profil** (nama + email, wajib
+  kata sandi saat ini). Keluar minta ketukan kedua.
+- **Avatar** buatan sendiri: 12 gambar di `client/assets/avatars/<id>.png` (dibuat `tools/avatar/gen_avatar.py`;
+  timpa PNG-nya untuk memakai gambar sendiri). Tidak ada unggahan foto.
+- **Unduhan tidak gagal lagi saat ditinggal.** Sebabnya dulu: Godot di Android berhenti memproses begitu aplikasi
+  tidak tampil, koneksi mati, dan satu kali putus langsung dianggap gagal; unduhan APK juga menempel di layar
+  Pengaturan. Sekarang: (1) di Android + https, paket game dan APK diserahkan ke DownloadManager sistem (notifikasi
+  progres, tetap jalan saat aplikasi diminimalkan/ditutup, ditemukan lagi saat dibuka); (2) selain itu, atau bila
+  cara 1 gagal, pengunduh aplikasi menyambung sendiri dari `.part` dengan jeda dan batas, juga setelah aplikasi
+  ditutup; (3) katalog yang gagal diambil dicoba lagi sendiri, katalog lama tetap dipakai. Pemeriksaan ukuran,
+  SHA-256, dan tanda tangan tidak berubah. **Bagian Java Android belum diuji di HP** (di Pi hanya dengan tiruan).
+
+**The Last Dragon 1.5.0** (jalan di launcher 0.85.0+)
+
+- Masuk, Daftar, dan Keluar akun dihapus dari game (ada di launcher). Beranda: Semua Game, Mulai/Lanjutkan,
+  Pengaturan. Tanpa sesi atau sesi berakhir: pesan jelas + satu tombol **Masuk lewat launcher**, yang di launcher
+  0.88.0 langsung membuka layar Masuk (`GameManager.exit_to_login`), di launcher lama kembali ke daftar game.
+- Membawa juga perubahan 1.4.1 yang belum sempat terbit di katalog.
+
+**Server 0.88.0** (skema database tidak berubah)
+
+- `POST /v1/players/me/account` (ganti nama + email) dan `POST /v1/players/me/avatar`. Ganti nama ikut memperbarui
+  daftar teman pemain lain; sesi, pertarungan, tawaran dagang, dan progres berkunci id sehingga tidak tersentuh.
+- Unduhan paket mengirim `ETag` supaya pengunduh sistem Android bisa melanjutkan unduhan yang putus.
+
 ## Tanpa rilis — pemasang `--funnel`: alamat HTTPS publik tanpa aplikasi Tailscale di HP (20 Desember 2026)
 
 - **`sudo ./install.sh --funnel`**: sama seperti `--tailscale`, tetapi memakai

@@ -248,17 +248,17 @@ func _connect_screen_tests(launcher: Node) -> void:
 	var cs = launcher.connect_screen
 	_check(cs != null and cs.visible and str(cs.reason).begins_with("Belum ada alamat") and launcher._net_label.text.contains("belum diatur"),
 		"tanpa alamat: layar sambung tampil sebelum masuk")
-	cs.url_edit.text = "127.0.0.1:1"
-	var ok: bool = await cs.test()
-	_check(not ok and cs.status_label.text.contains("127.0.0.1:1") and api_node.base_url == "", "tes alamat salah: pesan galat jelas, tidak disimpan (%s)" % cs.status_label.text)
-	cs.url_edit.text = "bukan alamat!"
-	await cs.save()
-	_check(is_instance_valid(cs) and launcher.connect_screen == cs and cs.status_label.text != "", "simpan alamat tidak sah ditolak")
-	cs.url_edit.text = good.trim_prefix("http://")
-	ok = await cs.test()
-	_check(ok and cs.status_label.text.contains("Server tersambung") and cs.status_label.text.contains("server v"),
-		"tes server: versi server tampil (%s)" % cs.status_label.text)
-	await cs.save()
+	cs.form.url_edit.text = "127.0.0.1:1"
+	var ok: bool = await cs.form.test()
+	_check(not ok and cs.form.status_label.text.contains("127.0.0.1:1") and api_node.base_url == "", "tes alamat salah: pesan galat jelas, tidak disimpan (%s)" % cs.form.status_label.text)
+	cs.form.url_edit.text = "bukan alamat!"
+	await cs.form.save()
+	_check(is_instance_valid(cs) and launcher.connect_screen == cs and cs.form.status_label.text != "", "simpan alamat tidak sah ditolak")
+	cs.form.url_edit.text = good.trim_prefix("http://")
+	ok = await cs.form.test()
+	_check(ok and cs.form.status_label.text.contains("Server tersambung") and cs.form.status_label.text.contains("server v"),
+		"tes server: versi server tampil (%s)" % cs.form.status_label.text)
+	await cs.form.save()
 	_check(api_node.base_url == good and launcher.connect_screen == null and ServerAddress.saved() == good,
 		"simpan: alamat dipakai Api & tersimpan di settings.cfg")
 	api_node.base_url = "http://192.168.225.3:8090"
@@ -271,6 +271,415 @@ func _connect_screen_tests(launcher: Node) -> void:
 	api_node.base_url = good
 	GM.api.base_url_override = saved_override
 	root.get_node("Session").save_config()
+
+
+## Pengaturan launcher (0.88.0): menu pendek, tiap tujuan satu layar penuh.
+func _settings_tests(launcher: Node) -> void:
+	var api_node := root.get_node("Api")
+	var ses := root.get_node("Session")
+	var good: String = GM.api.base_url()
+	var app_ver := str(ProjectSettings.get_setting("application/config/version"))
+
+	print("== Pengaturan launcher: menu & navigasi")
+	var settings_parent: Node = launcher.settings_btn.get_parent()
+	_check(settings_parent != null and settings_parent.get_child(0) == launcher._grid and launcher.settings_btn.get_index() == 1
+		and launcher.settings_btn.icon != null, "tombol Pengaturan ber-ikon roda gigi di bawah daftar game")
+	launcher.settings_btn.pressed.emit()
+	await _wait(0.2)
+	var ls = launcher.settings
+	_check(ls != null and ls.stack == ["menu"] and not quit_on_go_back, "Pengaturan dibuka di menu")
+	_check(_visible_edits(ls) == 0 and _menu_sub(ls.screen.server_btn) == good and _menu_sub(ls.screen.account_btn).begins_with("Belum masuk"),
+		"menu: tanpa isian; alamat server & keadaan akun tampil")
+	await _wait_check(ls)
+	_check(_menu_sub(ls.screen.update_btn).contains(app_ver) and _menu_sub(ls.screen.update_btn).contains("terbaru"), "menu: versi aplikasi (%s)" % _menu_sub(ls.screen.update_btn))
+	ls.screen.account_btn.pressed.emit()
+	_check(ls.stack == ["menu", "login"] and ls.screen.title() == "Masuk", "belum masuk: Akun membuka layar Masuk")
+	ls.screen.register_btn.pressed.emit()
+	_check(ls.stack == ["menu", "login", "register"] and _screens(ls) == 1, "Masuk -> Daftar: tetap satu layar yang tampil")
+	ls.screen.pass_edit.text = "rahasia-123"
+	ls.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	_check(ls.stack == ["menu", "login"], "kembali Android mundur satu layar")
+	ls.open("register")
+	_check(ls.screen.pass_edit.text == "" and ls.screen.pass_edit.secret and ls.screen.pass2_edit.secret, "kata sandi tidak terbawa antar layar & disamarkan")
+	ls.screen.find_child("Back", true, false).pressed.emit()
+	ls.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	_check(ls.stack == ["menu"], "tombol Kembali & kembali Android sampai ke menu")
+	ls.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	await _wait(0.1)
+	_check(launcher.settings == null and quit_on_go_back, "kembali dari menu menutup Pengaturan")
+
+	print("== Pengaturan launcher: ukuran layar 16:9 dan 20:9")
+	launcher.open_settings()
+	ls = launcher.settings
+	ls.account = {"name": "Nama_Petualang_20_hu", "email": "alamat.email.yang.sangat.panjang.sekali@contoh-domain-panjang.co.id", "created_at": "2026-12-20T03:00:00.123Z"}
+	var old_size := root.size
+	for sz: Vector2i in [Vector2i(1280, 720), Vector2i(1600, 720)]:
+		root.size = sz
+		for id: String in ls.SCREENS:
+			var st: Array[String] = ["menu"]
+			if id != "menu":
+				st.append(id)
+			ls.stack = st
+			ls._show()
+			await _wait(0.1)
+			var view: Vector2 = root.get_visible_rect().size
+			var bad := _layout_problem(ls, view)
+			_check(bad == "", "layar %s muat di %dx%d, isian & tombol besar (%s)" % [id, view.x, view.y, bad if bad != "" else "ok"])
+			# Papan ketik menutup 55% layar: isian yang diketik tetap terlihat; tombol utama juga di layar pendek.
+			for e: LineEdit in ls.screen.find_children("*", "LineEdit", true, false):
+				e.grab_focus()
+				await ls.set_keyboard(view.y * 0.55)
+				await _wait(0.05)
+				var r: Rect2 = e.get_global_rect()
+				_check(r.position.y >= 0 and r.end.y <= view.y * 0.45, "papan ketik: isian %s/%s terlihat (y %d..%d)" % [id, e.name, r.position.y, r.end.y])
+				if id in ["login", "edit"] and e.name == "Sandi":
+					_check(ls.screen.primary.get_global_rect().end.y <= view.y * 0.45, "papan ketik: tombol utama %s terjangkau" % id)
+				e.release_focus()
+				await ls.set_keyboard(0.0)
+	root.size = old_size
+	ls.account = {}
+	ls.close()
+	await _wait(0.1)
+
+	print("== Pengaturan launcher: pembaruan aplikasi")
+	launcher.open_settings()
+	ls = launcher.settings
+	ls.open("update")
+	await _wait_check(ls)
+	_check(ls.screen.version_label.text.contains(app_ver) and ls.screen.msg.text.contains("terbaru") and not ls.screen.btn_update.visible,
+		"pembaruan diperiksa ke server: aplikasi sudah terbaru (%s)" % ls.screen.msg.text)
+	ls.apply_version({"latest_client": "99.0.0", "min_client": "0.1.0", "update_url": "https://github.com/x/y/releases/latest"})
+	_check(ls.update_available and ls.screen.btn_update.visible and launcher.update_available and launcher.settings_btn.text.contains("update"),
+		"versi baru: tombol Unduh dan pasang + tanda di tombol Pengaturan launcher")
+	GM.updater.running = true
+	ls.screen.refresh()
+	_check(ls.screen.btn_update.text.contains("Batalkan") and GM.updater.screen_open, "selama mengunduh: tombol menjadi Batalkan unduhan")
+	ls.back()
+	_check(ls.stack == ["menu"] and GM.updater.running, "layar pembaruan boleh ditinggal, unduhan tidak ikut berhenti")
+	GM.updater.running = false
+	_check(_menu_sub(ls.screen.update_btn).contains("99.0.0"), "menu menandai versi baru")
+
+	print("== Pengaturan launcher: alamat server")
+	ls.open("server")
+	var api_before := str(api_node.base_url)
+	ls.screen.form.url_edit.text = "http://127.0.0.1:1"
+	await ls.screen.form.save()
+	_check(ls.screen.form.status_label.text.contains("127.0.0.1:1") and GM.api.base_url() == good and api_node.base_url == api_before, "alamat salah ditolak, alamat lama tetap dipakai")
+	ls.screen.form.url_edit.text = good
+	await ls.screen.form.save()
+	_check(ls.screen.form.status_label.text.contains("Server tersambung") and GM.api.base_url() == good and ServerAddress.saved() == good, "alamat benar: server tersambung & disimpan")
+	await _wait(0.5)
+	ls.close()
+	await _wait(0.1)
+	await _connect_screen_tests(launcher)
+
+	print("== Pengaturan launcher: daftar -> profil -> edit -> keluar -> masuk nama baru")
+	launcher.open_settings()
+	ls = launcher.settings
+	ls.open_account()
+	ls.open("register")
+	var reg = ls.screen
+	reg.name_edit.text = "Peluncur_Uji"
+	reg.email_edit.text = "bukan-email"
+	reg.pass_edit.text = "sandi-peluncur-1"
+	reg.pass2_edit.text = "beda-sandi-999"
+	await reg.submit()
+	_check(reg.msg.visible and reg.msg.text.contains("email"), "email rusak ditolak di HP")
+	reg.email_edit.text = "peluncur@uji.id"
+	await reg.submit()
+	_check(not ls.logged_in() and reg.msg.text.contains("tidak sama"), "kata sandi ulangan berbeda ditolak di HP")
+	reg.pass2_edit.text = "sandi-peluncur-1"
+	await reg.submit()
+	_check(ls.logged_in() and ls.stack == ["menu", "profile"], "daftar: langsung masuk dan membuka Profil")
+	var v: Dictionary = ls.screen.values
+	_check(v.Nama.text == "Peluncur_Uji" and v.Email.text == "peluncur@uji.id" and v.Bergabung.text.contains(str(Time.get_date_dict_from_system().year)) and v.Server.text == "Tersambung",
+		"Profil: nama, email, tanggal bergabung, server (%s)" % v.Bergabung.text)
+	_check(str(ses.saved_name) == "Peluncur_Uji", "nama akun disimpan Session (dipakai juga The Last Dragon)")
+	await ls.load_account()
+	_check(ls.logged_in() and ls.screen.values.Email.text == "peluncur@uji.id", "Profil dimuat ulang dari server")
+	ls.screen.edit_btn.pressed.emit()
+	var ed = ls.screen
+	_check(ls.stack == ["menu", "profile", "edit"] and ed.name_edit.text == "Peluncur_Uji" and ed.email_edit.text == "peluncur@uji.id" and ed.pass_edit.text == "", "Edit profil terisi data sekarang")
+	await ed.submit()
+	_check(ed.msg.text.contains("Belum ada yang diubah"), "tanpa perubahan tidak dikirim")
+	ed.name_edit.text = "Peluncur_Baru"
+	ed.email_edit.text = "Baru@Uji.ID"
+	await ed.submit()
+	_check(ed.msg.text.contains("kata sandi"), "tanpa kata sandi tidak dikirim")
+	ed.pass_edit.text = "salah-sandi-123"
+	await ed.submit()
+	_check(ls.logged_in() and ls.stack[-1] == "edit" and ed.msg.text == "kata sandi salah", "kata sandi salah: ditolak, tetap masuk (%s)" % ed.msg.text)
+	ed.pass_edit.text = "sandi-peluncur-1"
+	await ed.submit()
+	_check(ls.stack == ["menu", "profile"] and ls.screen.values.Nama.text == "Peluncur_Baru" and ls.screen.values.Email.text == "baru@uji.id", "Edit profil tersimpan dan kembali ke Profil (%s)" % ls.screen.msg.text)
+	var cfg := ConfigFile.new()
+	cfg.load("user://settings.cfg")
+	_check(str(cfg.get_value("auth", "name")) == "Peluncur_Baru", "nama baru tersimpan di HP")
+	ls.open("edit")
+	ls.screen.avatar_btn.pressed.emit()
+	_check(ls.stack == ["menu", "profile", "edit", "avatar"] and ls.screen.tiles.size() == 12, "Pilih avatar: layar sendiri, 12 pilihan")
+	await ls.screen.choose("tidak_ada")
+	_check(ls.stack[-1] == "avatar" and ls.screen.msg.text.contains("tidak dikenal"), "ID avatar tak dikenal ditolak server")
+	ls.screen.tiles["naga"].pressed.emit()
+	for i in 40:
+		if ls.stack[-1] == "profile":
+			break
+		await _wait(0.1)
+	var Av = load("res://launcher/scripts/pengaturan/avatar.gd")
+	_check(ls.stack == ["menu", "profile"] and ls.avatar() == "naga" and ls.screen.avatar_pic.texture == Av.texture("naga"), "avatar tersimpan tanpa kata sandi & tampil di Profil")
+	ls.back()
+	_check(ls.screen.avatar_pic.visible and ls.screen.avatar_pic.texture == Av.texture("naga"), "avatar tampil di tombol Akun")
+	_check(Av.texture("tidak_ada") == Av.texture("bawaan") and Av.texture("") == Av.texture("bawaan") and Av.texture("naga") != Av.texture("bawaan"), "ID tak dikenal -> gambar bawaan")
+	ls.open("profile")
+	ls.open("edit")
+	ls.screen.password_btn.pressed.emit()
+	var pw = ls.screen
+	_check(ls.stack == ["menu", "profile", "edit", "password"], "Ganti kata sandi: layar sendiri dari Edit profil")
+	pw.old_edit.text = "sandi-peluncur-1"
+	pw.new_edit.text = "sandi-peluncur-2"
+	pw.new2_edit.text = "sandi-peluncur-2"
+	await pw.submit()
+	_check(ls.stack == ["menu", "profile"] and ls.screen.msg.text.contains("Kata sandi diganti"), "kata sandi diganti, kembali ke Profil")
+	ls.screen.logout_btn.pressed.emit()
+	_check(ls.logged_in() and ls.screen.logout_btn.text.contains("Yakin"), "Keluar minta ketukan kedua")
+	await ls.screen.logout()
+	_check(not ls.logged_in() and str(api_node.token) == "" and ls.stack == ["menu", "login"] and ls.screen.name_edit.text == "", "keluar: token dihapus, layar Masuk tampil")
+	ls.screen.name_edit.text = "Peluncur_Uji"
+	ls.screen.pass_edit.text = "sandi-peluncur-2"
+	await ls.screen.submit()
+	_check(not ls.logged_in() and ls.screen.msg.text.contains("salah"), "nama lama tidak bisa dipakai masuk (%s)" % ls.screen.msg.text)
+	ls.screen.name_edit.text = "Peluncur_Baru"
+	await ls.screen.submit()
+	_check(ls.logged_in() and ls.stack == ["menu", "profile"] and ls.screen.values.Nama.text == "Peluncur_Baru", "masuk dengan nama baru berhasil")
+	ls.close()
+	await _wait(0.1)
+	_check(launcher.settings == null and quit_on_go_back, "Pengaturan ditutup, kembali ke daftar game")
+
+	print("== Sesi berakhir")
+	api_node.token = "0".repeat(64)
+	launcher.open_settings()
+	ls = launcher.settings
+	ls.open_account()
+	for i in 40:
+		if ls.stack[-1] == "login":
+			break
+		await _wait(0.1)
+	_check(ls.stack == ["menu", "login"] and str(api_node.token) == "" and ls.screen.name_edit.text == "Peluncur_Baru" and ls.screen.msg.text.contains("Sesi sudah berakhir"),
+		"token ditolak: layar Masuk dengan pesan, nama sudah terisi")
+	ls.close()
+	await _wait(0.1)
+
+
+func _wait_check(ls: Node) -> void:
+	for i in 40:
+		if not ls.checking_update:
+			return
+		await _wait(0.1)
+
+
+## Pengganti android.app.DownloadManager untuk menguji keputusan download_manager.gd (panggilan Java-nya
+## sendiri hanya bisa diuji di HP).
+class FakeSystem extends RefCounted:
+	var status := 2
+	var received := 0
+	var src := PackedByteArray()
+	var enqueued := 0
+	var removed: Array = []
+	var broken := false
+	func enqueue(_url: String, _title: String, file_name: String) -> Variant:
+		if broken:
+			return null
+		enqueued += 1
+		return {"id": 7, "path": ProjectSettings.globalize_path("user://" + file_name)}
+	func query(_id: int) -> Variant:
+		return {"status": status, "received": received, "total": src.size(), "reason": 1008}
+	func remove(id: int) -> void:
+		removed.append(id)
+
+
+## Unduhan & katalog tetap beres saat ditinggal (0.88.0).
+func _background_tests() -> void:
+	print("== Unduhan berjalan saat memainkan game lain")
+	var dl: Node = GM.downloads
+	Engine.max_fps = 8  # server lokal terlalu cepat: satu potongan 64 KiB per frame
+	dl.throttle_bytes_per_poll = 4096
+	GM.install("adventure")
+	for i in 100:
+		if not GM.progress_of("adventure").is_empty():
+			break
+		await _wait(0.05)
+	GM.play("education_smp")
+	await _wait_scene("res://games/education_smp/main.tscn")
+	var p1: int = GM.progress_of("adventure")[0]
+	await _wait(0.5)
+	var p2: int = GM.progress_of("adventure")[0]
+	_check(p2 > p1, "progres bertambah selama SMP dimainkan (%d -> %d)" % [p1, p2])
+	await GM.exit_to_launcher()
+	await _wait_scene("res://launcher/scenes/main_menu.tscn")
+	await _wait(0.2)
+	current_scene._select("adventure")
+	_check(current_scene._d_bar.visible and current_scene._d_bar.value > 0 and current_scene._b_cancel.visible, "kembali ke launcher: progres masih tampil (%s)" % current_scene._d_bar_label.text)
+
+	print("== Aplikasi dibekukan Android (koneksi mati selama ditinggal)")
+	var job: Dictionary = dl._jobs["adventure"]
+	(job.http as HTTPClient).close()
+	dl._last_process = Time.get_ticks_msec() - 600000
+	job.last = Time.get_ticks_msec() - 600000
+	await _wait(0.6)
+	_check(GM.game("adventure").state == State.DOWNLOADING and int(GM.progress_of("adventure")[0]) >= p2, "kembali setelah 10 menit: unduhan menyambung sendiri, tidak gagal")
+
+	print("== Koneksi mati terlalu lama -> gagal dengan jelas, lanjut saat aplikasi kembali")
+	var good: String = GM.api.base_url_override
+	job = dl._jobs["adventure"]
+	job.url = str(job.url).replace(good, "http://127.0.0.1:1")
+	(job.http as HTTPClient).close()
+	var e: Dictionary = await _wait_idle("adventure", 15.0)
+	_check(e.state == State.ERROR and str(e.reason).contains("dilanjutkan") and str(e.reason).contains("3 kali"), "setelah batas percobaan: %s" % e.reason)
+	dl.throttle_bytes_per_poll = 0
+	GM.on_app_resumed()
+	e = await _wait_idle("adventure")
+	_check(e.state == State.INSTALLED, "aplikasi kembali tampil: dilanjutkan otomatis sampai terpasang (%s)" % e.reason)
+	_check(GM._wanted.is_empty(), "tidak ada unduhan tertunda tersisa")
+
+	print("== Batal saat mengunduh")
+	GM.uninstall("adventure")
+	dl.throttle_bytes_per_poll = 4096
+	GM.install("adventure")
+	await _wait(0.5)
+	GM.cancel("adventure")
+	await _wait(0.1)
+	_check(GM.game("adventure").state == State.ERROR and not GM._wanted.has("adventure") and not dl.is_active("adventure"), "dibatalkan pemain: tidak dilanjutkan sendiri")
+	dl.throttle_bytes_per_poll = 0
+
+	Engine.max_fps = 0
+	print("== Katalog terputus saat ditinggal")
+	GM.api.base_url_override = "http://127.0.0.1:1"
+	var ok: bool = await GM.refresh_catalog()
+	_check(not ok and GM.registry.catalog.has("education_sd") and GM.catalog_retrying(), "gagal: katalog lama tetap dipakai dan dijadwalkan dicoba lagi")
+	_check(current_scene._net_label.text.contains("Menyambung ulang"), "launcher: %s" % current_scene._net_label.text)
+	GM.api.base_url_override = good
+	GM.on_app_resumed()
+	for i in 50:
+		if GM.online:
+			break
+		await _wait(0.1)
+	_check(GM.online and not GM.catalog_retrying() and GM.last_catalog_error == "", "aplikasi kembali: katalog otomatis dimuat lagi")
+
+	print("== Pengunduh sistem Android (tiruan)")
+	var fake := FakeSystem.new()
+	fake.src.resize(5000)
+	var res: Array = []
+	var fin := func(id: String, okk: bool, err: String, _p: String) -> void: res.append([id, okk, err])
+	dl.finished.connect(fin)
+	dl.system = fake
+	var dest := "user://uji_sistem.bin"
+	DirAccess.remove_absolute(dest)
+	_check(dl.start_url("uji", "https://127.0.0.1:1/a.bin", dest, 5000) == "" and fake.enqueued == 1, "https: diserahkan ke pengunduh Android")
+	fake.received = 1234
+	await _wait(0.7)
+	_check(dl.progress_of("uji") == [1234, 5000], "progres dibaca dari Android")
+	# Aplikasi ditutup & dibuka lagi: pengunduh baru menemukan unduhan yang sama lewat catatan di disk.
+	dl._jobs.erase("uji")
+	var dl2: Node = load("res://core/download_manager.gd").new()
+	root.add_child(dl2)
+	dl2.system = fake
+	dl2.finished.connect(fin)
+	dl2.start_url("uji", "https://127.0.0.1:1/a.bin", dest, 5000)
+	_check(fake.enqueued == 1 and dl2.progress_of("uji") == [1234, 5000], "aplikasi dibuka ulang: unduhan Android ditemukan lagi, bukan diulang")
+	var sf := FileAccess.open(str(dl2._system.uji.path), FileAccess.WRITE)
+	sf.store_buffer(fake.src)
+	sf.close()
+	fake.status = 8
+	await _wait(0.8)
+	_check(res == [["uji", true, ""]] and SecurityManager.file_size(dest) == 5000 and fake.removed == [7] and dl2._system.is_empty(), "selesai: berkas diambil dan catatan Android dibersihkan")
+	dl2.queue_free()
+	dl._system.clear()
+	DirAccess.remove_absolute(dest)
+	res.clear()
+	fake.status = 16
+	dl.start_url("uji", "https://127.0.0.1:1/a.bin", dest, 5000)
+	for i in 60:
+		if not res.is_empty():
+			break
+		await _wait(0.1)
+	_check(res.size() == 1 and not res[0][1] and str(res[0][2]).contains("tidak terjangkau"), "pengunduh Android gagal: beralih ke pengunduh aplikasi (%s)" % [res])
+	res.clear()
+	fake.broken = true
+	dl.start_url("uji", "https://127.0.0.1:1/a.bin", dest, 5000)
+	_check(dl._jobs.uji.phase != dl.Phase.SYSTEM, "panggilan Java gagal (null): langsung memakai pengunduh aplikasi")
+	dl.cancel("uji")
+	fake.broken = false
+	fake.enqueued = 0
+	dl.start("uji", good, "/v1/games/education_smp/download", dest, 5000)
+	_check(fake.enqueued == 0, "http:// LAN tidak diserahkan ke Android (ditolak sistem)")
+	dl.cancel("uji")
+	dl.system = null
+	dl.finished.disconnect(fin)
+
+	print("== Pengalihan alamat (rilis GitHub) & sisa APK")
+	var man: Dictionary = GM.registry.catalog["education_smp"]
+	var srv := TCPServer.new()
+	srv.listen(0, "127.0.0.1")
+	dl.start_url("alih", "http://127.0.0.1:%d/rilis.apk" % srv.get_local_port(), dest, int(man.size))
+	var peer: StreamPeerTCP
+	for i in 100:
+		if srv.is_connection_available():
+			peer = srv.take_connection()
+			await _wait(0.2)
+			peer.poll()
+			peer.put_data(("HTTP/1.1 302 Found\r\nLocation: %s/v1/games/education_smp/download\r\nContent-Length: 0\r\n\r\n" % good).to_utf8_buffer())
+			break
+		await _wait(0.05)
+	for i in 50:
+		if not dl.is_active("alih"):
+			break
+		await _wait(0.1)
+	_check(SecurityManager.file_sha256(dest) == str(man.sha256), "unduhan mengikuti pengalihan dan isinya utuh")
+	DirAccess.remove_absolute(dest)
+	_check(dl.start_url("alih", "http://contoh.com/a.apk", dest, 10) != "", "http ke alamat umum ditolak")
+	var Up = load("res://scripts/updater.gd")
+	for t: Array in [["v99.0.0", true], ["v0.1.0", false]]:
+		for f: String in [Up.SAVE_PATH, Up.INFO_PATH]:
+			var w := FileAccess.open(f, FileAccess.WRITE)
+			w.store_string(JSON.stringify({"tag": t[0]}))
+			w.close()
+		Up.cleanup()
+		_check(FileAccess.file_exists(Up.SAVE_PATH) == t[1], "APK %s %s" % [t[0], "dipertahankan (belum dipasang)" if t[1] else "dihapus (sudah terpasang)"])
+
+
+func _visible_edits(n: Node) -> int:
+	return n.find_children("*", "LineEdit", true, false).size()
+
+
+func _screens(ls: Node) -> int:
+	return ls._holder.get_children().filter(func(c: Node) -> bool: return c.has_method("say")).size()
+
+
+func _menu_sub(b: Button) -> String:
+	return (b.find_child("Ket", true, false) as Label).text
+
+
+## "" bila semua isian/tombol/teks di dalam layar tanpa menggulir, cukup besar, dan tidak bertumpuk.
+func _layout_problem(ls: Node, view: Vector2) -> String:
+	var ctrls: Array = []
+	for c: Control in ls.screen.find_children("*", "Control", true, false):
+		if not c.is_visible_in_tree() or not (c is LineEdit or c is Button or c is Label):
+			continue
+		var r := c.get_global_rect()
+		if r.position.x < 0 or r.position.y < 0 or r.end.x > view.x + 0.5 or r.end.y > view.y + 0.5:
+			return "%s keluar layar %s" % [c.name, r]
+		if c is Label:
+			continue
+		var fs := c.get_theme_font_size("font_size")
+		if r.size.y < 80 or fs < 28:
+			return "%s terlalu kecil (tinggi %d, huruf %d)" % [c.name, r.size.y, fs]
+		if c is Button and c.get_theme_font("font").get_string_size(c.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > r.size.x - 16:
+			return "teks tombol %s terpotong" % c.name
+		for o: Rect2 in ctrls:
+			if o.grow(-1).intersects(r):
+				return "%s bertumpuk" % c.name
+		ctrls.append(r)
+	return ""
 
 
 func _phase_install() -> void:
@@ -319,81 +728,32 @@ func _phase_install() -> void:
 	launcher._select("adventure")
 	_check(launcher._b_download.visible and not launcher._b_play.visible, "The Last Dragon: tombol DOWNLOAD tampil, MAINKAN tidak")
 
-	print("== Pengaturan launcher: server & pembaruan aplikasi")
-	launcher.open_settings()
-	await _wait(0.2)
-	var ls = launcher.settings
-	_check(ls != null and ls.url_edit.text == GM.api.base_url() and ls.version_label.text.contains(ProjectSettings.get_setting("application/config/version")),
-		"Pengaturan launcher: alamat server & versi aplikasi tampil")
-	for i in 40:
-		if ls.update_msg.text != "Memeriksa pembaruan...":
-			break
-		await _wait(0.1)
-	_check(ls.update_msg.text.contains("terbaru") and not ls.btn_update.visible, "pembaruan diperiksa ke server: aplikasi sudah terbaru (%s)" % ls.update_msg.text)
-	ls._apply({"latest_client": "99.0.0", "min_client": "0.1.0", "update_url": "https://github.com/x/y/releases/latest"})
-	_check(ls.update_available and ls.btn_update.visible and launcher.update_available and launcher.settings_btn.text.contains("update"),
-		"versi baru: tombol Unduh dan pasang + tanda di tombol Pengaturan launcher")
-	var good: String = GM.api.base_url()
-	ls.url_edit.text = "http://127.0.0.1:1"
-	await ls.test_server()
-	_check(ls.server_msg.text.begins_with("Server tidak terjangkau") and GM.api.base_url() == good, "alamat salah ditolak, alamat lama tetap dipakai")
-	ls.url_edit.text = good
-	await ls.test_server()
-	_check(ls.server_msg.text.begins_with("Server tersambung") and GM.api.base_url() == good, "alamat benar: server tersambung & disimpan")
-	await _wait(0.5)
-	await _connect_screen_tests(launcher)
+	await _settings_tests(launcher)
 
-	print("== Pengaturan launcher: akun (daftar, keluar, masuk)")
-	var settings_parent: Node = launcher.settings_btn.get_parent()
-	_check(settings_parent != null and settings_parent.get_child(0) == launcher._grid and launcher.settings_btn.get_index() == 1
-		and launcher.settings_btn.icon != null, "tombol Pengaturan ber-ikon roda gigi di bawah daftar game")
-	var api_node := root.get_node("Api")
-	_check(not ls.logged_in() and ls.login_box.visible and not ls.logged_box.visible, "belum masuk: formulir Masuk tampil")
-	ls.show_account_tab("register")
-	_check(ls.register_box.visible and not ls.login_box.visible, "tab Daftar tampil")
-	ls.reg_name.text = "Peluncur_Uji"
-	ls.reg_email.text = "peluncur@uji.id"
-	ls.reg_pass.text = "sandi-peluncur-1"
-	ls.reg_pass2.text = "beda-sandi-999"
-	await ls.do_register()
-	_check(not ls.logged_in() and ls.account_msg.text.contains("tidak sama"), "kata sandi ulangan berbeda ditolak di HP")
-	ls.reg_pass2.text = "sandi-peluncur-1"
-	await ls.do_register()
-	_check(ls.logged_in() and ls.logged_box.visible and ls.account_status.text.contains("Peluncur_Uji"), "daftar dari Pengaturan launcher: langsung masuk (%s)" % ls.account_msg.text)
-	_check(str(root.get_node("Session").saved_name) == "Peluncur_Uji", "nama akun disimpan Session (dipakai juga The Last Dragon)")
-	await ls.do_logout()
-	_check(not ls.logged_in() and str(api_node.token) == "" and ls.login_box.visible, "keluar: token dihapus, formulir Masuk tampil")
-	ls.login_name.text = "Peluncur_Uji"
-	ls.login_pass.text = "salah-sandi-123"
-	await ls.do_login()
-	_check(not ls.logged_in(), "masuk dengan sandi salah ditolak (%s)" % ls.account_msg.text)
-	ls.login_pass.text = "sandi-peluncur-1"
-	await ls.do_login()
-	_check(ls.logged_in() and ls.account_status.text.contains("Peluncur_Uji"), "masuk dari Pengaturan launcher berhasil")
-	await ls.do_logout()
-	_check(str(api_node.token) == "", "keluar lagi (uji berikutnya mulai tanpa akun)")
-	ls.close()
-	await _wait(0.1)
-	_check(launcher.settings == null and quit_on_go_back, "Pengaturan ditutup, kembali ke daftar game")
-
-	print("== Unduhan putus lalu dilanjutkan (HTTP Range)")
+	print("== Unduhan putus lalu menyambung sendiri (HTTP Range)")
+	GM.downloads.retry_delays = [0.3, 0.3, 0.3]
 	var first_progress := [-1]
+	var notes: Array = []
+	var note_cb := func(id: String) -> void: notes.append(GM.download_note(id))
+	var cb := func(id: String, r: int, _t: int) -> void:
+		if id == "education_sd" and not notes.is_empty() and first_progress[0] < 0:
+			first_progress[0] = r
+	GM.downloads.note_changed.connect(note_cb)
+	GM.download_progress.connect(cb)
 	GM.downloads.fail_after_bytes = 60000
 	GM.downloads.throttle_bytes_per_poll = 16384
 	GM.install("education_sd")
-	var e: Dictionary = await _wait_idle("education_sd")
-	_check(e.state == State.ERROR and str(e.reason).contains("terputus"), "unduhan putus -> ERROR (" + str(e.reason) + ")")
 	var part := "user://user_data/cache/downloads/education_sd-%s.part" % V1
+	for i in 100:
+		if not notes.is_empty():
+			break
+		await _wait(0.02)
 	var have := SecurityManager.file_size(part)
-	_check(have >= 60000, "berkas sementara disimpan untuk dilanjutkan (%d byte)" % have)
-	_check(not GM.registry.installed.has("education_sd"), "belum tercatat terpasang setelah unduhan putus")
-	var cb := func(id: String, r: int, _t: int) -> void:
-		if id == "education_sd" and first_progress[0] < 0:
-			first_progress[0] = r
-	GM.download_progress.connect(cb)
-	GM.install("education_sd")
-	e = await _wait_idle("education_sd")
+	_check(have >= 60000 and GM.game("education_sd").state == State.DOWNLOADING, "putus: berkas sementara disimpan (%d byte), status tetap mengunduh" % have)
+	_check(not notes.is_empty() and str(notes[0]).contains("menyambung lagi (1/3)") and not GM.registry.installed.has("education_sd"), "keterangan jelas: %s" % [notes])
+	var e: Dictionary = await _wait_idle("education_sd")
 	GM.download_progress.disconnect(cb)
+	GM.downloads.note_changed.disconnect(note_cb)
 	GM.downloads.throttle_bytes_per_poll = 0
 	_check(first_progress[0] >= have, "unduhan dilanjutkan dari byte %d, bukan dari 0" % first_progress[0])
 	_check(e.state == State.INSTALLED, "SD: INSTALLED setelah verifikasi (" + str(e.state_name) + " " + str(e.reason) + ")")
@@ -470,6 +830,8 @@ func _phase_install() -> void:
 	_check(await _wait_scene("res://launcher/scenes/main_menu.tscn"), "kembali ke launcher")
 	_check(GM.active_game_id == "", "tidak ada game aktif di launcher")
 
+	await _background_tests()
+
 	print("== Main SMP setelah SD (game sebelumnya sudah dilepas)")
 	GM.play("education_smp")
 	_check(await _wait_scene("res://games/education_smp/main.tscn"), "SMP berjalan")
@@ -480,6 +842,8 @@ func _phase_install() -> void:
 	await _wait_scene("res://launcher/scenes/main_menu.tscn")
 
 	print("== The Last Dragon: unduh, pasang, main dari paket")
+	if GM.registry.installed.has("adventure"):
+		GM.uninstall("adventure")
 	GM.install("adventure")
 	e = await _wait_idle("adventure")
 	_check(e.state == State.INSTALLED, "The Last Dragon: INSTALLED dari paket unduhan (%s)" % e.reason)
@@ -500,8 +864,35 @@ func _phase_install() -> void:
 		if (b as Button).text == "Semua Game":
 			has_btn = true
 	_check(has_btn, "tombol 'Semua Game' ada di beranda Petualangan")
+
+	print("== The Last Dragon tanpa sesi -> layar Masuk launcher -> kembali main")
+	var home = current_scene
+	_check(home._btn_masuk.visible and not home._btn_continue.visible, "tanpa sesi: hanya tombol Masuk lewat launcher")
+	home._btn_masuk.pressed.emit()
+	_check(await _wait_scene("res://launcher/scenes/main_menu.tscn"), "Masuk lewat launcher kembali ke launcher")
+	await _wait(0.3)
+	var l2 = current_scene
+	_check(l2.settings != null and l2.settings.stack == ["menu", "login"], "launcher langsung membuka layar Masuk")
+	l2.settings.screen.name_edit.text = "Peluncur_Baru"
+	l2.settings.screen.pass_edit.text = "sandi-peluncur-2"
+	await l2.settings.screen.submit()
+	await _wait(0.2)
+	_check(l2.settings == null and root.get_node("Api").token != "" and l2._selected == "adventure" and l2._b_play.visible and l2._msg.text.contains("MAINKAN"),
+		"setelah masuk: kembali ke daftar game, tinggal MAINKAN (%s)" % l2._msg.text)
+	GM.play("adventure")
+	await _wait_scene("res://games/adventure/scenes/login.tscn")
+	await _wait(0.6)
+	home = current_scene
+	_check(home._btn_continue.visible and home._btn_continue.text == "Mulai sebagai Peluncur_Baru" and not home._btn_masuk.visible, "game langsung bisa dimulai tanpa login lagi (%s)" % home._btn_continue.text)
+	await home._on_continue()
+	_check(await _wait_scene("res://games/adventure/scenes/world3d.tscn"), "masuk ke dunia The Last Dragon")
+	await _wait(1.0)
 	await GM.exit_to_launcher()
 	_check(await _wait_scene("res://launcher/scenes/main_menu.tscn"), "kembali dari Petualangan ke launcher")
+	_check(current_scene.settings == null, "kembali biasa tidak membuka Pengaturan")
+	await root.get_node("Api").logout()
+	root.get_node("Api").token = ""
+	root.get_node("Session").save_config()
 
 	print("== Paket terpasang diubah di HP -> ditolak saat dimuat ulang")
 	var copy_path := "user://uji_salin.pck"
@@ -513,10 +904,37 @@ func _phase_install() -> void:
 	cf.close()
 	_check(PackageManager.verify_file(copy_path, GM.registry.installed.education_sd.manifest).contains("SHA-256"), "salinan paket yang diubah ditolak")
 
+	Engine.max_fps = 8
+	print("== Aplikasi ditutup saat The Last Dragon baru terunduh sebagian")
+	GM.uninstall("adventure")
+	GM.downloads.throttle_bytes_per_poll = 4096
+	GM.install("adventure")
+	for i in 200:
+		var p: Array = GM.progress_of("adventure")
+		if not p.is_empty() and p[0] > 100000:
+			break
+		await _wait(0.05)
+	_check(GM.game("adventure").state == State.DOWNLOADING and GM.progress_of("adventure")[0] < GM.progress_of("adventure")[1], "ditutup pada %s byte" % [GM.progress_of("adventure")])
+
 
 # --- Fase 2 (proses baru): update per game + rollback ----------------------------------------------
 
 func _phase_update() -> void:
+	print("== Aplikasi dibuka lagi: unduhan yang tertunda dilanjutkan")
+	var adv: Dictionary = GM.registry.catalog.adventure
+	var part := "user://user_data/cache/downloads/adventure-%s.part" % adv.version
+	var have := SecurityManager.file_size(part)
+	_check(have > 100000 and have < int(adv.size) and GM._wanted.has("adventure"), "bagian yang terunduh masih ada (%d dari %d)" % [have, adv.size])
+	var first := [-1]
+	var cb := func(id: String, r: int, _t: int) -> void:
+		if id == "adventure" and first[0] < 0:
+			first[0] = r
+	GM.download_progress.connect(cb)
+	GM._resume_wanted()  # dipanggil otomatis saat aplikasi dibuka (di uji: setelah kunci uji dipasang)
+	var ea: Dictionary = await _wait_idle("adventure")
+	GM.download_progress.disconnect(cb)
+	_check(ea.state == State.INSTALLED and first[0] >= have, "dilanjutkan dari byte %d dan terpasang (%s)" % [first[0], ea.reason])
+
 	print("== Update per game")
 	var before_smp: Dictionary = GM.registry.installed.education_smp.duplicate(true)
 	await GM.refresh_catalog()
