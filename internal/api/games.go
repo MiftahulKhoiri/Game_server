@@ -97,8 +97,9 @@ func (s *Server) registerGames(mux *http.ServeMux, dir string) {
 			s.catalogError(w, r, err)
 			return
 		}
-		// Paket bisa besar dan lewat data seluler: beri batas tulis lebih panjang dari batas umum (15 d).
-		_ = http.NewResponseController(w).SetWriteDeadline(time.Now().Add(15 * time.Minute))
+		// Paket bisa besar (Juragan Cargo ±228 MB) dan lewat data seluler: beri batas tulis jauh lebih
+		// panjang dari batas umum (15 d). 2 jam cukup untuk 228 MB pada ±0,3 Mbit/dtk.
+		_ = http.NewResponseController(w).SetWriteDeadline(time.Now().Add(2 * time.Hour))
 		w.Header().Set("Content-Type", "application/octet-stream")
 		w.Header().Set("X-Package-SHA256", m.SHA256)
 		// ETag: pengunduh sistem Android hanya mau melanjutkan unduhan yang putus bila server mengirimnya.
