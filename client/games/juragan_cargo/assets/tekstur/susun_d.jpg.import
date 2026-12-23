@@ -1,0 +1,29 @@
+[remap]
+
+importer="2d_array_texture"
+type="CompressedTexture2DArray"
+uid="uid://bau1fxsr6ftuh"
+path.etc2="res://.godot/imported/susun_d.jpg-0fefad52d808ada902601391044bf3a5.etc2.ctexarray"
+metadata={
+"imported_formats": ["etc2_astc"],
+"vram_texture": true
+}
+
+[deps]
+
+source_file="res://games/juragan_cargo/assets/tekstur/susun_d.jpg"
+dest_files=["res://.godot/imported/susun_d.jpg-0fefad52d808ada902601391044bf3a5.etc2.ctexarray"]
+
+[params]
+
+compress/mode=2
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/uastc_level=0
+compress/rdo_quality_loss=0.0
+compress/hdr_compression=1
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+slices/horizontal=4
+slices/vertical=6

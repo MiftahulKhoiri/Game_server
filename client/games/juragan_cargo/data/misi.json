@@ -1,0 +1,489 @@
+{
+ "modal_awal": 100000,
+ "harga_bensin": 6000,
+ "bonus_cepat": 0.2,
+ "potong_terlambat": 0.2,
+ "potong_basah": 0.15,
+ "muatan": {
+  "sayur": {
+   "isi": "sayur",
+   "nama": "Sayur segar",
+   "satuan": "keranjang",
+   "ukuran": [
+    0.53,
+    0.4,
+    0.44
+   ],
+   "massa": 18,
+   "rapuh": false,
+   "takut_hujan": false,
+   "warna": "4f9a34"
+  },
+  "apel": {
+   "isi": "apel",
+   "nama": "Apel merah",
+   "satuan": "peti",
+   "ukuran": [
+    0.54,
+    0.33,
+    0.42
+   ],
+   "massa": 22,
+   "rapuh": true,
+   "takut_hujan": false,
+   "warna": "c02a22"
+  },
+  "galon": {
+   "isi": "air",
+   "nama": "Air galon",
+   "satuan": "galon",
+   "ukuran": [
+    0.28,
+    0.5,
+    0.28
+   ],
+   "massa": 19,
+   "rapuh": true,
+   "takut_hujan": false,
+   "warna": "3f8ac8"
+  },
+  "kayu": {
+   "isi": "papan kayu",
+   "nama": "Kayu papan",
+   "satuan": "ikat",
+   "ukuran": [
+    0.38,
+    0.25,
+    2.0
+   ],
+   "massa": 90,
+   "rapuh": false,
+   "takut_hujan": false,
+   "warna": "a8743c"
+  },
+  "bata": {
+   "isi": "bata merah",
+   "nama": "Bata merah",
+   "satuan": "tumpuk",
+   "ukuran": [
+    0.43,
+    0.28,
+    0.43
+   ],
+   "massa": 50,
+   "rapuh": false,
+   "takut_hujan": false,
+   "warna": "b0502e"
+  },
+  "sembako": {
+   "isi": "sembako",
+   "nama": "Sembako",
+   "satuan": "karung",
+   "ukuran": [
+    0.64,
+    0.2,
+    0.44
+   ],
+   "massa": 40,
+   "rapuh": false,
+   "takut_hujan": true,
+   "warna": "d8c890"
+  },
+  "semen": {
+   "isi": "semen",
+   "nama": "Semen",
+   "satuan": "sak",
+   "ukuran": [
+    0.64,
+    0.16,
+    0.44
+   ],
+   "massa": 50,
+   "rapuh": false,
+   "takut_hujan": true,
+   "warna": "9a9a94"
+  },
+  "bambu": {
+   "isi": "bambu",
+   "nama": "Bambu panjang",
+   "satuan": "ikat",
+   "ukuran": [
+    0.38,
+    0.27,
+    3.6
+   ],
+   "massa": 70,
+   "rapuh": false,
+   "takut_hujan": false,
+   "warna": "8a9a3a"
+  },
+  "ikan": {
+   "isi": "ikan segar",
+   "nama": "Ikan segar dan es",
+   "satuan": "peti",
+   "ukuran": [
+    0.57,
+    0.36,
+    0.4
+   ],
+   "massa": 24,
+   "rapuh": true,
+   "takut_hujan": false,
+   "warna": "6fa8c8"
+  },
+  "garam": {
+   "isi": "garam",
+   "nama": "Garam",
+   "satuan": "karung",
+   "ukuran": [
+    0.64,
+    0.2,
+    0.44
+   ],
+   "massa": 40,
+   "rapuh": false,
+   "takut_hujan": true,
+   "warna": "e8ecec"
+  },
+  "kelapa": {
+   "isi": "kelapa",
+   "nama": "Kelapa",
+   "satuan": "jaring",
+   "ukuran": [
+    0.52,
+    0.43,
+    0.47
+   ],
+   "massa": 28,
+   "rapuh": false,
+   "takut_hujan": false,
+   "warna": "7f6238"
+  },
+  "rumput_laut": {
+   "isi": "rumput laut",
+   "nama": "Rumput laut kering",
+   "satuan": "bal",
+   "ukuran": [
+    0.6,
+    0.37,
+    0.48
+   ],
+   "massa": 22,
+   "rapuh": false,
+   "takut_hujan": true,
+   "warna": "6f4038"
+  },
+  "barang": {
+   "isi": "barang",
+   "nama": "Barang pelabuhan",
+   "satuan": "peti",
+   "ukuran": [
+    0.62,
+    0.5,
+    0.52
+   ],
+   "massa": 45,
+   "rapuh": true,
+   "takut_hujan": false,
+   "warna": "a8743c"
+  },
+  "jaring": {
+   "isi": "jaring",
+   "nama": "Jaring ikan",
+   "satuan": "gulung",
+   "ukuran": [
+    0.57,
+    0.36,
+    0.38
+   ],
+   "massa": 20,
+   "rapuh": false,
+   "takut_hujan": false,
+   "warna": "2f7f7a"
+  },
+  "perabot": {
+   "isi": "lemari kayu",
+   "nama": "Perabot kayu",
+   "satuan": "buah",
+   "ukuran": [
+    0.57,
+    0.65,
+    0.45
+   ],
+   "massa": 26,
+   "rapuh": true,
+   "takut_hujan": true,
+   "warna": "b8804a"
+  },
+  "elektronik": {
+   "isi": "barang elektronik",
+   "nama": "Barang elektronik",
+   "satuan": "dus",
+   "ukuran": [
+    0.6,
+    0.45,
+    0.36
+   ],
+   "massa": 14,
+   "rapuh": true,
+   "takut_hujan": true,
+   "warna": "c09a68"
+  },
+  "paket": {
+   "isi": "paket",
+   "nama": "Paket kiriman",
+   "satuan": "dus",
+   "ukuran": [
+    0.46,
+    0.35,
+    0.4
+   ],
+   "massa": 9,
+   "rapuh": false,
+   "takut_hujan": true,
+   "warna": "b88a54"
+  },
+  "minuman": {
+   "isi": "botol minuman",
+   "nama": "Minuman botol",
+   "satuan": "krat",
+   "ukuran": [
+    0.44,
+    0.32,
+    0.34
+   ],
+   "massa": 16,
+   "rapuh": true,
+   "takut_hujan": false,
+   "warna": "c8281c"
+  }
+ },
+ "asal": {
+  "sayur": [
+   "kebun_sayur",
+   "terminal_sayur"
+  ],
+  "apel": [
+   "kebun_apel"
+  ],
+  "galon": [
+   "depot_air",
+   "gudang"
+  ],
+  "kayu": [
+   "penggergajian",
+   "toko_bangunan"
+  ],
+  "bata": [
+   "pabrik_bata",
+   "toko_bangunan"
+  ],
+  "sembako": [
+   "gudang",
+   "pelabuhan"
+  ],
+  "semen": [
+   "gudang",
+   "toko_bangunan",
+   "pelabuhan"
+  ],
+  "bambu": [
+   "kebun_sayur",
+   "penggergajian"
+  ],
+  "ikan": [
+   "tpi",
+   "gudang_ikan"
+  ],
+  "garam": [
+   "tambak_garam",
+   "koperasi"
+  ],
+  "kelapa": [
+   "kebun_kelapa"
+  ],
+  "rumput_laut": [
+   "rumput_laut"
+  ],
+  "barang": [
+   "pelabuhan"
+  ],
+  "jaring": [
+   "toko_alat"
+  ],
+  "perabot": [
+   "toko_mebel"
+  ],
+  "elektronik": [
+   "toko_elektronik",
+   "gudang"
+  ],
+  "paket": [
+   "kantor_paket",
+   "gudang"
+  ],
+  "minuman": [
+   "pabrik_minuman"
+  ]
+ },
+ "tujuan": {
+  "sayur": [
+   "toko_sayur",
+   "pasar",
+   "pasar_induk",
+   "swalayan",
+   "rumah_makan"
+  ],
+  "apel": [
+   "toko_sayur",
+   "pasar"
+  ],
+  "galon": [
+   "toko_kelontong",
+   "rumah_warga"
+  ],
+  "kayu": [
+   "rumah_dibangun",
+   "toko_bangunan"
+  ],
+  "bata": [
+   "rumah_dibangun",
+   "toko_bangunan"
+  ],
+  "sembako": [
+   "toko_kelontong",
+   "mercusuar"
+  ],
+  "semen": [
+   "rumah_dibangun",
+   "toko_bangunan"
+  ],
+  "bambu": [
+   "rumah_dibangun",
+   "toko_bangunan"
+  ],
+  "ikan": [
+   "pasar_ikan",
+   "rumah_makan",
+   "gudang_ikan",
+   "pelabuhan"
+  ],
+  "garam": [
+   "koperasi",
+   "toko_kelontong",
+   "pelabuhan",
+   "pasar_ikan"
+  ],
+  "kelapa": [
+   "rumah_makan",
+   "pasar_ikan",
+   "toko_kelontong",
+   "pelabuhan"
+  ],
+  "rumput_laut": [
+   "pelabuhan"
+  ],
+  "barang": [
+   "toko_alat",
+   "mercusuar",
+   "toko_kelontong",
+   "koperasi"
+  ],
+  "jaring": [
+   "rumah_nelayan",
+   "tpi"
+  ],
+  "perabot": [
+   "rumah_warga",
+   "sekolah",
+   "rumah_makan"
+  ],
+  "elektronik": [
+   "rumah_warga",
+   "toko_elektronik",
+   "sekolah"
+  ],
+  "paket": [
+   "rumah_warga",
+   "apotek",
+   "swalayan",
+   "kantor_paket"
+  ],
+  "minuman": [
+   "swalayan",
+   "toko_kelontong",
+   "rumah_makan",
+   "pasar_induk",
+   "sekolah"
+  ]
+ },
+ "misi": [
+  {"id": "sayur_1", "muatan": "sayur", "jumlah": 8, "dari": "kebun_sayur", "ke": "toko_sayur", "bayar": 140000, "waktu": 150, "kelas": [ "pickup", "truk" ], "peta": "desa"},
+  {"id": "sayur_2", "muatan": "sayur", "jumlah": 12, "dari": "kebun_sayur", "ke": "pasar", "bayar": 180000, "waktu": 180, "kelas": [ "pickup", "truk" ], "peta": "desa"},
+  {"id": "sembako_1", "muatan": "sembako", "jumlah": 8, "dari": "gudang", "ke": "kelontong", "bayar": 150000, "waktu": 140, "kelas": [ "pickup", "truk" ], "peta": "desa"},
+  {"id": "galon_1", "muatan": "galon", "jumlah": 8, "dari": "depot_air", "ke": "rumah_lastri", "bayar": 130000, "waktu": 130, "kelas": [ "pickup", "truk" ], "peta": "desa"},
+  {"id": "apel_1", "muatan": "apel", "jumlah": 10, "dari": "kebun_apel", "ke": "pasar", "bayar": 230000, "waktu": 220, "kelas": [ "pickup", "truk" ], "peta": "desa"},
+  {"id": "apel_2", "muatan": "apel", "jumlah": 14, "dari": "kebun_apel", "ke": "toko_sayur", "bayar": 260000, "waktu": 230, "kelas": [ "pickup", "truk" ], "peta": "desa"},
+  {"id": "galon_2", "muatan": "galon", "jumlah": 12, "dari": "depot_air", "ke": "warung_puncak", "bayar": 250000, "waktu": 220, "kelas": [ "pickup", "truk" ], "peta": "desa"},
+  {"id": "kayu_1", "muatan": "kayu", "jumlah": 4, "dari": "gergaji", "ke": "toko_bangunan", "bayar": 210000, "waktu": 170, "kelas": [ "pickup", "truk" ], "peta": "desa"},
+  {"id": "kayu_2", "muatan": "kayu", "jumlah": 6, "dari": "gergaji", "ke": "proyek_bagas", "bayar": 270000, "waktu": 230, "kelas": [ "pickup", "truk" ], "peta": "desa"},
+  {"id": "bata_1", "muatan": "bata", "jumlah": 10, "dari": "bata_gito", "ke": "proyek_bagas", "bayar": 240000, "waktu": 200, "kelas": [ "pickup", "truk" ], "peta": "desa"},
+  {"id": "bata_2", "muatan": "bata", "jumlah": 12, "dari": "bata_gito", "ke": "proyek_asih", "bayar": 290000, "waktu": 240, "kelas": [ "pickup", "truk" ], "peta": "desa"},
+  {"id": "semen_1", "muatan": "semen", "jumlah": 10, "dari": "toko_bangunan", "ke": "proyek_asih", "bayar": 280000, "waktu": 240, "kelas": [ "pickup", "truk" ], "peta": "desa"},
+  {"id": "sembako_2", "muatan": "sembako", "jumlah": 12, "dari": "gudang", "ke": "warung_puncak", "bayar": 270000, "waktu": 230, "kelas": [ "pickup", "truk" ], "peta": "desa"},
+  {"id": "bata_berat", "muatan": "bata", "jumlah": 26, "dari": "bata_gito", "ke": "proyek_asih", "bayar": 520000, "waktu": 270, "kelas": [ "pickup", "truk" ], "peta": "desa"},
+  {"id": "semen_berat", "muatan": "semen", "jumlah": 28, "dari": "gudang", "ke": "proyek_bagas", "bayar": 480000, "waktu": 230, "kelas": [ "pickup", "truk" ], "peta": "desa"},
+  {"id": "bambu_1", "muatan": "bambu", "jumlah": 4, "dari": "kebun_sayur", "ke": "proyek_bagas", "bayar": 230000, "waktu": 210, "kelas": [ "pickup", "truk" ], "peta": "desa"},
+  {"id": "bambu_2", "muatan": "bambu", "jumlah": 6, "dari": "gergaji", "ke": "toko_bangunan", "bayar": 260000, "waktu": 200, "kelas": [ "pickup", "truk" ], "peta": "desa"},
+  {"id": "sayur_truk", "muatan": "sayur", "jumlah": 40, "dari": "kebun_sayur", "ke": "pasar", "bayar": 620000, "waktu": 210, "kelas": [ "truk" ], "peta": "desa"},
+  {"id": "apel_truk", "muatan": "apel", "jumlah": 48, "dari": "kebun_apel", "ke": "pasar", "bayar": 780000, "waktu": 260, "kelas": [ "truk" ], "peta": "desa"},
+  {"id": "kayu_truk", "muatan": "kayu", "jumlah": 16, "dari": "gergaji", "ke": "proyek_asih", "bayar": 760000, "waktu": 280, "kelas": [ "truk" ], "peta": "desa"},
+  {"id": "semen_truk", "muatan": "semen", "jumlah": 44, "dari": "gudang", "ke": "proyek_asih", "bayar": 820000, "waktu": 290, "kelas": [ "truk" ], "peta": "desa"},
+  {"id": "bata_truk", "muatan": "bata", "jumlah": 60, "dari": "bata_gito", "ke": "proyek_bagas", "bayar": 900000, "waktu": 260, "kelas": [ "truk" ], "peta": "desa"},
+  {"id": "ikan_1", "peta": "pantai", "muatan": "ikan", "jumlah": 8, "dari": "tpi", "ke": "pasar_ikan", "bayar": 140000, "waktu": 140, "kelas": [ "pickup", "truk" ]},
+  {"id": "ikan_2", "peta": "pantai", "muatan": "ikan", "jumlah": 6, "dari": "tpi", "ke": "rm_laut", "bayar": 140000, "waktu": 150, "kelas": [ "pickup", "truk" ]},
+  {"id": "ikan_3", "peta": "pantai", "muatan": "ikan", "jumlah": 14, "dari": "tpi", "ke": "gudang_laut", "bayar": 240000, "waktu": 170, "kelas": [ "pickup", "truk" ]},
+  {"id": "jaring_1", "peta": "pantai", "muatan": "jaring", "jumlah": 6, "dari": "toko_alat", "ke": "rumah_nelayan", "bayar": 130000, "waktu": 130, "kelas": [ "pickup", "truk" ]},
+  {"id": "jaring_2", "peta": "pantai", "muatan": "jaring", "jumlah": 10, "dari": "toko_alat", "ke": "tpi", "bayar": 130000, "waktu": 140, "kelas": [ "pickup", "truk" ]},
+  {"id": "garam_1", "peta": "pantai", "muatan": "garam", "jumlah": 8, "dari": "tambak_garam", "ke": "kelontong_pesisir", "bayar": 180000, "waktu": 160, "kelas": [ "pickup", "truk" ]},
+  {"id": "garam_2", "peta": "pantai", "muatan": "garam", "jumlah": 14, "dari": "tambak_garam", "ke": "koperasi", "bayar": 270000, "waktu": 170, "kelas": [ "pickup", "truk" ]},
+  {"id": "garam_3", "peta": "pantai", "muatan": "garam", "jumlah": 10, "dari": "koperasi", "ke": "pasar_ikan", "bayar": 200000, "waktu": 160, "kelas": [ "pickup", "truk" ]},
+  {"id": "kelapa_1", "peta": "pantai", "muatan": "kelapa", "jumlah": 10, "dari": "kebun_kelapa", "ke": "rm_laut", "bayar": 260000, "waktu": 200, "kelas": [ "pickup", "truk" ]},
+  {"id": "kelapa_2", "peta": "pantai", "muatan": "kelapa", "jumlah": 12, "dari": "kebun_kelapa", "ke": "warung_bukit", "bayar": 190000, "waktu": 160, "kelas": [ "pickup", "truk" ]},
+  {"id": "rumput_1", "peta": "pantai", "muatan": "rumput_laut", "jumlah": 12, "dari": "rumput_laut", "ke": "pelabuhan", "bayar": 230000, "waktu": 190, "kelas": [ "pickup", "truk" ]},
+  {"id": "barang_1", "peta": "pantai", "muatan": "barang", "jumlah": 6, "dari": "pelabuhan", "ke": "toko_alat", "bayar": 180000, "waktu": 150, "kelas": [ "pickup", "truk" ]},
+  {"id": "barang_2", "peta": "pantai", "muatan": "barang", "jumlah": 8, "dari": "pelabuhan", "ke": "mercusuar", "bayar": 330000, "waktu": 200, "kelas": [ "pickup", "truk" ]},
+  {"id": "barang_3", "peta": "pantai", "muatan": "barang", "jumlah": 7, "dari": "pelabuhan", "ke": "koperasi", "bayar": 170000, "waktu": 140, "kelas": [ "pickup", "truk" ]},
+  {"id": "sembako_p", "peta": "pantai", "muatan": "sembako", "jumlah": 10, "dari": "pelabuhan", "ke": "mercusuar", "bayar": 300000, "waktu": 200, "kelas": [ "pickup", "truk" ]},
+  {"id": "semen_p", "peta": "pantai", "muatan": "semen", "jumlah": 14, "dari": "pelabuhan", "ke": "proyek_villa", "bayar": 370000, "waktu": 200, "kelas": [ "pickup", "truk" ]},
+  {"id": "ikan_4", "peta": "pantai", "muatan": "ikan", "jumlah": 10, "dari": "gudang_laut", "ke": "rm_laut", "bayar": 230000, "waktu": 180, "kelas": [ "pickup", "truk" ]},
+  {"id": "ikan_truk", "peta": "pantai", "muatan": "ikan", "jumlah": 44, "dari": "tpi", "ke": "pelabuhan", "bayar": 520000, "waktu": 200, "kelas": [ "truk" ]},
+  {"id": "garam_truk", "peta": "pantai", "muatan": "garam", "jumlah": 46, "dari": "tambak_garam", "ke": "pelabuhan", "bayar": 700000, "waktu": 220, "kelas": [ "truk" ]},
+  {"id": "kelapa_truk", "peta": "pantai", "muatan": "kelapa", "jumlah": 50, "dari": "kebun_kelapa", "ke": "pelabuhan", "bayar": 710000, "waktu": 280, "kelas": [ "truk" ]},
+  {"id": "semen_p_truk", "peta": "pantai", "muatan": "semen", "jumlah": 44, "dari": "pelabuhan", "ke": "proyek_villa", "bayar": 890000, "waktu": 270, "kelas": [ "truk" ]},
+  {"id": "rumput_truk", "peta": "pantai", "muatan": "rumput_laut", "jumlah": 48, "dari": "rumput_laut", "ke": "pelabuhan", "bayar": 500000, "waktu": 220, "kelas": [ "truk" ]},
+  {"id": "minuman_1", "peta": "kota", "muatan": "minuman", "jumlah": 14, "dari": "pabrik_minuman", "ke": "swalayan", "bayar": 280000, "waktu": 230, "kelas": [ "pickup", "truk" ]},
+  {"id": "minuman_2", "peta": "kota", "muatan": "minuman", "jumlah": 12, "dari": "pabrik_minuman", "ke": "kelontong_kota", "bayar": 190000, "waktu": 190, "kelas": [ "pickup", "truk" ]},
+  {"id": "minuman_3", "peta": "kota", "muatan": "minuman", "jumlah": 16, "dari": "pabrik_minuman", "ke": "sekolah_kota", "bayar": 280000, "waktu": 220, "kelas": [ "pickup", "truk" ]},
+  {"id": "paket_1", "peta": "kota", "muatan": "paket", "jumlah": 10, "dari": "kantor_paket", "ke": "rumah_griya1", "bayar": 150000, "waktu": 180, "kelas": [ "pickup", "truk" ]},
+  {"id": "paket_2", "peta": "kota", "muatan": "paket", "jumlah": 8, "dari": "kantor_paket", "ke": "apotek", "bayar": 150000, "waktu": 180, "kelas": [ "pickup", "truk" ]},
+  {"id": "paket_3", "peta": "kota", "muatan": "paket", "jumlah": 14, "dari": "kantor_paket", "ke": "rusun", "bayar": 150000, "waktu": 180, "kelas": [ "pickup", "truk" ]},
+  {"id": "paket_4", "peta": "kota", "muatan": "paket", "jumlah": 24, "dari": "gudang_kota", "ke": "kantor_paket", "bayar": 170000, "waktu": 190, "kelas": [ "pickup", "truk" ]},
+  {"id": "perabot_1", "peta": "kota", "muatan": "perabot", "jumlah": 6, "dari": "mebel", "ke": "rumah_griya1", "bayar": 170000, "waktu": 190, "kelas": [ "pickup", "truk" ]},
+  {"id": "perabot_2", "peta": "kota", "muatan": "perabot", "jumlah": 8, "dari": "mebel", "ke": "sekolah_kota", "bayar": 230000, "waktu": 210, "kelas": [ "pickup", "truk" ]},
+  {"id": "perabot_3", "peta": "kota", "muatan": "perabot", "jumlah": 5, "dari": "mebel", "ke": "rm_kota", "bayar": 180000, "waktu": 200, "kelas": [ "pickup", "truk" ]},
+  {"id": "elektronik_1", "peta": "kota", "muatan": "elektronik", "jumlah": 6, "dari": "elektronik", "ke": "rumah_griya2", "bayar": 190000, "waktu": 210, "kelas": [ "pickup", "truk" ]},
+  {"id": "elektronik_2", "peta": "kota", "muatan": "elektronik", "jumlah": 12, "dari": "gudang_kota", "ke": "elektronik", "bayar": 180000, "waktu": 190, "kelas": [ "pickup", "truk" ]},
+  {"id": "elektronik_3", "peta": "kota", "muatan": "elektronik", "jumlah": 5, "dari": "elektronik", "ke": "rusun", "bayar": 170000, "waktu": 170, "kelas": [ "pickup", "truk" ]},
+  {"id": "sayur_k1", "peta": "kota", "muatan": "sayur", "jumlah": 12, "dari": "terminal_sayur", "ke": "pasar_induk", "bayar": 170000, "waktu": 190, "kelas": [ "pickup", "truk" ]},
+  {"id": "sayur_k2", "peta": "kota", "muatan": "sayur", "jumlah": 8, "dari": "terminal_sayur", "ke": "swalayan", "bayar": 170000, "waktu": 200, "kelas": [ "pickup", "truk" ]},
+  {"id": "sayur_k3", "peta": "kota", "muatan": "sayur", "jumlah": 6, "dari": "terminal_sayur", "ke": "rm_kota", "bayar": 150000, "waktu": 180, "kelas": [ "pickup", "truk" ]},
+  {"id": "semen_k", "peta": "kota", "muatan": "semen", "jumlah": 12, "dari": "bangunan_kota", "ke": "proyek_ruko", "bayar": 350000, "waktu": 220, "kelas": [ "pickup", "truk" ]},
+  {"id": "bata_k", "peta": "kota", "muatan": "bata", "jumlah": 12, "dari": "bangunan_kota", "ke": "proyek_ruko", "bayar": 350000, "waktu": 220, "kelas": [ "pickup", "truk" ]},
+  {"id": "sayur_k_truk", "peta": "kota", "muatan": "sayur", "jumlah": 44, "dari": "terminal_sayur", "ke": "pasar_induk", "bayar": 400000, "waktu": 220, "kelas": [ "truk" ]},
+  {"id": "minuman_truk", "peta": "kota", "muatan": "minuman", "jumlah": 72, "dari": "pabrik_minuman", "ke": "pasar_induk", "bayar": 700000, "waktu": 270, "kelas": [ "truk" ]},
+  {"id": "elektronik_truk", "peta": "kota", "muatan": "elektronik", "jumlah": 44, "dari": "gudang_kota", "ke": "elektronik", "bayar": 390000, "waktu": 220, "kelas": [ "truk" ]},
+  {"id": "semen_k_truk", "peta": "kota", "muatan": "semen", "jumlah": 40, "dari": "gudang_kota", "ke": "proyek_ruko", "bayar": 990000, "waktu": 330, "kelas": [ "truk" ]},
+  {"id": "perabot_truk", "peta": "kota", "muatan": "perabot", "jumlah": 20, "dari": "mebel", "ke": "sekolah_kota", "bayar": 370000, "waktu": 220, "kelas": [ "truk" ]}
+ ]
+}

@@ -36,3 +36,7 @@ client/export/
 !client/config/publisher_public.pem
 coverage.out
 __pycache__/
+
+# Peta Juragan Cargo utuh: disimpan sebagai bagian 8 MB (scripts/juragan-peta.sh)
+client/games/juragan_cargo/peta/*/dunia.scn
+client/games/juragan_cargo/peta/*/dunia.scn.tmp

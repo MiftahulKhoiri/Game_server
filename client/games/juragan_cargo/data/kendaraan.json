@@ -1,0 +1,759 @@
+{
+ "kelas": [
+  {
+   "id": "pickup",
+   "nama": "Pickup",
+   "tersedia": true
+  },
+  {
+   "id": "truk",
+   "nama": "Truk",
+   "tersedia": true
+  }
+ ],
+ "warna": [
+  {
+   "id": "merah",
+   "nama": "Merah Cabai",
+   "hex": "a80f0c"
+  },
+  {
+   "id": "putih",
+   "nama": "Putih Melati",
+   "hex": "e6e6e2"
+  },
+  {
+   "id": "hitam",
+   "nama": "Hitam Kopi",
+   "hex": "0e0f12"
+  },
+  {
+   "id": "biru",
+   "nama": "Biru Laut",
+   "hex": "0c3f94"
+  },
+  {
+   "id": "hijau",
+   "nama": "Hijau Daun",
+   "hex": "1c5a2a"
+  },
+  {
+   "id": "kuning",
+   "nama": "Kuning Kunyit",
+   "hex": "dc9a08"
+  },
+  {
+   "id": "perak",
+   "nama": "Perak",
+   "hex": "8f959b"
+  },
+  {
+   "id": "oranye",
+   "nama": "Oranye Senja",
+   "hex": "d1480a"
+  },
+  {
+   "id": "toska",
+   "nama": "Toska",
+   "hex": "0b7a7a"
+  },
+  {
+   "id": "marun",
+   "nama": "Marun",
+   "hex": "4e0a14"
+  }
+ ],
+ "kendaraan": [
+  {
+   "id": "badak",
+   "nama": "Badak 4x4",
+   "kelas": "pickup",
+   "harga": 0,
+   "warna": "merah",
+   "slogan": "Besar, gagah, kuat menanjak di jalan tanah.",
+   "massa": 1950,
+   "muatan_maks": 1000,
+   "pusat_massa": [
+    0,
+    0.62,
+    -0.15
+   ],
+   "ukuran": [
+    1.92,
+    1.3,
+    5.15
+   ],
+   "kotak_pusat": [
+    0,
+    1.05,
+    0.05
+   ],
+   "gandar": [
+    {
+     "z": -1.62,
+     "x": 0.83,
+     "jari": 0.43,
+     "belok": true,
+     "gerak": 0.5,
+     "rem": 0.58,
+     "ganda": false
+    },
+    {
+     "z": 1.7,
+     "x": 0.83,
+     "jari": 0.43,
+     "belok": false,
+     "gerak": 0.5,
+     "rem": 0.42,
+     "ganda": false
+    }
+   ],
+   "suspensi": {
+    "panjang": 0.34,
+    "frekuensi": 1.55,
+    "redam": 0.42,
+    "stabil": 0.55
+   },
+   "mesin": {
+    "torsi": 380,
+    "rpm_puncak": 2200,
+    "rpm_maks": 4400,
+    "rpm_diam": 800
+   },
+   "gigi": [
+    3.9,
+    2.25,
+    1.45,
+    1.0,
+    0.78
+   ],
+   "gigi_mundur": 3.7,
+   "gigi_akhir": 4.1,
+   "rem": 11.0,
+   "cengkeram": 1.02,
+   "belok_maks": 33,
+   "belok_cepat": 7.5,
+   "laju_belok": 78,
+   "tangki": 70,
+   "boros": 1.35,
+   "maks_kmj": 130,
+   "bak": {
+    "lebar": 1.52,
+    "depan": 0.5,
+    "belakang": 2.58,
+    "lantai": 0.97,
+    "dinding": 0.34
+   },
+   "setir": {
+    "posisi": [
+     0.407,
+     1.285,
+     -0.6
+    ],
+    "miring": 62,
+    "kunci": 460
+   },
+   "kamera": {
+    "mata": [
+     0.4,
+     1.62,
+     -0.22
+    ],
+    "jauh": 7.2,
+    "tinggi": 2.75
+   },
+   "panel": {
+    "pusat": [
+     0.407,
+     1.327,
+     -0.712
+    ],
+    "ukuran": [
+     0.33,
+     0.082
+    ]
+   },
+   "lampu_z": -2.45,
+   "lampu_y": 0.98,
+   "nilai": {
+    "tenaga": 0.85,
+    "muatan": 0.6,
+    "kecepatan": 0.7,
+    "bensin": 0.35,
+    "lincah": 0.45
+   },
+   "pinggang": 1.02,
+   "aksesori": {
+    "stiker": [
+     0,
+     1.13,
+     2.715,
+     1.1
+    ],
+    "bendera": [
+     0.86,
+     1.32,
+     -2.3
+    ],
+    "atap": [
+     0,
+     2.05,
+     -0.42
+    ]
+   }
+  },
+  {
+   "id": "tupai",
+   "nama": "Tupai",
+   "kelas": "pickup",
+   "harga": 900000,
+   "warna": "kuning",
+   "slogan": "Kecil, irit, dan lincah di tikungan.",
+   "massa": 960,
+   "muatan_maks": 600,
+   "pusat_massa": [
+    0,
+    0.5,
+    -0.15
+   ],
+   "ukuran": [
+    1.66,
+    1.15,
+    4.1
+   ],
+   "kotak_pusat": [
+    0,
+    0.92,
+    0.0
+   ],
+   "gandar": [
+    {
+     "z": -1.3,
+     "x": 0.685,
+     "jari": 0.29,
+     "belok": true,
+     "gerak": 0.0,
+     "rem": 0.6,
+     "ganda": false
+    },
+    {
+     "z": 1.12,
+     "x": 0.685,
+     "jari": 0.29,
+     "belok": false,
+     "gerak": 1.0,
+     "rem": 0.4,
+     "ganda": false
+    }
+   ],
+   "suspensi": {
+    "panjang": 0.24,
+    "frekuensi": 1.9,
+    "redam": 0.45,
+    "stabil": 0.5
+   },
+   "mesin": {
+    "torsi": 138,
+    "rpm_puncak": 3800,
+    "rpm_maks": 6200,
+    "rpm_diam": 850
+   },
+   "gigi": [
+    3.8,
+    2.2,
+    1.42,
+    1.0,
+    0.82
+   ],
+   "gigi_mundur": 3.8,
+   "gigi_akhir": 4.6,
+   "rem": 10.5,
+   "cengkeram": 0.98,
+   "belok_maks": 40,
+   "belok_cepat": 9.0,
+   "laju_belok": 120,
+   "tangki": 42,
+   "boros": 0.6,
+   "maks_kmj": 115,
+   "bak": {
+    "lebar": 1.46,
+    "depan": -0.25,
+    "belakang": 1.9,
+    "lantai": 0.76,
+    "dinding": 0.28
+   },
+   "setir": {
+    "posisi": [
+     0.359,
+     1.02,
+     -1.21
+    ],
+    "miring": 62,
+    "kunci": 500
+   },
+   "kamera": {
+    "mata": [
+     0.355,
+     1.36,
+     -0.83
+    ],
+    "jauh": 5.7,
+    "tinggi": 2.3
+   },
+   "panel": {
+    "pusat": [
+     0.359,
+     1.062,
+     -1.322
+    ],
+    "ukuran": [
+     0.291,
+     0.082
+    ]
+   },
+   "lampu_z": -2.0,
+   "lampu_y": 0.79,
+   "nilai": {
+    "tenaga": 0.45,
+    "muatan": 0.35,
+    "kecepatan": 0.6,
+    "bensin": 0.9,
+    "lincah": 0.95
+   },
+   "pinggang": 0.84,
+   "aksesori": {
+    "stiker": [
+     0,
+     0.885,
+     1.995,
+     1.0
+    ],
+    "bendera": [
+     0.7,
+     1.02,
+     -1.85
+    ],
+    "atap": [
+     0,
+     1.88,
+     -1.0
+    ]
+   }
+  },
+  {
+   "id": "kerbau",
+   "nama": "Kerbau",
+   "kelas": "pickup",
+   "harga": 2600000,
+   "warna": "biru",
+   "slogan": "Kabin ganda, roda belakang ganda, muatan paling berat.",
+   "massa": 2450,
+   "muatan_maks": 1900,
+   "pusat_massa": [
+    0,
+    0.68,
+    0.0
+   ],
+   "ukuran": [
+    2.04,
+    1.35,
+    5.65
+   ],
+   "kotak_pusat": [
+    0,
+    1.1,
+    -0.05
+   ],
+   "gandar": [
+    {
+     "z": -2.17,
+     "x": 0.8,
+     "jari": 0.38,
+     "belok": true,
+     "gerak": 0.0,
+     "rem": 0.5,
+     "ganda": false
+    },
+    {
+     "z": 1.5,
+     "x": 0.8,
+     "jari": 0.38,
+     "belok": false,
+     "gerak": 1.0,
+     "rem": 0.5,
+     "ganda": true
+    }
+   ],
+   "suspensi": {
+    "panjang": 0.28,
+    "frekuensi": 1.75,
+    "redam": 0.46,
+    "stabil": 0.75
+   },
+   "mesin": {
+    "torsi": 470,
+    "rpm_puncak": 1900,
+    "rpm_maks": 3600,
+    "rpm_diam": 700
+   },
+   "gigi": [
+    5.2,
+    2.9,
+    1.75,
+    1.15,
+    0.85
+   ],
+   "gigi_mundur": 5.0,
+   "gigi_akhir": 4.3,
+   "rem": 10.0,
+   "cengkeram": 0.96,
+   "belok_maks": 37,
+   "belok_cepat": 7.0,
+   "laju_belok": 62,
+   "tangki": 90,
+   "boros": 1.6,
+   "maks_kmj": 105,
+   "bak": {
+    "lebar": 1.92,
+    "depan": 0.6,
+    "belakang": 2.72,
+    "lantai": 1.02,
+    "dinding": 0.4
+   },
+   "setir": {
+    "posisi": [
+     0.407,
+     1.25,
+     -1.44
+    ],
+    "miring": 62,
+    "kunci": 560
+   },
+   "kamera": {
+    "mata": [
+     0.4,
+     1.6,
+     -1.06
+    ],
+    "jauh": 7.8,
+    "tinggi": 3.0
+   },
+   "panel": {
+    "pusat": [
+     0.407,
+     1.292,
+     -1.552
+    ],
+    "ukuran": [
+     0.33,
+     0.082
+    ]
+   },
+   "lampu_z": -2.85,
+   "lampu_y": 0.95,
+   "nilai": {
+    "tenaga": 0.9,
+    "muatan": 0.95,
+    "kecepatan": 0.5,
+    "bensin": 0.25,
+    "lincah": 0.25
+   },
+   "pinggang": 1.0,
+   "aksesori": {
+    "stiker": [
+     0,
+     1.205,
+     2.825,
+     1.3
+    ],
+    "bendera": [
+     0.88,
+     1.25,
+     -2.6
+    ],
+    "atap": [
+     0,
+     2.16,
+     -1.15
+    ]
+   }
+  },
+  {
+   "id": "banteng",
+   "nama": "Banteng",
+   "kelas": "truk",
+   "harga": 4200000,
+   "warna": "hijau",
+   "slogan": "Truk kecil serbaguna, bak lebar untuk usaha ramai.",
+   "massa": 2900,
+   "muatan_maks": 3000,
+   "pusat_massa": [
+    0,
+    0.72,
+    -0.2
+   ],
+   "ukuran": [
+    2.08,
+    1.5,
+    5.6
+   ],
+   "kotak_pusat": [
+    0,
+    1.2,
+    -0.05
+   ],
+   "gandar": [
+    {
+     "z": -1.98,
+     "x": 0.82,
+     "jari": 0.38,
+     "belok": true,
+     "gerak": 0.0,
+     "rem": 0.5,
+     "ganda": false
+    },
+    {
+     "z": 1.62,
+     "x": 0.82,
+     "jari": 0.38,
+     "belok": false,
+     "gerak": 1.0,
+     "rem": 0.5,
+     "ganda": true
+    }
+   ],
+   "suspensi": {
+    "panjang": 0.27,
+    "frekuensi": 1.8,
+    "redam": 0.48,
+    "stabil": 0.85
+   },
+   "mesin": {
+    "torsi": 560,
+    "rpm_puncak": 1700,
+    "rpm_maks": 3300,
+    "rpm_diam": 650
+   },
+   "gigi": [
+    5.8,
+    3.2,
+    1.9,
+    1.2,
+    0.88
+   ],
+   "gigi_mundur": 5.6,
+   "gigi_akhir": 4.6,
+   "rem": 9.6,
+   "cengkeram": 0.95,
+   "belok_maks": 40,
+   "belok_cepat": 7.0,
+   "laju_belok": 62,
+   "tangki": 100,
+   "boros": 1.8,
+   "maks_kmj": 100,
+   "bak": {
+    "lebar": 1.96,
+    "depan": -0.92,
+    "belakang": 2.56,
+    "lantai": 1.04,
+    "dinding": 0.44
+   },
+   "setir": {
+    "posisi": [
+     0.429,
+     1.29,
+     -1.98
+    ],
+    "miring": 62,
+    "kunci": 620
+   },
+   "kamera": {
+    "mata": [
+     0.41,
+     1.72,
+     -1.6
+    ],
+    "jauh": 8.6,
+    "tinggi": 3.4
+   },
+   "panel": {
+    "pusat": [
+     0.429,
+     1.332,
+     -2.092
+    ],
+    "ukuran": [
+     0.348,
+     0.082
+    ]
+   },
+   "lampu_z": -2.8,
+   "lampu_y": 0.8,
+   "pinggang": 1.0,
+   "aksesori": {
+    "stiker": [
+     0,
+     1.24,
+     2.66,
+     1.4
+    ],
+    "bendera": [
+     0.86,
+     1.3,
+     -2.5
+    ],
+    "atap": [
+     0,
+     2.27,
+     -1.95
+    ]
+   },
+   "nilai": {
+    "tenaga": 0.92,
+    "muatan": 0.8,
+    "kecepatan": 0.45,
+    "bensin": 0.22,
+    "lincah": 0.35
+   }
+  },
+  {
+   "id": "gajah",
+   "nama": "Gajah",
+   "kelas": "truk",
+   "harga": 7500000,
+   "warna": "oranye",
+   "slogan": "Truk bak kayu raksasa, rajanya muatan.",
+   "massa": 4200,
+   "muatan_maks": 5500,
+   "pusat_massa": [
+    0,
+    0.85,
+    0.2
+   ],
+   "ukuran": [
+    2.3,
+    1.9,
+    6.7
+   ],
+   "kotak_pusat": [
+    0,
+    1.5,
+    0.35
+   ],
+   "gandar": [
+    {
+     "z": -2.08,
+     "x": 0.86,
+     "jari": 0.45,
+     "belok": true,
+     "gerak": 0.0,
+     "rem": 0.45,
+     "ganda": false
+    },
+    {
+     "z": 2.2,
+     "x": 0.86,
+     "jari": 0.45,
+     "belok": false,
+     "gerak": 1.0,
+     "rem": 0.55,
+     "ganda": true
+    }
+   ],
+   "suspensi": {
+    "panjang": 0.3,
+    "frekuensi": 1.75,
+    "redam": 0.5,
+    "stabil": 1.0
+   },
+   "mesin": {
+    "torsi": 860,
+    "rpm_puncak": 1500,
+    "rpm_maks": 2900,
+    "rpm_diam": 600
+   },
+   "gigi": [
+    6.6,
+    3.9,
+    2.4,
+    1.55,
+    1.05,
+    0.8
+   ],
+   "gigi_mundur": 6.4,
+   "gigi_akhir": 4.9,
+   "rem": 9.2,
+   "cengkeram": 0.94,
+   "belok_maks": 42,
+   "belok_cepat": 6.5,
+   "laju_belok": 56,
+   "tangki": 140,
+   "boros": 2.4,
+   "maks_kmj": 90,
+   "bak": {
+    "lebar": 2.16,
+    "depan": -0.88,
+    "belakang": 3.56,
+    "lantai": 1.2,
+    "dinding": 1.03
+   },
+   "setir": {
+    "posisi": [
+     0.451,
+     1.43,
+     -2.08
+    ],
+    "miring": 62,
+    "kunci": 680
+   },
+   "kamera": {
+    "mata": [
+     0.43,
+     1.86,
+     -1.7
+    ],
+    "jauh": 10.4,
+    "tinggi": 4.2
+   },
+   "panel": {
+    "pusat": [
+     0.451,
+     1.472,
+     -2.192
+    ],
+    "ukuran": [
+     0.366,
+     0.082
+    ]
+   },
+   "lampu_z": -2.95,
+   "lampu_y": 0.9,
+   "pinggang": 1.14,
+   "aksesori": {
+    "stiker": [
+     0,
+     1.7,
+     3.7,
+     1.7
+    ],
+    "bendera": [
+     0.92,
+     1.46,
+     -2.6
+    ],
+    "atap": [
+     0,
+     2.42,
+     -2.05
+    ]
+   },
+   "nilai": {
+    "tenaga": 1.0,
+    "muatan": 1.0,
+    "kecepatan": 0.35,
+    "bensin": 0.12,
+    "lincah": 0.15
+   }
+  }
+ ]
+}

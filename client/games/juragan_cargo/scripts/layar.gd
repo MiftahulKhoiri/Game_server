@@ -1,0 +1,764 @@
+extends Control
+## Semua layar di luar permainan; satu urusan per layar: menu, garasi, toko, modifikasi, servis, hadiah, pilih peta,
+## lihat peta, pilih pesanan, pengaturan, jeda. Kendaraan 3D di belakang diatur pamer.gd.
+
+signal minta(apa: String, isi)       # "main" [peta, misi], "lanjut", "keluar_misi", "keluar_game", "terapkan"
+
+const UI := preload("res://games/juragan_cargo/scripts/ui.gd")
+const Data := preload("res://games/juragan_cargo/scripts/data.gd")
+const Ikon := preload("res://games/juragan_cargo/scripts/ikon.gd")
+const PetaMini := preload("res://games/juragan_cargo/scripts/peta_mini.gd")
+const Hud := preload("res://games/juragan_cargo/scripts/hud.gd")
+const A := "res://games/juragan_cargo/assets/"
+
+var sp
+var pamer: Node3D
+var kini := ""
+var peta_pilih := "desa"
+var lihat := ""                      # kendaraan yang sedang dilihat
+var kelas := "pickup"
+var dari_jeda := false
+var _isi: Control
+var _tanya: Control
+
+
+func siapkan(simpanan, p: Node3D) -> void:
+	sp = simpanan
+	pamer = p
+	theme = UI.tema()
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	UI.penuh(self)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lihat = sp.dipakai
+
+
+func buka(nama: String) -> void:
+	kini = nama
+	tutup()
+	kini = nama
+	visible = true
+	_isi = Control.new()
+	_isi.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_isi)
+	UI.penuh(_isi)
+	call("_" + nama)
+
+
+func tutup() -> void:
+	_tanya = null
+	UI.bersihkan(self)
+	kini = ""
+	visible = false
+
+
+## Tombol kembali Android: true bila ditangani.
+func kembali() -> bool:
+	if _tanya != null:
+		_tanya.queue_free()
+		_tanya = null
+		return true
+	var asal := {"toko": "menu", "garasi": "menu", "modifikasi": "garasi", "servis": "garasi", "hadiah": "menu", "peta": "menu", "tombol": "atur", "lihat_peta": "peta", "pesanan": "peta"}
+	if kini == "atur":
+		buka("jeda" if dari_jeda else "menu")
+	elif kini == "jeda":
+		minta.emit("lanjut", null)
+	elif asal.has(kini):
+		coba = {}
+		buka(asal[kini])
+	else:
+		return false
+	return true
+
+
+# --- Potongan bersama ------------------------------------------------------------------------------------
+
+func _latar(w := Color(0.05, 0.07, 0.10, 0.90)) -> void:
+	var c := ColorRect.new()
+	c.color = w
+	_isi.add_child(c)
+	UI.penuh(c)
+
+
+## Kepala layar: tombol kembali, judul, uang. Mengembalikan wadah isi di bawahnya.
+func _kepala(judul: String, uang := true) -> MarginContainer:
+	var a := UI.aman(self)
+	var v := VBoxContainer.new()
+	_isi.add_child(v)
+	UI.penuh(v)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.offset_left = a[0]
+	v.offset_top = a[1]
+	v.offset_right = -a[2]
+	v.offset_bottom = -a[3]
+	v.add_theme_constant_override("separation", 10)
+	var h := HBoxContainer.new()
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_theme_constant_override("separation", 20)
+	v.add_child(h)
+	var b := UI.tombol("Kembali", func() -> void: kembali(), UI.ABU, 76, 28)
+	b.custom_minimum_size.x = 170
+	h.add_child(b)
+	var l := UI.label(judul, 40)
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	h.add_child(l)
+	if uang:
+		var u := UI.label(Data.rupiah(sp.uang), 36, Color("ffd45a"))
+		u.add_theme_stylebox_override("normal", UI.kotak(Color(0.03, 0.045, 0.065, 0.8), 16, 12))
+		h.add_child(u)
+	var m := MarginContainer.new()
+	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	m.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(m)
+	return m
+
+
+func _konfirmasi(judul: String, teks: String, ya: String, cb: Callable) -> void:
+	_tanya = Control.new()
+	add_child(_tanya)
+	UI.penuh(_tanya)
+	var g := ColorRect.new()
+	g.color = Color(0, 0, 0, 0.6)
+	_tanya.add_child(g)
+	UI.penuh(g)
+	var c := CenterContainer.new()
+	_tanya.add_child(c)
+	UI.penuh(c)
+	var p := PanelContainer.new()
+	c.add_child(p)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 22)
+	p.add_child(v)
+	v.add_child(UI.label(judul, 38, Color("ffc04a"), true))
+	var t := UI.label(teks, 30, Color.WHITE, true)
+	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	t.custom_minimum_size.x = 640
+	v.add_child(t)
+	var h := HBoxContainer.new()
+	h.alignment = BoxContainer.ALIGNMENT_CENTER
+	h.add_theme_constant_override("separation", 24)
+	v.add_child(h)
+	var tidak := UI.tombol("Batal", func() -> void: kembali())
+	tidak.custom_minimum_size.x = 240
+	h.add_child(tidak)
+	if ya != "":
+		var y := UI.tombol(ya, func() -> void:
+			if _tanya == null:
+				return
+			_tanya.queue_free()
+			_tanya = null
+			cb.call(), UI.HIJAU)
+		y.custom_minimum_size.x = 300
+		h.add_child(y)
+
+
+# --- Menu ---------------------------------------------------------------------------------------------------
+
+func _menu() -> void:
+	dari_jeda = false
+	_pamerkan(sp.dipakai, 0.0)
+	var a := UI.aman(self)
+	var v := VBoxContainer.new()
+	_isi.add_child(v)
+	v.position = Vector2(a[0] + 34, a[1] + 14)
+	v.add_theme_constant_override("separation", 12)
+	for q in [["JURAGAN", Color("ffb52e")], ["CARGO", Color.WHITE]]:
+		var j := UI.label(q[0], 70, q[1])
+		j.add_theme_constant_override("outline_size", 14)
+		j.add_theme_constant_override("line_spacing", -10)
+		j.add_theme_color_override("font_outline_color", Color(0.10, 0.05, 0.02, 0.9))
+		v.add_child(j)
+	var u := UI.label("%s     %d antaran" % [Data.rupiah(sp.uang), sp.antaran], 27, Color("ffd45a"))
+	u.add_theme_stylebox_override("normal", UI.kotak(Color(0.03, 0.045, 0.065, 0.78), 14, 10))
+	v.add_child(u)
+	v.add_child(UI.tombol("Main", func() -> void: buka("peta"), UI.ORANYE, 104, 44))
+	var g := GridContainer.new()
+	g.columns = 2
+	g.add_theme_constant_override("h_separation", 12)
+	g.add_theme_constant_override("v_separation", 12)
+	v.add_child(g)
+	var ada: bool = sp.hadiah_ada(Data.hari_ini())
+	for b in [["Garasi", "garasi", UI.ABU], ["Toko", "toko", UI.ABU], ["Modifikasi", "modifikasi", UI.ABU], ["Hadiah" + (" (1)" if ada else ""), "hadiah", UI.HIJAU if ada else UI.ABU], ["Pengaturan", "atur", UI.ABU]]:
+		var t := UI.tombol(b[0], func() -> void:
+			lihat = sp.dipakai
+			buka(b[1]), b[2], 82, 30)
+		t.custom_minimum_size.x = 228
+		g.add_child(t)
+	var kl := UI.tombol("Keluar", func() -> void: minta.emit("keluar_game", null), UI.ABU, 82, 30)
+	g.add_child(kl)
+
+
+func _pamerkan(id: String, geser: float) -> void:
+	pamer.tampil(id, sp.warna_di(id), geser, sp.gaya_di(id))
+
+
+# --- Toko & garasi --------------------------------------------------------------------------------------------
+
+func _toko() -> void:
+	var m := _kepala("Toko kendaraan")
+	_daftar_kendaraan(m, Data.json("kendaraan").kendaraan, "toko")
+
+
+func _garasi() -> void:
+	var m := _kepala("Garasi")
+	_daftar_kendaraan(m, Data.json("kendaraan").kendaraan.filter(func(q: Dictionary) -> bool: return q.id in sp.milik), "garasi")
+
+
+func _daftar_kendaraan(m: Control, daftar: Array, layar: String) -> void:
+	var luar := VBoxContainer.new()
+	luar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	m.add_child(luar)
+	var semua := daftar
+	if layar == "toko":
+		var tab := HBoxContainer.new()
+		tab.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tab.add_theme_constant_override("separation", 14)
+		luar.add_child(tab)
+		if Data.kendaraan(lihat).kelas != kelas and lihat == sp.dipakai:
+			kelas = Data.kendaraan(lihat).kelas
+		for q: Dictionary in Data.json("kendaraan").kelas:
+			tab.add_child(UI.tombol(q.nama, func() -> void:
+				kelas = q.id
+				lihat = ""
+				buka(layar), UI.ORANYE if q.id == kelas else UI.ABU, 66, 26))
+		semua = daftar.filter(func(q: Dictionary) -> bool: return q.kelas == kelas)
+	if not semua.any(func(q: Dictionary) -> bool: return q.id == lihat):
+		lihat = semua[0].id
+	var d := Data.terpasang(Data.kendaraan(lihat), sp.tingkat_di(lihat), 100.0)
+	_pamerkan(d.id, 1.0)
+	var i := -1
+	for q in semua.size():
+		if semua[q].id == lihat:
+			i = q
+	var a := UI.aman(self)
+	if semua.size() > 1:
+		var kk := UI.tombol("<", _geser.bind(semua, i - 1, layar), UI.ABU, 130, 54)
+		var kn := UI.tombol(">", _geser.bind(semua, i + 1, layar), UI.ABU, 130, 54)
+		for b in [kk, kn]:
+			b.custom_minimum_size.x = 92
+			_isi.add_child(b)
+		kk.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT, Control.PRESET_MODE_MINSIZE)
+		kk.position.x += a[0]
+		kn.anchor_left = 0.64
+		kn.anchor_right = 0.64
+		kn.anchor_top = 0.5
+		kn.anchor_bottom = 0.5
+		kn.offset_left = -92
+		kn.offset_top = -65
+		kn.offset_bottom = 65
+	var v := _panel_kanan()
+	v.add_child(UI.label(d.nama, 40, Color("ffc04a")))
+	var sl := UI.label(d.slogan, 22, UI.PUDAR)
+	sl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(sl)
+	for q in [["Tenaga", "tenaga", ""], ["Muatan", "muatan", "%d kg" % d.muatan_maks], ["Kecepatan", "kecepatan", "%d km/j" % d.maks_kmj], ["Irit bensin", "bensin", "%d L" % d.tangki], ["Lincah", "lincah", ""]]:
+		_batang(v, q[0], d.nilai[q[1]], q[2])
+	_sela(v)
+	if d.id in sp.milik:
+		if layar == "garasi":
+			_batang(v, "Kondisi", sp.kondisi_di(d.id) / 100.0, "%d%%" % int(sp.kondisi_di(d.id)), Color("6cc04a") if sp.kondisi_di(d.id) > 60.0 else Color("e8703a"))
+			var h := HBoxContainer.new()
+			h.add_theme_constant_override("separation", 10)
+			v.add_child(h)
+			for b in [["Modifikasi", "modifikasi"], ["Servis", "servis"]]:
+				var t := UI.tombol(b[0], func() -> void: buka(b[1]), UI.ABU, 74, 26)
+				t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				h.add_child(t)
+		else:
+			v.add_child(UI.label("Milikmu" if d.id != "badak" else "Milikmu (gratis)", 24, Color("8fe09a")))
+		var pk := UI.tombol("Sedang dipakai" if sp.dipakai == d.id else "Pakai", func() -> void:
+			sp.dipakai = d.id
+			sp.simpan()
+			buka(layar), UI.HIJAU, 84, 32)
+		pk.disabled = sp.dipakai == d.id
+		v.add_child(pk)
+	else:
+		_tombol_beli(v, int(d.harga), "Beli " + d.nama, func() -> String: return sp.beli(d.id), layar)
+
+
+func _panel_kanan() -> VBoxContainer:
+	var a := UI.aman(self)
+	var p := PanelContainer.new()
+	_isi.add_child(p)
+	p.anchor_left = 0.66
+	p.anchor_right = 1.0
+	p.offset_top = a[1] + 92
+	p.offset_right = -a[2]
+	p.anchor_bottom = 1.0
+	p.offset_bottom = -a[3]
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 7)
+	p.add_child(v)
+	return v
+
+
+func _sela(v: Control) -> void:
+	var s := Control.new()
+	s.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	s.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(s)
+
+
+func _batang(v: Control, nama: String, nilai: float, ket: String, w := Color("ffa526")) -> void:
+	var h := HBoxContainer.new()
+	v.add_child(h)
+	var l := UI.label(nama, 23)
+	l.custom_minimum_size.x = 138
+	h.add_child(l)
+	var pb := ProgressBar.new()
+	pb.show_percentage = false
+	pb.max_value = 1.0
+	pb.step = 0.001
+	pb.value = nilai
+	pb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	pb.custom_minimum_size.y = 18
+	pb.add_theme_stylebox_override("background", UI.kotak(Color(1, 1, 1, 0.14), 8, 0))
+	pb.add_theme_stylebox_override("fill", UI.kotak(w, 8, 0))
+	h.add_child(pb)
+	var n := UI.label(ket, 20, UI.PUDAR)
+	n.custom_minimum_size.x = 92
+	n.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	h.add_child(n)
+
+
+## Harga, kekurangan uang, dan tombol beli dengan konfirmasi. beli() mengembalikan "" bila berhasil.
+func _tombol_beli(v: Control, harga: int, judul: String, beli: Callable, kembali_ke: String, kata := "Beli") -> void:
+	var kurang: int = harga - int(sp.uang)
+	v.add_child(UI.label("Harga " + Data.rupiah(harga), 30, Color("ffd45a")))
+	v.add_child(UI.label("Uang kurang " + Data.rupiah(kurang) if kurang > 0 else "Uangmu cukup", 23, Color("ff9a80") if kurang > 0 else Color("8fe09a")))
+	var b := UI.tombol("Uang belum cukup" if kurang > 0 else kata, func() -> void:
+		_konfirmasi(judul + "?", "Harganya %s. Uangmu %s, sisanya nanti %s." % [Data.rupiah(harga), Data.rupiah(sp.uang), Data.rupiah(sp.uang - harga)], "Ya, " + kata.to_lower(), func() -> void:
+			if beli.call() == "":
+				_bunyi("berhasil")
+			buka(kembali_ke)), UI.HIJAU, 84, 32)
+	b.disabled = kurang > 0
+	v.add_child(b)
+
+
+func _bunyi(n: String) -> void:
+	var s = get_tree().get_first_node_in_group("jc_suara")
+	if s != null:
+		s.sekali(n)
+
+
+func _geser(semua: Array, i: int, layar: String) -> void:
+	lihat = semua[posmod(i, semua.size())].id
+	buka(layar)
+
+
+# --- Modifikasi, servis, hadiah ----------------------------------------------------------------------------------
+
+var tab_modif := "warna"
+var coba: Dictionary = {}            # barang modifikasi yang sedang dicoba (belum dibeli)
+
+
+func _modifikasi() -> void:
+	if not lihat in sp.milik:
+		lihat = sp.dipakai
+	var d := Data.kendaraan(lihat)
+	var m := _kepala("Modifikasi " + d.nama)
+	var tab := HBoxContainer.new()
+	tab.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tab.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	tab.add_theme_constant_override("separation", 10)
+	m.add_child(tab)
+	for q in [["warna", "Warna"], ["corak", "Corak"], ["aksesori", "Aksesori"], ["tingkat", "Mesin & bak"]]:
+		tab.add_child(UI.tombol(q[1], func() -> void:
+			tab_modif = q[0]
+			coba = {}
+			buka("modifikasi"), UI.ORANYE if tab_modif == q[0] else UI.ABU, 66, 26))
+	var gy: Dictionary = sp.gaya_di(lihat)
+	for k in coba:
+		if k != "barang":
+			gy[k] = coba[k]
+	pamer.tampil(d.id, sp.warna_di(d.id), 1.0, gy)
+	var v := _panel_kanan()
+	var sc := ScrollContainer.new()
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	v.add_child(sc)
+	var g := GridContainer.new()
+	g.columns = 2 if tab_modif == "warna" else 1
+	g.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	g.add_theme_constant_override("h_separation", 12)
+	g.add_theme_constant_override("v_separation", 10)
+	sc.add_child(g)
+	call("_modif_" + tab_modif, g, v, d, gy)
+
+
+func _tombol_warna(g: Control, w: Dictionary, dipilih: bool, cb: Callable) -> void:
+	var c := Color(w.hex)
+	var b := UI.tombol(w.nama, cb, c, 78, 21)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for n in ["font_color", "font_hover_color", "font_pressed_color"]:
+		b.add_theme_color_override(n, Color.BLACK if c.get_luminance() > 0.5 else Color.WHITE)
+	if dipilih:
+		b.add_theme_stylebox_override("normal", UI.kotak(c, 20, 14, 7, Color("ffb020")))
+	g.add_child(b)
+
+
+func _modif_warna(g: Control, _v: Control, d: Dictionary, _gy: Dictionary) -> void:
+	for w: Dictionary in Data.json("kendaraan").warna:
+		_tombol_warna(g, w, sp.warna_di(d.id) == w.id, func() -> void:
+			sp.warna[d.id] = w.id
+			sp.simpan()
+			buka("modifikasi"))
+
+
+## Daftar barang: yang dimiliki langsung dipasang, yang lain dicoba dulu lalu dibeli.
+func _barang(g: Control, v: Control, d: Dictionary, q: Dictionary, terpasang: bool, isi: Dictionary) -> void:
+	var punya: bool = q.harga == 0 or sp.punya(d.id, q.id)
+	var ket := "Terpasang" if terpasang and punya else ("Milikmu" if punya else Data.rupiah(q.harga))
+	var b := UI.tombol("%s   %s" % [q.nama, ket], func() -> void:
+		if punya:
+			coba = {}
+			sp.pasang(d.id, isi if not terpasang or q.get("tetap", false) else q.lepas)
+		else:
+			coba = isi.duplicate()
+			coba["barang"] = q
+		buka("modifikasi"), UI.HIJAU if terpasang and punya else (UI.ORANYE if coba.get("barang", {}).get("id", "") == q.id else UI.ABU), 74, 23)
+	g.add_child(b)
+	if coba.get("barang", {}).get("id", "") == q.id:
+		_tombol_beli(v, int(q.harga), "Beli " + q.nama, func() -> String:
+			var e: String = sp.beli_barang(d.id, q.id, int(q.harga))
+			if e == "":
+				sp.pasang(d.id, isi)
+			coba = {}
+			return e, "modifikasi")
+
+
+func _modif_corak(g: Control, v: Control, d: Dictionary, gy: Dictionary) -> void:
+	for q: Dictionary in Data.json("modif").corak:
+		var e := q.duplicate()
+		e["tetap"] = true
+		_barang(g, v, d, e, int(sp.gaya_di(d.id).get("corak", 0)) == int(q.nomor), {"corak": int(q.nomor)})
+	if int(gy.get("corak", 0)) > 0:
+		g.add_child(UI.label("Warna corak", 23, UI.PUDAR))
+		var w := GridContainer.new()
+		w.columns = 5
+		g.add_child(w)
+		for c: Dictionary in Data.json("kendaraan").warna:
+			var b := UI.tombol("", func() -> void:
+				sp.pasang(d.id, {"warna2": c.hex})
+				buka("modifikasi"), Color(c.hex), 56, 20)
+			b.custom_minimum_size.x = 60
+			if sp.gaya_di(d.id).get("warna2", "e6e6e2") == c.hex:
+				b.add_theme_stylebox_override("normal", UI.kotak(Color(c.hex), 16, 8, 6, Color("ffb020")))
+			w.add_child(b)
+
+
+func _modif_aksesori(g: Control, v: Control, d: Dictionary, _gy: Dictionary) -> void:
+	var kini: Dictionary = sp.gaya_di(d.id)
+	for q: Dictionary in Data.json("modif").aksesori:
+		var e := q.duplicate()
+		var isi: Dictionary = {"stiker": q.teks} if q.has("teks") else {q.id: true}
+		e["lepas"] = {"stiker": ""} if q.has("teks") else {q.id: false}
+		_barang(g, v, d, e, kini.get("stiker", "") == q.teks if q.has("teks") else bool(kini.get(q.id, false)), isi)
+
+
+func _modif_tingkat(g: Control, _v: Control, d: Dictionary, _gy: Dictionary) -> void:
+	for q: Dictionary in Data.json("modif").tingkat:
+		var n: int = sp.tingkat_di(d.id).get(q.id, 0)
+		g.add_child(UI.label("%s  %d/3" % [q.nama, n], 28, Color("ffc04a")))
+		var l := UI.label(q.ket, 21, UI.PUDAR)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		g.add_child(l)
+		if n >= 3:
+			g.add_child(UI.label("Sudah paling tinggi", 23, Color("8fe09a")))
+		else:
+			_tombol_beli(g, Data.harga_tingkat(d, n), "%s tingkat %d" % [q.nama, n + 1], func() -> String: return sp.naik_tingkat(d.id, q.id), "modifikasi")
+
+
+func _servis() -> void:
+	if not lihat in sp.milik:
+		lihat = sp.dipakai
+	var d := Data.kendaraan(lihat)
+	_kepala("Servis " + d.nama)
+	_pamerkan(d.id, 1.0)
+	var v := _panel_kanan()
+	var ko: float = sp.kondisi_di(d.id)
+	_batang(v, "Kondisi", ko / 100.0, "%d%%" % int(ko), Color("6cc04a") if ko > 60.0 else Color("e8703a"))
+	var l := UI.label("Kondisi turun karena jauh berjalan dan benturan. Di bawah 60% tenaga mesin berkurang, tetapi kendaraan tetap bisa jalan.", 24, UI.PUDAR)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(l)
+	_sela(v)
+	var biaya: int = sp.biaya_servis(d.id)
+	if biaya <= 0:
+		v.add_child(UI.label("Kendaraan masih prima", 28, Color("8fe09a")))
+	else:
+		_tombol_beli(v, biaya, "Servis " + d.nama, func() -> String: return sp.servis(d.id), "servis", "Bayar")
+
+
+func _hadiah() -> void:
+	_pamerkan(sp.dipakai, 1.0)
+	_kepala("Hadiah harian")
+	var v := _panel_kanan()
+	var hr := Data.hari_ini()
+	var ada: bool = sp.hadiah_ada(hr)
+	var ke: int = sp.hadiah_ke(hr)
+	var isi: Array = Data.json("modif").hadiah
+	v.add_child(UI.label("Bonus kecil sekali sehari. Tidak apa-apa bila terlewat.", 22, UI.PUDAR))
+	(v.get_child(-1) as Label).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var g := GridContainer.new()
+	g.columns = 2
+	g.add_theme_constant_override("h_separation", 10)
+	g.add_theme_constant_override("v_separation", 8)
+	v.add_child(g)
+	for i in isi.size():
+		var l := UI.label("Hari %d\n%s" % [i + 1, Data.rupiah(isi[i])], 22, Color.WHITE, true)
+		var kini := i == ke
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		l.add_theme_stylebox_override("normal", UI.kotak(Color("2f6a3a") if i < ke else (Color("8a5a14") if kini else Color("26303c")), 14, 8, 3 if kini else 0, Color("ffb020")))
+		g.add_child(l)
+	_sela(v)
+	if ada:
+		v.add_child(UI.tombol("Ambil " + Data.rupiah(isi[ke]), func() -> void:
+			if sp.ambil_hadiah(Data.hari_ini()) > 0:
+				_bunyi("uang")
+			buka("hadiah"), UI.HIJAU, 88, 32))
+	else:
+		v.add_child(UI.label("Sudah diambil. Kembali lagi besok, ya.", 26, Color("8fe09a"), true))
+
+
+# --- Peta -------------------------------------------------------------------------------------------------------
+
+func _peta() -> void:
+	pamer.sembunyi()
+	_latar(Color("141a21"))
+	var m := _kepala("Pilih peta")
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 20)
+	m.add_child(h)
+	for q: Dictionary in Data.json("peta").peta:
+		var p := PanelContainer.new()
+		p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		p.add_theme_stylebox_override("panel", UI.kotak(Color("222a34"), 24, 14, 3, Color("ffb020") if q.tersedia else Color(1, 1, 1, 0.12)))
+		h.add_child(p)
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 6)
+		p.add_child(v)
+		var g := TextureRect.new()
+		g.texture = load(A + "peta/%s.jpg" % q.gambar)
+		g.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		g.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		g.clip_contents = true
+		g.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		v.add_child(g)
+		if q.konsep:
+			var t := UI.label("Gambar konsep, bukan dari game", 20)
+			t.add_theme_stylebox_override("normal", UI.kotak(Color(0, 0, 0, 0.72), 8, 6))
+			t.position = Vector2(8, 8)
+			g.add_child(t)
+		v.add_child(UI.label(q.nama, 32, Color("ffc04a") if q.tersedia else UI.PUDAR))
+		for t in [q.ket, "Jalan: " + q.jalan, "Kesulitan: " + q.sulit_teks]:
+			var l := UI.label(t, 22, Color.WHITE if q.tersedia else UI.PUDAR)
+			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			v.add_child(l)
+		if q.tersedia:
+			v.add_child(UI.tombol("Lihat peta", func() -> void:
+				peta_pilih = q.id
+				buka("lihat_peta"), UI.ABU, 72, 28))
+			v.add_child(UI.tombol("Main di sini", func() -> void:
+				peta_pilih = q.id
+				buka("pesanan"), UI.HIJAU, 84, 32))
+		else:
+			var b := UI.tombol("Segera hadir", func() -> void: pass, UI.ABU, 84, 30)
+			b.disabled = true
+			v.add_child(b)
+
+
+func info_peta(id: String) -> Dictionary:
+	return JSON.parse_string(FileAccess.get_file_as_string("res://games/juragan_cargo/peta/%s/jalur.json" % id))
+
+
+func _lihat_peta() -> void:
+	var p := PetaMini.new()
+	p.penuh = true
+	p.tampil_pemain = false
+	_isi.add_child(p)
+	UI.penuh(p)
+	p.pasang(info_peta(peta_pilih))
+	p.size = get_viewport_rect().size
+	p.paskan()
+	_isi.add_child(UI.kolom_peta(p, func() -> void: kembali(), "Main di sini", func() -> void: buka("pesanan")))
+
+
+# --- Pesanan ----------------------------------------------------------------------------------------------------
+
+func _pesanan() -> void:
+	pamer.sembunyi()
+	_latar(Color("141a21"))
+	var m := _kepala("Pilih pesanan")
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 12)
+	m.add_child(v)
+	var jb := UI.tombol("Jalan bebas tanpa pesanan", func() -> void: minta.emit("main", [peta_pilih, ""]), UI.ABU, 74, 28)
+	v.add_child(jb)
+	var sc := ScrollContainer.new()
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	v.add_child(sc)
+	var d := HBoxContainer.new()
+	d.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	d.add_theme_constant_override("separation", 16)
+	sc.add_child(d)
+	var inf := info_peta(peta_pilih)
+	var kd := Data.terpasang(Data.kendaraan(sp.dipakai), sp.tingkat_di(sp.dipakai), 100.0)
+	var urut: Array = Data.misi_peta(peta_pilih)
+	urut.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var x := Data.alasan_tidak_bisa(a, kd) != ""
+		var y := Data.alasan_tidak_bisa(b, kd) != ""
+		return a.bayar < b.bayar if x == y else not x)
+	for q: Dictionary in urut:
+		_kartu_misi(d, q, inf, Data.alasan_tidak_bisa(q, kd))
+
+
+## Kartu pesanan: gambar muatan, nama, rute, bayaran, tombol Ambil.
+func _kartu_misi(d: Control, q: Dictionary, inf: Dictionary, salah: String) -> void:
+	var mu := Data.muatan(q.muatan)
+	var p := PanelContainer.new()
+	p.custom_minimum_size.x = 372
+	p.mouse_filter = Control.MOUSE_FILTER_PASS
+	p.add_theme_stylebox_override("panel", UI.kotak(Color("222a34"), 22, 12, 2, Color(1, 1, 1, 0.12)))
+	d.add_child(p)
+	var k := VBoxContainer.new()
+	k.mouse_filter = Control.MOUSE_FILTER_PASS
+	k.add_theme_constant_override("separation", 5)
+	p.add_child(k)
+	var g := TextureRect.new()
+	var f := A + "kartu/%s.jpg" % q.muatan
+	if ResourceLoader.exists(f):
+		g.texture = load(f)
+	g.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	g.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	g.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	g.mouse_filter = Control.MOUSE_FILTER_PASS
+	g.modulate = Color.WHITE if salah == "" else Color(0.5, 0.5, 0.55)
+	k.add_child(g)
+	k.add_child(UI.label("%d %s %s" % [q.jumlah, mu.satuan, mu.isi], 28, Color.WHITE if salah == "" else UI.PUDAR))
+	for e in [["Dari", q.dari], ["Ke", q.ke]]:
+		var l := UI.label("%s: %s" % [e[0], inf.tempat[e[1]].nama], 21, Color("ffcf80") if salah == "" else UI.PUDAR)
+		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		l.clip_text = true
+		k.add_child(l)
+	var ket := "%d kg   bonus di bawah %d:%02d" % [int(Data.berat(q)), int(q.waktu) / 60, int(q.waktu) % 60]
+	var kl := UI.label(ket if salah == "" else salah, 20, UI.PUDAR if salah == "" else Color("ff9a80"))
+	kl.clip_text = true
+	k.add_child(kl)
+	var h := HBoxContainer.new()
+	h.mouse_filter = Control.MOUSE_FILTER_PASS
+	k.add_child(h)
+	var r := UI.label(Data.rupiah(q.bayar), 30, Color("ffd45a"))
+	r.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(r)
+	var b := UI.tombol("Ambil", func() -> void: minta.emit("main", [peta_pilih, q.id]), UI.HIJAU, 76, 30)
+	b.custom_minimum_size.x = 150
+	b.disabled = salah != ""
+	h.add_child(b)
+
+
+# --- Pengaturan -------------------------------------------------------------------------------------------------
+
+func _atur() -> void:
+	if not dari_jeda:
+		pamer.sembunyi()
+	_latar(Color("141a21"))
+	var m := _kepala("Pengaturan", false)
+	var sc := ScrollContainer.new()
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	m.add_child(sc)
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_theme_constant_override("separation", 12)
+	sc.add_child(v)
+	_pilihan(v, "Grafis", "grafis", [["Otomatis", -1], ["Hemat", 0], ["Seimbang", 1], ["Tinggi", 2]])
+	_pilihan(v, "Terang malam", "terang_malam", [["Gelap", 0.65], ["Sedang", 1.0], ["Terang", 1.5]])
+	_pilihan(v, "Tampilkan FPS", "fps", [["Tidak", false], ["Ya", true]])
+	_pilihan(v, "Kemudi", "kontrol", [["Setir putar", "setir"], ["Panah", "tombol"], ["Miring", "miring"]])
+	_pilihan(v, "Kepekaan setir", "peka", [["Halus", 0.65], ["Sedang", 1.0], ["Cepat", 1.45]])
+	v.add_child(UI.tombol("Atur letak dan ukuran tombol", func() -> void: buka("tombol"), UI.ABU, 78, 28))
+	_pilihan(v, "Cara mundur", "tuas", [["Tahan rem", false], ["Pemilih D/R", true]])
+	_pilihan(v, "Transmisi", "transmisi", [["Otomatis", "otomatis"], ["Manual", "manual"]])
+	_pilihan(v, "Penunjuk arah", "penunjuk", [["Nyala", true], ["Mati", false]])
+	_pilihan(v, "Cuaca", "cuaca", [["Berubah", "acak"], ["Cerah", "cerah"], ["Hujan", "hujan"]])
+	_pilihan(v, "Lalu lintas", "lalu_lintas", [["Ada", true], ["Sepi", false]])
+	_pilihan(v, "Suara", "suara", [["Mati", 0.0], ["Pelan", 0.4], ["Sedang", 0.8], ["Keras", 1.0]])
+	_pilihan(v, "Suara mesin", "mesin", [["Pelan", 0.4], ["Sedang", 0.8], ["Keras", 1.0]])
+
+
+func _pilihan(v: Control, nama: String, kunci: String, isi: Array) -> void:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 14)
+	v.add_child(h)
+	var l := UI.label(nama, 30)
+	l.custom_minimum_size.x = 290
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	h.add_child(l)
+	for q in isi:
+		var on: bool = is_equal_approx(sp.atur[kunci], q[1]) if q[1] is float else sp.atur[kunci] == q[1]
+		var b := UI.tombol(q[0], func() -> void:
+			sp.atur[kunci] = q[1]
+			sp.simpan()
+			minta.emit("terapkan", null)
+			for c in h.get_children():
+				if c is Button:
+					var w: Color = UI.ORANYE if c.text == q[0] else Color("303946")
+					c.add_theme_stylebox_override("normal", UI.kotak(w, 20, 14, 2, Color(1, 1, 1, 0.25)))
+					c.add_theme_stylebox_override("hover", UI.kotak(w, 20, 14, 2, Color(1, 1, 1, 0.25))), UI.ORANYE if on else Color("303946"), 78, 28)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		h.add_child(b)
+
+
+## Atur tombol: geser tombol dengan jari, ubah ukurannya, lalu simpan (berlaku di HP ini saja).
+func _tombol() -> void:
+	_latar(Color("1b2836"))
+	var h := Hud.new()
+	_isi.add_child(h)
+	h.siapkan(info_peta("desa"))
+	h.ubah = true
+	h.uang = sp.uang
+	h.atur_kontrol(sp.atur.kontrol, sp.atur.transmisi == "manual", true, sp.atur.tuas)
+	h._t.muat.visible = true
+	var p := PanelContainer.new()
+	_isi.add_child(p)
+	p.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	p.add_child(v)
+	v.add_child(UI.label("Geser tombol dengan jari", 28, Color("ffc04a"), true))
+	for baris in [[["Perkecil", func() -> void: h.ubah_ukuran(0.9), UI.ABU], ["Perbesar", func() -> void: h.ubah_ukuran(1.11), UI.ABU]],
+			[["Semula", func() -> void: h.letak_awal(), UI.ABU], ["Batal", func() -> void: kembali(), UI.ABU], ["Simpan", func() -> void:
+				h.simpan_letak()
+				minta.emit("terapkan", null)
+				kembali(), UI.HIJAU]]]:
+		var b := HBoxContainer.new()
+		b.add_theme_constant_override("separation", 12)
+		v.add_child(b)
+		for q in baris:
+			var t := UI.tombol(q[0], q[1], q[2], 70, 26)
+			t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			b.add_child(t)
+	p.reset_size()
+	p.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
+	p.position.y -= 70
+
+
+# --- Jeda --------------------------------------------------------------------------------------------------------
+
+func _jeda() -> void:
+	dari_jeda = true
+	_latar(Color(0.03, 0.05, 0.07, 0.72))
+	var c := CenterContainer.new()
+	_isi.add_child(c)
+	UI.penuh(c)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 16)
+	c.add_child(v)
+	v.add_child(UI.label("Jeda", 48, Color("ffc04a"), true))
+	for b in [["Lanjut", func() -> void: minta.emit("lanjut", null), UI.HIJAU], ["Kembalikan ke jalan", func() -> void: minta.emit("ke_jalan", null), UI.ABU], ["Pengaturan", func() -> void: buka("atur"), UI.ABU],
+			["Selesai bermain", func() -> void:
+				_konfirmasi("Kembali ke menu?", "Uang dan kendaraan tersimpan. Pesanan yang sedang berjalan dibatalkan.", "Ya, ke menu", func() -> void: minta.emit("keluar_misi", null)), UI.ABU]]:
+		var t := UI.tombol(b[0], b[1], b[2], 92, 34)
+		t.custom_minimum_size.x = 460
+		v.add_child(t)

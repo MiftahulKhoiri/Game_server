@@ -1,0 +1,13 @@
+{
+	"_ket": "Letak tombol HUD: [jangkar, x, y, lebar, tinggi]. Jangkar kb/nb/ka/na/tb = kiri-bawah, kanan-bawah, kiri-atas, kanan-atas, tengah-bawah; x,y = jarak titik tengah tombol dari jangkar ke arah dalam layar (kanvas setinggi 720).",
+	"bawaan": {
+		"setir": ["kb", 350, 182, 292, 292], "kiri": ["kb", 262, 172, 160, 160], "kanan": ["kb", 438, 172, 160, 160],
+		"klakson": ["kb", 74, 190, 88, 88], "kembali": ["kb", 74, 66, 80, 80],
+		"sein_kiri": ["kb", 167, 452, 84, 84], "hazard": ["kb", 300, 452, 84, 84], "sein_kanan": ["kb", 434, 452, 84, 84],
+		"gas": ["nb", 168, 196, 116, 176], "rem": ["nb", 340, 112, 164, 108], "maju_mundur": ["nb", 340, 252, 92, 146], "rem_tangan": ["nb", 460, 56, 74, 74],
+		"naik": ["nb", 340, 306, 84, 84], "turun": ["nb", 340, 214, 84, 84],
+		"sembunyi": ["nb", 212, 452, 68, 68], "lampu": ["nb", 134, 452, 68, 68], "kamera": ["nb", 56, 452, 68, 68],
+		"jeda": ["na", 50, 112, 78, 78],
+		"muat": ["tb", 0, 290, 96, 96]
+	}
+}

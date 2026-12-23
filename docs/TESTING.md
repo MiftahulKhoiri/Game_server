@@ -9,6 +9,9 @@ Ada tiga lapis pengujian. Semuanya otomatis di GitHub Actions setiap push ke `ma
 | Uji asap | `make smoke [URL=http://ip:8090]` | server yang sedang berjalan (Pi sungguhan), hanya membaca — aman saat dimainkan |
 | Semua | `make test-all GODOT=...` | ketiganya berurutan (pengujian akhir, no. 275) |
 
+Uji per game: `make sd-test GODOT=...` (Game Pembelajaran SD) dan `make juragan-test GODOT=...` (Juragan Cargo: fisika lima
+kendaraan, rute dan jalan cabang, misi dan bayaran, muatan dan tali, toko dan modifikasi, hewan, simpanan; sekitar 5 menit di Pi 5).
+
 Tambahan: `make bench` (tolok ukur), `make cover` (cakupan), CI "Periksa APK" (tanda tangan, versi, izin,
 arsitektur, versi Android minimum, ukuran).
 

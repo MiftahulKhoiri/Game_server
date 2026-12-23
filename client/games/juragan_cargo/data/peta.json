@@ -1,0 +1,7 @@
+{
+	"peta": [
+		{"id": "desa", "nama": "Desa & Bukit", "tersedia": true, "jalan": "2,2 km memutar, aspal dan tanah", "sulit": 1, "sulit_teks": "Mudah sampai sedang", "gambar": "desa_kartu", "konsep": false, "ket": "Kampung, pasar, sawah bertingkat, dan jalan bukit berkelok."},
+		{"id": "pantai", "nama": "Pantai & Pelabuhan", "tersedia": true, "jalan": "2,1 km memutar + 5 cabang, aspal dan pasir", "sulit": 2, "sulit_teks": "Sedang", "gambar": "pantai_kartu", "konsep": false, "ket": "Kampung nelayan, pelabuhan, mercusuar, dan tambak garam di tepi laut biru."},
+		{"id": "kota", "nama": "Kota", "tersedia": true, "jalan": "4 km, semua aspal, simpang berlampu", "sulit": 3, "sulit_teks": "Sulit", "gambar": "kota_kartu", "konsep": false, "ket": "Ruko, pasar induk, taman, bundaran bertugu, dan jalan layang."}
+	]
+}

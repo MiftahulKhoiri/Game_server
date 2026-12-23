@@ -1,0 +1,12 @@
+{
+	"id": "juragan_cargo",
+	"name": "Juragan Cargo",
+	"description": "Simulasi antar barang di tiga peta: Desa & Bukit, Pantai & Pelabuhan, dan Kota. Kemudikan pickup dan truk, muat sayur, ikan, kelapa, perabot, paket, sampai semen, lalu antar dengan selamat. Kumpulkan uang untuk membeli lima kendaraan, menghias, dan meningkatkannya. Bisa dimainkan tanpa internet setelah diunduh.",
+	"category": "Simulasi",
+	"version": "1.0.0",
+	"entry_scene": "res://games/juragan_cargo/main.tscn",
+	"min_launcher_version": "0.88.1",
+	"icon": "res://games/juragan_cargo/assets/ikon/ikon_512.png",
+	"icon_color": "#c8501a",
+	"enabled": true
+}

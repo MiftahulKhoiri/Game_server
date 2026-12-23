@@ -1,0 +1,130 @@
+{
+ "corak": [
+  {
+   "id": "corak_0",
+   "nomor": 0,
+   "nama": "Polos",
+   "harga": 0
+  },
+  {
+   "id": "corak_1",
+   "nomor": 1,
+   "nama": "Garis kap",
+   "harga": 60000
+  },
+  {
+   "id": "corak_2",
+   "nomor": 2,
+   "nama": "Garis pinggang",
+   "harga": 75000
+  },
+  {
+   "id": "corak_3",
+   "nomor": 3,
+   "nama": "Dua nada",
+   "harga": 90000
+  },
+  {
+   "id": "corak_6",
+   "nomor": 6,
+   "nama": "Kotak-kotak",
+   "harga": 100000
+  },
+  {
+   "id": "corak_5",
+   "nomor": 5,
+   "nama": "Ombak",
+   "harga": 120000
+  },
+  {
+   "id": "corak_4",
+   "nomor": 4,
+   "nama": "Kawung",
+   "harga": 150000
+  }
+ ],
+ "aksesori": [
+  {
+   "id": "bendera",
+   "nama": "Bendera kecil",
+   "harga": 40000
+  },
+  {
+   "id": "lampu_atap",
+   "nama": "Lampu atap",
+   "harga": 120000
+  },
+  {
+   "id": "stiker_0",
+   "nama": "Stiker Juragan Cargo",
+   "teks": "JURAGAN CARGO",
+   "harga": 35000
+  },
+  {
+   "id": "stiker_1",
+   "nama": "Stiker Rezeki Lancar",
+   "teks": "REZEKI LANCAR",
+   "harga": 35000
+  },
+  {
+   "id": "stiker_2",
+   "nama": "Stiker Sabar Sampai Tujuan",
+   "teks": "SABAR SAMPAI TUJUAN",
+   "harga": 35000
+  },
+  {
+   "id": "stiker_3",
+   "nama": "Stiker Pelan Asal Selamat",
+   "teks": "PELAN ASAL SELAMAT",
+   "harga": 35000
+  },
+  {
+   "id": "stiker_4",
+   "nama": "Stiker Anak Desa",
+   "teks": "ANAK DESA",
+   "harga": 35000
+  }
+ ],
+ "tingkat": [
+  {
+   "id": "mesin",
+   "nama": "Mesin",
+   "ket": "Tenaga naik 8% tiap tingkat.",
+   "tambah": 0.08
+  },
+  {
+   "id": "ban",
+   "nama": "Ban",
+   "ket": "Cengkeraman naik 4% tiap tingkat.",
+   "tambah": 0.04
+  },
+  {
+   "id": "bak",
+   "nama": "Per dan bak",
+   "ket": "Daya angkut naik 12% tiap tingkat.",
+   "tambah": 0.12
+  }
+ ],
+ "harga_tingkat": [
+  150000,
+  300000,
+  550000
+ ],
+ "faktor_kelas": {
+  "pickup": 1.0,
+  "truk": 1.8
+ },
+ "servis_per_persen": {
+  "pickup": 2500,
+  "truk": 4000
+ },
+ "hadiah": [
+  20000,
+  25000,
+  30000,
+  35000,
+  40000,
+  50000,
+  75000
+ ]
+}

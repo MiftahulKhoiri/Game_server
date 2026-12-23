@@ -1,0 +1,780 @@
+{
+ "ambil": {
+  "kebun_sayur": [
+   "Eh, Juragan sudah datang! Sayurnya baru saja saya panen.",
+   "Selamat datang di kebun, Juragan. Tanahnya masih basah, hati-hati ya.",
+   "Nah, ini dia yang saya tunggu. Sayur segar siap berangkat!"
+  ],
+  "kebun_apel": [
+   "Halo, Juragan! Apelnya sedang manis-manisnya.",
+   "Wah, pas sekali. Peti apelnya baru selesai saya susun.",
+   "Udara di atas sini sejuk, ya. Apelnya juga segar-segar!"
+  ],
+  "depot_air": [
+   "Halo, Bos! Galonnya sudah saya isi semua.",
+   "Siap, Juragan! Air bersih dari lereng, baru ditutup rapat.",
+   "Pesanan galon ya? Sudah saya siapkan di depan."
+  ],
+  "penggergajian": [
+   "Kayunya sudah kering dan rata, Juragan.",
+   "Hati-hati serbuk kayu, Juragan. Papannya sudah saya ikat.",
+   "Pas datangnya! Gergaji baru saja saya matikan."
+  ],
+  "pabrik_bata": [
+   "Batanya baru keluar dari tungku kemarin, kuat semua.",
+   "Selamat datang, Juragan. Bata merahnya sudah saya hitung.",
+   "Awas panas di dekat tungku. Batanya sudah siap di sini."
+  ],
+  "gudang": [
+   "Selamat datang di gudang. Barangnya sudah saya catat.",
+   "Surat jalannya beres, Juragan. Tinggal muat.",
+   "Silakan parkir di situ. Barangnya langsung saya siapkan."
+  ],
+  "toko_bangunan": [
+   "Ada pesanan bahan bangunan, Juragan. Sudah saya siapkan.",
+   "Untung Juragan datang, tukangnya sudah menunggu bahan.",
+   "Halo, Juragan. Barangnya berat, muatnya pelan-pelan saja."
+  ],
+  "tpi": [
+   "Selamat datang di TPI, Juragan! Ikan baru turun dari perahu.",
+   "Lelang pagi sudah selesai. Petinya tinggal diangkut.",
+   "Awas lantainya licin, Juragan. Ikannya sudah saya beri es."
+  ],
+  "gudang_ikan": [
+   "Selamat datang di gudang dingin. Jaketnya mana, Juragan?",
+   "Barangnya masih beku, Juragan. Langsung kita muat.",
+   "Pintu dua sudah saya buka. Petinya siap jalan."
+  ],
+  "tambak_garam": [
+   "Panas terik begini garamnya bagus, Juragan!",
+   "Garamnya baru saya karungi pagi tadi, putih bersih.",
+   "Selamat datang di tambak. Jalannya sempit, pelan saja ya."
+  ],
+  "koperasi": [
+   "Halo, Juragan. Garam anggota sudah kami timbang.",
+   "Koperasi buka! Karungnya sudah rapi di beranda.",
+   "Pas sekali, catatannya baru saja selesai."
+  ],
+  "kebun_kelapa": [
+   "Awas kepala, Juragan! Baru saja ada kelapa jatuh.",
+   "Kelapanya baru dipetik, airnya manis sekali.",
+   "Selamat datang. Minum kelapa muda dulu, lalu kita muat."
+  ],
+  "rumput_laut": [
+   "Rumput lautnya sudah kering, Juragan. Ringan tapi banyak!",
+   "Hati-hati para-paranya. Yang kering sudah saya ikat.",
+   "Tiga hari dijemur, sekarang siap dikirim."
+  ],
+  "pelabuhan": [
+   "Selamat datang di Pelabuhan Teluk Biru! Kapal baru sandar.",
+   "Awas derek bekerja, Juragan. Barangnya sebelah sini.",
+   "Suratnya lengkap. Silakan muat dari dermaga."
+  ],
+  "toko_alat": [
+   "Cari jaring, Juragan? Ada pesanan yang harus diantar.",
+   "Jaringnya baru selesai dirajut, kuat sekali.",
+   "Selamat datang! Barang nelayan ada di sini semua."
+  ],
+  "toko_mebel": [
+   "Selamat datang! Lemarinya baru selesai dipernis.",
+   "Hati-hati catnya, Juragan. Sudah kering, tapi jangan digores.",
+   "Wangi kayunya terasa, kan? Barangnya sudah saya bungkus."
+  ],
+  "toko_elektronik": [
+   "Halo, Juragan! Pembeli tidak sabar menunggu barangnya.",
+   "Semua sudah dites, menyala semua. Tinggal diantar.",
+   "Dusnya sudah saya plester rapat. Siap jalan!"
+  ],
+  "kantor_paket": [
+   "Paket Kilat siap! Alamatnya sudah saya tempel.",
+   "Banyak kiriman hari ini, Juragan. Untung Juragan datang.",
+   "Sudah saya pindai semua. Tinggal naik ke bak."
+  ],
+  "pabrik_minuman": [
+   "Mesinnya baru berhenti, minumannya masih baru semua.",
+   "Selamat datang di pabrik! Kratnya sudah ditumpuk rapi.",
+   "Mau coba satu botol dulu, Juragan? Segar sekali."
+  ],
+  "terminal_sayur": [
+   "Truk dari desa baru datang subuh tadi. Segar semua!",
+   "Keranjangnya di peron, Juragan. Tinggal digeser ke bak.",
+   "Pagi, Juragan! Orang pasar sudah menelepon terus."
+  ]
+ },
+ "pesan": {
+  "sayur": [
+   "Ada {jumlah} {satuan} untuk {tujuan}. Jangan sampai jatuh, nanti daunnya rusak.",
+   "Tolong antar {jumlah} {satuan} ke {tujuan}. Pelan saja di tikungan, ya.",
+   "Ini {jumlah} {satuan} sayur. {tujuan} sudah menunggu dari pagi."
+  ],
+  "apel": [
+   "Ada {jumlah} {satuan} untuk {tujuan}. Awas, apel gampang memar kalau terguncang.",
+   "Tolong bawa {jumlah} {satuan} ke {tujuan}. Turunannya curam, rem dulu ya.",
+   "{jumlah} {satuan} apel ke {tujuan}. Kalau ada yang jatuh, bayarannya berkurang."
+  ],
+  "galon": [
+   "Ini {jumlah} {satuan} untuk {tujuan}. Galon suka menggelinding, jangan ngebut.",
+   "Tolong antar {jumlah} {satuan} ke {tujuan}. Beratnya terasa waktu menanjak.",
+   "{jumlah} {satuan} ke {tujuan}, ya. Belok pelan supaya tidak tumpah."
+  ],
+  "kayu": [
+   "Ada {jumlah} {satuan} papan untuk {tujuan}. Muatannya panjang, belok lebar ya.",
+   "Tolong antar {jumlah} {satuan} kayu ke {tujuan}. Jalan tanahnya bergelombang.",
+   "{jumlah} {satuan} ke {tujuan}. Injak rem dari jauh, muatannya berat."
+  ],
+  "bata": [
+   "Ini {jumlah} {satuan} bata untuk {tujuan}. Berat sekali, jangan mengerem mendadak.",
+   "Tolong bawa {jumlah} {satuan} ke {tujuan}. Tukangnya sudah siap memasang.",
+   "{jumlah} {satuan} bata ke {tujuan}. Pelan-pelan di jalan berlubang, ya."
+  ],
+  "sembako": [
+   "Ada {jumlah} {satuan} untuk {tujuan}. Jangan sampai kehujanan, nanti lembap.",
+   "Tolong antar {jumlah} {satuan} ke {tujuan}. Kalau mendung, segera berangkat.",
+   "{jumlah} {satuan} sembako ke {tujuan}. Warga sudah menunggu berasnya."
+  ],
+  "semen": [
+   "Ini {jumlah} {satuan} semen untuk {tujuan}. Awas hujan, semen basah bisa mengeras.",
+   "Tolong bawa {jumlah} {satuan} ke {tujuan}. Beratnya lumayan, hati-hati di tanjakan.",
+   "{jumlah} {satuan} semen ke {tujuan}. Usahakan tetap kering, ya."
+  ],
+  "bambu": [
+   "Ada {jumlah} {satuan} bambu panjang untuk {tujuan}. Ujungnya menjulur, jaga jarak belakang ya.",
+   "Tolong bawa {jumlah} {satuan} bambu ke {tujuan}. Kain merahnya jangan dilepas, biar kelihatan.",
+   "{jumlah} {satuan} bambu ke {tujuan}. Kalau mundur pelan-pelan, bambunya panjang."
+  ],
+  "ikan": [
+   "Ada {jumlah} {satuan} ikan untuk {tujuan}. Jangan lama-lama, nanti esnya mencair.",
+   "Tolong antar {jumlah} {satuan} ke {tujuan}. Petinya mudah pecah, jangan ngebut.",
+   "{jumlah} {satuan} ikan segar ke {tujuan}. Rem pelan supaya petinya tidak bergeser."
+  ],
+  "garam": [
+   "Ini {jumlah} {satuan} garam untuk {tujuan}. Jangan kehujanan, nanti larut.",
+   "Tolong bawa {jumlah} {satuan} ke {tujuan}. Kalau langit gelap, segera berangkat.",
+   "{jumlah} {satuan} garam ke {tujuan}. Berat, jadi hati-hati di jembatan."
+  ],
+  "kelapa": [
+   "Ada {jumlah} {satuan} kelapa untuk {tujuan}. Kalau jatuh bisa menggelinding sampai laut!",
+   "Tolong antar {jumlah} {satuan} ke {tujuan}. Turunannya panjang, rem dari jauh.",
+   "{jumlah} {satuan} kelapa ke {tujuan}. Yang muda untuk es kelapa, ya."
+  ],
+  "rumput_laut": [
+   "Ini {jumlah} {satuan} rumput laut untuk {tujuan}. Harus tetap kering, ya.",
+   "Tolong bawa {jumlah} {satuan} ke {tujuan}. Kapalnya berangkat sore ini.",
+   "{jumlah} {satuan} ke {tujuan}. Ringan, tetapi jangan sampai tertiup jatuh."
+  ],
+  "barang": [
+   "Ada {jumlah} {satuan} barang untuk {tujuan}. Isinya mudah pecah, pelan-pelan ya.",
+   "Tolong antar {jumlah} {satuan} ke {tujuan}. Jangan sampai terguling di tikungan.",
+   "{jumlah} {satuan} dari kapal untuk {tujuan}. Sudah ditunggu sejak kemarin."
+  ],
+  "jaring": [
+   "Ada {jumlah} {satuan} jaring untuk {tujuan}. Nelayannya mau melaut nanti malam.",
+   "Tolong antar {jumlah} {satuan} ke {tujuan}. Jaga jangan sampai tersangkut.",
+   "{jumlah} {satuan} jaring ke {tujuan}. Ringan, tetapi harganya mahal."
+  ],
+  "perabot": [
+   "Ada {jumlah} {satuan} lemari untuk {tujuan}. Mudah lecet, jangan mengerem mendadak.",
+   "Tolong antar {jumlah} {satuan} ke {tujuan}. Awas hujan, kayunya bisa memuai.",
+   "{jumlah} {satuan} perabot ke {tujuan}. Tumpukannya tinggi, belok pelan ya."
+  ],
+  "elektronik": [
+   "Ini {jumlah} {satuan} untuk {tujuan}. Layarnya mudah retak, hati-hati polisi tidur.",
+   "Tolong bawa {jumlah} {satuan} ke {tujuan}. Jangan kehujanan, nanti rusak.",
+   "{jumlah} {satuan} elektronik ke {tujuan}. Santai saja, yang penting utuh."
+  ],
+  "paket": [
+   "Ada {jumlah} {satuan} paket untuk {tujuan}. Janjinya sampai hari ini juga.",
+   "Tolong antar {jumlah} {satuan} ke {tujuan}. Dusnya ringan, jangan sampai terbang.",
+   "{jumlah} {satuan} kiriman ke {tujuan}. Kalau lampu merah, berhenti dulu ya."
+  ],
+  "minuman": [
+   "Ini {jumlah} {satuan} minuman untuk {tujuan}. Botol kaca, jangan sampai pecah.",
+   "Tolong bawa {jumlah} {satuan} ke {tujuan}. Kalau terguncang nanti berbusa semua.",
+   "{jumlah} {satuan} ke {tujuan}. Berat juga, jaga jarak saat mengerem."
+  ]
+ },
+ "tiba": {
+  "toko_sayur": {
+   "senang": [
+    "Wah, segar semua dan cepat sekali! Pembeli pasti senang.",
+    "Lengkap, tidak ada yang rusak. Terima kasih, Juragan!",
+    "Nah, begini baru antaran juara. Ini saya tambah bonusnya."
+   ],
+   "utuh": [
+    "Barangnya lengkap. Terima kasih sudah hati-hati, Juragan.",
+    "Bagus, semuanya masih segar. Langsung saya pajang.",
+    "Pas jumlahnya. Terima kasih banyak, ya."
+   ],
+   "kurang": [
+    "Lho, ada {hilang} {satuan} yang jatuh atau memar, ya. Saya potong sesuai jumlahnya.",
+    "Hmm, {hilang} {satuan} tidak bisa saya jual. Lain kali pelan sedikit, ya.",
+    "Sayang sekali, {hilang} {satuan} rusak di jalan. Yang bagus tetap saya bayar."
+   ],
+   "terlambat": [
+    "Akhirnya sampai juga. Pembeli tadi sudah menunggu lama, jadi dipotong sedikit ya.",
+    "Agak siang datangnya, Juragan. Tidak apa-apa, besok lebih cepat ya.",
+    "Barangnya bagus, tapi datangnya terlambat. Saya potong sedikit, ya."
+   ],
+   "basah": [
+    "Aduh, keranjangnya basah kehujanan. Saya potong sedikit, ya.",
+    "Basah semua begini harus dijemur dulu. Dipotong sedikit ya.",
+    "Kehujanan di jalan, ya? Lain kali cari waktu yang cerah."
+   ]
+  },
+  "pasar": {
+   "senang": [
+    "Cepat sekali! Lapak saya langsung ramai ini. Ada bonusnya!",
+    "Utuh semua dan tepat waktu. Juragan memang andalan pasar!",
+    "Mantap! Pembeli sudah antre, ini bonus untuk Juragan."
+   ],
+   "utuh": [
+    "Barangnya lengkap, terima kasih. Hati-hati banyak orang di pasar.",
+    "Sip, jumlahnya pas. Langsung saya tata di meja.",
+    "Terima kasih, Juragan. Kualitasnya masih bagus."
+   ],
+   "kurang": [
+    "Kurang {hilang} {satuan} yang bagus, ya. Saya bayar sesuai yang utuh.",
+    "Ada {hilang} {satuan} yang rusak. Tidak apa-apa, saya potong segitu.",
+    "Wah, {hilang} {satuan} tidak selamat. Hati-hati di tikungan bukit, ya."
+   ],
+   "terlambat": [
+    "Pasarnya sudah mulai sepi, Juragan. Saya potong sedikit, ya.",
+    "Datangnya kesiangan. Besok berangkat lebih pagi, ya.",
+    "Terima kasih, tapi terlambat. Bayarannya berkurang sedikit."
+   ],
+   "basah": [
+    "Kehujanan, ya? Ini harus dikeringkan dulu. Saya potong sedikit.",
+    "Barangnya basah. Lain kali tunggu reda dulu, ya.",
+    "Aduh, basah. Masih bisa dijual, tapi harganya turun."
+   ]
+  },
+  "toko_kelontong": {
+   "senang": [
+    "Wah, sudah datang! Rapi dan cepat, ini saya tambah bonus.",
+    "Lengkap dan masih bagus semua. Terima kasih, Juragan!",
+    "Hebat, tanjakan begini masih utuh semua. Ini bonusnya!"
+   ],
+   "utuh": [
+    "Pas jumlahnya, Juragan. Langsung masuk rak.",
+    "Terima kasih, stok toko saya aman lagi.",
+    "Bagus, tidak ada yang kurang. Silakan istirahat dulu."
+   ],
+   "kurang": [
+    "Lho, kurang {hilang} {satuan}. Saya bayar yang bagus saja, ya.",
+    "Ada {hilang} {satuan} yang jatuh atau bocor. Dipotong sesuai jumlahnya, ya.",
+    "Hmm, {hilang} {satuan} rusak. Pelan-pelan saja lain kali, Juragan."
+   ],
+   "terlambat": [
+    "Pelanggan tadi sudah pulang, Juragan. Saya potong sedikit, ya.",
+    "Lama juga di jalan, ya. Tidak apa-apa, tapi dipotong sedikit.",
+    "Akhirnya datang. Lain kali lebih cepat, ya."
+   ],
+   "basah": [
+    "Karungnya basah kena hujan. Harus dijemur dulu, saya potong sedikit.",
+    "Aduh, lembap semua. Lain kali hindari hujan, ya.",
+    "Kehujanan, ya? Sebagian harus saya pilah. Dipotong sedikit."
+   ]
+  },
+  "rumah_warga": {
+   "senang": [
+    "Alhamdulillah, cepat sekali datangnya! Ini ada uang lebih untuk Juragan.",
+    "Wah, pas air di rumah habis. Terima kasih, ini bonusnya.",
+    "Rapi dan cepat. Anak-anak sudah haus, terima kasih ya!"
+   ],
+   "utuh": [
+    "Terima kasih, Juragan. Taruh di teras saja.",
+    "Lengkap semua. Hati-hati di jalan pulang, ya.",
+    "Bagus, tidak ada yang bocor. Terima kasih banyak."
+   ],
+   "kurang": [
+    "Yah, {hilang} {satuan} bocor atau jatuh. Saya bayar yang utuh, ya.",
+    "Kurang {hilang} {satuan}, Juragan. Tidak apa-apa, tapi dipotong ya.",
+    "Sayang, {hilang} {satuan} tidak bisa dipakai. Lain kali lebih pelan, ya."
+   ],
+   "terlambat": [
+    "Lama menunggunya, Juragan. Saya kurangi sedikit, ya.",
+    "Akhirnya datang juga. Tadi sampai pinjam air tetangga.",
+    "Terima kasih, tapi agak terlambat. Dipotong sedikit, ya."
+   ],
+   "basah": [
+    "Kehujanan di jalan, ya? Kasihan. Saya potong sedikit saja.",
+    "Basah semua, Juragan. Lain kali tunggu reda, ya.",
+    "Aduh, basah. Mari berteduh dulu sebentar."
+   ]
+  },
+  "rumah_dibangun": {
+   "senang": [
+    "Mantap! Utuh semua dan cepat. Tukang bisa langsung kerja, ini bonusnya!",
+    "Nah, ini baru sopir andalan. Terima kasih, ini tambahan untuk Juragan.",
+    "Cepat sekali! Rumahnya bisa jadi lebih awal. Ini bonusnya."
+   ],
+   "utuh": [
+    "Pas jumlahnya. Turunkan di dekat perancah saja.",
+    "Bahannya bagus. Terima kasih, Juragan.",
+    "Lengkap. Sekarang kami bisa lanjut membangun."
+   ],
+   "kurang": [
+    "Kurang {hilang} {satuan}, Juragan. Saya bayar sesuai yang sampai.",
+    "Wah, {hilang} {satuan} jatuh di jalan? Dipotong sesuai jumlahnya, ya.",
+    "Hitungan saya kurang {hilang} {satuan}. Lain kali jalannya pelan, ya."
+   ],
+   "terlambat": [
+    "Tukang sudah menunggu dari tadi. Saya potong sedikit, ya.",
+    "Terlambat, Juragan. Pekerjaan jadi mundur sedikit.",
+    "Bahannya bagus, tapi datangnya lama. Dipotong sedikit, ya."
+   ],
+   "basah": [
+    "Bahannya kena hujan, ya? Sebagian harus disisihkan. Saya potong sedikit.",
+    "Aduh, basah. Untung belum mengeras semua.",
+    "Kehujanan begini mutunya turun, Juragan. Dipotong sedikit, ya."
+   ]
+  },
+  "toko_bangunan": {
+   "senang": [
+    "Rapi, utuh, dan cepat! Ini saya tambah bonus.",
+    "Hebat, muatan seberat ini aman semua. Terima kasih, Juragan!",
+    "Pembeli sudah menunggu, untung Juragan cepat. Ini bonusnya."
+   ],
+   "utuh": [
+    "Jumlahnya pas. Terima kasih, Juragan.",
+    "Barangnya bagus. Susun di samping toko saja.",
+    "Lengkap semua. Sampai jumpa di pesanan berikutnya."
+   ],
+   "kurang": [
+    "Kurang {hilang} {satuan}. Saya bayar yang sampai saja, ya.",
+    "Ada {hilang} {satuan} yang hilang di jalan. Dipotong sesuai jumlah, ya.",
+    "Hmm, {hilang} {satuan} tidak ada. Muatan berat jangan dibawa ngebut, ya."
+   ],
+   "terlambat": [
+    "Terlambat, Juragan. Pembelinya sempat pergi. Dipotong sedikit, ya.",
+    "Lama di tanjakan, ya? Saya potong sedikit.",
+    "Terima kasih. Besok usahakan lebih cepat, ya."
+   ],
+   "basah": [
+    "Kena hujan, ya? Yang basah harus dijual murah. Dipotong sedikit.",
+    "Aduh, basah. Lain kali lihat langit dulu, ya.",
+    "Barangnya lembap, Juragan. Saya potong sedikit."
+   ]
+  },
+  "pasar_ikan": {
+   "senang": [
+    "Wah, masih dingin semua! Pembeli langsung berebut. Ini bonusnya!",
+    "Cepat sekali, ikannya masih berkilau. Terima kasih, ini tambahannya.",
+    "Hebat, Juragan! Lapak saya paling segar hari ini."
+   ],
+   "utuh": [
+    "Lengkap dan segar. Terima kasih, Juragan.",
+    "Pas jumlahnya. Langsung saya tata di meja.",
+    "Bagus semua. Hati-hati, jalannya basah."
+   ],
+   "kurang": [
+    "Kurang {hilang} {satuan}, Juragan. Saya bayar yang ada saja, ya.",
+    "Yah, {hilang} {satuan} rusak. Kucing pasar yang senang.",
+    "Ada {hilang} {satuan} yang hilang. Lain kali pelan sedikit, ya."
+   ],
+   "terlambat": [
+    "Sudah siang, pembeli mulai pulang. Bayarannya saya kurangi sedikit.",
+    "Agak lambat, Juragan. Untung masih bisa dijual.",
+    "Pasarnya hampir tutup. Terima kasih, tapi lain kali lebih cepat, ya."
+   ],
+   "basah": [
+    "Barangnya kehujanan. Saya potong sedikit, ya.",
+    "Basah kuyup semua. Tidak apa-apa, saya jemur dulu.",
+    "Wah, kena hujan ya? Bayarannya berkurang sedikit."
+   ]
+  },
+  "rumah_makan": {
+   "senang": [
+    "Pas sekali, tamunya baru datang! Ini bonus untuk Juragan.",
+    "Segar dan cepat! Nanti makan di sini, saya beri diskon.",
+    "Wah, dapur saya langsung sibuk. Terima kasih, ini tambahannya!"
+   ],
+   "utuh": [
+    "Lengkap. Langsung saya bawa ke dapur.",
+    "Terima kasih, Juragan. Bahannya bagus.",
+    "Pas jumlahnya. Mau minum dulu?"
+   ],
+   "kurang": [
+    "Kurang {hilang} {satuan}, menunya harus saya ubah.",
+    "Ada {hilang} {satuan} yang rusak. Saya bayar sisanya, ya.",
+    "Yah, {hilang} {satuan} tidak sampai. Lain kali lebih pelan, ya."
+   ],
+   "terlambat": [
+    "Tamu saya sudah menunggu lama. Saya kurangi sedikit, ya.",
+    "Terlambat, Juragan. Untung tamunya sabar.",
+    "Akhirnya datang juga. Lain kali lebih cepat, ya."
+   ],
+   "basah": [
+    "Basah semua, Juragan. Saya keringkan dulu.",
+    "Kehujanan ya? Bayarannya saya potong sedikit.",
+    "Aduh, basah. Untung masih bisa dipakai."
+   ]
+  },
+  "gudang_ikan": {
+   "senang": [
+    "Suhunya masih pas. Kerja bagus, ini bonusnya!",
+    "Cepat dan utuh. Gudang saya suka sopir seperti Juragan.",
+    "Belum ada es yang mencair! Ini tambahan untuk Juragan."
+   ],
+   "utuh": [
+    "Jumlahnya cocok. Masuk pintu dua.",
+    "Sudah saya catat, lengkap. Terima kasih.",
+    "Bagus. Langsung kami dinginkan."
+   ],
+   "kurang": [
+    "Catatan saya kurang {hilang} {satuan}, Juragan.",
+    "{hilang} {satuan} rusak. Yang utuh saja saya bayar.",
+    "Kurang {hilang} {satuan}. Pintunya jangan lupa ditutup rapat, ya."
+   ],
+   "terlambat": [
+    "Esnya mulai mencair, Juragan. Ada potongan sedikit.",
+    "Terlambat dari jadwal. Lain kali lebih cepat, ya.",
+    "Sudah lewat waktunya, tetapi masih bisa kami simpan."
+   ],
+   "basah": [
+    "Petinya basah kena hujan. Dipotong sedikit, ya.",
+    "Hujan di jalan ya? Kami lap dulu satu per satu.",
+    "Basah luar, tetapi isinya aman. Potongan sedikit saja."
+   ]
+  },
+  "pelabuhan": {
+   "senang": [
+    "Kapalnya belum berangkat, tepat sekali! Ini bonusnya.",
+    "Utuh dan cepat! Mandor kapal titip tambahan untuk Juragan.",
+    "Luar biasa, langsung naik derek. Ini bonusnya!"
+   ],
+   "utuh": [
+    "Lengkap. Taruh di dekat dermaga, nanti derek yang angkat.",
+    "Suratnya cocok, barangnya cocok. Terima kasih.",
+    "Jumlahnya pas. Kapal bisa segera berlayar."
+   ],
+   "kurang": [
+    "Di surat jalan kurang {hilang} {satuan}, Juragan.",
+    "{hilang} {satuan} hilang di jalan. Saya bayar yang sampai saja.",
+    "Kurang {hilang} {satuan}. Jangan-jangan jatuh ke laut?"
+   ],
+   "terlambat": [
+    "Kapalnya hampir berangkat! Ada potongan karena terlambat.",
+    "Terlambat, Juragan. Untung kapalnya mau menunggu.",
+    "Kru kapal sudah gelisah. Lain kali lebih cepat, ya."
+   ],
+   "basah": [
+    "Muatannya basah. Harus dijemur dulu, jadi saya potong sedikit.",
+    "Kena hujan ya, Juragan? Bayarannya berkurang sedikit.",
+    "Basah begini belum bisa naik kapal. Kami keringkan dulu."
+   ]
+  },
+  "koperasi": {
+   "senang": [
+    "Rapi dan cepat, anggota koperasi pasti senang. Ini bonusnya!",
+    "Utuh semua! Dari kas koperasi ada tambahan untuk Juragan.",
+    "Hebat, Juragan. Koperasi butuh sopir seperti ini."
+   ],
+   "utuh": [
+    "Sudah saya hitung, lengkap. Terima kasih.",
+    "Pas jumlahnya. Tolong susun di beranda.",
+    "Bagus. Saya catat di buku dulu, ya."
+   ],
+   "kurang": [
+    "Setelah dihitung, kurang {hilang} {satuan}.",
+    "{hilang} {satuan} tidak sampai. Saya bayar sisanya, ya.",
+    "Kurang {hilang} {satuan}, Juragan. Saya tulis apa adanya."
+   ],
+   "terlambat": [
+    "Agak terlambat. Ada potongan kecil, ya.",
+    "Hampir saja koperasinya tutup, Juragan.",
+    "Lain kali lebih cepat, ya. Anggota sudah menunggu."
+   ],
+   "basah": [
+    "Basah, Juragan. Kami jemur dulu, jadi dipotong sedikit.",
+    "Kena hujan ya? Karungnya jadi lembap.",
+    "Aduh, lembap. Bayarannya saya kurangi sedikit."
+   ]
+  },
+  "toko_alat": {
+   "senang": [
+    "Cepat dan mulus! Ini bonus untuk Juragan.",
+    "Tidak ada yang lecet. Terima kasih, ini tambahannya.",
+    "Wah, barangnya sudah ditunggu nelayan. Ini bonusnya!"
+   ],
+   "utuh": [
+    "Lengkap. Taruh dekat gulungan tali saja.",
+    "Pas jumlahnya, terima kasih.",
+    "Bagus. Rak saya penuh lagi."
+   ],
+   "kurang": [
+    "Kurang {hilang} {satuan}, Juragan.",
+    "{hilang} {satuan} pecah. Saya bayar yang bagus, ya.",
+    "Ada {hilang} {satuan} yang tidak sampai. Sayang sekali."
+   ],
+   "terlambat": [
+    "Terlambat sedikit, jadi saya kurangi sedikit.",
+    "Pembelinya keburu melaut, Juragan.",
+    "Lain kali lebih cepat, ya."
+   ],
+   "basah": [
+    "Petinya basah. Saya potong sedikit, ya.",
+    "Kehujanan ya, Juragan? Saya lap dulu.",
+    "Basah semua. Untung isinya aman."
+   ]
+  },
+  "mercusuar": {
+   "senang": [
+    "Wah, cepat sekali sampai ke tanjung! Ini bonus untuk Juragan.",
+    "Utuh semua! Malam ini lampu suar menyala untuk Juragan.",
+    "Jarang ada yang secepat ini ke sini. Ini tambahannya!"
+   ],
+   "utuh": [
+    "Terima kasih. Di sini jarang ada tamu.",
+    "Lengkap. Mau lihat laut dari atas menara?",
+    "Pas semua. Hati-hati, anginnya kencang."
+   ],
+   "kurang": [
+    "Kurang {hilang} {satuan}. Mungkin tertiup angin, ya?",
+    "{hilang} {satuan} tidak sampai. Saya bayar sisanya.",
+    "Yah, kurang {hilang} {satuan}. Tanjakannya memang curam."
+   ],
+   "terlambat": [
+    "Saya kira tersesat, Juragan. Ada potongan sedikit.",
+    "Hampir malam baru sampai. Lain kali lebih cepat, ya.",
+    "Terlambat, tetapi saya tetap senang ada yang datang."
+   ],
+   "basah": [
+    "Basah kena hujan laut ya? Dipotong sedikit.",
+    "Lembap semua. Saya jemur di teras.",
+    "Hujan di tanjung memang deras, Juragan."
+   ]
+  },
+  "rumah_nelayan": {
+   "senang": [
+    "Mantap! Nanti malam bisa melaut. Ini bonus untuk Juragan.",
+    "Cepat sekali! Kalau dapat ikan besar, saya bagi.",
+    "Pas sebelum air pasang. Terima kasih, ini tambahannya!"
+   ],
+   "utuh": [
+    "Lengkap. Taruh dekat perahu saja.",
+    "Terima kasih, Juragan. Jaringnya bagus.",
+    "Pas jumlahnya. Doakan ikannya banyak, ya."
+   ],
+   "kurang": [
+    "Kurang {hilang} {satuan}, Juragan. Saya bayar yang ada.",
+    "Yah, {hilang} {satuan} jatuh di jalan ya?",
+    "Kurang {hilang} {satuan}. Berarti perahunya bergantian."
+   ],
+   "terlambat": [
+    "Airnya sudah surut, Juragan. Saya kurangi sedikit, ya.",
+    "Terlambat, saya jadi melaut besok.",
+    "Lain kali sebelum air pasang, ya."
+   ],
+   "basah": [
+    "Basah tidak apa-apa, nanti juga masuk laut. Potongan kecil saja.",
+    "Kehujanan ya? Saya jemur dulu.",
+    "Jaringnya basah jadi berat. Dipotong sedikit, ya."
+   ]
+  },
+  "pasar_induk": {
+   "senang": [
+    "Cepat sekali! Lapak saya langsung penuh. Ini bonusnya!",
+    "Masih segar semua! Pasar induk butuh sopir seperti Juragan.",
+    "Hebat, sebelum pembeli datang sudah beres. Ini tambahannya."
+   ],
+   "utuh": [
+    "Lengkap. Turunkan di lapak nomor tiga, ya.",
+    "Pas hitungannya. Terima kasih, Juragan.",
+    "Bagus. Awas kepala, tiangnya rendah."
+   ],
+   "kurang": [
+    "Kurang {hilang} {satuan}, Juragan. Saya bayar yang ada, ya.",
+    "Lho, {hilang} {satuan} hilang di jalan?",
+    "Ada {hilang} {satuan} yang rusak. Yang bagus saja saya hitung."
+   ],
+   "terlambat": [
+    "Pembeli borongan sudah pulang. Saya kurangi sedikit, ya.",
+    "Macet ya, Juragan? Terlambat sedikit.",
+    "Lain kali lebih pagi, ya. Pasar tidak menunggu."
+   ],
+   "basah": [
+    "Basah semua, cepat layu nanti. Saya potong sedikit.",
+    "Kehujanan ya? Saya tiriskan dulu.",
+    "Aduh, basah. Bayarannya berkurang sedikit, ya."
+   ]
+  },
+  "swalayan": {
+   "senang": [
+    "Rapi dan cepat! Rak saya langsung terisi. Ini bonusnya.",
+    "Utuh semua! Manajer pasti senang, ini tambahannya.",
+    "Wah, tepat sebelum toko ramai. Ini bonus untuk Juragan."
+   ],
+   "utuh": [
+    "Sudah saya pindai, lengkap. Terima kasih.",
+    "Pas jumlahnya. Tolong taruh dekat pintu samping.",
+    "Bagus semua. Mau minum dingin dulu?"
+   ],
+   "kurang": [
+    "Setelah dipindai, kurang {hilang} {satuan}.",
+    "{hilang} {satuan} tidak bisa dijual. Saya bayar sisanya, ya.",
+    "Kurang {hilang} {satuan}, Juragan. Saya catat dulu."
+   ],
+   "terlambat": [
+    "Raknya sudah kosong dari tadi. Ada potongan sedikit, ya.",
+    "Terlambat, Juragan. Pelanggan sudah bertanya terus.",
+    "Lain kali sesuai jadwal, ya."
+   ],
+   "basah": [
+    "Kemasannya basah. Saya potong sedikit, ya.",
+    "Kena hujan ya? Harus dilap satu per satu.",
+    "Basah begini belum bisa dipajang, Juragan."
+   ]
+  },
+  "apotek": {
+   "senang": [
+    "Cepat sekali! Banyak yang membutuhkan ini. Ini bonusnya.",
+    "Utuh dan rapi. Terima kasih, ini tambahan untuk Juragan.",
+    "Tepat waktu! Semoga Juragan sehat selalu, ini bonusnya."
+   ],
+   "utuh": [
+    "Lengkap. Terima kasih, Juragan.",
+    "Pas jumlahnya. Saya simpan di belakang.",
+    "Segelnya masih rapi. Bagus sekali."
+   ],
+   "kurang": [
+    "Kurang {hilang} {satuan}, Juragan.",
+    "{hilang} {satuan} tidak sampai. Saya bayar sisanya.",
+    "Kiriman ini kurang {hilang} {satuan}. Sayang sekali."
+   ],
+   "terlambat": [
+    "Sudah ditunggu dari tadi. Saya kurangi sedikit, ya.",
+    "Terlambat, Juragan. Untung masih sempat.",
+    "Lain kali lebih cepat, ya. Ini barang penting."
+   ],
+   "basah": [
+    "Dusnya lembap. Ada potongan sedikit, ya.",
+    "Kena hujan ya? Saya periksa isinya dulu.",
+    "Basah, Juragan. Untung isinya terbungkus."
+   ]
+  },
+  "kantor_paket": {
+   "senang": [
+    "Kilat sungguhan! Ini bonus untuk Juragan.",
+    "Belum jam tutup sudah sampai semua. Ini tambahannya!",
+    "Rapi, cepat, lengkap. Juragan mau jadi kurir kami?"
+   ],
+   "utuh": [
+    "Sudah saya pindai, lengkap.",
+    "Terima kasih, langsung kami sortir.",
+    "Pas jumlahnya. Taruh di rak kanan, ya."
+   ],
+   "kurang": [
+    "Kurang {hilang} {satuan}. Pemiliknya pasti mencari.",
+    "{hilang} {satuan} tidak terpindai. Saya bayar yang ada.",
+    "Ada {hilang} {satuan} yang jatuh ya, Juragan?"
+   ],
+   "terlambat": [
+    "Namanya Paket Kilat, Juragan. Kali ini agak lambat, ya.",
+    "Terlambat sedikit, ada potongan kecil.",
+    "Kurirnya sudah menunggu dari tadi."
+   ],
+   "basah": [
+    "Dusnya basah. Saya potong sedikit, ya.",
+    "Alamatnya luntur kena hujan, Juragan.",
+    "Basah ya? Kami keringkan dulu."
+   ]
+  },
+  "toko_elektronik": {
+   "senang": [
+    "Tidak ada yang retak, cepat pula! Ini bonusnya.",
+    "Semua menyala waktu dites. Ini tambahan untuk Juragan!",
+    "Mantap, langsung saya pajang. Ini bonusnya."
+   ],
+   "utuh": [
+    "Lengkap. Saya tes satu per satu dulu, ya.",
+    "Pas jumlahnya, segelnya utuh.",
+    "Bagus. Taruh pelan-pelan di situ, Juragan."
+   ],
+   "kurang": [
+    "Kurang {hilang} {satuan}, Juragan. Barang mahal ini.",
+    "{hilang} {satuan} retak. Saya bayar yang bagus saja.",
+    "Ada {hilang} {satuan} yang rusak. Lain kali lebih pelan, ya."
+   ],
+   "terlambat": [
+    "Pembelinya sudah pulang, Juragan. Ada potongan sedikit.",
+    "Terlambat. Untung tokonya belum tutup.",
+    "Lain kali jangan lewat jam macet, ya."
+   ],
+   "basah": [
+    "Elektronik kena hujan! Saya potong untuk pemeriksaan, ya.",
+    "Dusnya basah, Juragan. Harus dites ulang semua.",
+    "Aduh, lembap. Semoga masih menyala."
+   ]
+  },
+  "sekolah": {
+   "senang": [
+    "Hore, anak-anak langsung bersorak! Ini bonus dari sekolah.",
+    "Cepat dan rapi. Terima kasih, ini tambahannya.",
+    "Pas sebelum bel berbunyi! Ini bonus untuk Juragan."
+   ],
+   "utuh": [
+    "Lengkap. Anak-anak akan membantu mengangkat.",
+    "Terima kasih, Juragan. Taruh di selasar, ya.",
+    "Pas jumlahnya. Saya catat di buku tamu."
+   ],
+   "kurang": [
+    "Kurang {hilang} {satuan}, Juragan. Ada kelas yang tidak kebagian.",
+    "{hilang} {satuan} rusak. Saya bayar sisanya, ya.",
+    "Kurang {hilang} {satuan}. Nanti kami pakai bergantian."
+   ],
+   "terlambat": [
+    "Anak-anak sudah pulang, Juragan. Ada potongan sedikit.",
+    "Terlambat, ya. Di sekolah harus tepat waktu.",
+    "Belnya sudah berbunyi dari tadi, Juragan."
+   ],
+   "basah": [
+    "Basah, Juragan. Kami jemur di lapangan dulu.",
+    "Kena hujan ya? Saya potong sedikit.",
+    "Lembap semua. Anak-anak bantu mengelap, ya."
+   ]
+  },
+  "tpi": {
+   "senang": [
+    "Pas sekali, perahunya mau berangkat! Ini bonus untuk Juragan.",
+    "Cepat dan lengkap. Nelayan di sini pasti senang, ini tambahannya!",
+    "Mantap, Juragan! Nanti pulangnya saya titipi ikan. Ini bonusnya."
+   ],
+   "utuh": [
+    "Lengkap. Langsung saya bagikan ke para nelayan.",
+    "Terima kasih, Juragan. Taruh di dekat tiang biru, ya.",
+    "Pas jumlahnya. Awas lantainya licin."
+   ],
+   "kurang": [
+    "Kurang {hilang} {satuan}, Juragan. Saya bayar yang sampai saja.",
+    "Yah, {hilang} {satuan} hilang. Ada perahu yang harus menunggu.",
+    "Setelah saya hitung, kurang {hilang} {satuan}."
+   ],
+   "terlambat": [
+    "Sebagian perahu sudah berangkat, Juragan. Ada potongan sedikit.",
+    "Terlambat, airnya keburu surut.",
+    "Lain kali sebelum lelang mulai, ya."
+   ],
+   "basah": [
+    "Basah sebelum ke laut, Juragan? Potongannya kecil saja.",
+    "Kehujanan ya? Saya gantung dulu supaya kering.",
+    "Lembap semua. Tidak apa-apa, saya jemur sebentar."
+   ]
+  }
+ },
+ "nanti": [
+  "Baik, saya tunggu. Datang lagi kapan saja.",
+  "Tidak apa-apa, barangnya saya simpan dulu.",
+  "Siap, kalau sudah longgar mampir lagi ya."
+ ],
+ "terlalu_berat": [
+  "Muatannya {berat} kg, kendaraan ini hanya kuat {kuat} kg. Pakai yang lebih besar, ya.",
+  "Wah, kendaraannya kurang kuat untuk {berat} kg, Juragan.",
+  "Pesanan ini {berat} kg. Kasihan mobilnya, cari yang lebih kuat dulu ya."
+ ],
+ "pom": [
+  "Selamat datang di Pom Juragan. Mau isi berapa?",
+  "Halo, Juragan! Tangkinya mau diisi?",
+  "Silakan maju sedikit. Isi bensin dulu, ya?"
+ ]
+}

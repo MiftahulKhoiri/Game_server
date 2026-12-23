@@ -1,0 +1,53 @@
+{
+	"id": "desa",
+	"batas": [-450, -390, 430, 390],
+	"lebar_jalan": 7.4,
+	"titik": [
+		[-285, 190, 6.5, "aspal"], [-165, 238, 6.2, "aspal"], [-30, 244, 5.6, "aspal"], [90, 228, 7.0, "aspal"], [205, 205, 8.0, "aspal"],
+		[298, 118, 13, "aspal"], [312, 8, 20, "tanah"], [262, -86, 29, "tanah"], [300, -188, 39, "tanah"], [222, -262, 48, "tanah"],
+		[112, -236, 55, "aspal"], [66, -150, 52, "aspal"], [-18, -128, 44, "aspal"], [-66, -222, 35, "aspal"], [-164, -258, 26, "aspal"],
+		[-228, -172, 20, "aspal"], [-186, -76, 15, "aspal"], [-272, -14, 10.5, "aspal"], [-338, 84, 7.2, "aspal"]
+	],
+	"lebar_cabang": 5.6,
+	"cabang": [
+		{"id": "dusun", "nama": "Dusun Sekarwangi", "t": 1.345, "papan": 0, "titik": [[-121, 214, 6.1], [-124, 175, 6.3], [-118, 135, 6.6], [-92, 108, 7.0], [-58, 98, 7.2]]},
+		{"id": "gudang", "nama": "Gudang", "t": 4.6, "papan": 2, "titik": [[238, 138, 10.2], [208, 118, 9.6], [178, 98, 9.2]]},
+		{"id": "gergaji", "nama": "Penggergajian", "t": 6.6, "papan": 4, "titik": [[256, -44, 25.0], [222, -34, 24.0], [188, -20, 23.0]]},
+		{"id": "apel", "nama": "Kebun Apel", "t": 9.3, "papan": 6, "titik": [[190, -284, 51.0], [172, -316, 52.6], [134, -330, 53.6]]},
+		{"id": "sayur", "nama": "Kebun Sayur", "t": 13.45, "papan": 8, "titik": [[-114, -212, 31.0], [-128, -180, 31.0], [-130, -150, 30.6], [-112, -126, 30.2]]}
+	],
+	"umum": [
+		{"id": "sekolah", "nama": "SD Negeri Sukajati", "jenis": "sekolah", "bangunan": "sekolah", "cabang": "dusun", "s": 56, "sisi": 1, "uk": [36, 26]},
+		{"id": "masjid", "nama": "Masjid Nurul Falah", "jenis": "masjid", "bangunan": "masjid", "cabang": "dusun", "s": 96, "sisi": -1, "uk": [30, 26]},
+		{"id": "lapangan", "nama": "Lapangan Sekarwangi", "jenis": "lapangan", "bangunan": "", "cabang": "dusun", "s": 154, "sisi": 1, "uk": [44, 27]},
+		{"id": "kandang", "nama": "Kandang Pak Warso", "jenis": "kandang", "bangunan": "kandang", "cabang": "dusun", "s": 170, "sisi": -1, "uk": [24, 18]}
+	],
+	"gantung": [84, 160, 0.12],
+	"lintas": [16.55, 5.25],
+	"gembala": [[-22, 160, 24, "sapi"], [-205, 70, 22, "kambing"], [150, 150, 18, "sapi"], [-95, -150, 14, "kambing"]],
+	"jembatan": {"t": 3.0, "panjang": 34},
+	"air": {"telaga": [55, 62, 46], "tinggi": 2.6, "sungai": [[60, 62], [78, 130], [92, 190], [90, 228], [98, 270], [130, 330], [150, 400]], "lebar": 15},
+	"teras": {"x0": -165, "x1": -8, "z0": -92, "langkah": 11.5, "jumlah": 13, "turun": 1.75, "atas": 29.5},
+	"awal": {"tempat": "garasi"},
+	"tempat": [
+		{"id": "garasi", "npc_nama": "Mang Ujang", "nama": "Garasi Juragan Cargo", "jenis": "garasi", "t": 0.18, "sisi": 1, "bangunan": "garasi", "papan": 14, "npc": ""},
+		{"id": "kelontong", "npc_nama": "Pak Darmo", "nama": "Toko Kelontong Pak Darmo", "jenis": "toko_kelontong", "t": 0.42, "sisi": -1, "bangunan": "toko", "warna": "e8d9a8", "papan": 1, "npc": "bapak"},
+		{"id": "rumah_ratna", "npc_nama": "Bu Ratna", "nama": "Rumah Bu Ratna", "jenis": "rumah_warga", "t": 0.72, "sisi": 1, "bangunan": "rumah_a", "warna": "a9c7b8", "npc": "ibu"},
+		{"id": "toko_sayur", "npc_nama": "Bu Sari", "nama": "Toko Sayur Bu Sari", "jenis": "toko_sayur", "t": 1.0, "sisi": -1, "bangunan": "toko", "warna": "cfe0b4", "papan": 0, "npc": "bu_sayur"},
+		{"id": "depot_air", "npc_nama": "Mas Dimas", "nama": "Depot Air Tirta Lereng", "jenis": "depot_air", "t": 1.3, "sisi": 1, "bangunan": "toko", "warna": "b8d6e6", "papan": 4, "npc": "pemuda"},
+		{"id": "rumah_harjo", "npc_nama": "Pak Harjo", "nama": "Rumah Pak Harjo", "jenis": "rumah_warga", "t": 1.55, "sisi": -1, "bangunan": "rumah_b", "warna": "e3c4a2", "npc": "bapak_b"},
+		{"id": "pasar", "npc_nama": "Bu Tini", "nama": "Pasar Sukajati", "jenis": "pasar", "t": 1.95, "sisi": 1, "bangunan": "pasar", "papan": 7, "npc": "bu_pasar", "uk": [40, 32]},
+		{"id": "toko_bangunan", "npc_nama": "Pak Yusuf", "nama": "Toko Bangunan Batu Kuat", "jenis": "toko_bangunan", "t": 2.35, "sisi": -1, "bangunan": "toko", "warna": "c9ccd2", "papan": 2, "npc": "bapak_c"},
+		{"id": "pom", "npc_nama": "Mas Raka", "nama": "Pom Juragan", "jenis": "pom", "t": 3.55, "sisi": 1, "bangunan": "pom", "papan": 9, "npc": "petugas", "uk": [36, 26]},
+		{"id": "gudang", "npc_nama": "Pak Slamet", "nama": "Gudang Lumbung Raya", "jenis": "gudang", "cabang": "gudang", "s": 68, "sisi": -1, "bangunan": "gudang", "papan": 3, "npc": "penjaga", "uk": [38, 32]},
+		{"id": "bata_gito", "npc_nama": "Pak Gito", "nama": "Pembakaran Bata Pak Gito", "jenis": "pabrik_bata", "t": 4.55, "sisi": 1, "bangunan": "tobong", "papan": 10, "npc": "tukang"},
+		{"id": "gergaji", "npc_nama": "Pak Tono", "nama": "Penggergajian Rimba Rapi", "jenis": "penggergajian", "cabang": "gergaji", "s": 82, "sisi": -1, "bangunan": "gergaji", "papan": 5, "npc": "tukang_b", "uk": [38, 30]},
+		{"id": "kebun_apel", "npc_nama": "Pak Wayan", "nama": "Kebun Apel Lereng Biru", "jenis": "kebun_apel", "cabang": "apel", "s": 92, "sisi": -1, "bangunan": "pondok", "papan": 6, "npc": "petani", "uk": [34, 28]},
+		{"id": "warung_puncak", "npc_nama": "Bu Lilis", "nama": "Warung Puncak", "jenis": "toko_kelontong", "t": 10.25, "sisi": -1, "bangunan": "warung", "papan": 11, "npc": "ibu_b"},
+		{"id": "proyek_asih", "npc_nama": "Mandor Budi", "nama": "Proyek Rumah Bu Asih", "jenis": "rumah_dibangun", "t": 12.55, "sisi": 1, "bangunan": "proyek", "papan": 12, "npc": "mandor"},
+		{"id": "kebun_sayur", "npc_nama": "Pak Wiryo", "nama": "Kebun Sayur Pak Wiryo", "jenis": "kebun_sayur", "cabang": "sayur", "s": 74, "sisi": -1, "bangunan": "pondok", "papan": 13, "npc": "petani_b", "uk": [34, 28]},
+		{"id": "rumah_lastri", "npc_nama": "Mbah Lastri", "nama": "Rumah Mbah Lastri", "jenis": "rumah_warga", "cabang": "dusun", "s": 50, "sisi": -1, "bangunan": "rumah_a", "warna": "d9b3a0", "npc": "nenek"},
+		{"id": "proyek_bagas", "npc_nama": "Mandor Joko", "nama": "Proyek Rumah Mas Bagas", "jenis": "rumah_dibangun", "cabang": "dusun", "s": 137, "sisi": -1, "bangunan": "proyek", "papan": 12, "npc": "mandor_b"}
+	],
+	"rumah_hias": [[0.05, -1], [0.55, -1], [0.88, 1], [1.18, -1], [1.42, 1], [1.75, -1], [2.12, -1], [2.6, 1], [17.0, -1], [17.7, -1], [18.05, 1], [18.7, 1], [4.8, -1], [12.2, -1], [16.6, 1]]
+}
