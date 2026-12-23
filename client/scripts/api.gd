@@ -7,6 +7,8 @@ extends Node
 ## Pemakaian: var res: Dictionary = await Api.get_me()
 
 const Version = preload("res://scripts/version.gd")
+const ServerAddress := preload("res://scripts/server_address.gd")
+const ServerBook := preload("res://scripts/server_book.gd")
 
 ## Alamat server yang dipakai SEMUA bagian klien (akun, progres, katalog, unduh paket, ikon, patch, pembaruan
 ## APK). Tidak ada alamat bawaan sejak 0.87.0: diisi pemain di layar "Sambungkan ke server" / Pengaturan dan
@@ -24,6 +26,13 @@ signal connection_changed(is_online: bool)
 signal session_expired(message: String)
 ## Jeda percobaan ulang GET saat jaringan putus (detik); 0 = tanpa ulang (dipakai uji).
 var retry_delay := 1.5
+## Daftar alamat server tersimpan + token per server (0.89.0).
+var book := ServerBook.new()
+## Alamat yang pengenal servernya sudah dicocokkan; "" = harus dicocokkan lagi sebelum token dikirim.
+var _verified_url := ""
+var _verifying := false
+## Server di alamat aktif ternyata server lain: token sudah diganti dengan milik server itu (atau kosong).
+signal server_switched
 ## Batas waktu satu permintaan (detik); uji "server lambat" memperkecilnya.
 var timeout_sec := 10.0
 
@@ -67,13 +76,20 @@ func version_info() -> Dictionary:
 ## Daftar akun baru. Jawaban sukses: {"player", "token"}.
 func register(player_name: String, email: String, password: String) -> Dictionary:
 	var body := {"name": player_name, "email": email, "password": password}
-	return await _call(HTTPClient.METHOD_POST, "/v1/players", body, false)
+	return await _sign_in("/v1/players", body)
 
 
 ## Masuk dengan nama ATAU email. Jawaban sukses: {"player", "token"} (token baru untuk HP ini).
 ## 401 = salah, 429 = terlalu banyak percobaan (pesan error memuat lama tunggu).
 func login(login_name: String, password: String) -> Dictionary:
-	return await _call(HTTPClient.METHOD_POST, "/v1/login", {"login": login_name, "password": password}, false)
+	return await _sign_in("/v1/login", {"login": login_name, "password": password})
+
+
+## Server dikenali dulu, supaya token baru tercatat milik server yang memberikannya.
+func _sign_in(path: String, body: Dictionary) -> Dictionary:
+	if base_url != "":
+		await ensure_server(base_url)
+	return await _call(HTTPClient.METHOD_POST, path, body, false)
 
 
 ## Mencabut token HP ini di server (token di perangkat lain tetap hidup). Sukses = 204.
@@ -364,8 +380,75 @@ func _call(method: HTTPClient.Method, path: String, body: Variant, auth: bool) -
 	return res
 
 
+## Pastikan token di `token` memang milik server di `url` SEBELUM dikirim: pengenal server dibaca dulu (tanpa
+## token). Server berbeda -> token lama disimpan, diganti token milik server itu (atau kosong). Diperiksa sekali per
+## alamat, lalu lagi setiap koneksi sempat putus atau aplikasi kembali tampil (HP bisa pindah wifi).
+## false = server tidak terjangkau; token tidak boleh dikirim.
+func ensure_server(url: String) -> bool:
+	while _verifying:
+		await get_tree().process_frame
+	if url == _verified_url:
+		return true
+	_verifying = true
+	var p: Dictionary = await ServerAddress.probe(self, url, minf(timeout_sec, 6.0))
+	_verifying = false
+	if not p.ok:
+		return false
+	_adopt(url, str(p.id))
+	return true
+
+
+## Cocokkan ulang server sebelum token dikirim lagi.
+func recheck_server() -> void:
+	_verified_url = ""
+
+
+## Pakai alamat lain yang tersimpan/ditambahkan pemain. Server dites dulu; gagal = alamat lama tetap dipakai.
+## Hasil probe + "same" (server yang sama, tidak perlu masuk lagi).
+func use_server(url: String) -> Dictionary:
+	var p: Dictionary = await ServerAddress.probe(self, url)
+	if not p.ok:
+		return p
+	var why := book.add(url)
+	if why != "":
+		p.ok = false
+		p.error = why
+		return p
+	base_url = url
+	var gm := get_node_or_null("/root/GameManager")
+	if gm != null and gm.api.base_url_override != "":
+		gm.api.base_url_override = url
+	p["same"] = _adopt(url, str(p.id))
+	_save_session()
+	return p
+
+
+## true = token sekarang milik server ini.
+func _adopt(url: String, id: String) -> bool:
+	_verified_url = url
+	var ses := get_node_or_null("/root/Session")
+	var mine := book.bind(url, id, token, str(ses.saved_name) if ses != null else "")
+	if mine.is_empty():
+		return true
+	token = str(mine.token)
+	if ses != null:
+		ses.player = {}
+		ses.saved_name = str(mine.name)
+	_save_session()
+	server_switched.emit()
+	return false
+
+
+func _save_session() -> void:
+	var ses := get_node_or_null("/root/Session")
+	if ses != null:
+		ses.save_config()
+
+
 func _track(res: Dictionary, auth: bool, path: String) -> void:
 	var now_online := int(res.status) != 0
+	if not now_online:
+		_verified_url = ""  # bisa jadi HP pindah jaringan
 	if now_online != online:
 		online = now_online
 		connection_changed.emit(online)
@@ -374,6 +457,12 @@ func _track(res: Dictionary, auth: bool, path: String) -> void:
 
 
 func _call_once(method: HTTPClient.Method, path: String, body: Variant, auth: bool) -> Dictionary:
+	if auth and token != "" and base_url != "":
+		if not await ensure_server(base_url):
+			return {"ok": false, "status": 0, "error": "Server tidak terjangkau"}
+		if token == "":  # server di alamat ini sudah berganti
+			session_expired.emit("Kamu belum masuk di server ini")
+			return {"ok": false, "status": 401, "data": {}, "error": "Kamu belum masuk di server ini"}
 	var req := HTTPRequest.new()
 	req.timeout = timeout_sec
 	add_child(req)

@@ -141,7 +141,7 @@ Tailscale. Bila nama tidak bisa dibuka, pakai cara 2 (IP 100.x). `<host>` = nama
 ringkasan pemasang & `make info`, ditandai "publik (Funnel)" atau "khusus tailnet").
 
 Akun tersimpan di database server: server baru = **daftar akun baru**. APK lama (≤ 0.85.0) masih menunjuk
-server Pi lama: isi alamat server baru sekali di **Pengaturan > Alamat server > Simpan**, lalu perbarui aplikasi
+server Pi lama: isi alamat server baru sekali di **Pengaturan > Alamat server**, lalu perbarui aplikasi
 di **Pengaturan > Pembaruan aplikasi** (lihat [docs/VERSIONING.md](docs/VERSIONING.md)).
 
 ## 7. Mesin editor vs server (paket game)

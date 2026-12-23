@@ -86,7 +86,8 @@ func _wait_scene(path: String, limit := 10.0) -> bool:
 # --- Uji unit (tanpa jaringan) ------------------------------------------------------------------
 
 func _unit_tests() -> void:
-	_address_tests()
+	_normalize_tests()
+	_book_tests()
 	print("== Versi")
 	_check(VersionManager.compare("1.2.0", "1.10.0") < 0, "1.2.0 < 1.10.0")
 	_check(VersionManager.compare("0.84.0", "0.84.0") == 0, "versi sama")
@@ -190,7 +191,7 @@ func _unit_tests() -> void:
 # --- Fase 1: katalog, unduh (putus + lanjut), verifikasi, pasang, main, kembali --------------------
 
 ## 0.87.0: tanpa alamat bawaan; normalisasi isian alamat & migrasi alamat server Pi lama.
-func _address_tests() -> void:
+func _normalize_tests() -> void:
 	print("== Alamat server (normalisasi & migrasi)")
 	var cases := {
 		"192.168.11.86": "http://192.168.11.86:8090",
@@ -267,6 +268,7 @@ func _connect_screen_tests(launcher: Node) -> void:
 	ok = await cs.form.test()
 	_check(ok and cs.form.status_label.text.contains("Server tersambung") and cs.form.status_label.text.contains("server v"),
 		"tes server: versi server tampil (%s)" % cs.form.status_label.text)
+	_check(cs.list != null and cs.list.rows.has(good) and not cs.list.rows[good].has("remove"), "layar sambung menampilkan alamat tersimpan")
 	await cs.form.save()
 	_check(api_node.base_url == good and launcher.connect_screen == null and ServerAddress.saved() == good,
 		"simpan: alamat dipakai Api & tersimpan di settings.cfg")
@@ -276,6 +278,13 @@ func _connect_screen_tests(launcher: Node) -> void:
 	_check(cs != null and str(cs.reason).contains("Server lama") and api_node.base_url == "http://192.168.225.3:8090",
 		"alamat Pi lama mati: layar sambung + pesan, alamat tidak diganti diam-diam")
 	cs._close(false)
+	launcher.open_connect("uji")
+	await launcher.connect_screen._pick("http://127.0.0.1:1")
+	_check(launcher.connect_screen != null and launcher.connect_screen.list_msg.visible, "layar sambung: alamat mati -> pesan, tetap di layar")
+	await launcher.connect_screen._pick(good)
+	_check(launcher.connect_screen == null and api_node.base_url == good, "layar sambung: satu ketukan memakai alamat tersimpan")
+	launcher.open_connect("uji")
+	launcher.connect_screen._close(false)
 	_check(launcher.connect_screen == null, "Nanti saja menutup layar sambung")
 	api_node.base_url = good
 	GM.api.base_url_override = saved_override
@@ -358,18 +367,9 @@ func _settings_tests(launcher: Node) -> void:
 	GM.updater.running = false
 	_check(_menu_sub(ls.screen.update_btn).contains("99.0.0"), "menu menandai versi baru")
 
-	print("== Pengaturan launcher: alamat server")
-	ls.open("server")
-	var api_before := str(api_node.base_url)
-	ls.screen.form.url_edit.text = "http://127.0.0.1:1"
-	await ls.screen.form.save()
-	_check(ls.screen.form.status_label.text.contains("127.0.0.1:1") and GM.api.base_url() == good and api_node.base_url == api_before, "alamat salah ditolak, alamat lama tetap dipakai")
-	ls.screen.form.url_edit.text = good
-	await ls.screen.form.save()
-	_check(ls.screen.form.status_label.text.contains("Server tersambung") and GM.api.base_url() == good and ServerAddress.saved() == good, "alamat benar: server tersambung & disimpan")
-	await _wait(0.5)
 	ls.close()
 	await _wait(0.1)
+	await _address_tests(launcher)
 	await _connect_screen_tests(launcher)
 
 	print("== Pengaturan launcher: daftar -> profil -> edit -> keluar -> masuk nama baru")
@@ -676,7 +676,7 @@ func _keyboard_tests(ls: Node) -> void:
 	var ukuran := "%dx%d" % [root.get_visible_rect().size.x, H]
 	kb.sim = 0.0
 	# Semua layar x semua isian x tinggi 45-65%, dan tinggi yang dilaporkan 15% lebih kecil daripada kenyataan.
-	for id: String in ["login", "register", "edit", "password", "server"]:
+	for id: String in ["login", "register", "edit", "password", "address"]:
 		var names: Array = []
 		var st: Array[String] = ["menu", id]
 		ls.stack = st
@@ -694,7 +694,7 @@ func _keyboard_tests(ls: Node) -> void:
 						bad.append("%s %.2f/%.2f y=%d" % [n, lapor, nyata, e.get_global_rect().end.y])
 					await _kb_close(ls)
 		_check(bad.is_empty() and not names.is_empty(), "papan ketik %s %s: %d isian terlihat pada 45-65%%, juga bila tinggi dilaporkan kurang %s" % [ukuran, id, names.size(), bad])
-	for t: Array in [["login", "Sandi"], ["register", "Sandi2"], ["edit", "Nama"], ["edit", "Sandi"], ["password", "Baru2"], ["server", "Url"]]:
+	for t: Array in [["login", "Sandi"], ["register", "Sandi2"], ["edit", "Nama"], ["edit", "Sandi"], ["password", "Baru2"], ["address", "Url"]]:
 		await _kb_open(ls, t[0], t[1])
 		kb.sim = H * 0.4
 		await _wait(0.08)
@@ -749,6 +749,234 @@ func _keyboard_tests(ls: Node) -> void:
 	await _kb_close(ls)
 	_check(not kb.is_open and ls._scroll.scroll_vertical == 0, "%s: selesai mengetik, posisi kembali" % ukuran)
 	kb.sim = -1.0
+
+
+## Server HTTP kecil untuk uji: menjawab /v1/version dengan pengenal tertentu dan mencatat semua permintaan.
+class FakeServer extends Node:
+	var tcp := TCPServer.new()
+	var id := ""
+	var seen: Array = []  # permintaan mentah
+	var _peers: Array = []
+	func start() -> String:
+		tcp.listen(0, "127.0.0.1")
+		return "http://127.0.0.1:%d" % tcp.get_local_port()
+	func leaked(token: String) -> bool:
+		return seen.any(func(r: String) -> bool: return r.contains(token) or r.to_lower().contains("authorization:"))
+	func _process(_d: float) -> void:
+		while tcp.is_connection_available():
+			_peers.append([tcp.take_connection(), ""])
+		for p: Array in _peers.duplicate():
+			var c: StreamPeerTCP = p[0]
+			c.poll()
+			if c.get_available_bytes() > 0:
+				p[1] += c.get_utf8_string(c.get_available_bytes())
+			if str(p[1]).contains("\r\n\r\n"):
+				seen.append(p[1])
+				var body := JSON.stringify({"server": "9.9.9", "api": 1, "server_id": id} if id != "" else {"server": "0.80.0", "api": 1})
+				c.put_data(("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: %d\r\nConnection: close\r\n\r\n%s" % [body.length(), body]).to_utf8_buffer())
+				_peers.erase(p)
+				_done.append(c)
+	var _done: Array = []
+
+
+## Buku alamat: migrasi, duplikat, batas, hapus, token per server (tanpa jaringan).
+func _book_tests() -> void:
+	print("== Buku alamat server")
+	var Book = load("res://scripts/server_book.gd")
+	var A := "a".repeat(32)
+	var B := "b".repeat(32)
+	var lan := "http://192.168.1.5:8090"
+	var net := "https://stb.contoh.ts.net:8443"
+	var b = Book.new()
+	b.path = "user://uji_buku.json"
+	DirAccess.remove_absolute(b.path)
+	b.load_book("")
+	_check(b.servers.is_empty() and b.active_key == "url:", "tanpa alamat: buku kosong")
+	b.load_book(lan)
+	_check(b.servers.size() == 1 and b.servers[0].url == lan and b.servers[0].name == "Rumah (WiFi)" and b.active_key == "url:" + lan, "migrasi: alamat tunggal versi lama masuk daftar")
+	_check(b.add(lan) == "" and b.servers.size() == 1, "alamat sama tidak ditambahkan dua kali")
+	b.add(net)
+	b.add("http://100.73.1.1:8090")
+	b.add("http://192.168.1.6:8090")
+	_check(b.servers.map(func(s: Dictionary) -> String: return s.name) == ["Rumah (WiFi)", "Internet", "Tailscale", "Rumah (WiFi) 2"], "nama bawaan dari jenis alamat")
+	_check(b.change(net, lan, "x").contains("sudah ada") and b.entry(net).name == "Internet", "ubah menjadi alamat yang sudah ada ditolak")
+	_check(b.change(net, net, "  Luar rumah ") == "" and b.label(net) == "Luar rumah", "ubah nama saja")
+	# Token terikat server, bukan alamat.
+	_check(b.bind(lan, A, "tokA", "Budi").is_empty() and b.active_key == "id:" + A, "server lama memberi pengenal: token tetap, kini terikat server")
+	_check(b.bind(net, A, "tokA", "Budi").is_empty(), "alamat lain, server sama: token tetap")
+	var t: Dictionary = b.bind("http://192.168.1.6:8090", B, "tokA", "Budi")
+	_check(t == {"token": "", "name": ""} and not JSON.stringify(b.tokens).contains("tokB"), "server berbeda: belum masuk")
+	t = b.bind(lan, A, "tokB", "Sari")
+	_check(t == {"token": "tokA", "name": "Budi"}, "kembali ke server pertama: tokennya sendiri")
+	t = b.bind(lan, B, "tokA", "Budi")
+	_check(t.token == "tokB" and b.tokens["id:" + A].token == "tokA", "alamat sama tetapi servernya berganti: token ikut server")
+	t = b.bind(lan, "", "tokB", "Sari")
+	_check(t.token == "" and b.active_key == "url:" + lan, "server tanpa pengenal: token hanya terikat alamatnya")
+	var b2 = Book.new()
+	b2.path = b.path
+	b2.load_book(lan)
+	_check(b2.servers == b.servers and b2.active_key == b.active_key and b2.tokens == b.tokens, "tersimpan dan dimuat ulang utuh")
+	b2.load_book("http://10.0.0.9:8090")
+	_check(b2.active_key == "url:http://10.0.0.9:8090" and b2.servers.size() == 5, "alamat diganti aplikasi versi lama: ikut terbaca, daftar tidak hilang")
+	_check(b2.remove("http://10.0.0.9:8090") != "" and b2.servers.size() == 5, "alamat yang sedang dipakai tidak bisa dihapus")
+	b2.servers[b2.find(net)].id = A
+	b2.servers[b2.find(lan)].id = A
+	b2.remove(net)
+	_check(b2.tokens.has("id:" + A), "hapus satu alamat: token tetap selama server punya alamat lain")
+	b2.remove(lan)
+	_check(not b2.tokens.has("id:" + A), "alamat terakhir server dihapus: tokennya ikut dibuang")
+	while b2.servers.size() < 10:
+		b2.add("http://10.1.0.%d:8090" % b2.servers.size())
+	_check(b2.add("http://10.2.0.1:8090").contains("penuh") and b2.servers.size() == 10, "paling banyak 10 alamat")
+	var w := FileAccess.open(b.path, FileAccess.WRITE)
+	w.store_string("{rusak")
+	w.close()
+	b2.load_book(lan)
+	_check(b2.servers.size() == 1 and b2.servers[0].url == lan, "berkas rusak: alamat aktif tetap ada")
+	DirAccess.remove_absolute(b.path)
+	for k: Array in [["http://192.168.0.2:8090", "lan"], ["http://100.64.0.1:8090", "tailscale"], ["http://100.20.0.1:8090", "internet"], ["http://stb:8090", "lan"], ["https://x.ts.net:8443", "internet"], ["http://[::1]:8090", "lan"]]:
+		_check(ServerAddress.kind(k[0]) == k[1], "jenis alamat %s = %s" % k)
+
+
+## Layar daftar alamat + pindah server dengan akun sungguhan (server uji, `localhost` = alamat kedua server yang sama).
+func _address_tests(launcher: Node) -> void:
+	print("== Alamat server: pilih, tambah, ubah, hapus")
+	var api := root.get_node("Api")
+	var ses := root.get_node("Session")
+	var good: String = GM.api.base_url()
+	var twin := good.replace("127.0.0.1", "localhost")
+	var other := FakeServer.new()
+	other.id = "c".repeat(32)
+	root.add_child(other)
+	var other_url := other.start()
+	await api.use_server(good)
+	launcher.open_settings()
+	var ls = launcher.settings
+	ls.open("server")
+	_check(ls.screen.list.rows.has(good) and ls.screen.list.rows[good].remove.disabled and ls.screen.list.rows[good].name.text.contains("dipakai"), "alamat lama ada di daftar, bertanda dipakai, tidak bisa dihapus")
+	ls.screen.add_btn.pressed.emit()
+	_check(ls.stack == ["menu", "server", "address"] and ls.screen.title() == "Tambah alamat", "Tambah: layar sendiri")
+	ls.screen.form.url_edit.text = good
+	await ls.screen.form.save()
+	_check(ls.stack[-1] == "address" and ls.screen.form.status_label.text.contains("sudah ada"), "duplikat ditolak (%s)" % ls.screen.form.status_label.text)
+	ls.screen.form.name_edit.text = "Kembaran"
+	ls.screen.form.url_edit.text = twin.trim_prefix("http://").to_upper() + "/"
+	await ls.screen.form.save()
+	_check(ls.stack == ["menu", "server"] and api.book.label(twin) == "Kembaran" and api.base_url == good, "tersimpan setelah dirapikan, belum dipakai (%s)" % ls.screen.msg.text)
+	api.book.add(other_url, "Server lain")
+	api.book.add("http://127.0.0.1:1", "Mati")
+	ls.screen.list.rebuild()
+	for i in 60:
+		if not ls.screen.list.rows.values().any(func(r: Dictionary) -> bool: return r.status.text == "Mengecek..."):
+			break
+		await _wait(0.1)
+	var st := func(u: String) -> String: return ls.screen.list.rows[u].status.text
+	_check(st.call(good).begins_with("Tersambung") and st.call(good).contains("ms") and st.call(twin).begins_with("Tersambung") and st.call("http://127.0.0.1:1") == "Tidak terjangkau", "keadaan tiap alamat (%s / %s)" % [st.call(twin), st.call("http://127.0.0.1:1")])
+	_check(api.book.entry(good).id != "" and api.book.entry(good).id == api.book.entry(twin).id and api.book.entry(other_url).id == other.id, "dua alamat server yang sama dikenali")
+
+	print("== Alamat server: token akun")
+	var reg: Dictionary = await api.register("Pindah_Uji", "pindah@uji.id", "sandi-pindah-1")
+	ls.signed_in(reg.data, "Masuk")
+	var tok: String = api.token
+	ls.stack.assign(["menu", "server"])
+	ls._show()
+	await ls.screen.pick(twin)
+	_check(api.base_url == twin and api.token == tok and (await api.get_me()).ok, "server sama lewat alamat lain: tidak perlu masuk ulang (%s)" % ls.screen.msg.text)
+	await ls.screen.pick("http://127.0.0.1:1")
+	_check(api.base_url == twin and api.token == tok and ls.screen.msg.text.contains("Tetap memakai Kembaran"), "alamat mati: tetap di alamat lama (%s)" % ls.screen.msg.text)
+	other.seen.clear()
+	await ls.screen.pick(other_url)
+	await api.get_me()
+	await GM.api.progress_get("education_sd")
+	_check(api.base_url == other_url and api.token == "" and not ls.logged_in() and ls.screen.msg.text.contains("berbeda"), "server lain: tampil belum masuk (%s)" % ls.screen.msg.text)
+	_check(not other.seen.is_empty() and not other.leaked(tok), "token tidak pernah dikirim ke server lain (%d permintaan diperiksa)" % other.seen.size())
+	_check(ServerAddress.saved() == other_url, "alamat aktif tetap tersimpan di settings.cfg (dibaca versi lama)")
+	await ls.screen.pick(good)
+	_check(api.token == tok and ses.saved_name == "Pindah_Uji" and (await api.get_me()).ok, "kembali: langsung masuk lagi sebagai Pindah_Uji")
+
+	# Server di alamat yang SAMA berganti (IP rumah dipakai mesin lain), diketahui saat koneksi putus / aplikasi kembali.
+	await ls.screen.pick(other_url)
+	api.token = "token-server-lain"
+	other.id = "d".repeat(32)
+	other.seen.clear()
+	GM.on_app_resumed()
+	var me: Dictionary = await api.get_me()
+	_check(int(me.status) == 401 and api.token == "" and not other.leaked("token-server-lain"), "server di alamat itu berganti: token ditahan, diminta masuk")
+	other.id = ""
+	other.seen.clear()
+	api.token = "token-tanpa-id"
+	api.recheck_server()
+	await api.get_me()
+	_check(not other.leaked("token-tanpa-id"), "server yang tidak lagi memberi pengenal: token ditahan")
+	await ls.screen.pick(good)
+	_check(api.token == tok, "token server asal tetap utuh")
+
+	print("== Alamat server: ubah & hapus")
+	ls.screen.list.rows[good].edit.pressed.emit()
+	_check(ls.screen.title() == "Ubah alamat" and ls.screen.form.url_edit.text == good, "Ubah terisi data sekarang")
+	ls.screen.form.name_edit.text = "Rumah"
+	ls.screen.form.url_edit.text = "http://127.0.0.1:1"
+	api.book.remove("http://127.0.0.1:1")
+	await ls.screen.form.save()
+	_check(ls.stack[-1] == "address" and api.base_url == good and api.book.find(good) >= 0, "alamat aktif diubah ke alamat mati: ditolak, tetap di alamat lama")
+	ls.screen.form.url_edit.text = good
+	await ls.screen.form.save()
+	_check(ls.stack[-1] == "server" and api.book.label(good) == "Rumah" and api.token == tok, "ganti nama alamat aktif")
+	ls.screen.list.rows[other_url].remove.pressed.emit()
+	_check(ls.screen.list.rows.has(other_url) and ls.screen.list.rows[other_url].remove.text == "Yakin?", "Hapus minta ketukan kedua")
+	ls.screen.list.rows[other_url].remove.pressed.emit()
+	_check(not ls.screen.list.rows.has(other_url) and api.book.find(other_url) < 0, "alamat dihapus")
+	for i in range(api.book.servers.size(), 10):
+		api.book.add("http://10.9.0.%d:8090" % i, "Alamat uji nomor %d panjang" % i)
+	ls.screen.list.rebuild()
+	await _wait(0.1)
+	_check(ls.screen.list.rows.size() == 10 and ls._scroll.get_v_scroll_bar().max_value > ls._scroll.size.y, "10 alamat: daftar bisa digulir")
+	ls.screen.add_btn.pressed.emit()
+	_check(ls.stack[-1] == "server" and ls.screen.msg.text.contains("penuh"), "daftar penuh: Tambah memberi tahu")
+	for s: Dictionary in api.book.servers.duplicate():
+		if str(s.url).begins_with("http://10.9."):
+			api.book.remove(str(s.url))
+	ls.close()
+	await _wait(0.1)
+	await _offer_tests(launcher, good, twin)
+	await api.logout()
+	api.token = ""
+	ses.saved_name = ""
+	ses.player = {}
+	ses.save_config()
+	api.book.remove(twin)
+	other.queue_free()
+
+
+## Tawaran mengunduh lewat wifi rumah.
+func _offer_tests(launcher: Node, good: String, twin: String) -> void:
+	print("== Tawaran unduh lewat WiFi rumah")
+	var api := root.get_node("Api")
+	_check(api.book.lan_twins().map(func(s: Dictionary) -> String: return s.url) == [twin] and await launcher._reachable_lan() == twin, "alamat wifi server yang sama ditemukan & terjangkau")
+	await launcher.start_install("education_smp")
+	_check(launcher.offer == null, "alamat aktif sudah wifi / paket kecil: tidak ada tawaran")
+	await _wait_idle("education_smp")
+	GM.uninstall("education_smp")
+	launcher.offer_always = true
+	await launcher.start_install("education_smp")
+	_check(launcher.offer != null and not GM.registry.installed.has("education_smp"), "hanya tawaran: belum mengunduh apa pun")
+	launcher.offer.find_child("Batal", true, false).pressed.emit()
+	_check(GM.game("education_smp").state == State.NOT_INSTALLED, "Batal: tidak mengunduh")
+	await _wait(0.05)
+	await launcher.start_install("education_smp")
+	launcher.offer.find_child("LewatWifi", true, false).pressed.emit()
+	for i in 100:
+		if GM.downloads._jobs.has("education_smp"):
+			break
+		await process_frame
+	var url := str(GM.downloads._jobs.get("education_smp", {}).get("url", ""))
+	var e: Dictionary = await _wait_idle("education_smp")
+	_check(url.begins_with(twin + "/") and e.state == State.INSTALLED and api.base_url == good, "paket diunduh lewat wifi (%s), terpasang setelah diperiksa, alamat aktif tetap" % url)
+	GM.uninstall("education_smp")
+	launcher.offer_always = false
+	api.book.servers[api.book.find(twin)].id = "e".repeat(32)
+	_check(await launcher._reachable_lan() == "", "alamat wifi milik server lain tidak ditawarkan")
+	api.book.servers[api.book.find(twin)].id = api.book.entry(good).id
 
 
 func _visible_edits(n: Node) -> int:

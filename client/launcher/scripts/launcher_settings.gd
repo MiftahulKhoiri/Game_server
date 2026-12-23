@@ -4,7 +4,8 @@ extends Control
 ##   menu.gd           : Akun, Alamat server, Pembaruan aplikasi
 ##   masuk.gd, daftar.gd, profil.gd, edit_profil.gd, avatar.gd, ganti_sandi.gd : akun (satu akun untuk semua game;
 ##                       token disimpan Session, kata sandi tidak pernah disimpan)
-##   alamat_server.gd  : alamat server (isiannya, form_server.gd, dipakai juga connect_screen.gd)
+##   alamat_server.gd  : daftar alamat server tersimpan (daftar_alamat.gd); ubah_alamat.gd: tambah/ubah
+##                       (isiannya, form_server.gd, dipakai juga connect_screen.gd)
 ##   pembaruan.gd      : versi aplikasi, unduh & pasang APK baru
 ## Kerangka ini menyimpan susunan layar (tombol Kembali / kembali Android mundur satu layar), data akun, info
 ## pembaruan. Papan ketik HP: res://scripts/keyboard_scroll.gd.
@@ -24,6 +25,7 @@ const SCREENS := {
 	"avatar": preload("res://launcher/scripts/pengaturan/avatar.gd"),
 	"password": preload("res://launcher/scripts/pengaturan/ganti_sandi.gd"),
 	"server": preload("res://launcher/scripts/pengaturan/alamat_server.gd"),
+	"address": preload("res://launcher/scripts/pengaturan/ubah_alamat.gd"),
 	"update": preload("res://launcher/scripts/pengaturan/pembaruan.gd"),
 }
 const BG := Color("141a24")
@@ -42,6 +44,8 @@ var account := {}
 var account_error := ""
 var login_note := ""
 var profile_note := ""
+var server_note := ""
+var edit_url := ""  # alamat yang diubah di layar "address"; "" = tambah
 
 # Pembaruan aplikasi
 var update_url := ""
@@ -150,6 +154,10 @@ func _show() -> void:
 	_scroll.scroll_vertical = 0
 
 
+func scroll_top() -> void:
+	_scroll.scroll_vertical = 0
+
+
 func _refresh_screen() -> void:
 	if screen != null:
 		screen.refresh()
@@ -255,8 +263,21 @@ func _forget(keep_name: String) -> void:
 # --- Server & pembaruan aplikasi -----------------------------------------------------------
 
 func server_changed() -> void:
+	account = {}
+	account_error = ""
+	load_account()
 	GameManager.refresh_catalog()
 	check_update()
+
+
+## Kalimat setelah pindah alamat.
+func used_text(url: String, same: bool, was_in: bool) -> String:
+	var t := "Sekarang memakai %s." % Api.book.label(url)
+	if same:
+		return t
+	if logged_in():
+		return t + " Server ini berbeda; kamu masuk sebagai %s." % account_name()
+	return t + (" Server ini berbeda, jadi kamu perlu masuk atau daftar dulu di sini." if was_in else " Kamu belum masuk di server ini.")
 
 
 func check_update() -> void:

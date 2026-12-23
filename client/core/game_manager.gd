@@ -87,6 +87,9 @@ func _notification(what: int) -> void:
 ## Aplikasi kembali tampil. Selama tidak tampil Android membekukan aplikasi, jadi koneksi bisa sudah mati:
 ## unduhan disambung lagi dan katalog yang gagal diambil dicoba lagi, tanpa pemain menekan apa pun.
 func on_app_resumed() -> void:
+	var a = get_node_or_null("/root/Api")
+	if a != null:
+		a.recheck_server()  # HP bisa sudah pindah wifi
 	downloads.on_resumed()
 	_resume_wanted()
 	_catalog_tries = 0
@@ -157,7 +160,9 @@ func _set_online(v: bool) -> void:
 # --- Unduh / pasang / perbarui ------------------------------------------------------------------
 
 ## Unduh dan pasang (atau perbarui) game unduhan. Hasil akhir lewat games_changed / notice.
-func install(id: String) -> void:
+## `via` = alamat lain milik server yang sama, hanya untuk berkas paketnya (mis. wifi rumah yang lebih cepat); manifest
+## bertanda tangan tetap dari alamat aktif, dan ukuran + SHA-256 paket diperiksa seperti biasa.
+func install(id: String, via := "") -> void:
 	if _transient.has(id):
 		return
 	var e := game(id)
@@ -203,7 +208,7 @@ func install(id: String) -> void:
 		return
 	_pending[id] = m
 	var part := DownloadManager.part_path(id, str(m.version))
-	var err: String = downloads.start(id, api.base_url(), "/v1/games/%s/download" % id, part, int(m.size), str(m.name))
+	var err: String = downloads.start(id, via if via != "" else api.base_url(), "/v1/games/%s/download" % id, part, int(m.size), str(m.name))
 	if err != "":
 		_pending.erase(id)
 		_finish_error(id, err)

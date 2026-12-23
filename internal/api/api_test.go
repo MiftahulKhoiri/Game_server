@@ -227,6 +227,10 @@ func TestVersionEndpoint(t *testing.T) {
 	if err := json.Unmarshal(data, &info); err != nil {
 		t.Fatal(err)
 	}
+	if info.ServerID == "" {
+		t.Error("server_id kosong")
+	}
+	info.ServerID = ""
 	if info != testInfo {
 		t.Fatalf("info = %+v; mau %+v", info, testInfo)
 	}

@@ -2,11 +2,12 @@ extends Control
 ## Layar "Sambungkan ke server" (APK 0.87.0). Tampil di launcher sebelum masuk/daftar bila:
 ##   - belum ada alamat server tersimpan (aplikasi tidak membawa alamat bawaan), atau
 ##   - alamat tersimpan adalah alamat server Pi lama dan server itu tidak menjawab.
-## Isian dan aturannya sama dengan Pengaturan > Alamat server (pengaturan/form_server.gd).
+## Isian dan aturannya sama dengan Pengaturan > Alamat server (pengaturan/form_server.gd, daftar_alamat.gd).
 
 signal finished(saved: bool)
 
 const Layar := preload("res://launcher/scripts/pengaturan/layar.gd")
+const Daftar := preload("res://launcher/scripts/pengaturan/daftar_alamat.gd")
 const FormServer := preload("res://launcher/scripts/pengaturan/form_server.gd")
 
 const BG := Color("141a24")
@@ -15,6 +16,8 @@ const KOLOM := 1160.0
 ## Pesan alasan layar ini tampil (dari ServerAddress.connect_reason).
 var reason := ""
 var form: FormServer
+var list: Daftar  # alamat tersimpan; null bila belum ada
+var list_msg: Label
 var btn_later: Button
 var _margin: MarginContainer
 
@@ -59,6 +62,14 @@ func _ready() -> void:
 	why.add_theme_color_override("font_color", Layar.YELLOW)
 	why.visible = reason != ""
 	v.add_child(why)  # di bawah isian: papan ketik HP menutup separuh layar
+	if not Api.book.servers.is_empty():
+		v.add_child(Layar.label("Atau pilih alamat tersimpan:", 28))
+		list_msg = Layar.label("", 28)
+		list_msg.visible = false
+		v.add_child(list_msg)
+		list = Daftar.new(false)
+		list.picked.connect(_pick)
+		v.add_child(list)
 	var help := Layar.label(FormServer.help_text(), 26)
 	help.modulate = Layar.DIM
 	v.add_child(help)
@@ -71,6 +82,22 @@ func _fit() -> void:
 	var side := int(maxf(48.0, (size.x - KOLOM) / 2.0))
 	_margin.add_theme_constant_override("margin_left", side)
 	_margin.add_theme_constant_override("margin_right", side)
+
+
+func _pick(url: String) -> void:
+	if form.busy:
+		return
+	form._set_busy(true)
+	list.lock(true)
+	var p: Dictionary = await Api.use_server(url)
+	form._set_busy(false)
+	list.lock(false)
+	if p.ok:
+		_close(true)
+		return
+	list_msg.visible = true
+	list_msg.text = "%s tidak menjawab. Pilih atau isi alamat lain." % Api.book.label(url)
+	list_msg.add_theme_color_override("font_color", Layar.ERR_COL)
 
 
 func _close(saved: bool) -> void:

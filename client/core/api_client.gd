@@ -71,6 +71,12 @@ func _request(method: HTTPClient.Method, path: String, body: String, auth: bool,
 		return {"ok": false, "status": 0, "body": PackedByteArray(), "error": "Alamat server belum diatur"}
 	if auth and _token() == "":
 		return {"ok": false, "status": 401, "body": PackedByteArray(), "error": "Belum masuk"}
+	if auth:  # token hanya dikirim ke server pemiliknya (lihat Api.ensure_server)
+		var api = get_node_or_null("/root/Api")
+		if api != null and not await api.ensure_server(base):
+			return {"ok": false, "status": 0, "body": PackedByteArray(), "error": "Server tidak terjangkau"}
+		if _token() == "":
+			return {"ok": false, "status": 401, "body": PackedByteArray(), "error": "Belum masuk"}
 	var req := HTTPRequest.new()
 	req.timeout = timeout
 	req.max_redirects = 0

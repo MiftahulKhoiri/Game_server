@@ -99,7 +99,7 @@ static func is_legacy(url: String) -> bool:
 	return LEGACY_URLS.has(url.strip_edges().rstrip("/"))
 
 
-## Kapan layar "Sambungkan ke server" wajib tampil. `reachable` = /healthz alamat itu menjawab.
+## Kapan layar "Sambungkan ke server" wajib tampil. `reachable` = server di alamat itu menjawab.
 ## "" = tidak perlu; selain itu pesan untuk pemain.
 static func connect_reason(url: String, reachable: bool) -> String:
 	if url.strip_edges() == "":
@@ -130,25 +130,58 @@ static func describe_failure(result: int, code: int, url: String) -> String:
 	return "Gagal menghubungi server (kode %d)." % result
 
 
-## GET <url>/healthz. Hasil {"ok": bool, "version": String, "error": String}. `parent` = node untuk HTTPRequest.
+## Jenis alamat: "lan" (wifi rumah), "tailscale" (IP 100.64-127.x), atau "internet".
+static func kind(url: String) -> String:
+	var host := url.get_slice("://", 1).get_slice("/", 0)
+	if host.begins_with("["):
+		return "lan"
+	host = host.get_slice(":", 0)
+	var p := host.split(".")
+	if p.size() == 4 and host.is_valid_ip_address():
+		var a := int(p[0])
+		var b := int(p[1])
+		if a == 100 and b >= 64 and b <= 127:
+			return "tailscale"
+		if a == 10 or a == 127 or (a == 192 and b == 168) or (a == 172 and b >= 16 and b <= 31) or (a == 169 and b == 254):
+			return "lan"
+		return "internet"
+	return "lan" if p.size() == 1 or host.ends_with(".local") or host.ends_with(".lan") else "internet"
+
+
+static func kind_name(url: String) -> String:
+	return {"lan": "Rumah (WiFi)", "tailscale": "Tailscale"}.get(kind(url), "Internet")
+
+
+## GET <url>/v1/version (tanpa token). Hasil {"ok", "version", "id", "ms", "info", "error"}; id "" = server lama tanpa
+## pengenal. `parent` = node untuk HTTPRequest.
 static func probe(parent: Node, url: String, timeout := 6.0) -> Dictionary:
+	var out := {"ok": false, "version": "", "id": "", "ms": 0, "info": {}, "error": ""}
 	if url == "" or parent == null or not parent.is_inside_tree():
-		return {"ok": false, "version": "", "error": "Alamat server kosong."}
+		out.error = "Alamat server kosong."
+		return out
 	var req := HTTPRequest.new()
 	req.timeout = timeout
 	req.max_redirects = 0
 	req.body_size_limit = 65536
 	parent.add_child(req)
-	if req.request(url + "/healthz", PackedStringArray(["Accept: application/json"])) != OK:
+	var t0 := Time.get_ticks_msec()
+	if req.request(url + "/v1/version", PackedStringArray(["Accept: application/json"])) != OK:
 		req.queue_free()
-		return {"ok": false, "version": "", "error": "Alamat tidak bisa dipakai: %s" % url}
+		out.error = "Alamat tidak bisa dipakai: %s" % url
+		return out
 	var res: Array = await req.request_completed
 	req.queue_free()
-	var result := int(res[0])
-	var code := int(res[1])
-	if result != HTTPRequest.RESULT_SUCCESS or code != 200:
-		return {"ok": false, "version": "", "error": describe_failure(result, code, url)}
-	var d = JSON.parse_string((res[3] as PackedByteArray).get_string_from_utf8())
-	if typeof(d) != TYPE_DICTIONARY or str(d.get("status", "")) != "ok":
-		return {"ok": false, "version": "", "error": "Ada server di %s, tetapi bukan server game (jawaban /healthz tidak dikenal)." % url}
-	return {"ok": true, "version": str(d.get("version", "?")), "error": ""}
+	out.ms = Time.get_ticks_msec() - t0
+	if int(res[0]) != HTTPRequest.RESULT_SUCCESS or int(res[1]) != 200:
+		out.error = describe_failure(int(res[0]), int(res[1]), url)
+		return out
+	var d: Variant = JSON.parse_string((res[3] as PackedByteArray).get_string_from_utf8())
+	if not (d is Dictionary) or str(d.get("server", "")) == "" or not d.has("api"):
+		out.error = "Ada server di %s, tetapi bukan server game (jawabannya tidak dikenal)." % url
+		return out
+	out.ok = true
+	out.version = str(d.server)
+	out.info = d
+	var id := str(d.get("server_id", ""))
+	out.id = id if RegEx.create_from_string("^[0-9a-f]{32}$").search(id) != null else ""
+	return out

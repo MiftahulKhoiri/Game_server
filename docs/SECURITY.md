@@ -40,3 +40,16 @@ multi-game.
 - Skrip GDScript di paket berjalan dengan hak yang sama seperti aplikasi (Godot tidak punya sandbox). Karena
   itu hanya paket yang ditandatangani kunci penerbit yang dimuat — jaga kunci privat.
 - Data `user://` tidak dienkripsi (sama seperti sebelumnya).
+
+## Token masuk dan alamat server (0.89.0)
+
+Satu server bisa punya beberapa alamat (wifi rumah, internet). Klien menyimpan token per **server** memakai
+`server_id` dari `GET /v1/version`, dan membaca pengenal itu (tanpa token) sebelum mengirim token.
+
+- Dicegah: token terkirim ke server lain karena pemain pindah alamat, IP rumah dipakai mesin lain, atau HP pindah
+  wifi. Server tanpa pengenal (< 0.89.0): token hanya berlaku di alamat tempat pemain masuk.
+- **Tidak dicegah:** `server_id` bukan rahasia dan bukan bukti identitas. Server jahat bisa menirunya, jadi token
+  hanya dikirim ke alamat yang ditambahkan pemain sendiri. Tambahkan hanya alamat server yang kamu kenal.
+- `http://` tidak terenkripsi: orang di wifi yang sama bisa membaca token. Di luar rumah pakai alamat `https://`.
+- Di antara dua pemeriksaan (server berganti tanpa koneksi sempat putus) token masih bisa terkirim ke server baru itu.
+- Bila HP hilang atau token dicurigai bocor: ganti kata sandi (semua perangkat lain dikeluarkan).

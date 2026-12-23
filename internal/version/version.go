@@ -16,14 +16,14 @@ const (
 
 	// Nilai bawaan; bisa ditimpa lewat environment (lihat internal/config).
 	DefaultMinClient    = "0.18.0"
-	DefaultLatestClient = "0.88.1"
+	DefaultLatestClient = "0.89.0"
 	DefaultUpdateURL    = "https://github.com/MiftahulKhoiri/Game_server/releases/latest"
 )
 
 // Server adalah versi server ini. Naikkan saat merilis.
 // Commit diisi saat build lewat -ldflags (lihat Makefile).
 var (
-	Server = "0.88.3"
+	Server = "0.89.0"
 	Commit = "dev"
 )
 
@@ -32,9 +32,10 @@ type Info struct {
 	Server       string `json:"server"`
 	Commit       string `json:"commit"`
 	API          int    `json:"api"`
-	MinClient    string `json:"min_client"`    // klien di bawah ini WAJIB update
-	LatestClient string `json:"latest_client"` // klien terbaru yang tersedia
-	UpdateURL    string `json:"update_url"`    // tempat mengunduh APK
+	MinClient    string `json:"min_client"`          // klien di bawah ini WAJIB update
+	LatestClient string `json:"latest_client"`       // klien terbaru yang tersedia
+	UpdateURL    string `json:"update_url"`          // tempat mengunduh APK
+	ServerID     string `json:"server_id,omitempty"` // pengenal acak permanen server (store.ServerID)
 }
 
 // Parse memecah "1.2.3" (boleh diawali "v") menjadi tiga angka.

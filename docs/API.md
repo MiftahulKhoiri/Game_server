@@ -37,7 +37,7 @@ Sejak APK 0.87.0 aplikasi **tidak membawa alamat server bawaan** (server bisa di
 lihat [INSTALL.md](INSTALL.md)). Pemain mengisi alamat di layar "Sambungkan ke server" (launcher) atau di
 Pengaturan > Alamat server; satu sumber untuk semua bagian klien (`client/scripts/server_address.gd`, disimpan di
 `user://settings.cfg` `[server] url`). Isian dirapikan: tanpa skema → `https://` untuk `*.ts.net`, selain itu
-`http://`; tanpa port → `:8090` (http) atau `:8443` (`*.ts.net`). Tombol Tes server memanggil `GET /healthz`.
+`http://`; tanpa port → `:8090` (http) atau `:8443` (`*.ts.net`). Tombol Tes server memanggil `GET /v1/version`.
 
 - Wifi/LAN: `http://<IP LAN>:8090`. Tailscale: `sudo ./install.sh --tailscale` lalu
   `https://<mesin>.<tailnet>.ts.net:8443` (`tailscale serve`, hanya tailnet, meneruskan ke `127.0.0.1:8090`).
@@ -91,8 +91,12 @@ Info versi, tanpa login. Selalu terbuka, juga untuk klien yang terlalu lama.
 ```json
 {"server": "0.3.0", "commit": "d8f256d", "api": 1,
  "min_client": "0.1.0", "latest_client": "0.3.0",
- "update_url": "https://github.com/MiftahulKhoiri/Game_server/releases/latest"}
+ "update_url": "https://github.com/MiftahulKhoiri/Game_server/releases/latest",
+ "server_id": "32 digit heksa"}
 ```
+
+`server_id` (0.89.0): pengenal acak permanen server; sama di semua alamatnya, ikut cadangan database. Bukan rahasia
+dan bukan bukti identitas.
 
 ### `POST /v1/players`
 Daftar akun baru.

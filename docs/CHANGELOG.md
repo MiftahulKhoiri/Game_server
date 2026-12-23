@@ -2,6 +2,20 @@
 
 Riwayat rilis sebelum v0.84.0 ada di pesan commit dan tag Git (`git log --oneline`).
 
+## APK 0.89.0 + server 0.89.0 — daftar alamat server (23 Desember 2026)
+
+- **Pengaturan > Alamat server** kini daftar (paling banyak 10): nama, alamat, keadaan sekarang (Tersambung + ms /
+  Tidak terjangkau / Server berbeda), satu ketukan untuk memakainya. Tambah / Ubah / Hapus; yang sedang dipakai tidak
+  bisa dihapus; alamat yang tidak menjawab tidak pernah menggantikan alamat lama. Alamat tunggal dari versi lama
+  otomatis masuk daftar. Layar "Sambungkan ke server" juga menampilkan daftar ini.
+- **Token masuk terikat server, bukan alamat.** Server memberi pengenal acak permanen (`server_id` di
+  `GET /v1/version`, tabel `server_meta`, skema tidak naik). Pindah antara alamat wifi dan internet server yang sama
+  tidak perlu masuk ulang; server lain = akunnya sendiri. Pengenal dicocokkan sebelum token dikirim (sekali per
+  alamat, lalu lagi setelah koneksi putus / aplikasi kembali tampil). Batasnya: docs/SECURITY.md.
+- **Paket di atas 50 MB lewat alamat internet**: bila server yang sama terjangkau lewat alamat wifi tersimpan,
+  launcher menawarkan "Unduh lewat WiFi rumah". Hanya berkas paketnya; manifest, SHA-256, dan alamat aktif tetap.
+- Klien: `client/scripts/server_book.gd` (`user://servers.json`); alamat & token aktif tetap di `settings.cfg`.
+
 ## Game baru Juragan Cargo 1.0.0 + server 0.88.3 (23 Desember 2026)
 
 - **Juragan Cargo 1.0.0** (`client/games/juragan_cargo/`, paket ±228 MB, butuh launcher 0.88.1): simulasi antar

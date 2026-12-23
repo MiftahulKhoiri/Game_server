@@ -89,6 +89,7 @@ var vol_music := 0.6
 
 func _ready() -> void:
 	load_config()
+	Api.book.load_book(Api.base_url)  # daftar alamat + migrasi alamat tunggal versi lama (0.89.0)
 	apply_display()
 	# Layar lebih tinggi/lebar dari 9:16 memakai seluruh layar, tanpa pita hitam (roadmap no. 218). Diatur
 	# di sini juga (selain project.godot) supaya berlaku lewat patch tanpa APK baru.

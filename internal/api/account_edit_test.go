@@ -191,4 +191,19 @@ func TestAvatar(t *testing.T) {
 	}
 }
 
+func TestVersionHasServerID(t *testing.T) {
+	read := func(ts string) string {
+		_, data := do(t, "GET", ts+"/v1/version", "", nil)
+		var v struct {
+			ID string `json:"server_id"`
+		}
+		_ = json.Unmarshal(data, &v)
+		return v.ID
+	}
+	a, b := newTestServer(t), newTestServer(t)
+	if id := read(a.URL); len(id) != 32 || id != read(a.URL) || id == read(b.URL) {
+		t.Errorf("server_id: %q, ulang %q, server lain %q", id, read(a.URL), read(b.URL))
+	}
+}
+
 func second(_ *http.Response, data []byte) []byte { return data }

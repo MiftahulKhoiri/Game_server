@@ -122,6 +122,11 @@ func newServer(st *store.Store, log *slog.Logger, info version.Info, rng game.Ra
 		s.reqByIP.SetClock(LimitClock)
 		s.reqByPlayer.SetClock(LimitClock)
 	}
+	if id, err := st.ServerID(context.Background()); err == nil {
+		s.info.ServerID = id
+	} else { // klien memperlakukan server tanpa pengenal sebagai terikat alamatnya
+		log.Error("pengenal server tidak tersedia", "err", err)
+	}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", s.health)
 	mux.HandleFunc("GET /v1/version", s.versionInfo)

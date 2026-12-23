@@ -69,6 +69,7 @@ func _ready() -> void:
 	GameManager.games_changed.connect(_reload)
 	GameManager.download_progress.connect(_on_progress)
 	GameManager.notice.connect(_on_notice)
+	Api.server_switched.connect(func() -> void: _on_notice("Server berganti, akun disesuaikan.", false))
 	GameManager.online_changed.connect(func(_v: bool) -> void: _update_net())
 	GameManager.exit_to_launcher.call_deferred(false)  # pastikan tidak ada game aktif / musik game
 	_selected = GameManager.last_played()
@@ -106,7 +107,7 @@ func open_connect(why := "") -> void:
 	connect_screen.finished.connect(func(saved: bool) -> void:
 		connect_screen = null
 		if saved:
-			_on_notice("Server tersimpan: " + GameManager.api.base_url(), false)
+			_on_notice("Memakai server: " + Api.book.label(GameManager.api.base_url()), false)
 			_refresh()
 			_check_update())
 	add_child(connect_screen)
@@ -244,8 +245,8 @@ func _build() -> void:
 		buttons.add_child(b)
 	_b_play.add_theme_stylebox_override("normal", _box(Color("2f7d46"), 12))
 	_b_play.pressed.connect(func() -> void: GameManager.play(_selected))
-	_b_download.pressed.connect(func() -> void: GameManager.install(_selected))
-	_b_update.pressed.connect(func() -> void: GameManager.install(_selected))
+	_b_download.pressed.connect(func() -> void: start_install(_selected))
+	_b_update.pressed.connect(func() -> void: start_install(_selected))
 	_b_cancel.pressed.connect(func() -> void: GameManager.cancel(_selected))
 	_b_delete.pressed.connect(_ask_delete)
 
@@ -514,6 +515,88 @@ func _on_progress(id: String, received: int, total: int) -> void:
 func _on_notice(text: String, is_error: bool) -> void:
 	_msg.text = text
 	_msg.add_theme_color_override("font_color", ERR_COL if is_error else OK_COL)
+
+
+const Layar := preload("res://launcher/scripts/pengaturan/layar.gd")
+const BIG_PACKAGE := 50 * 1024 * 1024
+var offer_always := false  # uji: abaikan ukuran & jenis alamat
+var offer: Control  # tawaran "Unduh lewat WiFi rumah" yang sedang tampil
+
+
+## Paket besar lewat alamat internet: bila server yang sama juga terjangkau lewat wifi rumah, tawarkan jalur itu.
+## Hanya tawaran; alamat aktif tidak berubah.
+func start_install(id: String) -> void:
+	var size := int(GameManager.registry.catalog.get(id, {}).get("size", 0))
+	var lan := ""
+	if offer_always or (size > BIG_PACKAGE and ServerAddress.kind(GameManager.api.base_url()) == "internet"):
+		_on_notice("Mencari jalur tercepat...", false)
+		lan = await _reachable_lan()
+		_on_notice("", false)
+	if lan == "":
+		GameManager.install(id)
+	else:
+		_show_offer(id, size, lan)
+
+
+## Alamat wifi rumah yang menjawab SEKARANG dengan pengenal server yang sama; "" bila tidak ada.
+func _reachable_lan() -> String:
+	for s: Dictionary in Api.book.lan_twins():
+		var p: Dictionary = await ServerAddress.probe(self, str(s.url), 2.0)
+		if p.ok and "id:" + str(p.id) == Api.book.active_key:
+			return str(s.url)
+	return ""
+
+
+func _show_offer(id: String, size: int, lan: String) -> void:
+	if offer != null and is_instance_valid(offer):
+		return
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.75)
+	dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	offer = dim
+	add_child(dim)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var center := CenterContainer.new()
+	dim.add_child(center)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var panel := PanelContainer.new()
+	var bx := Layar.box(PANEL, 32)
+	bx.content_margin_top = 28
+	bx.content_margin_bottom = 28
+	panel.add_theme_stylebox_override("panel", bx)
+	panel.custom_minimum_size.x = 960
+	center.add_child(panel)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 16)
+	panel.add_child(v)
+	v.add_child(Layar.label("Berkas besar: %d MB" % int(size / 1048576.0), 36))
+	v.add_child(Layar.label("Server ini juga terjangkau dari WiFi rumah lewat alamat \"%s\". Biasanya jauh lebih cepat." % Api.book.label(lan), 28))
+	var wifi := Layar.button("Unduh lewat WiFi rumah (lebih cepat)", 30, Layar.GREEN)
+	wifi.name = "LewatWifi"
+	v.add_child(wifi)
+	var note := Layar.label("Biarkan aplikasi ini tetap terbuka sampai selesai.", 26)
+	note.modulate = Layar.DIM
+	v.add_child(note)
+	var net := Layar.button("Lewat internet saja", 30)
+	net.name = "LewatInternet"
+	var no := Layar.button("Batal", 30)
+	no.name = "Batal"
+	for b: Button in [net, no]:
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_child(Layar.row([net, no]))
+	wifi.pressed.connect(func() -> void:
+		_close_offer()
+		GameManager.install(id, lan))
+	net.pressed.connect(func() -> void:
+		_close_offer()
+		GameManager.install(id))
+	no.pressed.connect(_close_offer)
+
+
+func _close_offer() -> void:
+	if offer != null and is_instance_valid(offer):
+		offer.queue_free()
+	offer = null
 
 
 func _ask_delete() -> void:
