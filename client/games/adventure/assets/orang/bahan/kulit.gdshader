@@ -8,6 +8,8 @@ uniform vec3 bibir : source_color = vec3(0.70, 0.30, 0.28);
 uniform float bibir_kuat = 0.0;
 uniform vec3 jenggot : source_color = vec3(0.2, 0.14, 0.1);
 uniform float jenggot_kuat = 0.0;
+uniform vec3 rambut : source_color = vec3(0.17, 0.11, 0.07);
+uniform float kulit_kepala = 0.0;         // pangkal rambut mewarnai kulit kepala (0 = botak)
 uniform float kasar = 0.52;
 uniform float relief = 0.8;
 void fragment() {
@@ -15,6 +17,7 @@ void fragment() {
 	vec3 c = kulit * t;
 	c = mix(c, bibir * (0.55 + 0.45 * t), COLOR.r * bibir_kuat);
 	c = mix(c, jenggot * (0.6 + 0.4 * t.g), COLOR.b * jenggot_kuat);
+	c = mix(c, rambut * (0.55 + 0.45 * t.g), COLOR.a * kulit_kepala);
 	float ao = COLOR.g;
 	ALBEDO = c * mix(vec3(0.62, 0.42, 0.36), vec3(1.0), ao);
 	NORMAL_MAP = texture(tex_n, UV).xyz;

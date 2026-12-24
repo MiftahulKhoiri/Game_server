@@ -8,7 +8,7 @@ varying vec3 np;
 void vertex() { np = NORMAL; }
 void fragment() {
 	vec4 t = texture(tex, UV);
-	vec3 ir = iris * t.rgb * 2.6;
+	vec3 ir = iris * t.rgb * 1.75;
 	vec3 c = mix(t.rgb * vec3(0.92, 0.88, 0.85), ir, t.a);
 	ALBEDO = c * COLOR.g;
 	ROUGHNESS = 0.07;

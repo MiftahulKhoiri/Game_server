@@ -97,7 +97,7 @@ def uv_kotak(V,F,s):
         m=d==a; U[m,:,0]=A[m][:,:,i]/s; U[m,:,1]=A[m][:,:,j]/s*g
     return U
 class Adegan:
-    def __init__(s,nama): s.nama=nama;s.b=[];s.lampu=[];s.api=[];s.halo=[];s.meta={};s.rng=np.random.default_rng(abs(hash(nama))%9999 if False else sum(map(ord,nama)));s._br=None
+    def __init__(s,nama): s.nama=nama;s.b=[];s.lampu=[];s.api=[];s.halo=[];s.meta={};s.rng=np.random.default_rng(abs(hash(nama))%9999 if False else sum(map(ord,nama)));s._br=None;s.grup=''
     def m(s,vf,lap='batu_gotik',M=None,sk=None,ang=32,uv=None,N=None,mat='larik',rona=(1,1,1),acak=True,emit=None,baur=True,yuv=None):
         """tambah mesh. M=matriks 4x4 (uv dihitung sebelum M). rona = pengali warna. baur: ikut menghalangi cahaya saat panggang"""
         V,F=vf; V=np.asarray(V,float)
@@ -113,7 +113,7 @@ class Adegan:
             R=M[:3,:3]; V=V@R.T+M[:3,3]; N=N@np.linalg.inv(R); N=N/(np.linalg.norm(N,axis=2,keepdims=True)+1e-12)
             if np.linalg.det(R)<0: F=F[:,::-1];uv=uv[:,::-1];N=N[:,::-1]
         rona=np.broadcast_to(np.asarray(rona,float),(3,)) if np.ndim(rona)<2 else np.asarray(rona,float)
-        s.b.append(dict(P=V[F],U=np.asarray(uv,float),N=N,mat=mat,lap=LAPIS.index(lap) if lap in LAPIS else 0,rona=rona if rona.ndim==1 else rona[F],emit=emit,baur=baur)); return s
+        s.b.append(dict(P=V[F],U=np.asarray(uv,float),N=N,mat=mat+s.grup,lap=LAPIS.index(lap) if lap in LAPIS else 0,rona=rona if rona.ndim==1 else rona[F],emit=emit,baur=baur)); return s
     def barang(s,n,p=(0,0,0),yaw=0.,sk=1.,rona=(1,1,1),R=None,pilih=None):
         if s._br is None: s._br=dict(np.load('/tmp/dalam/barang.npz'))
         V,F,U,N=(s._br[n+'|'+k] for k in 'VFUN')
@@ -139,7 +139,7 @@ class Adegan:
         rata=s._rata();grup={}
         for b in s.b:
             if not b['baur']: continue
-            k=(b['mat'],b['lap'] if b['mat']=='larik' or b['mat']=='lantai' else -1,json.dumps(b['emit']),tuple(np.round(b['rona'],2)) if b['rona'].ndim==1 else 0)
+            mb=b['mat'].split('@')[0];k=(mb,b['lap'] if mb in('larik','lantai') else -1,json.dumps(b['emit']),tuple(np.round(b['rona'],2)) if b['rona'].ndim==1 else 0)
             grup.setdefault(k,[]).append(b)
         for k,L in grup.items():
             P=np.concatenate([b['P'] for b in L]).reshape(-1,3);U=np.concatenate([b['U'] for b in L]).reshape(-1,2)
@@ -187,7 +187,7 @@ class Adegan:
         ob,me,m=s._sasaran(V);ca=me.color_attributes.new('c','FLOAT_COLOR','CORNER');me.color_attributes.active_color=ca
         s.bpy.ops.object.bake(type='DIFFUSE',pass_filter={'DIRECT','INDIRECT'},target='VERTEX_COLORS')
         c=np.empty(len(V)*4,np.float32);me.color_attributes['c'].data.foreach_get('color',c);s.bpy.data.objects.remove(ob);return c.reshape(-1,3,4)[:,:,:3].mean(1)
-    def panggang_lantai(s,kotak,rapat,smp=128,y=.012):
+    def panggang_lantai(s,kotak,rapat,smp=128,y=.03):
         """lightmap planar [x0,z0,w,h] -> (H,W,3) baris = z"""
         x0,z0,w,h=kotak;W,H=int(round(w*rapat)),int(round(h*rapat));s.sc.cycles.samples=smp
         V=np.array([[x0,y,z0],[x0,y,z0+h],[x0+w,y,z0+h],[x0,y,z0],[x0+w,y,z0+h],[x0+w,y,z0]],float)
@@ -232,9 +232,10 @@ class Adegan:
             out[mat]=dict(K=K[i],F=inv.reshape(-1,3),C=C)
         s.cycles(dunia)
         for mat,o in out.items():
-            if mat in('lava','kaca','kaca2','mawar','pendar','kristal','lingkar','sinar','langit'): o['c']=o['K'][:,13:16];continue
+            md=mat.split('@')[0]
+            if md in('lava','kaca','kaca2','mawar','pendar','kristal','lingkar','sinar','langit'): o['c']=o['K'][:,13:16];continue
             K=o['K'];P,N=K[:,:3],K[:,3:6];g=o['C']-P;l=np.linalg.norm(g,axis=1,keepdims=True);Q=P+N*.035+g*np.minimum(.25,.07/(l+1e-6))
-            if mat=='lantai': o['c']=K[:,13:16];o['d'],_=s.arah(P,N);continue
+            if md=='lantai': o['c']=K[:,13:16];o['d'],_=s.arah(P,N);continue
             c=s.panggang_titik(Q,N,smp);np.nan_to_num(c,copy=False);c=np.clip(c,0,12)
             # haluskan antar tetangga sesama permukaan
             F=o['F'];n=len(P);k=np.unique(np.round(np.concatenate([P*200,N*3],1)).astype(int),axis=0,return_inverse=True)[1].ravel();nk=k.max()+1
@@ -254,7 +255,7 @@ class Adegan:
             K,F=o['K'],o['F'];cen=K[F,:3].mean(1);ck=np.floor(cen[:,[0,2]]/petak).astype(int)
             for c in np.unique(ck,axis=0):
                 f=F[(ck==c).all(1)];u,inv=np.unique(f.ravel(),return_inverse=True);k=K[u]
-                col=np.concatenate([np.sqrt(np.clip(o['c'][u]/R_CAHAYA,0,1)),(k[:,12:13]*8+4)/255],1) if mat in('larik','barang') else np.concatenate([np.clip(o['c'][u],0,1),(k[:,12:13]*8+4)/255],1)
+                col=np.concatenate([np.sqrt(np.clip(o['c'][u]/R_CAHAYA,0,1)),(k[:,12:13]*8+4)/255],1) if mat.split('@')[0] in('larik','barang') else np.concatenate([np.clip(o['c'][u],0,1),(k[:,12:13]*8+4)/255],1)
                 d=o['d'][u] if 'd' in o else np.repeat([[0,1.,0]],len(u),0)
                 q=d/np.abs(d).sum(1,keepdims=True);e=q[:,[0,2]];neg=q[:,1]<0;e2=(1-np.abs(e[:,::-1]))*np.where(e>=0,1,-1);e=np.where(neg[:,None],e2,e)
                 f32=np.float32

@@ -67,9 +67,9 @@ def buat():
     for s in range(3): i=np.arange(n-1)+s*n;F+=[np.stack([i,i+1,i+n+1],1),np.stack([i,i+n+1,i+n],1)]
     a.m(arahkan((V,np.concatenate(F)),lambda k:np.array([c,1.5,-1.3])-k),'batu_gotik',M,ang=30)
     # dinding belakang ceruk + jendela mawar menyala
-    a.m(bidang((c-2.4,0,-D),(4.8,0,0),(0,5.6,0),8,9),'batu_gotik',M,ang=0,acak=False)
-    rr=1.62;yc=3.05;t=np.linspace(0,2*math.pi,33);V=np.vstack([[c,yc,-D+.06],np.c_[c+np.cos(t)*rr,yc+np.sin(t)*rr,np.full(33,-D+.06)]]);F=np.array([[0,i+1,i+2] for i in range(32)]);uv=np.stack([(V[:,0]-c)/rr/2.02+.5,.5-(V[:,1]-yc)/rr/2.02],1)
-    a.m((V,F),M=M,uv=uv[F],mat='mawar',emit=dict(tex='mawar_a',e=5.5),ang=0)
+    rr=1.62;yc=3.55;t=np.linspace(0,2*math.pi,33);kx,ky=np.cos(t),np.sin(t);f=1/np.maximum(np.abs(kx)/2.45,np.abs(ky)/np.where(ky>0,2.9,yc));V=np.concatenate([np.c_[c+kx*(rr*.97*(1-q)+f*q),np.clip(yc+ky*(rr*.97*(1-q)+f*q),0,9),np.full(33,-D)] for q in(0,.33,.66,1.)]);i=np.arange(32);a.m(arahkan((V,np.concatenate([np.concatenate([np.stack([i,i+1,i+34],1),np.stack([i,i+34,i+33],1)])+33*s for s in range(3)])),(0,0,1)),'batu_gotik',M,ang=0,acak=False)
+    V=np.vstack([[c,yc,-D+.06],np.c_[c+np.cos(t)*rr,yc+np.sin(t)*rr,np.full(33,-D+.06)]]);F=np.array([[0,i+1,i+2] for i in range(32)]);uv=np.stack([(V[:,0]-c)/rr/2.02+.5,.5-(V[:,1]-yc)/rr/2.02],1)
+    a.m((V,F),M=M,uv=uv[F],mat='mawar',emit=dict(tex='mawar_a',e=4.5,tembus=1),ang=0)
     for r_,w_,l_ in((rr+.05,.13,'batu_halus'),(rr+.20,.05,'emas')): a.m(sapu(bundar(w_,7),[(c+math.cos(x)*r_,yc+math.sin(x)*r_,-D+.10) for x in np.linspace(0,2*math.pi,33)[:-1]],up=(0,0,1),tutup=True),l_,M,ang=60)
     a.titik((10.5,3.1,20.3),(.85,.35,.95),120,.5);a.titik((10.5,4.3,17.9),(.75,.4,1.),70,.3)
     lantai=[ (8.2,12.8,19.0,21.6) ];V,F=bidang((8.2,.32,21.6),(4.6,0,0),(0,0,-2.6),5,3);a.m((V,F),'batu_halus',rona=(.7,.65,.8))
@@ -119,7 +119,7 @@ def buat():
     V,F=bidang((8.1,.02,15.9),(4.8,0,0),(0,0,-4.8),1,1);a.m((V,F),mat='lingkar',uv=np.stack([(V[F][:,:,0]-8.1)/4.8,(V[F][:,:,2]-11.1)/4.8],2),baur=False,rona=(.62,.30,1.),ang=0)
     a.titik((10.5,1.1,13.5),UNGU,22,.4)
     # cahaya luar: bulan dari barat menembus patri
-    a.surya((.80,-.62,.10),(.75,.68,1.),46,.02)
+    a.surya((.80,-.62,.10),(.75,.68,1.),34,.02);a.surya((0,-.56,-.83),(1.,.80,.92),42,.015)
     # berkas cahaya dari jendela barat
     for i in range(1,5):
         z=(zb[i]+zb[i+1])/2
@@ -127,6 +127,18 @@ def buat():
             A=np.array([1.0,1.4,z+dz-.45]);U=np.array([0,0,.9]);Dn=np.array([.80,-.62,.10])/.8*3.6;h=np.array([0,2.6,0])
             V=np.array([A,A+h,A+h+Dn,A+Dn]);V2=V+U*1.;
             Q=np.array([A+U/2,A+U/2+h,A+U/2+h+Dn,A+U/2+Dn]);a.m((Q,np.array([[0,1,2],[0,2,3]])),mat='sinar',uv=np.array([[[0,0],[1,0],[1,1]],[[0,0],[1,1],[0,1]]],float),baur=False,ang=0,rona=(.40,.26,.62))
+    # sangkar sihir Elara (hanya langkah cerita 10)
+    a.grup='@SangkarElara';c=(10.5,0,17.2);sm=a.m
+    def tm(vf,lap='batu_gotik',M=None,**k): k['baur']=False;return sm(vf,lap,M,**k)
+    a.m=tm;O=T(c)
+    a.m(putar([(1.05,0),(1.05,.07),(.98,.11),(.86,.115),(.0,.115)],20),'batu_halus',O,ang=30,rona=(.7,.62,.85))
+    for i in range(12):
+        t=i*math.pi/6;d=np.array([math.sin(t),0,math.cos(t)]);q=[np.array(c)+d*r_+[0,y,0] for r_,y in((.88,.1),(.90,.7),(.90,1.5),(.80,1.95),(.52,2.3),(.12,2.52))];a.m(tabung(q,.028,6),'besi',ang=70,rona=(1.3,1.1,1.5))
+        if i%2==0: a.m(putar([(.045,0),(.06,.05),(.0001,.2)],6),'emas',T(np.array(c)+d*.93+[0,1.52,0]))
+    for y,r_ in((.62,.90),(1.5,.90)): a.m(sapu(bundar(.03,6),[(c[0]+math.sin(t)*r_,y,c[2]+math.cos(t)*r_) for t in np.linspace(0,2*math.pi,25)[:-1]],tutup=True),'emas',ang=70)
+    a.m(sapu(bundar(.035,6),[(c[0]+math.sin(t)*.92,.135,c[2]+math.cos(t)*.92) for t in np.linspace(0,2*math.pi,25)[:-1]],tutup=True),mat='pendar',rona=(.75,.35,1.),ang=70)
+    a.m(putar([(.0001,2.5),(.13,2.68),(.10,2.85),(.0001,3.15)],6),M=O,mat='kristal',rona=(.8,.35,1.),ang=0)
+    a.m=sm;a.grup='';rantai(a,(10.5,3.1,17.2),(10.5,7.2,17.2),20) if False else None
     a.meta['_lampu_arah']=[((1.5,.0,z),12.) for z in range(3,16,3)]+[((19.5,.0,z),12.) for z in range(3,16,3)]+[((1.,3.,z),16.) for z in(5,8,11,14)]+[((20.,3.,z),10.) for z in(5,8,11,14)]
     a.meta.update(kotak=[1,0,2,19,6.8,17])
     return a

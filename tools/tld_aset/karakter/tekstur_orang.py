@@ -29,16 +29,16 @@ def relief(h, kuat):
 def kulit():
     for n, (f, uk) in KULIT.items():
         im = buka(glob.glob(f"{K}/{f}")[0]).resize((2048, 2048), Image.LANCZOS)
-        a = lin(np.asarray(im).astype(float) / 255)
+        a = np.asarray(im).astype(float) / 255      # renderer Compatibility bekerja di ruang sRGB: dinormalkan di sRGB
         muka = a[int(2048 * .30):int(2048 * .62), int(2048 * .76):int(2048 * .95)].reshape(-1, 3)
         m = np.median(muka, 0)
         q = a / m * .5
         lo = blur(q, 60)                     # beda rona besar diredam sedikit, rincian dikuatkan
         q = (q - lo) * 1.12 + lo * .85 + .5 * .15
-        im2 = Image.fromarray((np.clip(srgb(np.clip(q, 0, 1)), 0, 1) * 255).astype("u1"))
+        im2 = Image.fromarray((np.clip(q, 0, 1) * 255).astype("u1"))
         im2.resize((uk, uk), Image.LANCZOS).save(f"{O}/{n}.png")
         L = a.mean(-1) / m.mean()
-        h = L - blur(L, 7)
+        h = (L - blur(L, 7)) * 2
         rng = np.random.default_rng(3)
         pori = blur(rng.random((2048, 2048)), 1.1); pori = (pori - pori.mean()) / pori.std()
         N = relief(h * 6 + pori * .10, 1.0)
@@ -71,14 +71,14 @@ def rambut(n, f, uk=1024):
     im = buka(f, "RGBA")
     a = np.asarray(im).astype(float) / 255
     al = a[..., 3]
-    L = lin(a[..., :3]) @ [.3, .59, .11]
+    L = a[..., :3] @ [.3, .59, .11]
     k = al > .5
     med = np.median(L[k])
-    L = np.clip((L / med) ** .8 * .22, 0, 1)          # linear; ditampilkan x2 di shader (srgb)
+    L = np.clip((L / med) ** .85 * .46, 0, 1)          # ditampilkan x2 di shader
     r = 12                                          # warna merembes ke luar alfa
     w = blur(k.astype(float), r) + 1e-4; isi = blur(L * k, r) / w
     L = np.where(k, L, isi)
-    t = np.repeat(srgb(L)[..., None], 3, -1)
+    t = np.repeat(L[..., None], 3, -1)
     simpan(np.asarray(Image.fromarray((np.concatenate([t, al[..., None]], -1) * 255).astype("u1")).resize((uk, uk), Image.LANCZOS)) / 255, n, "RGBA")
 
 

@@ -36,6 +36,14 @@ def jenggot_topeng(b, bg):
     return pipi * bawah * dep
 
 
+def kulit_kepala(b, bg):
+    v, h, s = bg.v, b.kepala["head"], b.ukur
+    z = (v[:, 2] - h[2]) / s
+    y = (v[:, 1] - b.mulut) / s
+    batas = np.interp(z, [-.09, -.02, .02, .045, .075, .10], [-.005, .022, .075, .10, .128, .137]) - .10 * np.clip(np.abs(v[:, 0]) / s - .05, 0, 1) * (z > .04)
+    return np.clip((y - batas) / .012, 0, 1) ** 1.2
+
+
 def buat(jk):
     b = badan(jk)
     s = b.ukur
@@ -44,7 +52,7 @@ def buat(jk):
     isi = {}
     semua = {**MORF, **EKSPRESI}
     # kulit kepala + leher
-    kp = b.kulit(lambda c, f: c[1] > lh[1] - .17 * s and abs(c[0]) < .175 * s and b.W[list(f)][:, [IDX["upperarm.l"], IDX["upperarm.r"]]].sum() < .05)
+    kp = b.kulit(lambda c, f: c[1] > lh[1] - .17 * s and abs(c[0]) < .19 * s)
     uvmulut = np.array([[x for x in q[0]] for q in kp.uv])
     for n, d in semua.items():
         kp.morf[n] = b.morf(kp, d)
@@ -60,11 +68,11 @@ def buat(jk):
     vg = ob.vertex_groups.new(name="k")
     c = kp.v
     jauh = np.clip((np.abs(c[:, 0]) / s - .045) / .03, 0, 1) + np.clip((h[2] + .06 * s - c[:, 2]) / (.03 * s), 0, 1) + np.clip((b.mulut - .05 * s - c[:, 1]) / (.02 * s), 0, 1) + np.clip((c[:, 1] - b.mulut - .115 * s) / (.02 * s), 0, 1)
-    for i, x in enumerate(np.clip(jauh, .12, 1)):
+    for i, x in enumerate(np.clip(jauh, .15, .62)):
         vg.add([i], float(x), 'REPLACE')
     d = ob.modifiers.new("d", 'DECIMATE'); d.ratio = 5600 / T0; d.vertex_group = "k"; d.vertex_group_factor = 1.5; d.use_symmetry = True; d.symmetry_axis = 'X'; d.use_collapse_triangulate = True
     q = dari_blender(ob, kp); bpy.data.objects.remove(ob)
-    warnai(q, bibir(b, q, jk), np.clip(ao(q, jauh=.12) * 1.25, 0, 1), jenggot_topeng(b, q))
+    warnai(q, bibir(b, q, jk), np.clip(ao(q, jauh=.12) * 1.25, 0, 1), jenggot_topeng(b, q), kulit_kepala(b, q))
     isi["kepala"] = q
     # mata, bulu mata, alis
     e = b.pakai(MH + "/eyes/low-poly")
@@ -121,6 +129,7 @@ def buat(jk):
         r = b.pakai(K + "/dl/" + p)
         for m1 in ("muka_bulat", "muka_persegi", "muka_lancip"):
             r.morf[m1] = b.morf(r, MORF[m1])
+        T, _ = segitiga(r.f); r.v = r.v + normal(r.v, T) * .0022
         r = kurangi(r, tr, False)
         if n in ("panjang", "kepang", "kuncir"):      # ujung rambut mengikuti ruas goyang
             y = [b.kepala[f"rambut{i}"][1] for i in (1, 2, 3)]
