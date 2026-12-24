@@ -33,6 +33,7 @@ tmp="$(mktemp -d)"
 trap 'mv -f "$presets.bak-gamepack" "$presets"; rm -rf "$tmp"' EXIT
 
 [[ " $* " == *" juragan_cargo "* ]] && bash scripts/juragan-peta.sh gabung
+[[ " $* " == *" education_smp "* ]] && GODOT="$GODOT" bash scripts/smp-peta.sh
 
 "$GODOT" --headless --path client --import >/dev/null 2>&1 || true
 

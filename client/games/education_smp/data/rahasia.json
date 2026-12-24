@@ -1,0 +1,125 @@
+{
+ "schema": 1,
+ "rahasia": [
+  {
+   "id": "r1",
+   "peta": "desa",
+   "tempat": "jembatan",
+   "nama": "Kaleng Biskuit Berkarat",
+   "petunjuk": "Dekat tempat air lewat di bawah kaki.",
+   "isi": "Isinya selembar kertas: \"Kenapa langit biru? Karena cahaya biru lebih banyak dihamburkan udara. Mbah Lastri belum percaya. -A.\""
+  },
+  {
+   "id": "r2",
+   "peta": "desa",
+   "tempat": "rumah_harjo",
+   "nama": "Kelereng Kaca",
+   "petunjuk": "Di rumah bapak yang tidak pernah melepas pecinya.",
+   "isi": "Kelereng yang membalik bayangan. Bola kaca bekerja seperti lensa cembung."
+  },
+  {
+   "id": "r3",
+   "peta": "desa",
+   "tempat": "proyek_bagas",
+   "nama": "Uang Logam Kuno",
+   "petunjuk": "Rumah ini belum punya dinding, tapi sudah punya rahasia.",
+   "isi": "Uang logam lama. Nilainya kecil, tapi ceritanya jauh lebih panjang."
+  },
+  {
+   "id": "r4",
+   "peta": "desa",
+   "tempat": "pom",
+   "nama": "Peta Lipat Bernoda Kopi",
+   "petunjuk": "Tempat kendaraan minum.",
+   "isi": "Peta tua Sukajati. Di pojoknya tertulis: \"Skala dulu, baru percaya diri. -A.\""
+  },
+  {
+   "id": "r5",
+   "peta": "desa",
+   "tempat": "kebun_sayur",
+   "nama": "Benih dalam Botol",
+   "petunjuk": "Di antara barisan daun, di tanah yang tinggi.",
+   "isi": "Benih yang disimpan kering dan sejuk bisa tetap hidup bertahun-tahun. Labelnya: \"Sabar juga perlu disimpan.\""
+  },
+  {
+   "id": "r6",
+   "peta": "pantai",
+   "tempat": "dermaga_timur",
+   "nama": "Botol Berpesan",
+   "petunjuk": "Dermaga yang jarang disinggahi.",
+   "isi": "Kertas di dalamnya: \"Kalau kamu membaca ini, arus sudah bekerja lebih rajin daripada aku. -A.\""
+  },
+  {
+   "id": "r7",
+   "peta": "pantai",
+   "tempat": "masjid",
+   "nama": "Jam Matahari Mini",
+   "petunjuk": "Tempat waktu diperhatikan lima kali sehari.",
+   "isi": "Bayangan bergerak karena bumi berputar. Jam tertua di dunia tidak butuh baterai."
+  },
+  {
+   "id": "r8",
+   "peta": "pantai",
+   "tempat": "gudang_laut",
+   "nama": "Termometer Tua",
+   "petunjuk": "Tempat paling dingin di teluk.",
+   "isi": "Air raksanya sudah diganti alkohol. Catatannya: \"Dingin itu bukan benda. Dingin itu panas yang pergi. -A.\""
+  },
+  {
+   "id": "r9",
+   "peta": "pantai",
+   "tempat": "koperasi",
+   "nama": "Kristal Garam Raksasa",
+   "petunjuk": "Tempat garam dikumpulkan bersama.",
+   "isi": "Kristal garam berbentuk kubus karena susunan ion di dalamnya juga kubus."
+  },
+  {
+   "id": "r10",
+   "peta": "pantai",
+   "tempat": "lapangan",
+   "nama": "Layang-layang Biru",
+   "petunjuk": "Tempat anak-anak berlari di dekat laut.",
+   "isi": "Ekornya dari kertas nota lelang. Layang-layang naik karena udara mendorong permukaannya yang miring."
+  },
+  {
+   "id": "r11",
+   "peta": "kota",
+   "tempat": "kantor_paket",
+   "nama": "Perangko Salah Cetak",
+   "petunjuk": "Semua yang lewat sini punya alamat.",
+   "isi": "Dikirim, tapi tidak pernah sampai. Dicap dengan tinta biru."
+  },
+  {
+   "id": "r12",
+   "peta": "kota",
+   "tempat": "elektronik",
+   "nama": "Radio Kristal",
+   "petunjuk": "Tempat benda-benda berbunyi bip.",
+   "isi": "Radio sederhana yang bisa berbunyi tanpa baterai. Tenaganya dari gelombang radio itu sendiri."
+  },
+  {
+   "id": "r13",
+   "peta": "kota",
+   "tempat": "bangunan_kota",
+   "nama": "Unting-unting Kuningan",
+   "petunjuk": "Tukang mencarinya sebelum membangun dinding.",
+   "isi": "Bandul ini selalu menunjuk ke bawah, ke arah pusat bumi. Dinding lurus berutang budi padanya."
+  },
+  {
+   "id": "r14",
+   "peta": "kota",
+   "tempat": "masjid",
+   "nama": "Kaleidoskop Kertas",
+   "petunjuk": "Kubah besar, halaman teduh.",
+   "isi": "Tiga cermin kecil membuat satu potong kertas jadi ribuan pola. Refleksi yang tidak bosan-bosan."
+  },
+  {
+   "id": "r15",
+   "peta": "kota",
+   "tempat": "terminal_sayur",
+   "nama": "Buku Resep Sup",
+   "petunjuk": "Tempat sayur turun dari truk sebelum subuh.",
+   "isi": "Halaman terakhir: \"Resep terbaik: undang orang yang sedang bertengkar, lalu beri mereka satu panci. -A.\""
+  }
+ ]
+}

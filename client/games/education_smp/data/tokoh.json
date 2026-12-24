@@ -1,0 +1,503 @@
+{
+ "schema": 1,
+ "tokoh": {
+  "raka": {
+   "nama": "Raka",
+   "model": "raka"
+  },
+  "naya": {
+   "nama": "Naya",
+   "model": "naya"
+  },
+  "bima": {
+   "nama": "Bima",
+   "model": "bima"
+  },
+  "tom": {
+   "nama": "Tom",
+   "model": "pemuda"
+  },
+  "clara": {
+   "nama": "Dr. Clara",
+   "model": "ibu_b"
+  },
+  "sasa": {
+   "nama": "Sasa",
+   "model": "anak_c"
+  },
+  "lastri": {
+   "nama": "Mbah Lastri",
+   "model": "nenek"
+  },
+  "darsa": {
+   "nama": "Pak Darsa",
+   "model": "petani_b"
+  },
+  "jali": {
+   "nama": "Bang Jali",
+   "model": "bapak_b"
+  },
+  "ratna": {
+   "nama": "Bu Ratna",
+   "model": "ibu"
+  }
+ },
+ "tempat": {
+  "desa": {
+   "garasi": {
+    "nama": "Markas Tim Jejak",
+    "warga": "",
+    "model": "",
+    "jauh": false
+   },
+   "kelontong": {
+    "nama": "Toko Kelontong Pak Darmo",
+    "warga": "Pak Darmo",
+    "model": "bapak",
+    "jauh": false
+   },
+   "rumah_ratna": {
+    "nama": "Rumah Bu Ratna",
+    "warga": "Bu Ratna",
+    "model": "ibu",
+    "jauh": false
+   },
+   "toko_sayur": {
+    "nama": "Toko Sayur Bu Sari",
+    "warga": "Bu Sari",
+    "model": "bu_sayur",
+    "jauh": false
+   },
+   "depot_air": {
+    "nama": "Depot Air Tirta Lereng",
+    "warga": "Mas Dimas",
+    "model": "pemuda",
+    "jauh": false
+   },
+   "rumah_harjo": {
+    "nama": "Rumah Pak Harjo",
+    "warga": "Pak Harjo",
+    "model": "bapak_b",
+    "jauh": false
+   },
+   "pasar": {
+    "nama": "Pasar Sukajati",
+    "warga": "Bu Tini",
+    "model": "bu_pasar",
+    "jauh": false
+   },
+   "toko_bangunan": {
+    "nama": "Toko Bangunan Batu Kuat",
+    "warga": "Pak Yusuf",
+    "model": "bapak_c",
+    "jauh": false
+   },
+   "rumah_lastri": {
+    "nama": "Rumah Mbah Lastri",
+    "warga": "Mbah Lastri",
+    "model": "nenek",
+    "jauh": false
+   },
+   "sekolah": {
+    "nama": "SMP Negeri Sukajati",
+    "warga": "Pak Guru Hadi",
+    "model": "guru_putra",
+    "jauh": false
+   },
+   "masjid": {
+    "nama": "Masjid Nurul Falah",
+    "warga": "Pak Haji Mansur",
+    "model": "bapak_b",
+    "jauh": false
+   },
+   "lapangan": {
+    "nama": "Lapangan Sekarwangi",
+    "warga": "",
+    "model": "",
+    "jauh": false
+   },
+   "kandang": {
+    "nama": "Kandang Pak Warso",
+    "warga": "Pak Warso",
+    "model": "petani",
+    "jauh": false
+   },
+   "proyek_bagas": {
+    "nama": "Proyek Rumah Mas Bagas",
+    "warga": "Mandor Joko",
+    "model": "mandor_b",
+    "jauh": false
+   },
+   "sawah": {
+    "nama": "Sawah Terasering",
+    "warga": "Pak Darsa",
+    "model": "petani_b",
+    "jauh": false
+   },
+   "telaga": {
+    "nama": "Telaga Sukajati",
+    "warga": "Paman Dul",
+    "model": "tukang_b",
+    "jauh": false
+   },
+   "padang": {
+    "nama": "Padang Rumput",
+    "warga": "Ucup",
+    "model": "anak_b",
+    "jauh": false
+   },
+   "jembatan": {
+    "nama": "Jembatan Sungai",
+    "warga": "",
+    "model": "",
+    "jauh": false
+   },
+   "jembatan_gantung": {
+    "nama": "Jembatan Gantung",
+    "warga": "",
+    "model": "",
+    "jauh": false
+   },
+   "pom": {
+    "nama": "Pom Sukajati",
+    "warga": "Mas Rio",
+    "model": "petugas",
+    "jauh": true
+   },
+   "gudang": {
+    "nama": "Gudang Lumbung Raya",
+    "warga": "Pak Slamet",
+    "model": "penjaga",
+    "jauh": true
+   },
+   "bata_gito": {
+    "nama": "Pembakaran Bata Pak Gito",
+    "warga": "Pak Gito",
+    "model": "tukang",
+    "jauh": true
+   },
+   "gergaji": {
+    "nama": "Penggergajian Rimba Rapi",
+    "warga": "Pak Tono",
+    "model": "tukang_b",
+    "jauh": true
+   },
+   "kebun_apel": {
+    "nama": "Kebun Apel Lereng Biru",
+    "warga": "Pak Wayan",
+    "model": "petani",
+    "jauh": true
+   },
+   "kebun_sayur": {
+    "nama": "Kebun Sayur Pak Wiryo",
+    "warga": "Pak Wiryo",
+    "model": "petani_b",
+    "jauh": true
+   },
+   "warung_puncak": {
+    "nama": "Warung Puncak",
+    "warga": "Bu Lilis",
+    "model": "ibu_b",
+    "jauh": true
+   },
+   "proyek_asih": {
+    "nama": "Proyek Rumah Bu Asih",
+    "warga": "Mandor Budi",
+    "model": "mandor",
+    "jauh": true
+   }
+  },
+  "pantai": {
+   "garasi": {
+    "nama": "Markas Tim Jejak",
+    "warga": "",
+    "model": "",
+    "jauh": false
+   },
+   "kelontong_pesisir": {
+    "nama": "Toko Kelontong Pak Hasan",
+    "warga": "Pak Hasan",
+    "model": "bapak",
+    "jauh": false
+   },
+   "masjid": {
+    "nama": "Masjid Al Bahri",
+    "warga": "Pak Haji Umar",
+    "model": "bapak_b",
+    "jauh": false
+   },
+   "sekolah": {
+    "nama": "SMP Negeri Teluk Biru",
+    "warga": "Bu Guru Maya",
+    "model": "guru_putri",
+    "jauh": false
+   },
+   "toko_alat": {
+    "nama": "Toko Alat Laut Jangkar",
+    "warga": "Koh Lim",
+    "model": "bapak_c",
+    "jauh": false
+   },
+   "pasar_ikan": {
+    "nama": "Pasar Ikan Segara",
+    "warga": "Bu Marni",
+    "model": "bu_pasar",
+    "jauh": false
+   },
+   "rumah_nelayan": {
+    "nama": "Rumah Bang Jali",
+    "warga": "Bang Jali",
+    "model": "bapak_b",
+    "jauh": false
+   },
+   "tpi": {
+    "nama": "TPI Mina Rahayu",
+    "warga": "Pak Rusdi",
+    "model": "penjaga",
+    "jauh": false
+   },
+   "dermaga": {
+    "nama": "Dermaga Nelayan",
+    "warga": "Bang Togar",
+    "model": "pemuda",
+    "jauh": false
+   },
+   "dermaga_timur": {
+    "nama": "Dermaga Timur",
+    "warga": "",
+    "model": "",
+    "jauh": false
+   },
+   "pantai_pasir": {
+    "nama": "Pantai Pasir Putih",
+    "warga": "Sasa",
+    "model": "anak_c",
+    "jauh": false
+   },
+   "muara": {
+    "nama": "Muara Bakau",
+    "warga": "",
+    "model": "",
+    "jauh": false
+   },
+   "tambak_garam": {
+    "nama": "Tambak Garam Pak Karto",
+    "warga": "Pak Karto",
+    "model": "petani",
+    "jauh": false
+   },
+   "pom": {
+    "nama": "Pom Pesisir",
+    "warga": "Mbak Wulan",
+    "model": "petugas",
+    "jauh": false
+   },
+   "pelabuhan": {
+    "nama": "Pelabuhan Teluk Biru",
+    "warga": "Pak Samudra",
+    "model": "mandor",
+    "jauh": true
+   },
+   "gudang_laut": {
+    "nama": "Gudang Dingin Samudra",
+    "warga": "Pak Sakti",
+    "model": "mandor_b",
+    "jauh": true
+   },
+   "koperasi": {
+    "nama": "Koperasi Garam Rakyat",
+    "warga": "Bu Endah",
+    "model": "ibu",
+    "jauh": true
+   },
+   "mercusuar": {
+    "nama": "Mercusuar Tanjung Camar",
+    "warga": "Pak Darma",
+    "model": "bapak_b",
+    "jauh": true
+   },
+   "lapangan": {
+    "nama": "Lapangan Pantai",
+    "warga": "",
+    "model": "",
+    "jauh": true
+   },
+   "rm_laut": {
+    "nama": "Rumah Makan Bu Tirta",
+    "warga": "Bu Tirta",
+    "model": "ibu_b",
+    "jauh": true
+   },
+   "rumput_laut": {
+    "nama": "Jemuran Rumput Laut Bu Wati",
+    "warga": "Bu Wati",
+    "model": "bu_sayur",
+    "jauh": true
+   },
+   "rumah_ningsih": {
+    "nama": "Rumah Bu Ningsih",
+    "warga": "Bu Ningsih",
+    "model": "ibu",
+    "jauh": true
+   },
+   "kebun_kelapa": {
+    "nama": "Kebun Kelapa Nyiur Indah",
+    "warga": "Pak Nyoman",
+    "model": "petani_b",
+    "jauh": true
+   },
+   "warung_bukit": {
+    "nama": "Warung Pandang Laut",
+    "warga": "Mbok Sri",
+    "model": "nenek",
+    "jauh": true
+   },
+   "proyek_villa": {
+    "nama": "Proyek Penginapan Bukit Biru",
+    "warga": "Mandor Agus",
+    "model": "mandor",
+    "jauh": true
+   }
+  },
+  "kota": {
+   "garasi": {
+    "nama": "Markas Tim Jejak",
+    "warga": "",
+    "model": "",
+    "jauh": false
+   },
+   "swalayan": {
+    "nama": "Swalayan Serba Ada",
+    "warga": "Mbak Dewi",
+    "model": "ibu",
+    "jauh": false
+   },
+   "elektronik": {
+    "nama": "Toko Elektronik Cahaya",
+    "warga": "Koh Afung",
+    "model": "bapak_c",
+    "jauh": false
+   },
+   "taman": {
+    "nama": "Taman Merdeka",
+    "warga": "Pak Jaya",
+    "model": "tukang_b",
+    "jauh": false
+   },
+   "taman_main": {
+    "nama": "Taman Bermain",
+    "warga": "Nek Ijah",
+    "model": "nenek",
+    "jauh": false
+   },
+   "masjid": {
+    "nama": "Masjid Raya An Nur",
+    "warga": "Pak Haji Salim",
+    "model": "bapak_b",
+    "jauh": false
+   },
+   "apotek": {
+    "nama": "Apotek Sehat Selalu",
+    "warga": "Bu Apoteker Sinta",
+    "model": "ibu",
+    "jauh": false
+   },
+   "kantor_paket": {
+    "nama": "Kantor Paket Kilat",
+    "warga": "Mas Bayu",
+    "model": "pemuda",
+    "jauh": false
+   },
+   "kelontong_kota": {
+    "nama": "Toko Kelontong Pak Eko",
+    "warga": "Pak Eko",
+    "model": "bapak_b",
+    "jauh": false
+   },
+   "rusun": {
+    "nama": "Rumah Susun Harapan",
+    "warga": "Pak RT Dodi",
+    "model": "bapak_c",
+    "jauh": false
+   },
+   "halte": {
+    "nama": "Halte Jalan Merdeka",
+    "warga": "",
+    "model": "",
+    "jauh": false
+   },
+   "pasar_induk": {
+    "nama": "Pasar Induk Sumber Pangan",
+    "warga": "Bu Haji Rohmah",
+    "model": "bu_sayur",
+    "jauh": false
+   },
+   "sekolah_kota": {
+    "nama": "SMP Tunas Kota",
+    "warga": "Bu Guru Lina",
+    "model": "guru_putri",
+    "jauh": false
+   },
+   "rm_kota": {
+    "nama": "Rumah Makan Selera Kota",
+    "warga": "Uda Zul",
+    "model": "bapak_b",
+    "jauh": false
+   },
+   "bangunan_kota": {
+    "nama": "Toko Bangunan Jaya Kota",
+    "warga": "Pak Rudi",
+    "model": "bapak",
+    "jauh": false
+   },
+   "mebel": {
+    "nama": "Mebel Jati Makmur",
+    "warga": "Pak Broto",
+    "model": "tukang_b",
+    "jauh": false
+   },
+   "rumah_griya1": {
+    "nama": "Rumah Keluarga Wijaya",
+    "warga": "Bu Wijaya",
+    "model": "ibu_b",
+    "jauh": true
+   },
+   "rumah_griya2": {
+    "nama": "Rumah Kakek Surya",
+    "warga": "Kakek Surya",
+    "model": "bapak",
+    "jauh": true
+   },
+   "pom": {
+    "nama": "Pom Kota Tunas",
+    "warga": "Mbak Rini",
+    "model": "petugas",
+    "jauh": true
+   },
+   "terminal_sayur": {
+    "nama": "Terminal Sayur Lestari",
+    "warga": "Pak Tarno",
+    "model": "petani",
+    "jauh": true
+   },
+   "proyek_ruko": {
+    "nama": "Proyek Ruko Baru",
+    "warga": "Mandor Hadi",
+    "model": "mandor_b",
+    "jauh": true
+   },
+   "gudang_kota": {
+    "nama": "Gudang Kota Sentosa",
+    "warga": "Pak Somad",
+    "model": "penjaga",
+    "jauh": true
+   },
+   "pabrik_minuman": {
+    "nama": "Pabrik Minuman Sari Segar",
+    "warga": "Pak Gunawan",
+    "model": "mandor",
+    "jauh": true
+   }
+  }
+ }
+}

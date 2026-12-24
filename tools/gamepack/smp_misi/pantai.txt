@@ -1,0 +1,288 @@
+== pantai | Teluk Biru | Ikan berkurang, mercusuar padam, dan warga berhenti saling menyapa. Jarum kompas Kakek Arsa ada di antara mereka.
+
+# p01 utama | Kompas Tanpa Jarum
+ringkas: Kompas Kakek Arsa membawa Tim Jejak ke Teluk Biru. Sambutannya: dua bapak bertengkar soal ikan.
+hadiah: uang 5000 xp 50
+> bicara raka | Temui Raka di markas baru
+raka: Teluk Biru! Laut! Angin! Ikan ba... mana ikannya?
+naya: Itu masalahnya. Dengar sendiri dari arah TPI. Suaranya sampai sini.
+aku: Itu orang bertengkar atau lelang?
+naya: Awalnya lelang.
+> bicara tpi | Datangi Pak Rusdi di TPI
+rumah_nelayan: Tangkapan turun karena tambak garam membuang air ke laut!
+tpi: Buktinya mana, Jali? Kemarin kamu menyalahkan pelabuhan. Lusa kamu menyalahkan bulan.
+rumah_nelayan: Bulannya memang mencurigakan!
+? "Permisi. Boleh lihat catatan tangkapannya?"
+  tpi: Nah, ini. Ada yang bertanya data, bukan berteriak.
+? "Kapan terakhir ikannya banyak?"
+  rumah_nelayan: Sebelum badai besar tahun lalu. Eh. Iya, ya. Sebelum itu.
+.
+tpi: Ini buku timbangan lelang. Baca, lalu beri tahu kami siapa yang salah.
+naya: Kami beri tahu apa yang terjadi dulu, Pak. Siapa yang salah belakangan.
+> soal statistika 3/2 | Buku Timbangan Lelang | Berbulan-bulan angka tangkapan. Kuasai rata-rata dan median, supaya perubahan di buku ini tidak lolos dari matamu.
+> bicara tpi | Jelaskan isi datanya
+aku: Turunnya hanya di sisi timur, Pak. Sisi barat hampir tetap.
+tpi: Jadi bukan seluruh laut. Hm. Tambak ada di timur. Pelabuhan juga.
+rumah_nelayan: Bulan juga terbit di timur!
+tpi: JALI.
+
+# p02 utama | Garam yang Dituduh
+ringkas: Pak Karto dituduh mencemari laut. Garamnya memang kotor, tapi oleh apa?
+hadiah: uang 8000 xp 70 jejak 1
+> bicara tambak_garam | Temui Pak Karto di tambak
+tambak_garam: Mau menuduh juga? Antre. Yang marah pagi, silakan kiri. Yang marah sore, kanan.
+naya: Kami mau membantu, Pak.
+tambak_garam: Oh. Yang membantu belum ada antreannya. Lihat garamku: ada pasir, serpih besi, entah apa lagi.
+raka: Besi? Dari mana besi di tambak?
+tambak_garam: Itu dia. Kalau tahu, aku sudah punya antrean sendiri untuk memarahinya.
+> proyek campuran 1 | Pisahkan garam dari campurannya
+> dialog | Periksa hasil pemisahan
+naya: Garamnya bersih. Dan serpih besinya kena magnet. Ini rontokan dari kapal atau derek.
+aku: Jadi kotorannya datang dari luar tambak, bukan sebaliknya.
+tambak_garam: Tiga bulan aku dituduh. Kalian baru datang, sudah membuktikan. Terima kasih, Nak.
+tambak_garam: Ada titipan, dari orang yang dulu menumpang tidur di gudangku. Katanya untuk anak yang mau memisahkan sebelum menghakimi.
+naya: "Jejak 4. Air keruh bisa dijernihkan. Prasangka juga, tapi saringannya lebih mahal."
+
+# p03 utama | Derek yang Merajuk
+ringkas: Serpih besi itu berasal dari derek tua pelabuhan. Pak Samudra terpaksa mengangkat muatan dengan otot dan omelan.
+hadiah: uang 9000 xp 80
+> bicara pelabuhan | Temui Pak Samudra di pelabuhan
+pelabuhan: Derek ini umurnya lebih tua dari saya, dan lebih sering mogok kerja.
+pelabuhan: Besinya rontok ke laut tiap diputar. Saya tahu itu jelek. Tapi peti-peti ini tidak mau berenang sendiri.
+bima: Kalau lengan kuasanya dipanjangkan, gayanya jadi kecil. Pelajaran kelas delapan.
+raka: KAMU LAGI?
+bima: Aku ada urusan di sini. Urusan pribadi.
+naya: Urusan yang kebetulan selalu ada di tempat yang sama dengan kami.
+> proyek tuas 1 | Angkat peti dengan pesawat sederhana
+> bicara pelabuhan | Kabari Pak Samudra
+pelabuhan: Tenaganya jauh lebih kecil, muatannya sama. Kalau begini derek tua itu bisa pensiun, dan lautnya tidak makan besi lagi.
+pelabuhan: Tapi satu hal, Nak. Serpih besi bikin garam kotor. Belum tentu bikin ikan pergi. Tanya Togar di dermaga. Dia punya telinga di laut.
+
+# p04 utama | Telinga di Laut
+ringkas: Bang Togar punya sonar bekas dan firasat buruk. Ada sesuatu yang besar di dasar laut sisi timur.
+hadiah: uang 9000 xp 80 jejak 1
+> bicara dermaga | Temui Bang Togar di dermaga
+dermaga: Sonarku bunyi terus di sisi timur. Kukira kapal karam, tapi bentuknya lembek.
+raka: Monster?
+dermaga: Kau yang bilang, bukan aku. Aku cuma tidak melaut malam-malam sejak itu.
+naya: Gema butuh waktu untuk kembali. Kalau waktunya diukur, dalamnya bisa dihitung.
+dermaga: Dibagi dua, jangan lupa. Bunyinya kan pergi, terus pulang. Tidak seperti uang yang kupinjamkan ke Jali.
+> proyek gelombang 1 | Petakan dasar laut dengan sonar
+> dialog | Baca peta dasar lautnya
+naya: Ini bukan batu. Bukan kapal. Bentuknya melayang di atas karang...
+dermaga: Jaring. Astaga. Itu jaring hanyut. Orang menyebutnya jaring hantu.
+aku: Kenapa hantu?
+dermaga: Pemiliknya sudah tidak ada, tapi dia terus menangkap. Ikan, penyu, apa saja. Siang malam.
+naya: Jadi itu yang menghabiskan ikan di sisi timur. Bukan tambak, bukan pelabuhan.
+raka: Bukan bulan juga. Bang Jali harus minta maaf ke bulan.
+dermaga: Tunggu. Ada catatan di balik peta lautku, dari penumpang lamaku. Baru kupahami sekarang maksudnya.
+naya: "Jejak 5. Yang tidak terlihat belum tentu tidak ada. Dengarkan pantulannya."
+
+# p05 utama | Si Capit Melaut
+ringkas: Jaring hantu harus diangkat tanpa penyelam. Raka punya robot kapal. Robotnya punya pendapat sendiri.
+hadiah: uang 10000 xp 90
+> bicara raka @dermaga | Lihat robot buatan Raka di dermaga
+raka: Perkenalkan: Si Capit! Terbuat dari kaleng, baling-baling, dan harapan.
+naya: Kemarin dia menabrak bebek.
+raka: Bebeknya yang tidak pakai lampu sein!
+aku: Dia mengerti perintah apa?
+raka: Maju, belok, angkat, ulangi. Masalahnya, dia mengerjakan persis yang ditulis. Bukan yang kumaksud.
+naya: Itu bukan masalah robotnya, Raka.
+> keputusan 1 | Ada ajakan yang tidak aman
+> proyek robot 1 | Program Si Capit mengangkat jaring
+> ambil 4 @dermaga @dermaga @dermaga_timur @pantai_pasir | Kumpulkan 4 gulungan jaring hantu | Gulungan jaring
+> bicara dermaga | Serahkan ke Bang Togar
+dermaga: Dua puluh kilo jaring. Masih ada ikan hidup di dalamnya, sudah kulepas semua.
+raka: Si Capit pahlawan! Dia pantas dapat cat baru.
+rumah_nelayan: ...Itu jaring keluargaku. Hilang waktu badai tahun lalu. Aku malu melapor.
+? "Terima kasih sudah jujur, Bang."
+  rumah_nelayan: Aku menuduh Karto tiga bulan. Padahal jaringku sendiri. Aduh.
+? "Kejadian begini bisa menimpa siapa saja."
+  rumah_nelayan: Bisa. Tapi yang menuduh keras-keras cuma aku. Aduh.
+.
+
+# p06 utama | Tamu dari Jauh
+ringkas: Peneliti laut dari luar negeri datang melihat jaring itu. Belum ada yang bisa mengobrol dengannya. Semoga kamu bisa.
+hadiah: uang 10000 xp 90
+> bicara sekolah | Bu Guru Maya mencarimu
+sekolah: Ada peneliti laut datang. Ibu harus mengajar. Kalian yang memandu, ya.
+raka: Bu, bahasa Inggrisku cuma "how much" dan "sorry".
+sekolah: Dua kalimat itu sudah menyelamatkan banyak turis. Sisanya, {nama} yang urus.
+> proyek pemandu 1 | Pandu para tamu keliling teluk
+> dialog | Dengar pendapat Clara
+clara: Your bay can recover. But young fish need a nursery. Where are your mangroves?
+naya: Bakau! Katanya, ikan kecil butuh tempat tumbuh. Muara kita dulu penuh bakau.
+clara: And one more thing. An old man told me to visit this place. He writes with blue ink.
+raka: Tinta biru?!
+aku: Where did you meet him?
+clara: In Kota Tunas. Last month.
+naya: Bulan lalu. {nama}, Kakek Arsa masih ada.
+bima: ...Aku duluan.
+raka: Kenapa sih dia selalu kabur tiap nama Kakek Arsa disebut?
+
+# p07 utama | Mercusuar Tidur
+ringkas: "Cahaya di tepi laut" pasti mercusuar. Tapi mercusuarnya padam, dan kabel penahannya putus.
+hadiah: uang 12000 xp 100
+> bicara mercusuar | Temui Pak Darma di Tanjung Camar
+mercusuar: Lampunya sehat. Kabel penahan menaranya yang putus. Kalau angin kencang datang, bisa bahaya.
+mercusuar: Tinggi pasaknya tahu, jarak ke tanah tahu. Panjang kabelnya? Terakhir saya kira-kira. Kabelnya kepanjangan, melambai-lambai sendiri.
+naya: Menara, tanah, kabel. Segitiga siku-siku.
+raka: Akhirnya! Kukira Pythagoras cuma dipakai untuk menyiksa.
+> proyek pythagoras 1 | Hitung kabel penahan mercusuar
+> bicara mercusuar | Pasang kabelnya
+mercusuar: Kencang. Pas. Tidak ada yang melambai.
+mercusuar: Kalian mencari sesuatu yang dititipkan pada cahaya, kan? Ada di balik lensa. Tapi malam ini langitnya jelek. Lampu dulu, rasa penasaran belakangan.
+raka: Berapa lama "belakangan" itu, Pak?
+mercusuar: Sampai semua kapal pulang.
+> tunggu 19 | Tunggu malam di Tanjung Camar
+
+# p08 utama | Pulang Lewat Karang
+ringkas: Badai datang lebih cepat dari ramalan. Perahu Bang Jali masih di laut, dan Bima ada di atasnya.
+hadiah: uang 15000 xp 130
+> pergi mercusuar | Naik ke ruang radio mercusuar
+> dialog | Suara di radio
+dermaga: "Darma! Jali belum pulang! Dia bawa anak itu, yang sepedanya merah!"
+naya: Bima?!
+mercusuar: Lampu menyala. Tapi hujannya tebal. Mereka butuh arah, bukan cuma cahaya.
+raka: Radar pelabuhan bisa lihat karang dan perahu di petak koordinat. Kita beri mereka garis!
+> proyek garis 1 | Arahkan perahu lewat radar
+> dialog | Perahu merapat
+rumah_nelayan: Selamat... kami selamat. Garis dari kalian lurus melewati celah karang. Lurus!
+bima: ...Terima kasih.
+raka: Ngapain kamu di laut malam-malam begini?!
+bima: Aku mau sampai ke mercusuar sebelum kalian. Mau mengambil jarumnya duluan.
+? "Yang penting kamu selamat."
+  bima: Kamu tidak marah?
+  naya: Kami marah. Nanti. Sekarang minum teh dulu.
+? "Itu nekat sekali, Bima."
+  bima: Aku tahu. Bang Jali hampir celaka gara-gara aku.
+.
+mercusuar: Semua orang boleh salah satu kali di laut. Laut jarang memberi yang kedua. Ingat itu.
+
+# p09 utama | Duduk Satu Tikar
+ringkas: Badai lewat, tapi warga masih duduk berjauhan. Dan tidak ada yang mau duduk di dekat Bima.
+hadiah: uang 10000 xp 100
+> pergi rumah_nelayan | Hadiri pertemuan warga di rumah Bang Jali
+> keputusan 2 | Ada yang duduk sendirian
+> dialog | Bang Jali bicara
+rumah_nelayan: Karto. Aku salah. Jaring itu punyaku, mulutku juga punyaku. Dua-duanya lepas kendali.
+tambak_garam: Hm. Permintaan maafmu kuterima. Antreannya kebetulan kosong.
+pelabuhan: Derek saya juga ikut andil. Biaya bersih-bersih, saya tanggung separuh.
+naya: Kita bisa menanam bakau lagi di muara. Bersama-sama.
+bima: Aku ikut. Kalau boleh.
+raka: Boleh. Tapi kamu yang bawa ember.
+> soal gotong_royong 3/2 | Bagi Tugas Tanpa Ribut | Nelayan, petambak, pekerja pelabuhan: semua punya waktu dan keahlian berbeda. Susun kerja sama yang adil.
+> ambil 5 @muara @muara @muara @dermaga_timur @muara | Tanam 5 bibit bakau di sekitar muara | Bibit bakau
+> foto bakau @muara | Foto bakau muda untuk album
+
+# p10 utama | Jarum yang Dititipkan pada Cahaya
+ringkas: Malam ini mercusuar menyala lagi. Di balik lensanya, ada yang sudah menunggu belasan tahun.
+hadiah: uang 25000 xp 180 jejak 1
+> tunggu 19 | Tunggu malam tiba
+> bicara mercusuar | Temui Pak Darma di mercusuar
+mercusuar: Silakan. Kalian yang menyalakannya, kalian yang membukanya.
+raka: Lihat! Kapal-kapal pulang mengikuti cahaya kita!
+-: Di balik lensa, dalam kotak kuningan kecil, sebuah jarum kompas berkilat.
+naya: Dan surat. "Jejak 6. Kalian belajar mendengar. Jarum ini akan menunjuk ke tempat aku belajar pulang."
+aku: Kupasang ya... Ia berputar... Berhenti. Arahnya ke daratan. Ke Kota Tunas!
+raka: Kompas kan menunjuk utara?
+naya: Memang. Dan Kota Tunas persis di utara dari sini. Kakek Arsa sudah memperhitungkannya.
+bima: Ada satu hal lagi. Ini.
+naya: Halaman yang sobek dari buku kita?! Kamu yang ambil?
+bima: Waktu di Sukajati. Maaf. Di situ ada petunjuk rumahnya. Aku ingin sampai duluan, supaya dia melihatku. Bukan kalian.
+raka: Dia siapa?
+bima: Orang di kota mengenalnya sebagai Kakek Surya. Nama lengkapnya Arsa Surya. Aku Bima Surya. Dia kakekku.
+-: Tidak ada yang bicara. Bahkan Raka.
+bima: Kakek menaruh bukunya di loteng markas kalian. Bukan memberikannya padaku. Aku cuma ingin tahu kenapa.
+? "Ayo kita tanyakan bersama."
+  bima: Bersama? ...Baiklah. Tapi stiker kambingnya dikurangi.
+  raka: Tidak bisa. Itu syarat keanggotaan.
+? "Kamu selalu lebih cepat dari kami. Kami butuh kamu."
+  bima: Akhirnya ada yang mengakui.
+  naya: Dan rendah hatinya masih dalam tahap pembangunan.
+.
+-: Teluk Biru kembali bising: lelang ikan, tawa, dan sedikit pertengkaran soal bulan. Tim Jejak kini berempat. Kompasnya menunjuk ke kota.
+
+# ps1 sampingan | Museum Kerang Sasa
+beri: pantai_pasir
+ringkas: Sasa membuka museum. Tiketnya satu senyum. Koleksinya masih kurang empat.
+tawar:
+pantai_pasir: Selamat datang di Museum Sasa! Koleksi kami: satu kerang, satu batu, satu tutup botol. Tutup botolnya dari zaman... kemarin.
+.
+hadiah: uang 6000 xp 50
+> ambil 4 @pantai_pasir @pantai_pasir @muara @dermaga_timur | Cari 4 cangkang kosong untuk museum | Cangkang kosong
+> soal unsur_campuran 3/2 | Label Museum | Pengunjung bertanya bahan setiap koleksi. Bantu Sasa membedakan unsur, senyawa, dan campuran.
+> bicara pantai_pasir | Resmikan museumnya
+pantai_pasir: Museum resmi dibuka! Kakak dapat tiket seumur hidup. Jangan hilang, ya, itu daun.
+
+# ps2 sampingan | Pantun Mbok Sri
+beri: warung_bukit
+ringkas: Mbok Sri hanya menerima pesanan dalam bentuk pantun. Pelanggannya mulai kelaparan.
+tawar:
+warung_bukit: Mau pesan? Pakai pantun. Kemarin ada yang pesan pakai pantun dua baris, saya beri setengah piring.
+.
+hadiah: uang 7000 xp 50
+> soal puisi 3/2 | Rima dan Selera | Kuasai rima, larik, dan citraan supaya semua orang bisa makan siang.
+> bicara warung_bukit | Pesan dengan pantunmu
+aku: Jalan ke bukit membawa peta, singgah sebentar di bawah kelapa. Perut keroncongan sejak tadi kita, nasi empat piring, berapa harganya?
+warung_bukit: Hahaha! Lulus! Empat piring, sambalnya gratis!
+
+# ps3 sampingan | Label Bahasa Inggris Koh Lim
+beri: toko_alat
+ringkas: Koh Lim menerjemahkan sendiri label tokonya. Hasilnya "Mine Rope" untuk tali tambang.
+tawar:
+toko_alat: Turis tertawa di depan rak saya. Tali tambang jadi "mine rope", pelampung jadi "please float". Salahnya di mana?
+.
+hadiah: uang 8000 xp 50
+> soal comparing 3/2 | Stronger, Lighter, Cheaper | Bantu Koh Lim membandingkan barang-barangnya dengan bahasa Inggris yang benar.
+> bicara toko_alat | Pasang label barunya
+toko_alat: "This rope is stronger than that rope." Wah. Terdengar mahal. Boleh saya naikkan harganya?
+
+# ps4 sampingan | Kelapa Melawan Gravitasi
+beri: kebun_kelapa
+ringkas: Pak Nyoman ingin tahu mana yang lebih capek: mengangkat kelapa lurus ke atas, atau mendorongnya di papan miring.
+tawar:
+kebun_kelapa: Anak saya bilang mendorong lebih ringan. Saya bilang sama saja. Kami sudah tidak bertegur sapa dua hari.
+.
+hadiah: uang 8000 xp 50
+> ambil 3 @kebun_kelapa @kebun_kelapa @kebun_kelapa | Kumpulkan 3 kelapa jatuh | Kelapa jatuh
+> soal usaha_energi 3/2 | Capek Mana? | Pahami usaha dan energi, supaya keluarga ini bisa makan malam semeja lagi.
+> bicara kebun_kelapa | Damaikan mereka
+kebun_kelapa: Jadi gayanya lebih kecil, tapi jaraknya lebih jauh. Kami berdua benar? Wah. Itu belum pernah terjadi.
+
+# ps5 sampingan | Poster Festival Laut
+beri: rm_laut
+ringkas: Bu Tirta membuat poster festival. Hurufnya empat belas jenis, tanggalnya lupa ditulis.
+tawar:
+rm_laut: Posternya sudah saya tempel di mana-mana. Tapi kok yang datang malah hari ini? Festivalnya bulan depan.
+.
+hadiah: uang 8000 xp 50
+> soal iklan_poster 3/2 | Poster yang Terbaca | Pilih kalimat yang mengajak, jelas, dan tidak lupa menyebut kapan.
+> foto pinisi @pelabuhan | Foto pinisi di pelabuhan untuk gambar poster
+> bicara rm_laut | Serahkan posternya
+rm_laut: Cantik! Ada tanggalnya pula! Kalian makan gratis hari ini. Hari ini saja, ya. Ada tanggalnya.
+
+# ps6 sampingan | Rumput yang Bukan Rumput
+beri: rumput_laut
+ringkas: Bu Wati bosan ditanya "rumput laut dimakan kambing apa". Ia ingin papan informasi.
+tawar:
+rumput_laut: Ini bukan rumput, Nak. Akar sejati saja tidak ada. Tapi tiap hari ada yang bertanya di mana kambingnya.
+.
+hadiah: uang 7000 xp 50
+> foto rumput_laut @rumput_laut | Foto rumput laut yang dijemur
+> soal sel 3/2 | Dilihat dari Dekat | Lihat selnya, baru tulis papannya. Apa saja yang ada di dalam sel?
+> bicara rumput_laut | Pasang papan informasinya
+rumput_laut: "Ini alga. Tidak ada kambing." Singkat, padat, jelas.
+
+# ps7 sampingan | Bang Jali Minta Maaf ke Bulan
+beri: rumah_nelayan
+syarat: p05
+ringkas: Bang Jali merasa berutang maaf pada bulan. Naya mengusulkan ia belajar tentang bumi dan laut dulu.
+tawar:
+rumah_nelayan: Aku menuduh bulan tiga bulan lamanya. Sekarang tiap malam dia melihatku. Aku jadi tidak enak.
+.
+hadiah: uang 7000 xp 50
+> soal struktur_bumi 3/2 | Bumi, Laut, dan Kawan-kawannya | Bumi berlapis, lempengnya bergerak, pantainya berubah. Bantu Bang Jali memahami tempat tinggalnya.
+> bicara rumah_nelayan | Dengar permintaan maaf Bang Jali
+rumah_nelayan: "Bulan, maaf ya." ...Dia tidak menjawab.
+aku: Dia memang pendiam, Bang.

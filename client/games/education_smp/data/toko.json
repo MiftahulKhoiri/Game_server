@@ -1,0 +1,117 @@
+{
+ "schema": 1,
+ "barang": [
+  {
+   "id": "seragam",
+   "jenis": "kostum",
+   "nama": "Seragam Sekolah",
+   "harga": 0,
+   "ket": "Pakaian bawaan. Disetrika oleh harapan.",
+   "nilai": ""
+  },
+  {
+   "id": "kaus_jejak",
+   "jenis": "kostum",
+   "nama": "Kaus Tim Jejak",
+   "harga": 15000,
+   "ket": "Hijau, seperti sampul buku Kakek Arsa.",
+   "nilai": "2f8f6b"
+  },
+  {
+   "id": "jaket_biru",
+   "jenis": "kostum",
+   "nama": "Jaket Laut",
+   "harga": 30000,
+   "ket": "Biru tua. Cocok untuk angin dermaga.",
+   "nilai": "2a5c94"
+  },
+  {
+   "id": "kemeja_kunyit",
+   "jenis": "kostum",
+   "nama": "Kemeja Kunyit",
+   "harga": 35000,
+   "ket": "Kuning tua yang terlihat dari ujung sawah.",
+   "nilai": "c98a1e"
+  },
+  {
+   "id": "kaus_bata",
+   "jenis": "kostum",
+   "nama": "Kaus Bata Merah",
+   "harga": 25000,
+   "ket": "Kata Raka, warna ini menambah kecepatan.",
+   "nilai": "b8492f"
+  },
+  {
+   "id": "sepeda_hitam",
+   "jenis": "sepeda",
+   "nama": "Sepeda Standar",
+   "harga": 0,
+   "ket": "Setia, meski kadang berderit.",
+   "nilai": "30363c"
+  },
+  {
+   "id": "sepeda_merah",
+   "jenis": "sepeda",
+   "nama": "Cat Merah Bima",
+   "harga": 20000,
+   "ket": "Persis warna sepeda Bima. Ia pasti berkomentar.",
+   "nilai": "c23b2e"
+  },
+  {
+   "id": "sepeda_hijau",
+   "jenis": "sepeda",
+   "nama": "Cat Hijau Pematang",
+   "harga": 20000,
+   "ket": "Menyatu dengan sawah.",
+   "nilai": "3f8f4f"
+  },
+  {
+   "id": "sepeda_biru",
+   "jenis": "sepeda",
+   "nama": "Cat Biru Teluk",
+   "harga": 20000,
+   "ket": "Seperti laut jam sembilan pagi.",
+   "nilai": "2f7fc0"
+  },
+  {
+   "id": "sepeda_emas",
+   "jenis": "sepeda",
+   "nama": "Cat Kunyit Emas",
+   "harga": 45000,
+   "ket": "Untuk yang tidak takut terlihat.",
+   "nilai": "d9a02a"
+  },
+  {
+   "id": "termos",
+   "jenis": "alat",
+   "nama": "Termos Kecil",
+   "harga": 20000,
+   "ket": "Setiap misi utama selesai, Energi bertambah 1.",
+   "nilai": ""
+  },
+  {
+   "id": "celengan",
+   "jenis": "alat",
+   "nama": "Celengan Ayam",
+   "harga": 25000,
+   "ket": "Uang saku dari misi bertambah 10 persen.",
+   "nilai": ""
+  },
+  {
+   "id": "lensa",
+   "jenis": "alat",
+   "nama": "Lensa Makro",
+   "harga": 30000,
+   "ket": "Setiap kartu foto baru memberi 15 XP tambahan.",
+   "nilai": ""
+  },
+  {
+   "id": "peta_saku",
+   "jenis": "alat",
+   "nama": "Peta Saku Arsa",
+   "harga": 40000,
+   "ket": "Letak benda rahasia yang belum ditemukan muncul di Peta.",
+   "nilai": ""
+  }
+ ]
+}

@@ -1,11 +1,12 @@
 {
 	"id": "education_smp",
-	"name": "Game Pembelajaran SMP",
-	"description": "Latihan dan kuis Matematika, Bahasa Indonesia, IPA, dan IPS untuk kelas 7–9: bilangan bulat, persamaan linear, pangkat & akar, teks, sains, dan sejarah. Bisa dimainkan tanpa internet setelah diunduh.",
+	"name": "Petualangan Hidup SMP",
+	"description": "Petualangan 3D untuk kelas 7–9 di desa, pantai, dan kota. Bantu warga memecahkan masalah sungguhan lewat 20 proyek interaktif, 51 misi, Duel Ilmu, dan Keputusan Hidup, sambil mengikuti buku catatan Kakek Arsa. Ada latihan tujuh mata pelajaran dan laporan belajar. Bisa dimainkan tanpa internet setelah diunduh.",
 	"category": "Pendidikan",
-	"version": "1.0.0",
+	"version": "2.0.0",
 	"entry_scene": "res://games/education_smp/main.tscn",
-	"min_launcher_version": "0.84.0",
-	"icon_color": "#5a3f8a",
+	"min_launcher_version": "0.88.1",
+	"icon": "res://games/education_smp/assets/inti/ikon_512.png",
+	"icon_color": "#1f6f63",
 	"enabled": true
 }

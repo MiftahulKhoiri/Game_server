@@ -1,0 +1,1478 @@
+{
+ "peta": "desa",
+ "nama": "Desa Sukajati",
+ "ringkas": "Panen terancam: tikus mengganas, air menyusut, pasar sepi. Tiga masalah, satu kampung, dan satu buku catatan tua.",
+ "misi": [
+  {
+   "id": "d01",
+   "jenis": "utama",
+   "judul": "Buku Bersampul Hijau",
+   "ringkas": "Raka menemukan buku catatan tua di loteng markas. Pemiliknya: Kakek Arsa, penjelajah yang jejaknya berhenti begitu saja.",
+   "hadiah": {
+    "uang": 3000,
+    "xp": 30
+   },
+   "syarat": [],
+   "langkah": [
+    {
+     "j": "bicara",
+     "teks": "Hampiri Raka di depan markas",
+     "ke": "raka",
+     "di": "garasi",
+     "d": [
+      [
+       "raka",
+       "Akhirnya bangun juga! Aku sudah tiga kali kirim pesan. Yang ketiga isinya stiker kambing."
+      ],
+      [
+       "naya",
+       "Abaikan kambingnya. Lihat ini, {nama}. Raka menemukannya waktu mencari raket di loteng."
+      ],
+      [
+       "raka",
+       "Mencari raket, dapat harta karun. Hidupku memang begitu."
+      ],
+      [
+       "naya",
+       "Ini buku, Raka."
+      ],
+      {
+       "p": [
+        [
+         "Harta karunnya mana?",
+         [
+          [
+           "raka",
+           "Nah! Akhirnya ada yang sepikiran."
+          ],
+          [
+           "naya",
+           "Kalau kalian membaca satu halaman saja, kalian akan tahu jawabannya."
+          ]
+         ]
+        ],
+        [
+         "Buku siapa?",
+         [
+          [
+           "naya",
+           "Kakek Arsa. Penjelajah. Dulu tinggal di sini, lalu pindah, lalu pindah lagi."
+          ],
+          [
+           "raka",
+           "Dan tidak ada yang tahu ke mana terakhirnya. Merinding tidak?"
+          ]
+         ]
+        ]
+       ]
+      },
+      [
+       "naya",
+       "Dengar halaman pertamanya. \"Aku pernah tinggal di tiga tempat. Di tiap tempat kutinggalkan Jejak Ilmu.\""
+      ],
+      [
+       "naya",
+       "\"Jejak itu tidak terkunci oleh gembok, tapi oleh masalah yang belum dibereskan.\""
+      ],
+      [
+       "raka",
+       "Jadi kita harus membereskan masalah orang. Aku ahli membuatnya. Membereskan, belum."
+      ],
+      [
+       "aku",
+       "Petunjuk pertamanya apa?"
+      ],
+      [
+       "naya",
+       "\"Mulailah dari yang usianya paling tua, tapi ingatannya paling muda.\""
+      ],
+      [
+       "raka",
+       "Mbah Lastri! Beliau masih ingat aku ngompol di pasar. Aku saja sudah lupa."
+      ]
+     ]
+    },
+    {
+     "j": "bicara",
+     "teks": "Temui Mbah Lastri di rumahnya",
+     "ke": "rumah_lastri",
+     "di": "rumah_lastri",
+     "d": [
+      [
+       "rumah_lastri",
+       "Eh, bocah-bocah. Raka, celanamu kering?"
+      ],
+      [
+       "raka",
+       "Mbah... itu sembilan tahun lalu."
+      ],
+      [
+       "naya",
+       "Mbah kenal Kakek Arsa?"
+      ],
+      [
+       "rumah_lastri",
+       "Arsa? Kenal. Dia itu kalau bertanya tidak ada rem. \"Kenapa air naik ke pohon, Mbah? Kenapa langit biru, Mbah?\""
+      ],
+      [
+       "rumah_lastri",
+       "Katanya, kalau nanti ada anak muda datang membawa buku hijau, jangan langsung diberi. Suruh kerja dulu."
+      ],
+      [
+       "raka",
+       "Kakek Arsa kejam."
+      ],
+      [
+       "rumah_lastri",
+       "Bukan kejam. Dia ingin tahu kalian datang mau membantu, atau cuma mau hadiah."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d02",
+   "jenis": "utama",
+   "judul": "Wedang yang Terlalu Panas",
+   "ringkas": "Rombongan panen sebentar lagi tiba di rumah Mbah Lastri. Wedang jahenya mendidih, termosnya cuma satu.",
+   "hadiah": {
+    "uang": 5000,
+    "xp": 50,
+    "jejak": 1
+   },
+   "syarat": [
+    "d01"
+   ],
+   "langkah": [
+    {
+     "j": "bicara",
+     "teks": "Bantu Mbah Lastri di dapur",
+     "ke": "rumah_lastri",
+     "di": "rumah_lastri",
+     "d": [
+      [
+       "rumah_lastri",
+       "Dua belas orang mau mampir minum wedang. Ini baru mendidih, yang itu air sumur dingin."
+      ],
+      [
+       "rumah_lastri",
+       "Kepanasan, lidah melepuh. Kedinginan, mereka bilang wedang Mbah kalah sama es teh."
+      ],
+      [
+       "aku",
+       "Dicampur saja, Mbah?"
+      ],
+      [
+       "rumah_lastri",
+       "Nah, campurnya berapa? Kemarin Raka asal tuang. Jadinya kolam lele."
+      ],
+      [
+       "raka",
+       "Itu eksperimen, Mbah."
+      ]
+     ]
+    },
+    {
+     "j": "proyek",
+     "teks": "Racik wedang dengan suhu yang pas",
+     "id": "suhu",
+     "tingkat": 1
+    },
+    {
+     "j": "bicara",
+     "teks": "Sajikan wedang ke Mbah Lastri",
+     "ke": "rumah_lastri",
+     "di": "rumah_lastri",
+     "d": [
+      [
+       "rumah_lastri",
+       "Pas. Hangatnya sampai ke dengkul."
+      ],
+      [
+       "naya",
+       "Panas yang dilepas air panas sama dengan panas yang diterima air dingin. Makanya bisa dihitung."
+      ],
+      [
+       "rumah_lastri",
+       "Arsa dulu bilang begitu juga. Kata-katanya persis. Cuma dia bilangnya sambil bakar panci."
+      ],
+      [
+       "rumah_lastri",
+       "Ini, halaman titipannya. Mbah simpan di kaleng biskuit yang isinya, seperti biasa, bukan biskuit."
+      ],
+      [
+       "naya",
+       "\"Jejak 1. Kalau sesuatu di kampungmu tiba-tiba terlalu banyak, cari tahu apa yang tiba-tiba terlalu sedikit.\""
+      ],
+      [
+       "raka",
+       "Terlalu banyak... PR?"
+      ],
+      [
+       "rumah_lastri",
+       "Tikus, Nak. Coba lihat sawahnya Darsa. Mbah dengar beliau sampai berpidato di depan tikusnya."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d03",
+   "jenis": "utama",
+   "judul": "Pidato di Depan Tikus",
+   "ringkas": "Padi Pak Darsa habis digerogoti. Warga menyalahkan ular. Kumpulkan bukti dulu sebelum menuduh siapa pun.",
+   "hadiah": {
+    "uang": 5000,
+    "xp": 50
+   },
+   "syarat": [
+    "d02"
+   ],
+   "langkah": [
+    {
+     "j": "bicara",
+     "teks": "Temui Pak Darsa di sawah terasering",
+     "ke": "sawah",
+     "di": "sawah",
+     "d": [
+      [
+       "sawah",
+       "\"Wahai para tikus! Bapak menanam ini empat bulan! EMPAT BULAN!\""
+      ],
+      [
+       "raka",
+       "Beliau betulan pidato."
+      ],
+      [
+       "sawah",
+       "Oh, kalian. Maaf. Bapak sudah coba perangkap, asap, sampai lagu dangdut. Tikusnya malah betah."
+      ],
+      [
+       "naya",
+       "Sejak kapan jumlahnya sebanyak ini, Pak?"
+      ],
+      [
+       "sawah",
+       "Sejak musim lalu. Waktu itu warga ramai-ramai membasmi ular. Takut masuk rumah. Wajar, kan?"
+      ],
+      {
+       "p": [
+        [
+         "Mungkin itu ada hubungannya, Pak.",
+         [
+          [
+           "sawah",
+           "Hubungan apa? Ular ya ular, tikus ya tikus."
+          ],
+          [
+           "naya",
+           "Justru itu, Pak. Yang satu makan yang lain."
+          ]
+         ]
+        ],
+        [
+         "Kita cari buktinya dulu.",
+         [
+          [
+           "sawah",
+           "Nah, begitu. Bapak capek mendengar tebakan. Tebakan tidak bisa ditanak."
+          ]
+         ]
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "j": "ambil",
+     "teks": "Kumpulkan 3 bukti di sekitar sawah",
+     "n": 3,
+     "titik": [
+      "sawah",
+      "sawah",
+      "jembatan"
+     ],
+     "label": "Bukti lapangan"
+    },
+    {
+     "j": "dialog",
+     "teks": "Bahas buktinya bersama Naya",
+     "d": [
+      [
+       "naya",
+       "Jejak kaki kecil, batang padi dipotong miring, dan ini... kulit ular lama. Kering."
+      ],
+      [
+       "raka",
+       "Aku tidak menyentuhnya."
+      ],
+      [
+       "aku",
+       "Tidak ada satu pun jejak ular yang baru."
+      ],
+      [
+       "naya",
+       "Persis. Pemangsanya hilang, mangsanya pesta. Pak Darsa, boleh kami lihat catatan hasil panennya?"
+      ]
+     ]
+    },
+    {
+     "j": "soal",
+     "teks": "Siapa Makan Siapa",
+     "topik": "ekologi",
+     "n": 3,
+     "lulus": 2,
+     "judul": "Siapa Makan Siapa",
+     "cerita": "Pak Darsa menyodorkan buku panennya. Untuk menjelaskan ke warga, kamu harus paham dulu bagaimana makhluk hidup di sawah saling bergantung."
+    },
+    {
+     "j": "bicara",
+     "teks": "Sampaikan temuanmu ke Pak Darsa",
+     "ke": "sawah",
+     "di": "sawah",
+     "d": [
+      [
+       "sawah",
+       "Jadi ular yang kami usir itu satpam sawah?"
+      ],
+      [
+       "raka",
+       "Satpam yang digaji pakai tikus, Pak."
+      ],
+      [
+       "sawah",
+       "Waduh. Tapi warga tidak akan percaya. Mereka takut semua ular berbisa. Coba tanya Paman Dul di telaga, dia hafal binatang sini."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d04",
+   "jenis": "utama",
+   "judul": "Kartu Nama Ular",
+   "ringkas": "Tidak semua ular berbahaya, tapi mana yang mana? Paman Dul punya cara membedakan makhluk hidup tanpa menebak.",
+   "hadiah": {
+    "uang": 6000,
+    "xp": 60,
+    "jejak": 1
+   },
+   "syarat": [
+    "d03"
+   ],
+   "langkah": [
+    {
+     "j": "foto",
+     "teks": "Foto capung di Telaga Sukajati",
+     "kartu": "capung",
+     "di": "telaga"
+    },
+    {
+     "j": "bicara",
+     "teks": "Tunjukkan fotomu ke Paman Dul",
+     "ke": "telaga",
+     "di": "telaga",
+     "d": [
+      [
+       "telaga",
+       "Ssst. Pelan. Ikannya sedang rapat."
+      ],
+      [
+       "raka",
+       "Rapat apa, Paman?"
+      ],
+      [
+       "telaga",
+       "Membahas kenapa umpanku membosankan. Ada perlu apa?"
+      ],
+      [
+       "naya",
+       "Kami perlu cara memastikan jenis binatang, supaya warga tidak asal bunuh."
+      ],
+      [
+       "telaga",
+       "Pakai kunci determinasi. Pertanyaan ya atau tidak, satu demi satu, sampai ketemu namanya. Jangan mulai dari \"takut atau tidak\"."
+      ],
+      [
+       "telaga",
+       "Ini foto-foto dari kamera jebakanku. Coba kalian urai."
+      ]
+     ]
+    },
+    {
+     "j": "proyek",
+     "teks": "Susun kunci determinasi dari foto lapangan",
+     "id": "klasifikasi",
+     "tingkat": 1
+    },
+    {
+     "j": "bicara",
+     "teks": "Laporkan hasilnya",
+     "ke": "telaga",
+     "di": "telaga",
+     "d": [
+      [
+       "telaga",
+       "Rapi. Di sawah sini ada ular tikus. Tidak berbisa, makannya tikus. Persis lowongan yang kosong itu."
+      ],
+      [
+       "telaga",
+       "Tetap jangan dipegang, ya. Kenal bukan berarti sok akrab."
+      ],
+      [
+       "aku",
+       "Kalau bertemu ular yang tidak kita kenal?"
+      ],
+      [
+       "telaga",
+       "Mundur pelan, jangan diganggu, panggil orang dewasa. Itu aturan emas."
+      ],
+      [
+       "telaga",
+       "Oh ya. Dulu ada orang yang duduk di batu itu, menggambar capung sampai magrib. Titip ini kalau ada yang bertanya soal kunci."
+      ],
+      [
+       "naya",
+       "\"Jejak 2. Menuduh itu cepat. Mengenal itu lama. Pilih yang lama.\""
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d05",
+   "jenis": "utama",
+   "judul": "Rapat Paling Ribut Sekabupaten",
+   "ringkas": "Warga berkumpul di lapangan. Sebagian ingin meracuni tikus, sebagian ingin memburu ular lagi. Kamu punya data.",
+   "hadiah": {
+    "uang": 8000,
+    "xp": 80
+   },
+   "syarat": [
+    "d04"
+   ],
+   "langkah": [
+    {
+     "j": "pergi",
+     "teks": "Datang ke rapat warga di lapangan",
+     "di": "lapangan"
+    },
+    {
+     "j": "dialog",
+     "teks": "Dengarkan pendapat warga",
+     "d": [
+      [
+       "raka",
+       "Ramai sekali. Ada yang bawa panci. Kenapa bawa panci?"
+      ],
+      [
+       "naya",
+       "Mungkin supaya didengar."
+      ],
+      [
+       "sawah",
+       "Saudara-saudara! Anak-anak ini mau menunjukkan sesuatu."
+      ],
+      [
+       "toko_bangunan",
+       "Halah, racun saja semua tikusnya. Selesai."
+      ],
+      [
+       "rumah_ratna",
+       "Kalau racunnya termakan kucing saya bagaimana, Pak Yusuf? Si Oyen masih muda."
+      ],
+      {
+       "p": [
+        [
+         "Racun bisa pindah ke pemakan tikus juga.",
+         [
+          [
+           "toko_bangunan",
+           "Hm. Jadi kita malah membunuh satpamnya. Lagi."
+          ]
+         ]
+        ],
+        [
+         "Boleh kami tunjukkan simulasinya dulu?",
+         [
+          [
+           "rumah_ratna",
+           "Nah, sopan. Panci saya turunkan."
+          ]
+         ]
+        ]
+       ]
+      },
+      [
+       "naya",
+       "Kami buat model sawahnya. Padi, tikus, ular, elang. Mari kita lihat apa yang terjadi tiap musim."
+      ]
+     ]
+    },
+    {
+     "j": "proyek",
+     "teks": "Seimbangkan penghuni sawah di depan warga",
+     "id": "ekosistem",
+     "tingkat": 1
+    },
+    {
+     "j": "dialog",
+     "teks": "Ambil kesimpulan bersama warga",
+     "d": [
+      [
+       "toko_bangunan",
+       "Jadi bukan nol tikus. Tapi jumlah yang pas."
+      ],
+      [
+       "naya",
+       "Kalau tikusnya nol, ularnya kelaparan. Kalau ularnya nol, padinya habis. Semua saling pegang ujung tali."
+      ],
+      [
+       "sawah",
+       "Saya usul: berhenti berburu ular, dan kita pasang rumah burung hantu di pematang!"
+      ],
+      [
+       "raka",
+       "Bapak-bapak, ibu-ibu, tepuk tangan untuk sains!"
+      ],
+      [
+       "rumah_ratna",
+       "*PRANG PRANG PRANG*"
+      ],
+      [
+       "raka",
+       "Oh. Pancinya untuk itu."
+      ]
+     ]
+    },
+    {
+     "j": "foto",
+     "teks": "Foto padi yang tersisa untuk catatan Naya",
+     "kartu": "padi",
+     "di": "sawah"
+    }
+   ]
+  },
+  {
+   "id": "d06",
+   "jenis": "utama",
+   "judul": "Gerobak Melawan Jalan Rusak",
+   "ringkas": "Pasar Sukajati sepi. Gerobak Bu Tini macet, dan seorang anak bersepeda merah menertawakannya.",
+   "hadiah": {
+    "uang": 7000,
+    "xp": 70
+   },
+   "syarat": [
+    "d05"
+   ],
+   "langkah": [
+    {
+     "j": "bicara",
+     "teks": "Temui Bu Tini di pasar",
+     "ke": "pasar",
+     "di": "pasar",
+     "d": [
+      [
+       "pasar",
+       "Aduh, Nak, pas sekali. Gerobak ini diajak jalan tidak mau. Persis suami saya kalau diajak kondangan."
+      ],
+      [
+       "raka",
+       "Rodanya sehat, Bu. Jalannya yang kasar. Didorong pelan diam, didorong kuat kebablasan masuk kolam."
+      ],
+      [
+       "bima",
+       "Kalian anak-anak buku hijau itu, ya?"
+      ],
+      [
+       "naya",
+       "Kamu siapa?"
+      ],
+      [
+       "bima",
+       "Bima. Dan sekadar info, gerobak itu butuh hitungan, bukan semangat."
+      ],
+      [
+       "raka",
+       "Kami punya dua-duanya!"
+      ],
+      [
+       "bima",
+       "Oh ya? Buktikan. Berhenti tepat di garis lapak. Aku tunggu sambil makan cilok."
+      ]
+     ]
+    },
+    {
+     "j": "proyek",
+     "teks": "Dorong gerobak sampai berhenti tepat di garis",
+     "id": "gaya",
+     "tingkat": 1
+    },
+    {
+     "j": "bicara",
+     "teks": "Hadapi Bima",
+     "ke": "bima",
+     "di": "pasar",
+     "d": [
+      [
+       "bima",
+       "Lumayan. Gaya dorong dikurangi gaya gesek, dibagi massa. Kukira kalian cuma menebak."
+      ],
+      {
+       "p": [
+        [
+         "Kenapa kamu penasaran dengan buku itu?",
+         [
+          [
+           "bima",
+           "Siapa bilang penasaran? Aku cuma... kebetulan lewat. Dua hari berturut-turut."
+          ]
+         ]
+        ],
+        [
+         "Mau ikut tim kami?",
+         [
+          [
+           "bima",
+           "Tim? Dengan yang bawa stiker kambing itu? Tidak, terima kasih."
+          ],
+          [
+           "raka",
+           "Dari mana dia tahu soal kambing?"
+          ]
+         ]
+        ]
+       ]
+      },
+      [
+       "bima",
+       "Begini saja. Duel Ilmu. Kalau kamu berani, aku beri tahu satu hal tentang Kakek Arsa."
+      ]
+     ]
+    },
+    {
+     "j": "duel",
+     "teks": "Duel Ilmu melawan Bima",
+     "mapel": "matematika",
+     "lawan": "bima"
+    },
+    {
+     "j": "dialog",
+     "teks": "Dengar kata Bima",
+     "d": [
+      [
+       "bima",
+       "Baik, janji ya janji. Kakek Arsa tidak pernah menulis pakai pensil. Selalu tinta biru."
+      ],
+      [
+       "naya",
+       "Itu saja?"
+      ],
+      [
+       "bima",
+       "Itu penting. Kalian saja yang belum tahu kenapa."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d07",
+   "jenis": "utama",
+   "judul": "Harga yang Bikin Pusing",
+   "ringkas": "Gerobak sudah jalan, tapi pembeli belum datang. Harga di lapak Bu Tini naik turun seperti ayunan.",
+   "hadiah": {
+    "uang": 10000,
+    "xp": 80,
+    "jejak": 1
+   },
+   "syarat": [
+    "d06"
+   ],
+   "langkah": [
+    {
+     "j": "bicara",
+     "teks": "Bantu Bu Tini menghitung harga",
+     "ke": "pasar",
+     "di": "pasar",
+     "d": [
+      [
+       "pasar",
+       "Kemarin saya jual mahal, tidak laku. Hari ini saya jual murah, habis, tapi kok dompet saya tipis?"
+      ],
+      [
+       "aku",
+       "Ibu sudah menghitung modalnya?"
+      ],
+      [
+       "pasar",
+       "Modal? Ya pokoknya ada uang keluar, ada uang masuk, sisanya untuk beli bakso."
+      ],
+      [
+       "naya",
+       "Kita buka lapak percobaan, Bu. Atur harga, lihat pembelinya, hitung labanya."
+      ]
+     ]
+    },
+    {
+     "j": "proyek",
+     "teks": "Kelola lapak sampai untung wajar",
+     "id": "pasar",
+     "tingkat": 1
+    },
+    {
+     "j": "bicara",
+     "teks": "Serahkan catatan lapak",
+     "ke": "pasar",
+     "di": "pasar",
+     "d": [
+      [
+       "pasar",
+       "Oalah, jadi yang penting bukan paling mahal atau paling laku, tapi selisihnya yang sehat."
+      ],
+      [
+       "pasar",
+       "Ini upah kalian. Jangan dihabiskan untuk cilok semua."
+      ],
+      [
+       "raka",
+       "Berapa persen yang boleh jadi cilok, Bu?"
+      ]
+     ]
+    },
+    {
+     "j": "keputusan",
+     "teks": "Putuskan: mau diapakan uangnya?",
+     "urut": 1
+    },
+    {
+     "j": "bicara",
+     "teks": "Tanya Pak Darmo soal pasar yang sepi",
+     "ke": "kelontong",
+     "di": "kelontong",
+     "d": [
+      [
+       "kelontong",
+       "Pasar sepi itu ada sebabnya. Sayur kurang, karena kebun kurang air. Bukan karena pembelinya pindah ke bulan."
+      ],
+      [
+       "kelontong",
+       "Eh, titipan orang lama. Katanya beri ke anak yang bertanya \"kenapa\", bukan \"berapa\"."
+      ],
+      [
+       "naya",
+       "\"Jejak 3. Masalah jarang tinggal sendirian. Ikuti airnya.\""
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d08",
+   "jenis": "utama",
+   "judul": "Ikuti Airnya",
+   "ringkas": "Air ke desa tinggal separuh. Telusuri dari depot ke telaga ke jembatan, dan cari tempat ia menghilang.",
+   "hadiah": {
+    "uang": 8000,
+    "xp": 80
+   },
+   "syarat": [
+    "d07"
+   ],
+   "langkah": [
+    {
+     "j": "bicara",
+     "teks": "Tanya Mas Dimas di depot air",
+     "ke": "depot_air",
+     "di": "depot_air",
+     "d": [
+      [
+       "depot_air",
+       "Dulu tangki penuh dalam dua jam. Sekarang lima jam, itu pun sambil saya doakan."
+      ],
+      [
+       "depot_air",
+       "Saya catat debitnya tiap minggu. Tapi saya cuma mencatat. Membacanya... nanti saja, begitu terus sampai buku habis."
+      ]
+     ]
+    },
+    {
+     "j": "soal",
+     "teks": "Buku Catatan Debit",
+     "topik": "data_diagram",
+     "n": 3,
+     "lulus": 2,
+     "judul": "Buku Catatan Debit",
+     "cerita": "Mas Dimas menyodorkan catatan debit air enam minggu. Asah dulu cara membaca data, supaya kamu bisa menemukan kapan airnya mulai turun."
+    },
+    {
+     "j": "dialog",
+     "teks": "Tarik kesimpulan dari data",
+     "d": [
+      [
+       "naya",
+       "Turunnya mendadak di minggu ketiga. Kalau kemarau, turunnya pelan-pelan."
+      ],
+      [
+       "aku",
+       "Berarti ada yang menyumbat."
+      ],
+      [
+       "raka",
+       "Bukan aku. Minggu ketiga aku sakit gigi. Ada suratnya."
+      ]
+     ]
+    },
+    {
+     "j": "pergi",
+     "teks": "Ikuti saluran sampai ke telaga",
+     "di": "telaga"
+    },
+    {
+     "j": "pergi",
+     "teks": "Lanjut ke jembatan gantung",
+     "di": "jembatan_gantung"
+    },
+    {
+     "j": "ambil",
+     "teks": "Periksa 4 titik saluran yang tersumbat",
+     "n": 4,
+     "titik": [
+      "jembatan_gantung",
+      "jembatan_gantung",
+      "jembatan",
+      "telaga"
+     ],
+     "label": "Titik sumbatan"
+    },
+    {
+     "j": "dialog",
+     "teks": "Bahas temuanmu",
+     "d": [
+      [
+       "raka",
+       "Popok, plastik, ranting, dan... sandal. Sebelah. Kiri."
+      ],
+      [
+       "naya",
+       "Ini kerja puluhan orang. Bukan kerja kita bertiga."
+      ],
+      [
+       "bima",
+       "Berempat, kalau kalian mau."
+      ],
+      [
+       "raka",
+       "Kamu muncul dari mana lagi?!"
+      ],
+      [
+       "bima",
+       "Aku lewat. Sandal itu, omong-omong, punyaku. Terima kasih."
+      ],
+      {
+       "p": [
+        [
+         "Bantu kami mengumpulkan warga.",
+         [
+          [
+           "bima",
+           "Boleh. Aku urus alatnya. Tapi ini bukan berarti aku anggota tim."
+          ]
+         ]
+        ],
+        [
+         "Kenapa kamu mau membantu?",
+         [
+          [
+           "bima",
+           "Karena airnya juga lewat rumah tanteku. Itu saja. Jangan dibesar-besarkan."
+          ]
+         ]
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d09",
+   "jenis": "utama",
+   "judul": "Jamu untuk Sekampung",
+   "ringkas": "Gotong royong butuh tenaga. Mbah Lastri punya resep beras kencur untuk enam orang. Yang datang jauh lebih banyak.",
+   "hadiah": {
+    "uang": 8000,
+    "xp": 80
+   },
+   "syarat": [
+    "d08"
+   ],
+   "langkah": [
+    {
+     "j": "bicara",
+     "teks": "Minta resep jamu Mbah Lastri",
+     "ke": "rumah_lastri",
+     "di": "rumah_lastri",
+     "d": [
+      [
+       "rumah_lastri",
+       "Resepnya untuk enam gelas. Yang mau datang berapa?"
+      ],
+      [
+       "raka",
+       "Enam puluh, Mbah! Aku sudah umumkan pakai pengeras suara masjid."
+      ],
+      [
+       "rumah_lastri",
+       "Kamu izin Pak Haji?"
+      ],
+      [
+       "raka",
+       "...Aku izin ke pengerasnya."
+      ],
+      [
+       "naya",
+       "Berarti semua bahan dikali dengan bilangan yang sama. Perbandingannya harus tetap."
+      ]
+     ]
+    },
+    {
+     "j": "proyek",
+     "teks": "Racik jamu dengan perbandingan yang tepat",
+     "id": "rasio",
+     "tingkat": 1
+    },
+    {
+     "j": "bicara",
+     "teks": "Minta maaf dan izin ke Pak Haji Mansur",
+     "ke": "masjid",
+     "di": "masjid",
+     "d": [
+      [
+       "masjid",
+       "Oh, jadi kamu yang tadi mengumumkan \"gratis jamu, bonus kerja bakti\"?"
+      ],
+      [
+       "raka",
+       "Maaf, Pak Haji."
+      ],
+      [
+       "masjid",
+       "Lain kali minta izin dulu. Tapi niatnya bagus. Saya bantu umumkan ulang, dengan susunan kalimat yang normal."
+      ]
+     ]
+    },
+    {
+     "j": "keputusan",
+     "teks": "Ada ajakan main tepat saat kerja bakti",
+     "urut": 2
+    },
+    {
+     "j": "tunggu",
+     "teks": "Tunggu warga berkumpul sampai sore",
+     "jam": 16.0
+    }
+   ]
+  },
+  {
+   "id": "d10",
+   "jenis": "utama",
+   "judul": "Kampung yang Bekerja Bersama",
+   "ringkas": "Semua orang datang. Saatnya membuka saluran air, dan mungkin juga jejak terakhir di Sukajati.",
+   "hadiah": {
+    "uang": 20000,
+    "xp": 150
+   },
+   "syarat": [
+    "d09"
+   ],
+   "langkah": [
+    {
+     "j": "ambil",
+     "teks": "Angkat 5 tumpukan sampah bersama warga",
+     "n": 5,
+     "titik": [
+      "telaga",
+      "telaga",
+      "jembatan_gantung",
+      "jembatan",
+      "sawah"
+     ],
+     "label": "Tumpukan sampah"
+    },
+    {
+     "j": "dialog",
+     "teks": "Air kembali mengalir",
+     "d": [
+      [
+       "depot_air",
+       "NAIK! Debitnya NAIK! Saya catat! Dan kali ini langsung saya baca!"
+      ],
+      [
+       "sawah",
+       "Airnya sampai ke petak paling bawah!"
+      ],
+      [
+       "rumah_ratna",
+       "*PRANG PRANG PRANG*"
+      ],
+      [
+       "raka",
+       "Aku mulai suka bunyi panci itu."
+      ],
+      [
+       "rumah_lastri",
+       "Nah, bocah-bocah. Arsa berpesan, kalau air sudah mengalir lagi, suruh mereka melihat pintu kecil di tepi telaga."
+      ]
+     ]
+    },
+    {
+     "j": "pergi",
+     "teks": "Cari pintu kecil di tepi telaga",
+     "di": "telaga"
+    },
+    {
+     "j": "dialog",
+     "teks": "Buka Kotak Jejak",
+     "d": [
+      [
+       "naya",
+       "Ada kotak. Tidak digembok sama sekali."
+      ],
+      [
+       "raka",
+       "Selama ini airnya terlalu rendah, jadi pintunya terjepit lumpur. \"Terkunci oleh masalah.\" Pintar juga."
+      ],
+      [
+       "aku",
+       "Isinya... sebuah kompas. Tapi jarumnya tidak ada."
+      ],
+      [
+       "naya",
+       "Dan surat. \"Untuk siapa pun yang memilih mengenal sebelum menuduh. Jarumnya kutitipkan pada cahaya di tepi laut.\""
+      ],
+      {
+       "p": [
+        [
+         "Tepi laut... Teluk Biru?",
+         [
+          [
+           "raka",
+           "LIBURAN!"
+          ],
+          [
+           "naya",
+           "Penyelidikan."
+          ],
+          [
+           "raka",
+           "Penyelidikan sambil berenang!"
+          ]
+         ]
+        ],
+        [
+         "Tunggu, lihat tintanya.",
+         [
+          [
+           "naya",
+           "Biru. Dan masih sangat jelas, padahal tempat ini lembap."
+          ]
+         ]
+        ]
+       ]
+      },
+      [
+       "naya",
+       "Aneh. Kertasnya kering, tintanya baru. Surat ini ditulis minggu ini. Kakek Arsa menghilang belasan tahun lalu. Lalu siapa yang menulis?"
+      ],
+      [
+       "bima",
+       "..."
+      ],
+      [
+       "raka",
+       "Bima? Kamu kenapa pucat?"
+      ],
+      [
+       "bima",
+       "Tidak apa-apa. Aku harus pulang."
+      ],
+      [
+       "-",
+       "Desa Sukajati berpesta kecil malam itu. Sawahnya dijaga burung hantu, airnya penuh, pasarnya ramai. Dan di sakumu, sebuah kompas menunggu jarumnya."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ds1",
+   "jenis": "sampingan",
+   "judul": "Kambing Mogok Sekolah",
+   "ringkas": "Tiga kambing Pak Warso kabur. Salah satunya terakhir terlihat menuju kantin.",
+   "hadiah": {
+    "uang": 6000,
+    "xp": 40
+   },
+   "syarat": [],
+   "langkah": [
+    {
+     "j": "ambil",
+     "teks": "Temukan 3 kambing Pak Warso",
+     "n": 3,
+     "titik": [
+      "padang",
+      "sekolah",
+      "lapangan"
+     ],
+     "label": "Kambing kabur"
+    },
+    {
+     "j": "bicara",
+     "teks": "Kembalikan kambingnya",
+     "ke": "kandang",
+     "di": "kandang",
+     "d": [
+      [
+       "kandang",
+       "Si Budi, si Bidu, dan si Dibu! Lengkap!"
+      ],
+      [
+       "aku",
+       "Nama mereka hurufnya sama semua, Pak."
+      ],
+      [
+       "kandang",
+       "Biar hemat. Sekarang bantu hitung pakannya, ya."
+      ]
+     ]
+    },
+    {
+     "j": "soal",
+     "teks": "Pakan Tiga Kambing",
+     "topik": "bilangan_rasional",
+     "n": 3,
+     "lulus": 2,
+     "judul": "Pakan Tiga Kambing",
+     "cerita": "Si Budi makan paling banyak, si Bidu setengahnya, si Dibu pura-pura diet. Bantu Pak Warso membagi pakan dengan pas."
+    }
+   ],
+   "beri": "kandang",
+   "beri_di": "kandang",
+   "tawar": [
+    [
+     "kandang",
+     "Kambing saya tiga ekor hilang. Pintunya lupa dikunci. Yang lupa... ya kambingnya, pokoknya bukan saya."
+    ]
+   ]
+  },
+  {
+   "id": "ds2",
+   "jenis": "sampingan",
+   "judul": "Bola Ucup di Peta",
+   "ringkas": "Ucup menggambar peta tempat bolanya hilang. Petanya memakai skala \"satu jengkal sama dengan jauh sekali\".",
+   "hadiah": {
+    "uang": 5000,
+    "xp": 40
+   },
+   "syarat": [],
+   "langkah": [
+    {
+     "j": "soal",
+     "teks": "Peta Buatan Ucup",
+     "topik": "peta_ruang",
+     "n": 3,
+     "lulus": 2,
+     "judul": "Peta Buatan Ucup",
+     "cerita": "Awan bukan penanda yang bagus, karena ia pindah. Bantu Ucup memperbaiki petanya."
+    },
+    {
+     "j": "ambil",
+     "teks": "Cari bola Ucup di dekat jembatan",
+     "n": 1,
+     "titik": [
+      "jembatan"
+     ],
+     "label": "Bola Ucup"
+    },
+    {
+     "j": "bicara",
+     "teks": "Kembalikan bolanya",
+     "ke": "padang",
+     "di": "padang",
+     "d": [
+      [
+       "padang",
+       "BOLAKU! Kakak hebat! Lain kali petanya aku tambah naga."
+      ],
+      [
+       "aku",
+       "Naga juga suka pindah-pindah, Cup."
+      ]
+     ]
+    }
+   ],
+   "beri": "padang",
+   "beri_di": "padang",
+   "tawar": [
+    [
+     "padang",
+     "Kak! Bolaku hilang! Tapi aku sudah buat petanya! Ini pohon, ini sapi, ini awan!"
+    ]
+   ]
+  },
+  {
+   "id": "ds3",
+   "jenis": "sampingan",
+   "judul": "Resep yang Kehilangan Urutan",
+   "ringkas": "Bu Sari menulis resep sayur lodeh di sembilan kertas kecil. Lalu ada kipas angin.",
+   "hadiah": {
+    "uang": 6000,
+    "xp": 40
+   },
+   "syarat": [],
+   "langkah": [
+    {
+     "j": "ambil",
+     "teks": "Kumpulkan 3 kertas resep",
+     "n": 3,
+     "titik": [
+      "toko_sayur",
+      "kelontong",
+      "rumah_ratna"
+     ],
+     "label": "Kertas resep"
+    },
+    {
+     "j": "soal",
+     "teks": "Lodeh yang Teratur",
+     "topik": "teks_prosedur",
+     "n": 3,
+     "lulus": 2,
+     "judul": "Lodeh yang Teratur",
+     "cerita": "Susun lagi resepnya. Santan tidak masuk sebelum kompor menyala, kan?"
+    },
+    {
+     "j": "bicara",
+     "teks": "Serahkan resepnya",
+     "ke": "toko_sayur",
+     "di": "toko_sayur",
+     "d": [
+      [
+       "toko_sayur",
+       "Nah, begini baru lodeh. Tadi sempat saya ikuti urutan kipas angin. Suami saya makan mi instan."
+      ]
+     ]
+    }
+   ],
+   "beri": "toko_sayur",
+   "beri_di": "toko_sayur",
+   "tawar": [
+    [
+     "toko_sayur",
+     "Resep lodeh saya terbang ke mana-mana. Sekarang langkah pertama tulisannya \"sajikan hangat\"."
+    ]
+   ]
+  },
+  {
+   "id": "ds4",
+   "jenis": "sampingan",
+   "judul": "Surat untuk Ibu Kepala Dinas",
+   "ringkas": "Pak Guru Hadi ingin meminta buku baru untuk perpustakaan. Suratnya sudah tiga kali ditolak karena \"terlalu puitis\".",
+   "hadiah": {
+    "uang": 7000,
+    "xp": 50
+   },
+   "syarat": [],
+   "langkah": [
+    {
+     "j": "soal",
+     "teks": "Surat Resmi Beneran",
+     "topik": "surat",
+     "n": 3,
+     "lulus": 2,
+     "judul": "Surat Resmi Beneran",
+     "cerita": "Bantu Pak Hadi memilah mana kalimat surat resmi, mana yang cocok untuk pentas drama."
+    },
+    {
+     "j": "bicara",
+     "teks": "Kembalikan surat yang sudah rapi",
+     "ke": "sekolah",
+     "di": "sekolah",
+     "d": [
+      [
+       "sekolah",
+       "Jelas, sopan, langsung ke pokok. Rak kami akan berhenti merintih."
+      ]
+     ]
+    }
+   ],
+   "beri": "sekolah",
+   "beri_di": "sekolah",
+   "tawar": [
+    [
+     "sekolah",
+     "Baca ini. \"Wahai Ibu Kepala Dinas nan bijak bestari, rak kami merintih.\" Kurang resmi, ya?"
+    ]
+   ]
+  },
+  {
+   "id": "ds5",
+   "jenis": "sampingan",
+   "judul": "Bisnis Lele Raka",
+   "ringkas": "Raka ingin beternak lele. Rencananya ditulis di bungkus gorengan.",
+   "hadiah": {
+    "uang": 6000,
+    "xp": 40
+   },
+   "syarat": [],
+   "langkah": [
+    {
+     "j": "soal",
+     "teks": "Rencana Usaha di Bungkus Gorengan",
+     "topik": "kegiatan_ekonomi",
+     "n": 3,
+     "lulus": 2,
+     "judul": "Rencana Usaha di Bungkus Gorengan",
+     "cerita": "Produksi, distribusi, konsumsi. Raka baru memikirkan bagian pensiunnya. Bantu ia melengkapi rencananya."
+    },
+    {
+     "j": "bicara",
+     "teks": "Minta saran Paman Dul",
+     "ke": "telaga",
+     "di": "telaga",
+     "d": [
+      [
+       "telaga",
+       "Seribu lele butuh air bersih, pakan, dan sabar. Raka punya... air bersih."
+      ]
+     ]
+    },
+    {
+     "j": "bicara",
+     "teks": "Sampaikan kabarnya",
+     "ke": "raka",
+     "di": "garasi",
+     "d": [
+      [
+       "raka",
+       "Baik. Kumulai dari dua lele. Namanya Modal dan Laba."
+      ]
+     ]
+    }
+   ],
+   "beri": "raka",
+   "beri_di": "garasi",
+   "tawar": [
+    [
+     "raka",
+     "Dengar. Aku beli sepuluh lele. Sepuluh jadi seratus. Seratus jadi seribu. Aku pensiun kelas delapan."
+    ]
+   ]
+  },
+  {
+   "id": "ds6",
+   "jenis": "sampingan",
+   "judul": "Pameran Kecil Naya",
+   "ringkas": "Naya menyiapkan pameran foto tentang Sukajati untuk mading sekolah. Ia butuh tiga foto lagi.",
+   "hadiah": {
+    "uang": 6000,
+    "xp": 50
+   },
+   "syarat": [],
+   "langkah": [
+    {
+     "j": "foto",
+     "teks": "Foto tanaman jahe di rumah Mbah Lastri",
+     "kartu": "jahe",
+     "di": "rumah_lastri"
+    },
+    {
+     "j": "foto",
+     "teks": "Foto kain batik di rumah Bu Ratna",
+     "kartu": "batik",
+     "di": "rumah_ratna"
+    },
+    {
+     "j": "foto",
+     "teks": "Foto rumpun bambu di jembatan gantung",
+     "kartu": "bambu",
+     "di": "jembatan_gantung"
+    },
+    {
+     "j": "soal",
+     "teks": "Keterangan Foto",
+     "topik": "teks_deskripsi",
+     "n": 3,
+     "lulus": 2,
+     "judul": "Keterangan Foto",
+     "cerita": "Foto bagus butuh keterangan yang membuat pembaca ikut melihat. Bantu Naya menulisnya."
+    },
+    {
+     "j": "bicara",
+     "teks": "Serahkan semuanya ke Naya",
+     "ke": "naya",
+     "di": "garasi",
+     "d": [
+      [
+       "naya",
+       "Bagus sekali. Dan tidak ada satu jempol pun. Terima kasih, {nama}."
+      ]
+     ]
+    }
+   ],
+   "beri": "naya",
+   "beri_di": "garasi",
+   "tawar": [
+    [
+     "naya",
+     "Madingnya kurang tiga foto. Kamu yang memotret, ya? Kalau Raka yang memotret, isinya jempol semua."
+    ]
+   ]
+  },
+  {
+   "id": "ds7",
+   "jenis": "sampingan",
+   "judul": "Kenalan dengan Turis Nyasar",
+   "ringkas": "Seorang turis tersasar di Warung Puncak. Bu Lilis sudah lima belas menit bicara dengan bahasa tangan.",
+   "hadiah": {
+    "uang": 8000,
+    "xp": 50
+   },
+   "syarat": [],
+   "langkah": [
+    {
+     "j": "soal",
+     "teks": "Bukan Cuma Yes",
+     "topik": "introductions",
+     "n": 3,
+     "lulus": 2,
+     "judul": "Bukan Cuma Yes",
+     "cerita": "Bantu Bu Lilis berkenalan dan menanyakan kabar dalam bahasa Inggris."
+    },
+    {
+     "j": "bicara",
+     "teks": "Kabari Bu Lilis",
+     "ke": "warung_puncak",
+     "di": "warung_puncak",
+     "d": [
+      [
+       "warung_puncak",
+       "Ternyata namanya Tom, dari Kanada, dan dari tadi dia cuma mau pesan kopi. Ya ampun."
+      ]
+     ]
+    }
+   ],
+   "beri": "warung_puncak",
+   "beri_di": "warung_puncak",
+   "tawar": [
+    [
+     "warung_puncak",
+     "Nak, ada turis. Saya tanya \"mau apa\", dia jawab \"yes\". Saya tanya \"yes apa\", dia jawab \"yes\"."
+    ]
+   ]
+  }
+ ],
+ "bab": 1,
+ "kelas": 7
+}

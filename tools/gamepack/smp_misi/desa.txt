@@ -1,0 +1,329 @@
+== desa | Desa Sukajati | Panen terancam: tikus mengganas, air menyusut, pasar sepi. Tiga masalah, satu kampung, dan satu buku catatan tua.
+
+# d01 utama | Buku Bersampul Hijau
+ringkas: Raka menemukan buku catatan tua di loteng markas. Pemiliknya: Kakek Arsa, penjelajah yang jejaknya berhenti begitu saja.
+hadiah: uang 3000 xp 30
+> bicara raka | Hampiri Raka di depan markas
+raka: Akhirnya bangun juga! Aku sudah tiga kali kirim pesan. Yang ketiga isinya stiker kambing.
+naya: Abaikan kambingnya. Lihat ini, {nama}. Raka menemukannya waktu mencari raket di loteng.
+raka: Mencari raket, dapat harta karun. Hidupku memang begitu.
+naya: Ini buku, Raka.
+? "Harta karunnya mana?"
+  raka: Nah! Akhirnya ada yang sepikiran.
+  naya: Kalau kalian membaca satu halaman saja, kalian akan tahu jawabannya.
+? "Buku siapa?"
+  naya: Kakek Arsa. Penjelajah. Dulu tinggal di sini, lalu pindah, lalu pindah lagi.
+  raka: Dan tidak ada yang tahu ke mana terakhirnya. Merinding tidak?
+.
+naya: Dengar halaman pertamanya. "Aku pernah tinggal di tiga tempat. Di tiap tempat kutinggalkan Jejak Ilmu."
+naya: "Jejak itu tidak terkunci oleh gembok, tapi oleh masalah yang belum dibereskan."
+raka: Jadi kita harus membereskan masalah orang. Aku ahli membuatnya. Membereskan, belum.
+aku: Petunjuk pertamanya apa?
+naya: "Mulailah dari yang usianya paling tua, tapi ingatannya paling muda."
+raka: Mbah Lastri! Beliau masih ingat aku ngompol di pasar. Aku saja sudah lupa.
+> bicara rumah_lastri | Temui Mbah Lastri di rumahnya
+rumah_lastri: Eh, bocah-bocah. Raka, celanamu kering?
+raka: Mbah... itu sembilan tahun lalu.
+naya: Mbah kenal Kakek Arsa?
+rumah_lastri: Arsa? Kenal. Dia itu kalau bertanya tidak ada rem. "Kenapa air naik ke pohon, Mbah? Kenapa langit biru, Mbah?"
+rumah_lastri: Katanya, kalau nanti ada anak muda datang membawa buku hijau, jangan langsung diberi. Suruh kerja dulu.
+raka: Kakek Arsa kejam.
+rumah_lastri: Bukan kejam. Dia ingin tahu kalian datang mau membantu, atau cuma mau hadiah.
+
+# d02 utama | Wedang yang Terlalu Panas
+ringkas: Rombongan panen sebentar lagi tiba di rumah Mbah Lastri. Wedang jahenya mendidih, termosnya cuma satu.
+hadiah: uang 5000 xp 50 jejak 1
+> bicara rumah_lastri | Bantu Mbah Lastri di dapur
+rumah_lastri: Dua belas orang mau mampir minum wedang. Ini baru mendidih, yang itu air sumur dingin.
+rumah_lastri: Kepanasan, lidah melepuh. Kedinginan, mereka bilang wedang Mbah kalah sama es teh.
+aku: Dicampur saja, Mbah?
+rumah_lastri: Nah, campurnya berapa? Kemarin Raka asal tuang. Jadinya kolam lele.
+raka: Itu eksperimen, Mbah.
+> proyek suhu 1 | Racik wedang dengan suhu yang pas
+> bicara rumah_lastri | Sajikan wedang ke Mbah Lastri
+rumah_lastri: Pas. Hangatnya sampai ke dengkul.
+naya: Panas yang dilepas air panas sama dengan panas yang diterima air dingin. Makanya bisa dihitung.
+rumah_lastri: Arsa dulu bilang begitu juga. Kata-katanya persis. Cuma dia bilangnya sambil bakar panci.
+rumah_lastri: Ini, halaman titipannya. Mbah simpan di kaleng biskuit yang isinya, seperti biasa, bukan biskuit.
+naya: "Jejak 1. Kalau sesuatu di kampungmu tiba-tiba terlalu banyak, cari tahu apa yang tiba-tiba terlalu sedikit."
+raka: Terlalu banyak... PR?
+rumah_lastri: Tikus, Nak. Coba lihat sawahnya Darsa. Mbah dengar beliau sampai berpidato di depan tikusnya.
+
+# d03 utama | Pidato di Depan Tikus
+ringkas: Padi Pak Darsa habis digerogoti. Warga menyalahkan ular. Kumpulkan bukti dulu sebelum menuduh siapa pun.
+hadiah: uang 5000 xp 50
+> bicara sawah | Temui Pak Darsa di sawah terasering
+sawah: "Wahai para tikus! Bapak menanam ini empat bulan! EMPAT BULAN!"
+raka: Beliau betulan pidato.
+sawah: Oh, kalian. Maaf. Bapak sudah coba perangkap, asap, sampai lagu dangdut. Tikusnya malah betah.
+naya: Sejak kapan jumlahnya sebanyak ini, Pak?
+sawah: Sejak musim lalu. Waktu itu warga ramai-ramai membasmi ular. Takut masuk rumah. Wajar, kan?
+? "Mungkin itu ada hubungannya, Pak."
+  sawah: Hubungan apa? Ular ya ular, tikus ya tikus.
+  naya: Justru itu, Pak. Yang satu makan yang lain.
+? "Kita cari buktinya dulu."
+  sawah: Nah, begitu. Bapak capek mendengar tebakan. Tebakan tidak bisa ditanak.
+.
+> ambil 3 @sawah @sawah @jembatan | Kumpulkan 3 bukti di sekitar sawah | Bukti lapangan
+> dialog | Bahas buktinya bersama Naya
+naya: Jejak kaki kecil, batang padi dipotong miring, dan ini... kulit ular lama. Kering.
+raka: Aku tidak menyentuhnya.
+aku: Tidak ada satu pun jejak ular yang baru.
+naya: Persis. Pemangsanya hilang, mangsanya pesta. Pak Darsa, boleh kami lihat catatan hasil panennya?
+> soal ekologi 3/2 | Siapa Makan Siapa | Pak Darsa menyodorkan buku panennya. Untuk menjelaskan ke warga, kamu harus paham dulu bagaimana makhluk hidup di sawah saling bergantung.
+> bicara sawah | Sampaikan temuanmu ke Pak Darsa
+sawah: Jadi ular yang kami usir itu satpam sawah?
+raka: Satpam yang digaji pakai tikus, Pak.
+sawah: Waduh. Tapi warga tidak akan percaya. Mereka takut semua ular berbisa. Coba tanya Paman Dul di telaga, dia hafal binatang sini.
+
+# d04 utama | Kartu Nama Ular
+ringkas: Tidak semua ular berbahaya, tapi mana yang mana? Paman Dul punya cara membedakan makhluk hidup tanpa menebak.
+hadiah: uang 6000 xp 60 jejak 1
+> foto capung @telaga | Foto capung di Telaga Sukajati
+> bicara telaga | Tunjukkan fotomu ke Paman Dul
+telaga: Ssst. Pelan. Ikannya sedang rapat.
+raka: Rapat apa, Paman?
+telaga: Membahas kenapa umpanku membosankan. Ada perlu apa?
+naya: Kami perlu cara memastikan jenis binatang, supaya warga tidak asal bunuh.
+telaga: Pakai kunci determinasi. Pertanyaan ya atau tidak, satu demi satu, sampai ketemu namanya. Jangan mulai dari "takut atau tidak".
+telaga: Ini foto-foto dari kamera jebakanku. Coba kalian urai.
+> proyek klasifikasi 1 | Susun kunci determinasi dari foto lapangan
+> bicara telaga | Laporkan hasilnya
+telaga: Rapi. Di sawah sini ada ular tikus. Tidak berbisa, makannya tikus. Persis lowongan yang kosong itu.
+telaga: Tetap jangan dipegang, ya. Kenal bukan berarti sok akrab.
+aku: Kalau bertemu ular yang tidak kita kenal?
+telaga: Mundur pelan, jangan diganggu, panggil orang dewasa. Itu aturan emas.
+telaga: Oh ya. Dulu ada orang yang duduk di batu itu, menggambar capung sampai magrib. Titip ini kalau ada yang bertanya soal kunci.
+naya: "Jejak 2. Menuduh itu cepat. Mengenal itu lama. Pilih yang lama."
+
+# d05 utama | Rapat Paling Ribut Sekabupaten
+ringkas: Warga berkumpul di lapangan. Sebagian ingin meracuni tikus, sebagian ingin memburu ular lagi. Kamu punya data.
+hadiah: uang 8000 xp 80
+> pergi lapangan | Datang ke rapat warga di lapangan
+> dialog | Dengarkan pendapat warga
+raka: Ramai sekali. Ada yang bawa panci. Kenapa bawa panci?
+naya: Mungkin supaya didengar.
+sawah: Saudara-saudara! Anak-anak ini mau menunjukkan sesuatu.
+toko_bangunan: Halah, racun saja semua tikusnya. Selesai.
+rumah_ratna: Kalau racunnya termakan kucing saya bagaimana, Pak Yusuf? Si Oyen masih muda.
+? "Racun bisa pindah ke pemakan tikus juga."
+  toko_bangunan: Hm. Jadi kita malah membunuh satpamnya. Lagi.
+? "Boleh kami tunjukkan simulasinya dulu?"
+  rumah_ratna: Nah, sopan. Panci saya turunkan.
+.
+naya: Kami buat model sawahnya. Padi, tikus, ular, elang. Mari kita lihat apa yang terjadi tiap musim.
+> proyek ekosistem 1 | Seimbangkan penghuni sawah di depan warga
+> dialog | Ambil kesimpulan bersama warga
+toko_bangunan: Jadi bukan nol tikus. Tapi jumlah yang pas.
+naya: Kalau tikusnya nol, ularnya kelaparan. Kalau ularnya nol, padinya habis. Semua saling pegang ujung tali.
+sawah: Saya usul: berhenti berburu ular, dan kita pasang rumah burung hantu di pematang!
+raka: Bapak-bapak, ibu-ibu, tepuk tangan untuk sains!
+rumah_ratna: *PRANG PRANG PRANG*
+raka: Oh. Pancinya untuk itu.
+> foto padi @sawah | Foto padi yang tersisa untuk catatan Naya
+
+# d06 utama | Gerobak Melawan Jalan Rusak
+ringkas: Pasar Sukajati sepi. Gerobak Bu Tini macet, dan seorang anak bersepeda merah menertawakannya.
+hadiah: uang 7000 xp 70
+> bicara pasar | Temui Bu Tini di pasar
+pasar: Aduh, Nak, pas sekali. Gerobak ini diajak jalan tidak mau. Persis suami saya kalau diajak kondangan.
+raka: Rodanya sehat, Bu. Jalannya yang kasar. Didorong pelan diam, didorong kuat kebablasan masuk kolam.
+bima: Kalian anak-anak buku hijau itu, ya?
+naya: Kamu siapa?
+bima: Bima. Dan sekadar info, gerobak itu butuh hitungan, bukan semangat.
+raka: Kami punya dua-duanya!
+bima: Oh ya? Buktikan. Berhenti tepat di garis lapak. Aku tunggu sambil makan cilok.
+> proyek gaya 1 | Dorong gerobak sampai berhenti tepat di garis
+> bicara bima @pasar | Hadapi Bima
+bima: Lumayan. Gaya dorong dikurangi gaya gesek, dibagi massa. Kukira kalian cuma menebak.
+? "Kenapa kamu penasaran dengan buku itu?"
+  bima: Siapa bilang penasaran? Aku cuma... kebetulan lewat. Dua hari berturut-turut.
+? "Mau ikut tim kami?"
+  bima: Tim? Dengan yang bawa stiker kambing itu? Tidak, terima kasih.
+  raka: Dari mana dia tahu soal kambing?
+.
+bima: Begini saja. Duel Ilmu. Kalau kamu berani, aku beri tahu satu hal tentang Kakek Arsa.
+> duel matematika bima | Duel Ilmu melawan Bima
+> dialog | Dengar kata Bima
+bima: Baik, janji ya janji. Kakek Arsa tidak pernah menulis pakai pensil. Selalu tinta biru.
+naya: Itu saja?
+bima: Itu penting. Kalian saja yang belum tahu kenapa.
+
+# d07 utama | Harga yang Bikin Pusing
+ringkas: Gerobak sudah jalan, tapi pembeli belum datang. Harga di lapak Bu Tini naik turun seperti ayunan.
+hadiah: uang 10000 xp 80 jejak 1
+> bicara pasar | Bantu Bu Tini menghitung harga
+pasar: Kemarin saya jual mahal, tidak laku. Hari ini saya jual murah, habis, tapi kok dompet saya tipis?
+aku: Ibu sudah menghitung modalnya?
+pasar: Modal? Ya pokoknya ada uang keluar, ada uang masuk, sisanya untuk beli bakso.
+naya: Kita buka lapak percobaan, Bu. Atur harga, lihat pembelinya, hitung labanya.
+> proyek pasar 1 | Kelola lapak sampai untung wajar
+> bicara pasar | Serahkan catatan lapak
+pasar: Oalah, jadi yang penting bukan paling mahal atau paling laku, tapi selisihnya yang sehat.
+pasar: Ini upah kalian. Jangan dihabiskan untuk cilok semua.
+raka: Berapa persen yang boleh jadi cilok, Bu?
+> keputusan 1 | Putuskan: mau diapakan uangnya?
+> bicara kelontong | Tanya Pak Darmo soal pasar yang sepi
+kelontong: Pasar sepi itu ada sebabnya. Sayur kurang, karena kebun kurang air. Bukan karena pembelinya pindah ke bulan.
+kelontong: Eh, titipan orang lama. Katanya beri ke anak yang bertanya "kenapa", bukan "berapa".
+naya: "Jejak 3. Masalah jarang tinggal sendirian. Ikuti airnya."
+
+# d08 utama | Ikuti Airnya
+ringkas: Air ke desa tinggal separuh. Telusuri dari depot ke telaga ke jembatan, dan cari tempat ia menghilang.
+hadiah: uang 8000 xp 80
+> bicara depot_air | Tanya Mas Dimas di depot air
+depot_air: Dulu tangki penuh dalam dua jam. Sekarang lima jam, itu pun sambil saya doakan.
+depot_air: Saya catat debitnya tiap minggu. Tapi saya cuma mencatat. Membacanya... nanti saja, begitu terus sampai buku habis.
+> soal data_diagram 3/2 | Buku Catatan Debit | Mas Dimas menyodorkan catatan debit air enam minggu. Asah dulu cara membaca data, supaya kamu bisa menemukan kapan airnya mulai turun.
+> dialog | Tarik kesimpulan dari data
+naya: Turunnya mendadak di minggu ketiga. Kalau kemarau, turunnya pelan-pelan.
+aku: Berarti ada yang menyumbat.
+raka: Bukan aku. Minggu ketiga aku sakit gigi. Ada suratnya.
+> pergi telaga | Ikuti saluran sampai ke telaga
+> pergi jembatan_gantung | Lanjut ke jembatan gantung
+> ambil 4 @jembatan_gantung @jembatan_gantung @jembatan @telaga | Periksa 4 titik saluran yang tersumbat | Titik sumbatan
+> dialog | Bahas temuanmu
+raka: Popok, plastik, ranting, dan... sandal. Sebelah. Kiri.
+naya: Ini kerja puluhan orang. Bukan kerja kita bertiga.
+bima: Berempat, kalau kalian mau.
+raka: Kamu muncul dari mana lagi?!
+bima: Aku lewat. Sandal itu, omong-omong, punyaku. Terima kasih.
+? "Bantu kami mengumpulkan warga."
+  bima: Boleh. Aku urus alatnya. Tapi ini bukan berarti aku anggota tim.
+? "Kenapa kamu mau membantu?"
+  bima: Karena airnya juga lewat rumah tanteku. Itu saja. Jangan dibesar-besarkan.
+.
+
+# d09 utama | Jamu untuk Sekampung
+ringkas: Gotong royong butuh tenaga. Mbah Lastri punya resep beras kencur untuk enam orang. Yang datang jauh lebih banyak.
+hadiah: uang 8000 xp 80
+> bicara rumah_lastri | Minta resep jamu Mbah Lastri
+rumah_lastri: Resepnya untuk enam gelas. Yang mau datang berapa?
+raka: Enam puluh, Mbah! Aku sudah umumkan pakai pengeras suara masjid.
+rumah_lastri: Kamu izin Pak Haji?
+raka: ...Aku izin ke pengerasnya.
+naya: Berarti semua bahan dikali dengan bilangan yang sama. Perbandingannya harus tetap.
+> proyek rasio 1 | Racik jamu dengan perbandingan yang tepat
+> bicara masjid | Minta maaf dan izin ke Pak Haji Mansur
+masjid: Oh, jadi kamu yang tadi mengumumkan "gratis jamu, bonus kerja bakti"?
+raka: Maaf, Pak Haji.
+masjid: Lain kali minta izin dulu. Tapi niatnya bagus. Saya bantu umumkan ulang, dengan susunan kalimat yang normal.
+> keputusan 2 | Ada ajakan main tepat saat kerja bakti
+> tunggu 16 | Tunggu warga berkumpul sampai sore
+
+# d10 utama | Kampung yang Bekerja Bersama
+ringkas: Semua orang datang. Saatnya membuka saluran air, dan mungkin juga jejak terakhir di Sukajati.
+hadiah: uang 20000 xp 150
+> ambil 5 @telaga @telaga @jembatan_gantung @jembatan @sawah | Angkat 5 tumpukan sampah bersama warga | Tumpukan sampah
+> dialog | Air kembali mengalir
+depot_air: NAIK! Debitnya NAIK! Saya catat! Dan kali ini langsung saya baca!
+sawah: Airnya sampai ke petak paling bawah!
+rumah_ratna: *PRANG PRANG PRANG*
+raka: Aku mulai suka bunyi panci itu.
+rumah_lastri: Nah, bocah-bocah. Arsa berpesan, kalau air sudah mengalir lagi, suruh mereka melihat pintu kecil di tepi telaga.
+> pergi telaga | Cari pintu kecil di tepi telaga
+> dialog | Buka Kotak Jejak
+naya: Ada kotak. Tidak digembok sama sekali.
+raka: Selama ini airnya terlalu rendah, jadi pintunya terjepit lumpur. "Terkunci oleh masalah." Pintar juga.
+aku: Isinya... sebuah kompas. Tapi jarumnya tidak ada.
+naya: Dan surat. "Untuk siapa pun yang memilih mengenal sebelum menuduh. Jarumnya kutitipkan pada cahaya di tepi laut."
+? "Tepi laut... Teluk Biru?"
+  raka: LIBURAN!
+  naya: Penyelidikan.
+  raka: Penyelidikan sambil berenang!
+? "Tunggu, lihat tintanya."
+  naya: Biru. Dan masih sangat jelas, padahal tempat ini lembap.
+.
+naya: Aneh. Kertasnya kering, tintanya baru. Surat ini ditulis minggu ini. Kakek Arsa menghilang belasan tahun lalu. Lalu siapa yang menulis?
+bima: ...
+raka: Bima? Kamu kenapa pucat?
+bima: Tidak apa-apa. Aku harus pulang.
+-: Desa Sukajati berpesta kecil malam itu. Sawahnya dijaga burung hantu, airnya penuh, pasarnya ramai. Dan di sakumu, sebuah kompas menunggu jarumnya.
+
+# ds1 sampingan | Kambing Mogok Sekolah
+beri: kandang
+ringkas: Tiga kambing Pak Warso kabur. Salah satunya terakhir terlihat menuju kantin.
+tawar:
+kandang: Kambing saya tiga ekor hilang. Pintunya lupa dikunci. Yang lupa... ya kambingnya, pokoknya bukan saya.
+.
+hadiah: uang 6000 xp 40
+> ambil 3 @padang @sekolah @lapangan | Temukan 3 kambing Pak Warso | Kambing kabur
+> bicara kandang | Kembalikan kambingnya
+kandang: Si Budi, si Bidu, dan si Dibu! Lengkap!
+aku: Nama mereka hurufnya sama semua, Pak.
+kandang: Biar hemat. Sekarang bantu hitung pakannya, ya.
+> soal bilangan_rasional 3/2 | Pakan Tiga Kambing | Si Budi makan paling banyak, si Bidu setengahnya, si Dibu pura-pura diet. Bantu Pak Warso membagi pakan dengan pas.
+
+# ds2 sampingan | Bola Ucup di Peta
+beri: padang
+ringkas: Ucup menggambar peta tempat bolanya hilang. Petanya memakai skala "satu jengkal sama dengan jauh sekali".
+tawar:
+padang: Kak! Bolaku hilang! Tapi aku sudah buat petanya! Ini pohon, ini sapi, ini awan!
+.
+hadiah: uang 5000 xp 40
+> soal peta_ruang 3/2 | Peta Buatan Ucup | Awan bukan penanda yang bagus, karena ia pindah. Bantu Ucup memperbaiki petanya.
+> ambil 1 @jembatan | Cari bola Ucup di dekat jembatan | Bola Ucup
+> bicara padang | Kembalikan bolanya
+padang: BOLAKU! Kakak hebat! Lain kali petanya aku tambah naga.
+aku: Naga juga suka pindah-pindah, Cup.
+
+# ds3 sampingan | Resep yang Kehilangan Urutan
+beri: toko_sayur
+ringkas: Bu Sari menulis resep sayur lodeh di sembilan kertas kecil. Lalu ada kipas angin.
+tawar:
+toko_sayur: Resep lodeh saya terbang ke mana-mana. Sekarang langkah pertama tulisannya "sajikan hangat".
+.
+hadiah: uang 6000 xp 40
+> ambil 3 @toko_sayur @kelontong @rumah_ratna | Kumpulkan 3 kertas resep | Kertas resep
+> soal teks_prosedur 3/2 | Lodeh yang Teratur | Susun lagi resepnya. Santan tidak masuk sebelum kompor menyala, kan?
+> bicara toko_sayur | Serahkan resepnya
+toko_sayur: Nah, begini baru lodeh. Tadi sempat saya ikuti urutan kipas angin. Suami saya makan mi instan.
+
+# ds4 sampingan | Surat untuk Ibu Kepala Dinas
+beri: sekolah
+ringkas: Pak Guru Hadi ingin meminta buku baru untuk perpustakaan. Suratnya sudah tiga kali ditolak karena "terlalu puitis".
+tawar:
+sekolah: Baca ini. "Wahai Ibu Kepala Dinas nan bijak bestari, rak kami merintih." Kurang resmi, ya?
+.
+hadiah: uang 7000 xp 50
+> soal surat 3/2 | Surat Resmi Beneran | Bantu Pak Hadi memilah mana kalimat surat resmi, mana yang cocok untuk pentas drama.
+> bicara sekolah | Kembalikan surat yang sudah rapi
+sekolah: Jelas, sopan, langsung ke pokok. Rak kami akan berhenti merintih.
+
+# ds5 sampingan | Bisnis Lele Raka
+beri: raka
+ringkas: Raka ingin beternak lele. Rencananya ditulis di bungkus gorengan.
+tawar:
+raka: Dengar. Aku beli sepuluh lele. Sepuluh jadi seratus. Seratus jadi seribu. Aku pensiun kelas delapan.
+.
+hadiah: uang 6000 xp 40
+> soal kegiatan_ekonomi 3/2 | Rencana Usaha di Bungkus Gorengan | Produksi, distribusi, konsumsi. Raka baru memikirkan bagian pensiunnya. Bantu ia melengkapi rencananya.
+> bicara telaga | Minta saran Paman Dul
+telaga: Seribu lele butuh air bersih, pakan, dan sabar. Raka punya... air bersih.
+> bicara raka | Sampaikan kabarnya
+raka: Baik. Kumulai dari dua lele. Namanya Modal dan Laba.
+
+# ds6 sampingan | Pameran Kecil Naya
+beri: naya
+ringkas: Naya menyiapkan pameran foto tentang Sukajati untuk mading sekolah. Ia butuh tiga foto lagi.
+tawar:
+naya: Madingnya kurang tiga foto. Kamu yang memotret, ya? Kalau Raka yang memotret, isinya jempol semua.
+.
+hadiah: uang 6000 xp 50
+> foto jahe @rumah_lastri | Foto tanaman jahe di rumah Mbah Lastri
+> foto batik @rumah_ratna | Foto kain batik di rumah Bu Ratna
+> foto bambu @jembatan_gantung | Foto rumpun bambu di jembatan gantung
+> soal teks_deskripsi 3/2 | Keterangan Foto | Foto bagus butuh keterangan yang membuat pembaca ikut melihat. Bantu Naya menulisnya.
+> bicara naya | Serahkan semuanya ke Naya
+naya: Bagus sekali. Dan tidak ada satu jempol pun. Terima kasih, {nama}.
+
+# ds7 sampingan | Kenalan dengan Turis Nyasar
+beri: warung_puncak
+ringkas: Seorang turis tersasar di Warung Puncak. Bu Lilis sudah lima belas menit bicara dengan bahasa tangan.
+tawar:
+warung_puncak: Nak, ada turis. Saya tanya "mau apa", dia jawab "yes". Saya tanya "yes apa", dia jawab "yes".
+.
+hadiah: uang 8000 xp 50
+> soal introductions 3/2 | Bukan Cuma Yes | Bantu Bu Lilis berkenalan dan menanyakan kabar dalam bahasa Inggris.
+> bicara warung_puncak | Kabari Bu Lilis
+warung_puncak: Ternyata namanya Tom, dari Kanada, dan dari tadi dia cuma mau pesan kopi. Ya ampun.

@@ -1,4 +1,4 @@
-.PHONY: maps build run test vet fmt check client-test patch game-pack game-keys platform-test sd-test juragan-test install uninstall restart status clean backup backup-all restore bench cover smoke test-all logs info
+.PHONY: maps build run test vet fmt check client-test patch game-pack game-keys platform-test sd-test juragan-test smp-test install uninstall restart status clean backup backup-all restore bench cover smoke test-all logs info
 
 BIN := bin/gameserver
 GODOT ?= godot
@@ -65,6 +65,10 @@ sd-test:
 # Uji game Juragan Cargo (fisika, rute, misi, bayaran, muatan, toko, hewan, simpan).
 juragan-test:
 	GODOT=$(GODOT) bash scripts/juragan-test.sh
+
+# Uji Petualangan Hidup SMP: bank soal, cerita, main otomatis tiga bab, dunia, dan 20 proyek.
+smp-test:
+	GODOT=$(GODOT) bash scripts/smp-test.sh
 
 # Buat (sekali) pasangan kunci penerbit paket game; kunci privat di ~/.config/game_server/.
 game-keys:

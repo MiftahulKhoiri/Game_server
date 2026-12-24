@@ -2,6 +2,18 @@
 
 Riwayat rilis sebelum v0.84.0 ada di pesan commit dan tag Git (`git log --oneline`).
 
+## Petualangan Hidup SMP 2.0.0 (24 Desember 2026)
+
+Game kuis SMP 1.0.0 dirombak total menjadi petualangan 3D orang ketiga (id tetap `education_smp`, tanpa APK baru).
+
+- **Tiga dunia** turunan peta Juragan Cargo: Desa Sukajati (kelas 7), Teluk Biru (kelas 8), Kota Tunas (kelas 9). Jalan
+  kaki, lari, sepeda, pindah cepat, warga, hewan, lalu lintas, siang-malam. Aset peta tidak digandakan di git: dibuat
+  `scripts/smp-peta.sh` (otomatis saat `make game-pack` / `make smp-test`).
+- **Cerita** 30 misi utama + 21 sampingan, 20 proyek simulasi, 45 Keputusan Hidup, Duel Ilmu, album foto, laporan belajar.
+- **Bank soal** 2.326 soal, 92 topik, 7 mapel (`tools/gamepack/make_smp_bank.py`). Sumber: `docs/SMP_SUMBER_1.md`, `_2.md`.
+- Sepenuhnya offline. Progres kuis 1.x disimpan utuh di `legacy.kuis_v1`.
+- Uji: `make smp-test`. Belum diukur di HP: kelancaran, memori, suara. Materi belum ditinjau guru.
+
 ## APK 0.89.0 + server 0.89.0 — daftar alamat server (23 Desember 2026)
 
 - **Pengaturan > Alamat server** kini daftar (paling banyak 10): nama, alamat, keadaan sekarang (Tersambung + ms /

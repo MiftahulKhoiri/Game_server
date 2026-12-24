@@ -1,0 +1,145 @@
+{
+ "schema": 1,
+ "prestasi": [
+  {
+   "id": "mulai",
+   "nama": "Langkah Pertama",
+   "ket": "Selesaikan misi pertama",
+   "kunci": "misi",
+   "n": 1
+  },
+  {
+   "id": "sepuluh",
+   "nama": "Bisa Diandalkan",
+   "ket": "Selesaikan 10 misi",
+   "kunci": "misi",
+   "n": 10
+  },
+  {
+   "id": "tetangga",
+   "nama": "Tetangga Idaman",
+   "ket": "Selesaikan 7 misi sampingan",
+   "kunci": "sampingan",
+   "n": 7
+  },
+  {
+   "id": "semua_samping",
+   "nama": "Tidak Ada yang Tertinggal",
+   "ket": "Selesaikan semua 21 misi sampingan",
+   "kunci": "sampingan",
+   "n": 21
+  },
+  {
+   "id": "bab1",
+   "nama": "Penjaga Sawah",
+   "ket": "Tamatkan Desa Sukajati",
+   "kunci": "bab_desa",
+   "n": 1
+  },
+  {
+   "id": "bab2",
+   "nama": "Penyala Mercusuar",
+   "ket": "Tamatkan Teluk Biru",
+   "kunci": "bab_pantai",
+   "n": 1
+  },
+  {
+   "id": "bab3",
+   "nama": "Halaman Terakhir",
+   "ket": "Tamatkan Kota Tunas",
+   "kunci": "bab_kota",
+   "n": 1
+  },
+  {
+   "id": "ilmuwan",
+   "nama": "Tangan Terampil",
+   "ket": "Selesaikan 5 proyek berbeda",
+   "kunci": "proyek",
+   "n": 5
+  },
+  {
+   "id": "insinyur",
+   "nama": "Kepala Laboratorium",
+   "ket": "Selesaikan semua 20 proyek",
+   "kunci": "proyek",
+   "n": 20
+  },
+  {
+   "id": "bintang3",
+   "nama": "Rapi Sekali",
+   "ket": "Dapatkan bintang 3 di 10 proyek",
+   "kunci": "proyek3",
+   "n": 10
+  },
+  {
+   "id": "foto10",
+   "nama": "Mata Tajam",
+   "ket": "Kumpulkan 10 kartu foto",
+   "kunci": "kartu",
+   "n": 10
+  },
+  {
+   "id": "foto30",
+   "nama": "Album Lengkap",
+   "ket": "Kumpulkan semua 30 kartu foto",
+   "kunci": "kartu",
+   "n": 30
+  },
+  {
+   "id": "rahasia5",
+   "nama": "Pemburu Kaleng",
+   "ket": "Temukan 5 benda rahasia",
+   "kunci": "rahasia",
+   "n": 5
+  },
+  {
+   "id": "rahasia15",
+   "nama": "Pewaris Tinta Biru",
+   "ket": "Temukan semua 15 benda rahasia",
+   "kunci": "rahasia",
+   "n": 15
+  },
+  {
+   "id": "duel5",
+   "nama": "Lawan Seimbang",
+   "ket": "Menangkan 5 Duel Ilmu",
+   "kunci": "duel",
+   "n": 5
+  },
+  {
+   "id": "jawab100",
+   "nama": "Seratus Langkah",
+   "ket": "Jawab 100 soal",
+   "kunci": "jawaban",
+   "n": 100
+  },
+  {
+   "id": "runtun10",
+   "nama": "Sepuluh Beruntun",
+   "ket": "10 jawaban benar berturut-turut",
+   "kunci": "runtun",
+   "n": 10
+  },
+  {
+   "id": "kuasai5",
+   "nama": "Lima Ilmu",
+   "ket": "Kuasai 5 materi",
+   "kunci": "kuasai",
+   "n": 5
+  },
+  {
+   "id": "bijak",
+   "nama": "Kepala Dingin",
+   "ket": "Ambil 10 keputusan hidup",
+   "kunci": "keputusan",
+   "n": 10
+  },
+  {
+   "id": "level10",
+   "nama": "Penjelajah Senior",
+   "ket": "Capai level 10",
+   "kunci": "level",
+   "n": 10
+  }
+ ]
+}

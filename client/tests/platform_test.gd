@@ -1095,7 +1095,7 @@ func _phase_install() -> void:
 
 	print("== Paket rusak di server ditolak (SHA-256)")
 	var cat_dir := OS.get_environment("TEST_CATALOG")
-	var srv_pck := cat_dir + "/education_smp/education_smp-1.0.0.pck"
+	var srv_pck := cat_dir + "/education_smp/education_smp-%s.pck" % str(GM.registry.catalog["education_smp"].version)
 	var orig := FileAccess.get_file_as_bytes(srv_pck)
 	var broken := orig.duplicate()
 	broken[broken.size() - 100] = broken[broken.size() - 100] ^ 0xFF
@@ -1169,6 +1169,18 @@ func _phase_install() -> void:
 	_check(await _wait_scene("res://games/education_smp/main.tscn"), "SMP berjalan")
 	await _wait(0.2)
 	_check(str(current_scene.get("game_id")) == "education_smp", "skrip SMP, bukan SD")
+	# Petualangan Hidup SMP 2.0: buat profil, masuk dunia 3D Desa Sukajati dari paket PCK, lalu simpanan skema 2.
+	var smp = current_scene
+	_check(smp.screen == "judul" and smp.data.questions.size() >= 400 and smp.cerita.misi.size() == 51,
+		"bank soal & cerita SMP dari paket termuat (%d soal, %d misi)" % [smp.data.questions.size(), smp.cerita.misi.size()])
+	smp.atur_profil("Uji", 7, "putri")
+	for i in 600:
+		await process_frame
+		if smp.screen == "dunia":
+			break
+	_check(smp.screen == "dunia" and smp.dunia != null and smp.dunia.ada_tokoh("raka"), "dunia 3D Desa Sukajati berjalan dari paket PCK")
+	var smp_saved := SaveManager.load_progress("education_smp", 2)
+	_check(int(smp_saved.get("schema_version", 0)) == 2 and str(smp_saved.data.profile.name) == "Uji" and smp_saved.data.cerita.misi.has("d01"), "progres SMP skema 2 tersimpan")
 	_check(root.get_node_or_null("SDMain") == null, "scene SD sudah dilepas")
 	await GM.exit_to_launcher()
 	await _wait_scene("res://launcher/scenes/main_menu.tscn")
@@ -1333,7 +1345,7 @@ func _phase_update() -> void:
 	var restored: Dictionary = await GM.restore_progress_from_server("education_sd", 3)
 	_check(str(restored.get("profile", {}).get("name", "")) == "Uji", "progres dipulihkan dari server ke HP")
 	var smp_srv: Dictionary = await GM.api.progress_get("education_smp")
-	_check(smp_srv.ok and not (smp_srv.data.get("data", {}) as Dictionary).has("profile"), "progres SMP di server terpisah dari SD")
+	_check(smp_srv.ok and not (smp_srv.data.get("data", {}) as Dictionary).has("world"), "progres SMP di server terpisah dari SD")
 	api.token = ""
 	req.queue_free()
 

@@ -40,3 +40,6 @@ __pycache__/
 # Peta Juragan Cargo utuh: disimpan sebagai bagian 8 MB (scripts/juragan-peta.sh)
 client/games/juragan_cargo/peta/*/dunia.scn
 client/games/juragan_cargo/peta/*/dunia.scn.tmp
+
+# Dunia Petualangan Hidup SMP: turunan juragan_cargo, dibuat scripts/smp-peta.sh
+client/games/education_smp/assets/dunia/

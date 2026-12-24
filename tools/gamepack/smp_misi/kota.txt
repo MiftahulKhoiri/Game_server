@@ -1,0 +1,277 @@
+== kota | Kota Tunas | Listrik boros, sampah menumpuk, kabar bohong berlarian. Dan di suatu tempat di kota ini, Kakek Arsa sedang menunggu.
+
+# k01 utama | Empat Anak dan Satu Kompas
+ringkas: Kompas menunjuk ke Kota Tunas. Tapi begitu tiba, separuh rumah susun mendadak gelap.
+hadiah: uang 6000 xp 60
+> bicara bima | Temui Bima di markas kota
+bima: Selamat datang di kotaku. Jangan melamun di tengah jalan, jangan percaya semua pesan, dan jangan beri makan merpati. Mereka punya organisasi.
+raka: Aku suka kota ini.
+naya: Kompasnya bagaimana, {nama}?
+aku: Berputar-putar. Seperti bingung.
+bima: Banyak besi dan kabel di sini. Medan magnetnya terganggu. Di halaman yang sobek itu tertulis: "rumah kedua, dekat atap yang hijau".
+raka: Kenapa tidak langsung ke rumah kakekmu?
+bima: Sudah. Kosong. Tetangganya bilang dia pergi "menyiapkan sesuatu". Kakek memang begitu.
+> pergi rusun | Cari "atap yang hijau" di Rumah Susun Harapan
+> bicara rusun | Temui Pak RT Dodi
+rusun: Atap hijau? Ada, kebun kami di atas. Tapi lift mati, lampu mati, dan bapak-bapak lantai tiga mulai bernyanyi. Tolong.
+naya: Listrik padam? Tapi gedung sebelah menyala.
+rusun: Setiap jam tujuh malam sekringnya putus. Tagihannya juga naik terus. Warga curiga ada hantu.
+raka: Hantu yang memakai setrika.
+
+# k02 utama | Hantu Pemakai Setrika
+ringkas: Instalasi rumah susun kelebihan beban setiap petang. Ukur, hitung, dan susun ulang rangkaiannya.
+hadiah: uang 12000 xp 90 jejak 1
+> ambil 4 @rusun @rusun @taman_main @rusun | Catat 4 meteran listrik di sekitar rusun | Meteran listrik
+> soal analisis_data 3/2 | Pola Jam Tujuh | Empat meteran, empat puluh rumah, satu lonjakan. Asah cara membaca pola di dalam angka.
+> dialog | Jelaskan polanya
+aku: Jam tujuh semua menyalakan setrika, dispenser, dan penanak nasi. Di jalur yang sama.
+bima: Arusnya menumpuk, sekringnya menyerah. Bebannya harus dibagi.
+rusun: Jadi hantunya... kami semua?
+raka: Selamat malam, para hantu.
+> proyek listrik 1 | Susun ulang rangkaian rumah susun
+> bicara rusun | Nyalakan sakelarnya
+rusun: MENYALA! Semua! Bapak-bapak lantai tiga, berhenti bernyanyi!
+rusun: Oh ya. Ada kakek yang mengajari kami menanam di atap. Dia titip ini untuk "empat anak yang datang bersama".
+naya: "Jejak 7. Beban yang dibagi tidak memutuskan siapa pun."
+bima: Empat. Dia menulis empat. Berarti dia tahu aku ikut kalian.
+
+# k03 utama | Kabar yang Lari Duluan
+ringkas: Pesan berantai menyebut minuman dari pabrik kota beracun. Swalayan diserbu, semua panik.
+hadiah: uang 12000 xp 90
+> bicara swalayan | Tanya Mbak Dewi soal keributan di swalayan
+swalayan: Semua mengembalikan minuman Sari Segar! Katanya beracun. Katanya. Dari grup keluarga. Katanya lagi.
+raka: Sumbernya "katanya"? Aku kenal dia. Dia tidak pernah lulus ujian.
+swalayan: Ini pesannya. "SEBARKAN SEBELUM DIHAPUS!!!" Tanda serunya tiga.
+? "Siapa yang pertama mengirim?"
+  swalayan: Itu dia. Semua bilang dari orang lain. Tidak ada yang mau jadi yang pertama.
+? "Ada bukti selain pesan ini?"
+  swalayan: Ada foto botol keruh. Tapi latar fotonya... kok ada salju?
+.
+> proyek hoaks 1 | Periksa kabarnya di meja redaksi
+> keputusan 1 | Pesan mencurigakan masuk ke ponselmu
+> bicara swalayan | Tempelkan klarifikasinya
+swalayan: Jadi tidak ada buktinya sama sekali. Ya ampun. Saya juga ikut menyebarkan ke tiga grup.
+naya: Kirim juga klarifikasinya ke tiga grup yang sama. Kabar benar juga perlu diantar.
+
+# k04 utama | Satu dari Seratus
+ringkas: Kabar bohong sudah diluruskan, tapi Pak Gunawan ingin memastikan sendiri. Berapa botol yang harus diperiksa?
+hadiah: uang 12000 xp 90
+> bicara pabrik_minuman | Temui Pak Gunawan di pabrik
+pabrik_minuman: Sehari kami membuat sepuluh ribu botol. Kalau semua saya buka untuk diperiksa, apa yang saya jual? Udara?
+bima: Ambil contoh acak, Pak. Hitung frekuensinya, bandingkan dengan peluangnya.
+pabrik_minuman: Lima botol cukup?
+raka: Aku pernah melempar koin lima kali, keluar gambar semua. Aku sempat mengira punya kekuatan.
+> proyek peluang 1 | Rancang kendali mutu pabrik
+> bicara pabrik_minuman | Serahkan hasil pemeriksaan
+pabrik_minuman: Sampelnya cukup besar, hasilnya stabil. Sekarang saya bisa bicara dengan angka, bukan cuma dengan doa.
+pabrik_minuman: Doanya tetap saya pakai. Tapi sekarang ada temannya.
+
+# k05 utama | Botol yang Terlalu Gemuk
+ringkas: Kemasan pabrik boros bahan dan memenuhi tempat sampah kota. Bentuk yang tepat bisa menghemat keduanya.
+hadiah: uang 13000 xp 100 jejak 1
+> pergi taman | Lihat tumpukan sampah di Taman Merdeka
+> ambil 4 @taman @taman @halte @taman_main | Pungut 4 kemasan bekas untuk diukur | Kemasan bekas
+> bicara taman | Tanya Pak Jaya, penjaga taman
+taman: Tiap hari lima karung. Botolnya besar, isinya sedikit. Seperti kado ulang tahun saya tahun lalu.
+naya: Volumenya sama, tapi luas permukaannya bisa lebih kecil. Bahannya jadi lebih sedikit.
+> proyek kemasan 1 | Rancang kemasan yang hemat bahan
+> bicara taman | Tunjukkan rancangannya
+taman: Kalau ini dipakai, karung saya berkurang. Punggung saya mengucapkan terima kasih.
+taman: Kalian anak-anak kompas itu, kan? Ada yang menitipkan amplop. Beliau sering duduk di bangku itu, memberi makan... jangan bilang siapa-siapa... merpati.
+bima: Kakek. Tentu saja.
+naya: "Jejak 8. Yang besar belum tentu isinya banyak. Berlaku untuk botol dan untuk omongan."
+
+# k06 utama | Perpustakaan yang Mogok
+ringkas: Mobil perpustakaan keliling terjebak dengan ban kempis dan delapan ratus buku. Dongkraknya mini.
+hadiah: uang 13000 xp 100
+> bicara rm_kota | Bantu Uda Zul di depan rumah makannya
+rm_kota: Mobil buku itu mogok pas di depan rendangku. Pembeli tidak bisa masuk, rendang tidak bisa keluar.
+raka: Kita angkat ramai-ramai!
+rm_kota: Dua ton, Nak. Sudah kucoba. Yang terangkat cuma tensiku.
+bima: Hidrolik. Gaya kecil di penampang kecil, jadi gaya besar di penampang besar. Hukum Pascal.
+> proyek tekanan 1 | Angkat mobil dengan dongkrak hidrolik
+> bicara rm_kota | Laporkan ke Uda Zul
+rm_kota: Dengan satu tangan! Kalian makan dulu. Rendang tidak pernah menolak pahlawan.
+> bicara sekolah_kota | Antar kabar ke Bu Guru Lina
+sekolah_kota: Terima kasih! Buku-buku ini untuk pameran karya minggu depan. Oh, kalian Tim Jejak? Kalian sudah terdaftar.
+naya: Terdaftar? Kami belum mendaftar apa pun, Bu.
+sekolah_kota: Ada yang mendaftarkan. Tulisannya rapi. Tinta biru.
+
+# k07 utama | Kebun di Atas Kota
+ringkas: Kebun atap rusun adalah peninggalan Kakek Arsa. Bunganya punya pola yang harus dilanjutkan.
+hadiah: uang 13000 xp 100
+> bicara rusun | Temui Pak RT di kebun atap
+rusun: Beliau menanam bunga merah dan putih. Katanya, "keturunannya akan menjelaskan sendiri".
+naya: Persilangan! Sifat yang tersembunyi bisa muncul lagi di keturunan berikutnya.
+bima: Seperti hidungku. Ayah tidak punya, Kakek punya.
+raka: Hidung ayahmu ke mana?
+bima: BENTUKNYA, Raka.
+> proyek genetika 1 | Lanjutkan persilangan di kebun atap
+> bicara rusun | Tunjukkan hasilnya
+rusun: Kurang lebih sama dengan coretan beliau di dinding gudang.
+> foto lidah_mertua @rusun | Foto lidah mertua di sekitar rusun
+> dialog | Baca coretan di dinding gudang
+bima: Ini tulisan Kakek. "Yang tersembunyi bukan berarti hilang. Kadang ia menunggu bertemu pasangannya." Hm.
+? "Mungkin ini tentang bunga."
+  bima: Mungkin. Atau tentang aku yang jarang menengoknya.
+? "Mungkin ini tentang kamu, Bima."
+  bima: ...Aku jarang menengoknya. Dua tahun ini. Aku marah karena dia pergi terus.
+.
+
+# k08 utama | Dinding yang Bicara
+ringkas: Pameran butuh latar. Taman Merdeka punya dinding panjang dan sejarah coretan yang kurang membanggakan.
+hadiah: uang 14000 xp 110 jejak 1
+> bicara taman | Minta izin memakai dinding taman
+taman: Dinding ini sudah dicoret "Joni pernah di sini" sebelas kali. Joninya beda-beda.
+naya: Kami ganti dengan mural, Pak. Pola dari tiga tempat: padi, ombak, dan gedung.
+raka: Digeser, dicerminkan, diputar, dibesarkan. Kata Bima itu namanya transformasi.
+bima: Memang itu namanya.
+> proyek mural 1 | Lukis mural dengan transformasi
+> dialog | Lihat hasilnya
+taman: Tiga puluh tahun saya menjaga taman. Baru kali ini dindingnya yang menjaga saya.
+naya: Lihat, di pojok ada ubin lama. Ada tulisannya.
+naya: "Jejak 9. Ulangi yang baik sampai jadi pola. Lalu pulanglah."
+aku: Kompasnya! Di taman ini jauh dari kabel. Jarumnya berhenti berputar!
+bima: Lihat goresan kecil di tepinya. Itu arah rumah Kakek.
+
+# k09 utama | Rumah Kedua
+ringkas: Goresan di kompas mengarah ke sebuah rumah di Griya. Kali ini lampunya menyala.
+hadiah: uang 15000 xp 130
+> pergi rumah_griya2 | Ikuti kompas ke rumah di Griya
+> bicara rumah_griya2 | Ketuk pintunya
+rumah_griya2: Ah. Kalian terlambat dua belas menit dari perhitunganku. Raka berhenti beli cilok, ya?
+raka: ...Kakek Arsa SAKTI.
+rumah_griya2: Bukan. Penjual ciloknya teman main caturku.
+bima: Kek.
+rumah_griya2: Bima. Kamu tambah tinggi. Dan masih mengernyit.
+bima: Kenapa buku itu untuk mereka? Kenapa bukan untukku?
+rumah_griya2: Kalau kuberikan padamu, kamu akan menyelesaikannya sendirian. Cepat, benar, dan sendirian.
+rumah_griya2: Jadi kutaruh di tempat yang membuatmu harus bertemu teman. Kakek tidak pandai bilang begitu langsung. Maaf, ya.
+? (Diam. Beri mereka waktu.)
+  -: Raka hampir bersin. Naya menginjak kakinya. Momen terselamatkan.
+? "Bima, dia menulis 'empat anak'. Sejak awal."
+  bima: Sejak awal. Aku sudah dihitung dari awal.
+.
+bima: Dua tahun aku tidak menengok Kakek. Aku juga minta maaf.
+rumah_griya2: Nah. Sekarang peluk, lalu makan. Masalah berikutnya menunggu: ada yang menyebar kabar bahwa pameran kalian batal.
+> keputusan 2 | Kabar batal itu sampai ke ponselmu
+> soal pidato 3/2 | Tiga Menit di Atas Panggung | Kamu akan membuka pameran. Kakek Arsa cuma memberi satu nasihat: jangan mulai dengan "pada kesempatan yang berbahagia ini".
+
+# k10 utama | Pameran Jejak
+ringkas: Semua yang pernah kamu bantu datang ke Taman Merdeka. Satu halaman terakhir masih kosong.
+hadiah: uang 50000 xp 300 jejak 1
+> ambil 4 @taman @sekolah_kota @rusun @halte | Kumpulkan 4 perlengkapan pameran | Perlengkapan pameran
+> bicara bima @taman | Pemanasan sebelum acara
+bima: Tradisi terakhir. Duel Ilmu. Bukan untuk menang, sekadar supaya kita tidak gugup.
+raka: Aku jadi wasit! Aku netral. Ayo {nama}!
+> duel campur bima | Duel persahabatan melawan Bima
+> tunggu 19 | Tunggu lampu taman menyala
+> pergi taman | Naik ke panggung di Taman Merdeka
+> dialog | Buka pameran
+-: Lampu taman menyala. Di belakang panggung, mural padi, ombak, dan gedung berkilau keemasan.
+lastri: Raka! Celanamu kering?
+raka: MBAH! Ada mikrofon!
+darsa: "Wahai para hadirin!" ...Maaf, kebiasaan.
+jali: Bulannya bagus malam ini. Kami sudah berbaikan.
+aku: Kami datang mencari harta Kakek Arsa. Yang kami temukan malah masalah. Banyak sekali.
+aku: Dan setiap masalah ternyata punya pintu. Kuncinya bertanya, mengukur, mencoba, lalu mencoba lagi.
+? "Hartanya adalah semua orang di sini."
+  ratna: *PRANG PRANG PRANG*
+  raka: Dia bawa pancinya ke KOTA!
+? "Sekarang giliran kalian bertanya."
+  sasa: Kak! Kenapa langit biru?
+  rumah_griya2: Ha! Ini dia. Penerusnya sudah ada.
+.
+rumah_griya2: {nama}. Halaman terakhir buku itu sengaja kukosongkan. Kukira aku akan menulis akhir ceritanya. Ternyata bukan bagianku.
+rumah_griya2: Ini penaku. Tinta biru. Tulislah.
+> dialog | Tulis halaman terakhir
+-: Kamu membuka halaman kosong itu. Angin menahan napas. Raka juga, tapi karena tersedak cilok.
+? "Jejak 10. Selalu ada pertanyaan berikutnya."
+  naya: Itu kalimat paling Kakek Arsa yang pernah kudengar.
+? "Jejak 10. Jangan pergi sendirian."
+  bima: ...Setuju. Kali ini aku setuju.
+? "Jejak 10. Bawa bekal, dan bawa Raka."
+  raka: AKU ABADI DI DALAM BUKU!
+.
+-: Buku hijau itu kini penuh. Naya sudah menyiapkan buku baru, sampulnya kosong. Kompas di tanganmu bergerak pelan, seperti baru teringat sesuatu.
+-: Tamat. Semua tempat tetap terbuka, dan semua orang masih punya cerita.
+
+# ks1 sampingan | Kata Sandi Nek Ijah
+beri: taman_main
+ringkas: Kata sandi Nek Ijah adalah "nekijah". Akun belanjanya baru saja membeli tiga belas panci.
+tawar:
+taman_main: Nenek tidak beli panci. Panci Nenek sudah dua. Kok datang tiga belas lagi, semua ukuran?
+.
+hadiah: uang 9000 xp 60
+> soal keamanan_digital 3/2 | Tiga Belas Panci | Amankan akun Nek Ijah: kata sandi kuat, verifikasi dua langkah, dan kode OTP yang tidak dibagikan ke siapa pun.
+> bicara taman_main | Kabari Nek Ijah
+taman_main: Sandi baru Nenek panjang sekali. Nenek tidak akan cerita ke siapa pun. Ke kamu juga tidak.
+aku: Itu jawaban terbaik, Nek.
+
+# ks2 sampingan | Dua Paket, Satu Timbangan
+beri: kantor_paket
+ringkas: Label berat dua jenis paket tertukar. Mas Bayu hanya punya dua nota dan satu kepala yang pusing.
+tawar:
+kantor_paket: Dua paket besar dan tiga kecil sekian kilo. Satu besar dan satu kecil sekian kilo. Yang besar berapa? Saya sudah menimbang kepala saya, tidak membantu.
+.
+hadiah: uang 10000 xp 60
+> soal spldv 3/2 | Dua Nota Mas Bayu | Dua persamaan, dua yang tidak diketahui. Selesaikan sebelum kurirnya berangkat.
+> bicara kantor_paket | Kembalikan labelnya
+kantor_paket: Pas! Jadi kepala saya tidak perlu ditimbang lagi.
+
+# ks3 sampingan | Pensiunan Ponsel Koh Afung
+beri: elektronik
+ringkas: Gudang Koh Afung penuh ponsel rusak. Ia sayang membuangnya, dan memang tidak boleh sembarangan.
+tawar:
+elektronik: Dua ratus ponsel mati. Istri saya bilang buang. Tapi katanya ini limbah berbahaya. Masa saya simpan sampai kiamat?
+.
+hadiah: uang 10000 xp 60
+> ambil 4 @elektronik @swalayan @halte @kelontong_kota | Kumpulkan 4 baterai bekas | Baterai bekas
+> soal isu_lingkungan 3/2 | Limbah yang Tidak Biasa | Logam berat, tanah, air. Bantu Koh Afung menjelaskan kenapa baterai tidak masuk tong biasa.
+> bicara elektronik | Buat titik kumpul limbah elektronik
+elektronik: "Titik Kumpul Ponsel Pensiun." Bagus namanya. Istri saya tersenyum lagi.
+
+# ks4 sampingan | Antre di Apotek
+beri: apotek
+ringkas: Pelanggan ingin membeli antibiotik untuk pilek "seperti tetangga". Bu Sinta butuh bantuan menjelaskan.
+tawar:
+apotek: Sehari ada sepuluh orang minta antibiotik untuk pilek. Pilek itu biasanya karena virus. Antibiotik tidak mempan untuk virus.
+.
+hadiah: uang 9000 xp 60
+> soal koordinasi 3/2 | Tubuh yang Saling Berkabar | Sebelum membuat brosur, pahami bagaimana tubuh menerima rangsang dan mengatur dirinya.
+> bicara apotek | Bagikan brosurnya
+apotek: Brosurnya habis! Dan sudah ada tiga orang yang memilih istirahat dan minum air hangat dulu. Kalau tidak membaik, baru ke dokter.
+
+# ks5 sampingan | Papan Iklan yang Bohong Sedikit
+beri: tom @halte
+ringkas: Tom si turis kopi muncul lagi. Kali ini ia tertipu papan iklan "Free Coffee" yang hurufnya kecil sekali di bawah.
+tawar:
+tom: Hello again! It says "free coffee". Then a tiny "if you buy ten". Is this normal?
+.
+hadiah: uang 10000 xp 60
+> soal advertisement_en 3/2 | Read the Small Print | Bantu Tom membaca iklan: apa yang ditawarkan, apa syaratnya, dan kata mana yang membujuk.
+> bicara tom @halte | Sampaikan kesimpulanmu ke Tom
+tom: Now I read everything twice. Even the menu. Thank you, my friend!
+
+# ks6 sampingan | Usaha Kedua Raka
+beri: raka
+ringkas: Modal dan Laba, dua lele Raka, sehat sentosa. Kini ia ingin menjual sesuatu yang "berbasis kreativitas".
+tawar:
+raka: Lele itu masa lalu. Masa depan adalah STIKER KAMBING. Serius. Aku punya dua belas pose.
+.
+hadiah: uang 10000 xp 60
+> soal ekonomi_kreatif 3/2 | Dua Belas Pose Kambing | Ide, hak cipta, nilai tambah. Bantu Raka membuat usaha yang bukan cuma lucu.
+> foto trembesi @taman | Foto trembesi di taman untuk latar stiker
+> bicara raka | Lihat stikernya
+raka: Terjual sebelas! Yang sebelas dibeli Bima. Dia bilang untuk "penelitian".
+
+# ks7 sampingan | Cerpen Bu Wijaya
+beri: rumah_griya1
+ringkas: Bu Wijaya menulis cerpen untuk lomba. Tokohnya sebelas, konfliknya nol.
+tawar:
+rumah_griya1: Ceritanya tentang keluarga yang bahagia, lalu tetap bahagia, lalu tamat. Kok membosankan ya?
+.
+hadiah: uang 10000 xp 60
+> soal cerpen 3/2 | Cari Konfliknya | Bantu Bu Wijaya mengenali alur, tokoh, latar, dan masalah yang membuat orang mau membalik halaman.
+> bicara rumah_griya1 | Baca versi barunya
+rumah_griya1: Sekarang pancinya hilang di halaman dua. Tetangga saya sampai menangis membacanya. Berhasil!

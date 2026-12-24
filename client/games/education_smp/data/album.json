@@ -1,0 +1,275 @@
+{
+ "schema": 1,
+ "kartu": [
+  {
+   "id": "padi",
+   "peta": "desa",
+   "tempat": "sawah",
+   "jenis": "flora",
+   "nama": "Padi",
+   "ilmiah": "Oryza sativa",
+   "fakta": "Padi termasuk keluarga rumput-rumputan. Batangnya berongga sehingga udara bisa turun ke akar yang terendam air."
+  },
+  {
+   "id": "capung",
+   "peta": "desa",
+   "tempat": "telaga",
+   "jenis": "fauna",
+   "nama": "Capung",
+   "ilmiah": "Ordo Odonata",
+   "fakta": "Capung menghabiskan sebagian besar hidupnya sebagai nimfa di dalam air. Kehadirannya sering dipakai sebagai petunjuk bahwa airnya cukup bersih."
+  },
+  {
+   "id": "jahe",
+   "peta": "desa",
+   "tempat": "rumah_lastri",
+   "jenis": "flora",
+   "nama": "Jahe",
+   "ilmiah": "Zingiber officinale",
+   "fakta": "Bagian jahe yang dipakai memasak bukan akar, melainkan rimpang: batang yang tumbuh mendatar di dalam tanah."
+  },
+  {
+   "id": "batik",
+   "peta": "desa",
+   "tempat": "rumah_ratna",
+   "jenis": "budaya",
+   "nama": "Batik",
+   "ilmiah": "",
+   "fakta": "Motif batik dibuat dengan lilin (malam) yang menahan warna. UNESCO mengakuinya sebagai warisan budaya takbenda pada 2 Oktober 2009."
+  },
+  {
+   "id": "bambu",
+   "peta": "desa",
+   "tempat": "jembatan_gantung",
+   "jenis": "flora",
+   "nama": "Bambu",
+   "ilmiah": "Bambusoideae",
+   "fakta": "Bambu adalah rumput raksasa. Beberapa jenisnya bisa bertambah tinggi puluhan sentimeter dalam satu hari."
+  },
+  {
+   "id": "ayam",
+   "peta": "desa",
+   "tempat": "kandang",
+   "jenis": "fauna",
+   "nama": "Ayam Kampung",
+   "ilmiah": "Gallus gallus domesticus",
+   "fakta": "Ayam peliharaan berasal dari ayam hutan merah yang masih hidup liar di hutan Asia Tenggara, termasuk Indonesia."
+  },
+  {
+   "id": "apel",
+   "peta": "desa",
+   "tempat": "kebun_apel",
+   "jenis": "flora",
+   "nama": "Apel",
+   "ilmiah": "Malus domestica",
+   "fakta": "Apel tumbuh baik di dataran tinggi yang sejuk. Di Indonesia, daerah seperti Batu dan Malang di Jawa Timur terkenal dengan kebun apelnya."
+  },
+  {
+   "id": "gamelan",
+   "peta": "desa",
+   "tempat": "sekolah",
+   "jenis": "budaya",
+   "nama": "Gamelan",
+   "ilmiah": "",
+   "fakta": "Gamelan umumnya memakai dua tangga nada: slendro dan pelog. UNESCO mengakuinya sebagai warisan budaya takbenda pada 2021."
+  },
+  {
+   "id": "melati",
+   "peta": "desa",
+   "tempat": "masjid",
+   "jenis": "flora",
+   "nama": "Melati Putih",
+   "ilmiah": "Jasminum sambac",
+   "fakta": "Melati putih ditetapkan sebagai puspa bangsa Indonesia, bersama anggrek bulan (puspa pesona) dan padma raksasa (puspa langka)."
+  },
+  {
+   "id": "terasering",
+   "peta": "desa",
+   "tempat": "padang",
+   "jenis": "budaya",
+   "nama": "Sawah Berundak",
+   "ilmiah": "",
+   "fakta": "Undakan di lereng memperlambat aliran air sehingga tanah tidak mudah terkikis. Di Bali, pembagian airnya diatur bersama lewat subak."
+  },
+  {
+   "id": "bakau",
+   "peta": "pantai",
+   "tempat": "muara",
+   "jenis": "flora",
+   "nama": "Bakau",
+   "ilmiah": "Rhizophora",
+   "fakta": "Akar tunjang bakau meredam ombak dan menjadi tempat berlindung ikan kecil. Bijinya sudah berkecambah selagi masih menempel di pohon."
+  },
+  {
+   "id": "gelodok",
+   "peta": "pantai",
+   "tempat": "dermaga_timur",
+   "jenis": "fauna",
+   "nama": "Ikan Gelodok",
+   "ilmiah": "Oxudercinae",
+   "fakta": "Ikan gelodok bisa berjalan di lumpur dengan siripnya dan bernapas lewat kulit serta rongga mulut selama tubuhnya basah."
+  },
+  {
+   "id": "penyu",
+   "peta": "pantai",
+   "tempat": "pantai_pasir",
+   "jenis": "fauna",
+   "nama": "Jejak Penyu Hijau",
+   "ilmiah": "Chelonia mydas",
+   "fakta": "Suhu pasir ikut menentukan jenis kelamin anak penyu: sarang yang lebih hangat menghasilkan lebih banyak betina."
+  },
+  {
+   "id": "rumput_laut",
+   "peta": "pantai",
+   "tempat": "rumput_laut",
+   "jenis": "flora",
+   "nama": "Rumput Laut",
+   "ilmiah": "Eucheuma",
+   "fakta": "Rumput laut adalah alga makroskopis, bukan rumput. Tubuhnya disebut talus: tidak punya akar, batang, dan daun sejati."
+  },
+  {
+   "id": "pinisi",
+   "peta": "pantai",
+   "tempat": "pelabuhan",
+   "jenis": "budaya",
+   "nama": "Pinisi",
+   "ilmiah": "",
+   "fakta": "Pinisi berasal dari Sulawesi Selatan. Seni pembuatan perahunya diakui UNESCO sebagai warisan budaya takbenda pada 2017."
+  },
+  {
+   "id": "kelapa",
+   "peta": "pantai",
+   "tempat": "kebun_kelapa",
+   "jenis": "flora",
+   "nama": "Kelapa",
+   "ilmiah": "Cocos nucifera",
+   "fakta": "Sabut kelapa berongga udara sehingga buahnya terapung. Itulah sebabnya kelapa bisa menyebar dari pulau ke pulau."
+  },
+  {
+   "id": "garam",
+   "peta": "pantai",
+   "tempat": "tambak_garam",
+   "jenis": "budaya",
+   "nama": "Tambak Garam",
+   "ilmiah": "",
+   "fakta": "Garam rakyat dibuat dengan menguapkan air laut di petak dangkal. Matahari dan angin yang mengerjakan sebagian besar tugasnya."
+  },
+  {
+   "id": "jukung",
+   "peta": "pantai",
+   "tempat": "dermaga",
+   "jenis": "budaya",
+   "nama": "Perahu Bercadik",
+   "ilmiah": "",
+   "fakta": "Cadik adalah lengan penyeimbang di samping perahu. Rancangan ini dipakai pelaut Nusantara sejak ribuan tahun lalu."
+  },
+  {
+   "id": "dara_laut",
+   "peta": "pantai",
+   "tempat": "mercusuar",
+   "jenis": "fauna",
+   "nama": "Dara Laut",
+   "ilmiah": "Sternidae",
+   "fakta": "Dara laut mencari makan dengan menukik ke air. Beberapa jenisnya bermigrasi menyeberangi samudra setiap tahun."
+  },
+  {
+   "id": "pantun",
+   "peta": "pantai",
+   "tempat": "warung_bukit",
+   "jenis": "budaya",
+   "nama": "Pantun",
+   "ilmiah": "",
+   "fakta": "Satu bait pantun terdiri atas empat larik: dua sampiran dan dua isi, dengan rima a-b-a-b. UNESCO mengakuinya pada 2020."
+  },
+  {
+   "id": "trembesi",
+   "peta": "kota",
+   "tempat": "taman",
+   "jenis": "flora",
+   "nama": "Trembesi",
+   "ilmiah": "Samanea saman",
+   "fakta": "Tajuk trembesi melebar seperti payung. Daunnya menguncup menjelang malam dan saat mendung."
+  },
+  {
+   "id": "merpati",
+   "peta": "kota",
+   "tempat": "taman_main",
+   "jenis": "fauna",
+   "nama": "Merpati",
+   "ilmiah": "Columba livia",
+   "fakta": "Merpati dikenal pandai menemukan jalan pulang. Mereka diduga memakai matahari, medan magnet bumi, dan penanda di darat."
+  },
+  {
+   "id": "lidah_mertua",
+   "peta": "kota",
+   "tempat": "rusun",
+   "jenis": "flora",
+   "nama": "Lidah Mertua",
+   "ilmiah": "Dracaena trifasciata",
+   "fakta": "Stomata lidah mertua terutama membuka pada malam hari. Cara ini menghemat air, sehingga tanamannya tahan kering."
+  },
+  {
+   "id": "angklung",
+   "peta": "kota",
+   "tempat": "sekolah_kota",
+   "jenis": "budaya",
+   "nama": "Angklung",
+   "ilmiah": "",
+   "fakta": "Setiap angklung menghasilkan satu nada, jadi lagu hanya bisa dimainkan bersama-sama. Diakui UNESCO pada 2010."
+  },
+  {
+   "id": "tempe",
+   "peta": "kota",
+   "tempat": "pasar_induk",
+   "jenis": "budaya",
+   "nama": "Tempe",
+   "ilmiah": "",
+   "fakta": "Tempe adalah kedelai yang difermentasi jamur Rhizopus. Benang-benang putihnya, disebut miselium, mengikat biji kedelai jadi padat."
+  },
+  {
+   "id": "ukiran",
+   "peta": "kota",
+   "tempat": "mebel",
+   "jenis": "budaya",
+   "nama": "Ukiran Jepara",
+   "ilmiah": "",
+   "fakta": "Jepara di Jawa Tengah terkenal dengan ukiran kayunya. Kayu jati sering dipilih karena kuat dan tahan rayap."
+  },
+  {
+   "id": "rendang",
+   "peta": "kota",
+   "tempat": "rm_kota",
+   "jenis": "budaya",
+   "nama": "Rendang",
+   "ilmiah": "",
+   "fakta": "Rendang dimasak berjam-jam sampai santannya mengering. Sedikitnya air membuatnya tahan lebih lama daripada masakan berkuah."
+  },
+  {
+   "id": "bugenvil",
+   "peta": "kota",
+   "tempat": "halte",
+   "jenis": "flora",
+   "nama": "Bugenvil",
+   "ilmiah": "Bougainvillea",
+   "fakta": "Bagian bugenvil yang berwarna cerah bukan mahkota bunga, melainkan daun pelindung. Bunga aslinya kecil dan putih di tengah."
+  },
+  {
+   "id": "jamu",
+   "peta": "kota",
+   "tempat": "apotek",
+   "jenis": "budaya",
+   "nama": "Jamu",
+   "ilmiah": "",
+   "fakta": "Jamu adalah ramuan tradisional dari tumbuhan seperti kunyit, kencur, dan temulawak. Budaya sehat jamu diakui UNESCO pada 2023."
+  },
+  {
+   "id": "kucing",
+   "peta": "kota",
+   "tempat": "kelontong_kota",
+   "jenis": "fauna",
+   "nama": "Kucing",
+   "ilmiah": "Felis catus",
+   "fakta": "Kumis kucing sangat peka terhadap sentuhan dan aliran udara. Kucing memakainya untuk memperkirakan apakah sebuah celah cukup lebar."
+  }
+ ]
+}
