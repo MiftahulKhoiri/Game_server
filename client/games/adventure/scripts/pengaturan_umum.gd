@@ -3,6 +3,7 @@ extends VBoxContainer
 ## layar tetap menyala, nyala/mati dan volume suara NPC serta musik. Semua tersimpan di HP lewat Session.
 ## (Menu dalam game punya versinya sendiri di game_menu.gd dengan isi yang sama.)
 
+const Mutu = preload("res://games/adventure/scripts/visual/mutu.gd")
 const Tema := preload("res://games/adventure/scripts/visual/tema.gd")
 const QUALITY_NAMES := ["Hemat", "Seimbang", "Tinggi"]
 const QUALITY_HINTS := [
@@ -55,6 +56,10 @@ func _ready() -> void:
 	_quality_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_quality_hint.modulate = Color(1, 1, 1, 0.7)
 	add_child(_quality_hint)
+	var oto := _toggle("Turunkan mutu otomatis bila tersendat", func(on: bool) -> void: Mutu.atur_otomatis(on))
+	Mutu.muat()
+	oto.set_pressed_no_signal(Mutu.otomatis)
+	add_child(oto)
 	add_child(_label("Kecepatan putar kamera"))
 	add_child(_slider(0.5, 2.0, 0.1, Session.cam_sens, _on_sens))
 	_sens_value = _label("", 24)

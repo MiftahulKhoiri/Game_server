@@ -218,7 +218,7 @@ func _build_home() -> void:
 	var p := _new_page("home", "")
 	p.add_theme_constant_override("separation", 6 if _judul_gambar else 12)
 	if _judul_gambar:
-		p.add_child(_filler())  # gambar judul memenuhi layar; tombol di bagian bawah, di atas bayangan gelap
+		p.add_child(_filler())
 	else:
 		var top := Control.new()
 		top.custom_minimum_size = Vector2(0, 24)
@@ -227,9 +227,9 @@ func _build_home() -> void:
 		p.add_child(_ribbon("MEMBERANTAS MONSTER"))
 		p.add_child(_filler())  # diorama 3D tampil di ruang ini
 
-	# Layar mendatar: tombol Beranda berjajar dalam satu baris di bawah gambar judul.
-	var baris := HBoxContainer.new()
-	baris.add_theme_constant_override("separation", 16)
+	# 3.0.0: gambar judul utuh di kiri, tombol tersusun di lajur kanan supaya tidak menutupi gambar.
+	var baris: BoxContainer = VBoxContainer.new() if _judul_gambar else HBoxContainer.new()
+	baris.add_theme_constant_override("separation", 12 if _judul_gambar else 16)
 	p.add_child(baris)
 	_btn_continue = _make_button("Lanjutkan petualangan")
 	_btn_continue.pressed.connect(_on_continue)
@@ -247,7 +247,9 @@ func _build_home() -> void:
 		home_buttons.insert(0, b_games)
 	for b: Button in home_buttons:
 		_style_home_button(b)
-		b.custom_minimum_size = Vector2(0, 64 if _judul_gambar else 78)
+		b.custom_minimum_size = Vector2(0, 66 if _judul_gambar else 78)
+		if _judul_gambar:
+			b.add_theme_font_size_override("font_size", 20)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.clip_text = true
 		baris.add_child(b)
@@ -260,12 +262,13 @@ func _build_home() -> void:
 	_home_status.add_theme_constant_override("outline_size", 6)
 	# Gambar layar penuh: status server dan versi satu baris kecil di dasar layar, supaya tombol
 	# serendah mungkin dan kartu wilayah di gambar tetap terlihat.
-	var kaki := HBoxContainer.new()
-	kaki.add_theme_constant_override("separation", 24)
+	var kaki := VBoxContainer.new()
+	kaki.add_theme_constant_override("separation", 4)
 	kaki.alignment = BoxContainer.ALIGNMENT_CENTER
 	if _judul_gambar:
 		_home_status.add_theme_font_size_override("font_size", 18)
-		_home_status.autowrap_mode = TextServer.AUTOWRAP_OFF
+		_home_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		p.add_child(_filler())
 		kaki.add_child(_home_status)
 		p.add_child(kaki)
 	else:
@@ -287,33 +290,42 @@ func _build_home() -> void:
 		p.add_child(foot)
 
 
-## Gambar judul memenuhi seluruh layar (v0.68.1): diperbesar sampai menutup layar (tepi yang lebih dari 16:9
-## terpotong sedikit di atas-bawah), lalu bagian bawahnya digelapkan supaya tombol tetap terbaca.
+const LAJUR := 296.0  # lebar lajur tombol di kanan gambar judul
+
+
+## Gambar judul 16:9 tampil utuh di kiri; sisa layar di kanan menjadi lajur tombol berlatar dinding batu.
 func _pasang_gambar_judul(bg: ColorRect) -> void:
 	_judul_gambar = true
 	bg.color = TEPI
+	Tema.latar(self)
 	var img := TextureRect.new()
 	img.texture = load(JUDUL_GAMBAR) as Texture2D
 	img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	img.stretch_mode = TextureRect.STRETCH_SCALE
 	img.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(img)
-	img.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var pudar := Gradient.new()  # bawah layar: dari bening ke gelap di belakang tombol
-	pudar.set_color(0, Color(0.06, 0.04, 0.03, 0.0))
-	pudar.set_color(1, Color(0.06, 0.04, 0.03, 0.88))
-	var gp := GradientTexture2D.new()
-	gp.gradient = pudar
-	gp.fill_from = Vector2(0, 0)
-	gp.fill_to = Vector2(0, 1)
-	var bawah := TextureRect.new()
-	bawah.texture = gp
-	bawah.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	bawah.stretch_mode = TextureRect.STRETCH_SCALE
-	bawah.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(bawah)
-	bawah.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	bawah.offset_top = -JUDUL_BAYANG
+	var tepi := TextureRect.new()  # peralihan lembut dari gambar ke lajur
+	var g := Gradient.new()
+	g.set_color(0, Color(0.05, 0.035, 0.025, 0.0))
+	g.set_color(1, Color(0.05, 0.035, 0.025, 1.0))
+	var gt := GradientTexture2D.new()
+	gt.gradient = g
+	tepi.texture = gt
+	tepi.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tepi.stretch_mode = TextureRect.STRETCH_SCALE
+	tepi.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(tepi)
+	var atur := func() -> void:
+		if not is_instance_valid(img) or not is_inside_tree():
+			return
+		var vs := get_viewport_rect().size
+		var w := minf(vs.y * 16.0 / 9.0, vs.x - LAJUR + 20.0)
+		img.size = Vector2(w, w * 9.0 / 16.0)
+		img.position = Vector2(0, (vs.y - img.size.y) * 0.5)
+		tepi.position = Vector2(w - 60.0, img.position.y)
+		tepi.size = Vector2(62.0, img.size.y)
+	resized.connect(atur)
+	atur.call_deferred()
 
 
 ## Judul emas bertepi cokelat tua dengan bayangan, ala logo RPG.
@@ -428,6 +440,10 @@ func _atur_kolom() -> void:
 	if _margin == null:
 		return
 	var w := get_viewport().get_visible_rect().size.x
+	if _page == "home" and _judul_gambar:
+		_margin.add_theme_constant_override("margin_left", int(w - LAJUR + 14.0))
+		_margin.add_theme_constant_override("margin_right", 22)
+		return
 	var kol := KOLOM_HOME if _page == "home" else KOLOM_ISI
 	var side := int(maxf(36.0, (w - kol) / 2.0))
 	_margin.add_theme_constant_override("margin_left", side)

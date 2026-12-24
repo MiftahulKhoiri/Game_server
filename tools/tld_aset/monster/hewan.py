@@ -42,7 +42,7 @@ class Kaki4:
         for c,k in (("l",1),("r",-1)):
             q.p("sya."+c,maju*0.3,0,0); q.p("sya."+c,0,-k*(naik*0.75-lipat*26),-k*(-maju+lipat*34)*-1); q.p("syb."+c,0,-k*(naik*0.45+siku)-k*lipat*18,k*lipat*62)
             for j in range(s.jari): u=j/max(1,s.jari-1); q.p("syj%d.%s"%(j,c),0,k*lentur*(0.6+0.6*u),k*lipat*(38*(1-u)+4))
-    def rahang(s,q,d): q.p("rahang",d) if "rahang" in s.r.induk else None
+    def rahang(s,q,d): q.p("rahang",d*(.72 if s.g.get("naga") else 1)) if "rahang" in s.r.induk else None
     def dasar(s,t=0,n=1.0):
         q=Pose(s.r); b=sn(t)*n; q.geser("perut",(0,0,-0.025*s.tinggi+0.006*s.tinggi*b)); q.p("dada",-0.8*b); s.leherkan(q,1.6*b); q.p("kepala",-1.0*b); return q
     def klip(s):
@@ -76,7 +76,7 @@ class Kaki4:
             q=s.dasar(0,0); k=kunci(t,(0,0),(.22,1),(.5,.5),(1,0)); q.geser("perut",(0,0.12*s.pj*k,-0.10*H*k)); q.p("perut",-5*k,4*k,0); q.p("dada",-5*k,0,-9*k); s.leherkan(q,-14*k,0,-22*k); q.p("kepala",10*k,12*k,-14*k); s.ekorkan(q,12*k,16*k); s.sayapkan(q,16*k,LP+.2*k,0,8*k); s.rahang(q,22*k); s.kakikan(q); return q
         def mati(t):
             q=s.dasar(0,0); a=hal(0,.40,t); b=hal(.28,.74,t); m=0.02*np.sin(np.pi*np.clip((t-.74)/.14,0,1)); lb=g.get("tebal",0.30)*H; h0=s.r.h["perut"][2]; R=(82 if not N else 24)*b
-            q.geser("perut",(0.10*H*b,0,-(0.45*H*a)*(1-b)-(h0-lb*(1 if not N else 1.12))*b+m*H)); q.p("perut",4*a*(1-b),-R if False else R,0); s.leherkan(q,20*a*(1-b)+(34 if N else 8)*b,0,-22*b); q.p("kepala",10*a*(1-b)-(18 if N else 4)*b,-10*b,-14*b); s.ekorkan(q,(14 if N else 6)*b,26*b); s.sayapkan(q,-30*b,LP+.25*b,0,16*b); s.rahang(q,14*b)
+            q.geser("perut",(0.10*H*b,0,-(0.45*H*a)*(1-b)-(h0-lb*(1 if not N else 1.12))*b+m*H)); q.p("perut",4*a*(1-b),-R if False else R,0); s.leherkan(q,20*a*(1-b)+(34 if N else 8)*b,0,-22*b); q.p("kepala",10*a*(1-b)-(18 if N else 4)*b,-10*b,-14*b); s.ekorkan(q,(0 if N else 6)*b,(14 if N else 26)*b); [q.p(n_,(40 if i_==0 else -11)*b) for i_,n_ in enumerate(s.ekor)] if N else None; s.sayapkan(q,-30*b,LP+.25*b,0,16*b); s.rahang(q,14*b)
             if N:
                 o={"dl":(0.42*H*b,-0.42*H*b,0.02*H*b),"dr":(-0.40*H*b,-0.30*H*b,0.02*H*b),"bl":(0.44*H*b,0.10*H*b,0.02*H*b),"br":(-0.42*H*b,0.12*H*b,.02*H*b)}; s.kakikan(q,o,{k:-20*b for k in o})
             else:

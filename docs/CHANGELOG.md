@@ -2,6 +2,22 @@
 
 Riwayat rilis sebelum v0.84.0 ada di pesan commit dan tag Git (`git log --oneline`).
 
+## The Last Dragon 3.0.0 — rombak visual realistis (belum dirilis)
+
+Seluruh tampilan dibuat ulang. Aturan, cerita, misi, angka, peta petak, dan simpanan tidak berubah; tanpa APK baru.
+
+- **Dunia, tokoh, monster**: lihat `docs/TLD_VISUAL_3.md` dan `ASSETS*.md` di paket.
+- **Cuaca**: hujan garis tipis dengan riak, percikan, dan genangan; daun dan debu halus menggantikan garis angin; bara bulat berpijar.
+  Hujan dan angin hanya di bawah langit terbuka (tidak di istana, gua, ruangan). Malam dan hujan lebih terbaca, pahlawan berbingkai cahaya.
+- **Kamera** lebih dekat dan rendah di balik punggung (pilihan jarak/sudut tetap berlaku), guncangan halus, benda penghalang memudar.
+- **Antarmuka** satu tema logam-emas-perkamen (`visual/tema.gd`): HUD ringkas, papan tujuan & papan ujian dapat diciutkan (diketuk), menu,
+  ransel, toko, tempa, jurnal berpeta perkamen, dialog berpotret 3D, rekrut, latihan, atribut, judul, dan 96 ikon barang baru.
+- **Pertarungan** layar penuh dengan kamera sinematik yang menyesuaikan ukuran musuh; efek jurus per pahlawan (tebasan bercahaya, belahan,
+  panah, tusukan kilat, bola api, Badai Kristal dan Tirai Ungu milik Ametis); tanpa darah.
+- **Prolog** diputar di Desa Awal yang sebenarnya, senja lalu malam terbakar.
+- **Mutu** Hemat / Seimbang / Tinggi dengan penurunan otomatis bila tersendat (`visual/mutu.gd`, dapat dimatikan di Pengaturan).
+- Belum diukur di HP: kelancaran dan pemakaian memori.
+
 ## The Last Dragon 2.0.0 — bisa dimainkan tanpa internet (24 Desember 2026)
 
 - Seluruh aturan permainan kini juga berjalan di HP (`client/games/adventure/scripts/lokal/mesin.gd`, terjemahan

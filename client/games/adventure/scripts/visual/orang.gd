@@ -27,9 +27,11 @@ const LAPIS := {
 	"topi_petualang": "topi", "mahkota": "topi", "tiara": "topi", "topi_jerami": "topi", "kopiah": "topi", "topi_koki": "topi", "kerudung": "topi", "ikat_kepala": "topi",
 	"kalung": "aksesori", "cincin": "aksesori", "ornamen_bahu": "aksesori", "kacamata": "aksesori", "sayap_malaikat": "sayap", "sayap_naga": "sayap",
 	"sabuk": "kecil_a", "kantong": "kecil_a", "tali_silang": "kecil_a", "kerah": "kecil_a", "lipatan_sepatu": "kecil_b", "gelang_kulit": "kecil_b", "manset_besi": "kecil_b", "bulu_betis": "kecil_b",
-	"busana_ksatria": "bs_ksatria", "busana_penyihir": "bs_penyihir", "busana_pemanah": "bs_pemanah", "busana_tombak": "bs_tombak", "busana_kapak": "bs_kapak",
+	"busana_ksatria": "bs_ksatria", "busana_penyihir": "bs_penyihir", "busana_pemanah": "bs_pemanah", "busana_tombak": "bs_tombak", "busana_kapak": "bs_kapak", "busana_warga": "bs_warga", "busana_wargi": "bs_wargi", "busana_bangsawan": "bs_bangsawan",
 	"celemek": "kecil_c", "kerah_tinggi": "kecil_c",
 }
+## Penguat terang kain konsep saat diwarnai (hasil/gain.json dari proyeksi.py).
+const GAIN := {"busana_penyihir": 6.88, "busana_ksatria": 4.17}
 const TEK_JENGGOT := {"kumis": "kumis", "jenggot_tebal": "jenggot", "jenggot_kambing": "jenggot", "jenggot_penyihir": "jenggot"}
 
 static var _data: Dictionary = {}
@@ -124,7 +126,8 @@ static func _bahan_kulit(r: Dictionary) -> ShaderMaterial:
 	var um := str(r.get("umur", ""))
 	var t := "kulit_" + ("pria" if pria else "wanita") + ("_" + um if um != "" else "")
 	var rw: Color = r.get("rambut_warna", Color("2a1c12"))
-	var isi := {"tex": _tek(t + ".png"), "tex_n": _tek(t + "_n.png"), "kulit": r.get("kulit", Color("e0ac86")), "terang": 1.16 if bool(r.get("tutup", false)) else 1.0, "bibir_kuat": float(r.get("lipstik", 0.0)), "jenggot": rw, "jenggot_kuat": float(r.get("cukur", 0.0)),
+	var lebar := (r.get("busana", []) as Array).any(func(x: Array) -> bool: return x[0] in ["topi_jerami", "topi_petualang"])
+	var isi := {"tex": _tek(t + ".png"), "tex_n": _tek(t + "_n.png"), "kulit": r.get("kulit", Color("e0ac86")), "terang": 1.16 if bool(r.get("tutup", false)) else 1.0, "bayang": 0.75 if lebar else (0.4 if bool(r.get("tutup", false)) else 0.25), "bibir_kuat": float(r.get("lipstik", 0.0)), "jenggot": rw if pria else (r.get("kulit", Color("e0ac86")) as Color) * Color(1.02, 0.66, 0.62), "jenggot_kuat": float(r.get("cukur", 0.0)) if pria else 0.55,
 		"rambut": rw, "kulit_kepala": 0.0 if str(r.get("rambut", "")) == "" else 0.9}
 	return _mat("kulit" + var_to_str(isi.values().slice(2)) + t, "kulit", isi)
 
@@ -141,7 +144,7 @@ class Tumpukan:
 	var W := PackedFloat32Array()
 	var I := PackedInt32Array()
 
-	func tambah(q: Dictionary, warna: Color, lapis: int, posisi: PackedVector3Array, pakai_warna_titik := false) -> void:
+	func tambah(q: Dictionary, warna: Color, lapis: int, posisi: PackedVector3Array, pakai_warna_titik := false, mode := 0.0) -> void:
 		var n0 := P.size()
 		var n: int = posisi.size()
 		P.append_array(posisi)
@@ -152,7 +155,7 @@ class Tumpukan:
 		W.append_array(q.W)
 		var u2 := PackedVector2Array()
 		u2.resize(n)
-		u2.fill(Vector2(lapis, 0))
+		u2.fill(Vector2(lapis, mode))
 		U2.append_array(u2)
 		if pakai_warna_titik and q.has("C"):
 			C.append_array(q.C)
@@ -237,9 +240,6 @@ static func _tambah_rambut(t: Tumpukan, d: Dictionary, r: Dictionary, lod: int) 
 			var l: Array = d.rangka.letak[6]
 			P = _rapatkan(P, Vector3(l[0], l[1], l[2]), float(d.rangka.tinggi))
 		t.tambah(q, c, int(d.rambut["r_" + h]), P)
-	if h != "" and pot.has("d_" + h) and not bool(r.get("tutup", false)):      # helai kartu di garis rambut
-		var qd: Dictionary = pot["d_" + h][lod]
-		t.tambah(qd, c, int(d.rambut.helai), _bentuk(qd, morf))
 	for j: String in r.get("jenggot", []):
 		if pot.has(j):
 			var q2: Dictionary = pot[j][lod]
@@ -262,9 +262,12 @@ static func _tambah_busana(t: Tumpukan, d: Dictionary, r: Dictionary, lod: int) 
 		if q == null:
 			q = pot[n][0]
 		var c: Color = b[2] if b.size() > 2 else Color(0.5, 0.5, 0.5)
-		c.a = float(b[3]) if b.size() > 3 else 0.0
+		c.a = maxf(0.0, float(b[3])) if b.size() > 3 else 0.0
+		var mode := 0.0
+		if n.begins_with("busana_"):      # pendar -1 = warna asli konsep
+			mode = 1.0 if b.size() > 3 and float(b[3]) < 0.0 else 2.0 + float(GAIN.get(n, 1.6))
 		var lp := str(b[1]) if str(b[1]) != "" else str(LAPIS.get(n, "k_linen"))
-		t.tambah(q, c, int(d.lapis[lp]), _bentuk(q, morf))
+		t.tambah(q, c, int(d.lapis[lp]), _bentuk(q, morf), false, mode)
 
 
 static func _permukaan(m: ArrayMesh, t: Tumpukan, mat: Material, bs := []) -> void:
@@ -312,6 +315,13 @@ static func jala(r: Dictionary) -> Dictionary:
 	var tb := Tumpukan.new()
 	_tambah_busana(tb, d, r, 0)
 	_permukaan(bs, tb, bahan_busana())
+	var dh := "d_" + str(r.get("rambut", ""))      # helai tipis beralfa lembut di garis rambut
+	if pot.has(dh) and not bool(r.get("tutup", false)):
+		var th := Tumpukan.new()
+		var ch: Color = r.get("rambut_warna", Color("2a1c12"))
+		ch.a = 1.0
+		th.tambah(pot[dh][0], ch, int(d.rambut.helai), _bentuk(pot[dh][0], morf))
+		_permukaan(bs, th, _mat("helai", "helai", {"tex": _tek("rambut.webp")}))
 	# jauh
 	var jh := ArrayMesh.new()
 	var k1 := Tumpukan.new()

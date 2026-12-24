@@ -114,5 +114,43 @@ def atlas(nm,tk):
     gx=np.roll(H,-1,1)-np.roll(H,1,1); gy=-(np.roll(H,-1,0)-np.roll(H,1,0)); N=np.stack([-gx*2.6,-gy*2.6,np.ones_like(H)],-1); N/=np.linalg.norm(N,axis=-1,keepdims=True); N=N*.5+.5; O=np.stack([np.clip(.75+.3*(H-.6),0,1),Rg,np.zeros_like(Rg)],-1)
     w=int(U*.601); sk=lambda s:cv2.resize(cv2.imread(B+"olah/tengkorak_%s_%s.png"%(tk,s))[...,::-1].astype(np.float32)/255,(int(U*.595),)*2,interpolation=cv2.INTER_AREA); q=sk("a"); lm=q@[.3,.59,.11]; lm=lm/np.median(lm); bn_=A[(Y<.27)[:,0]].reshape(-1,3).mean(0); h=q.shape[0]; nd=(s3[:h,:h]*.7+s2[:h,:h]*.5); q=(np.clip(lm,.2,1.5)**.8)[...,None]*bn_*(1.12-.55*np.clip((nd-.45)*2.4,0,1))[...,None]*(.86+.28*s4[:h,:h])[...,None]; y0=U-int(round(.402*U))-h; x0=int(.003*U); ao=sk("o"); A[y0:y0+h,x0:x0+h]=np.clip(q*(.35+.65*ao),0,1); N[y0:y0+h,x0:x0+h]=sk("n"); O[y0:y0+h,x0:x0+h,0]=ao[...,0]
     sv=lambda s,i,uk=U:cv2.imwrite(B+"olah/kulit_%s_tulang_%s.png"%(nm,s),cv2.resize((np.clip(i,0,1)[...,::-1]*255).astype(np.uint8),(uk,uk),interpolation=cv2.INTER_AREA)); sv("a",A); sv("n",N); sv("o",O,512); sv("e",E,512)
+def kerangka():
+    """prajurit kerangka: rangka dua kaki setinggi 1, tengkorak kera besar pindaian CC0 (olah/tengkorak_kera)"""
+    g=G(); tb=.0135; L=dict(panggul=(0,.01,.50),dada=(0,.03,.66),leher=(0,.02,.80),kepala=(0,.0,.865),puncak=(0,-.01,.99),bahu=(.125,.02,.775),siku=(.185,.05,.60),tangan=(.225,-.01,.44),jari=(.235,-.04,.35),paha=(.062,.01,.485),lutut=(.080,-.02,.265),mata_kaki=(.085,.02,.045),ujung_kaki=(.105,-.085,.012))
+    f=lambda u:np.array([0,.035+.022*np.sin(2*np.pi*u*.9),.50+.345*u])
+    for i in range(17):
+        u=(i+.5)/17; q=f(u); d=f(u+.03)-f(u-.03); d/=np.linalg.norm(d); r=tb*(1.35-.45*u); l=.0088; bn="panggul" if u<.2 else("perut" if u<.42 else("dada" if u<.84 else "leher")); g.poros([q-d*l,q-d*l*.6,q,q+d*l*.6,q+d*l],[r*.8,r,r*.8,r,r*.8],bn,7); g.poros([q+[0,r*.7,0],q+[0,r*2.6,-.012]],[r*.5,r*.18],bn,4,pipih=.5)
+        for s in (1,-1): g.poros([q+[s*r*.6,0,0],q+[s*r*2.0,.006,.002]],[r*.4,r*.15],bn,4)
+    for i in range(10):
+        u=.45+.040*i; q=f(u); t=i/9; w=.105*(.72+.55*np.sin(np.pi*(1-t)*.75+.35)); dl=.105*(.75+.45*np.sin(np.pi*(1-t)*.7+.4)); zd=q[2]-.045-.012*np.sin(np.pi*t); fr=np.array([.012,q[1]-dl,max(zd,.655+.0*i)])
+        for s in (1,-1):
+            P=[]
+            for k in np.linspace(0,1,9 if i>2 else 7)*(1 if i>2 else .72): a=np.pi*k; P.append(np.array([s*(w*np.sin(a)**.8+fr[0]*k+.008),q[1]+.012-(dl+.012)*(1-np.cos(a))/2,q[2]+.004-(q[2]-fr[2])*k**1.3]))
+            g.poros(P,[tb*.42]*(len(P)-1)+[tb*.3],"dada",4,pipih=.6,ax=(0,0,1))
+    g.poros([(0,-.055,.80),(0,-.075,.76),(0,-.083,.70),(0,-.080,.655),(0,-.075,.635)],[tb*.9,tb*1.0,tb*.8,tb*.9,tb*.3],"dada",6,pipih=1.5)
+    for s,c in ((1,"l"),(-1,"r")):
+        m=np.array([s,1,1]); q=lambda k:np.array(L[k])*m
+        g.poros([(s*.012,-.055,.795),(s*.05,-.055,.802),(s*.09,-.02,.80),q("bahu")+[0,0,.018]],[tb*.55,tb*.45,tb*.45,tb*.6],"bahu."+c,5)
+        a=q("bahu")+[-s*.018,.02,.0]; g.poros([a+[0,0,.02],a+[-s*.030,.038,-.005],a+[-s*.052,.050,-.055],a+[-s*.050,.045,-.11]],[tb*.9,tb*2.3,tb*2.0,tb*.4],"bahu."+c,6,pipih=.28,ax=(0,1,0)); 
+        g.panjang(q("bahu"),q("siku"),tb*.95,"lengan."+c,1.6); g.panjang(q("siku")+[s*.006,.006,0],q("tangan")+[s*.006,0,0],tb*.62,"hasta."+c,1.5,lengkung=(s*.008,0,0)); g.panjang(q("siku")+[-s*.006,.004,.006],q("tangan")+[-s*.008,0,0],tb*.55,"hasta."+c,1.5)
+        h=q("tangan"); j=q("jari"); g.poros([h+[0,0,.004],h+(j-h)*.12,h+(j-h)*.2],[tb*.8,tb*1.3,tb*1.1],"tangan."+c,6,pipih=1.2)
+        for i,o in enumerate((-.021,-.007,.007,.021)):
+            a=h+(j-h)*.2+[0,o*.6,0]; b=h+(j-h)*.62+[0,o,0]; e=j+[0,o*1.15-.012,-.012*(1-abs(i-1.5)/2)]; g.panjang(a,b,tb*.32,"tangan."+c,1.4,5); g.panjang(b,(b+e)/2,tb*.30,"jemari."+c,1.35,5); g.poros([(b+e)/2,e],[tb*.32,tb*.12],"jemari."+c,4)
+        g.panjang(h+[0,-.015,-.01],h+(j-h)*.55+[-s*.004,-.045,0],tb*.36,"tangan."+c,1.4,5)
+        il=np.array([s*.075,.035,.555]); hp=q("paha"); g.poros([hp,hp+(il-hp)*.45+[0,.01,0],il+[-s*.01,0,0],il+[-s*.028,.0,.012]],[tb*1.3,tb*1.6,tb*3.0,tb*1.2],"panggul",7,pipih=.32,ax=(0,1,0)); g.poros([hp,(s*.035,-.045,.465),(0,-.050,.47)],[tb*1.0,tb*.7,tb*.8],"panggul",5); g.poros([hp,(s*.045,.03,.44),(s*.035,-.02,.435)],[tb*.8,tb*.9,tb*.6],"panggul",5)
+        g.panjang(hp,q("lutut"),tb*1.15,"paha."+c,1.55); g.poros([q("lutut")+[0,-.022,.012],q("lutut")+[0,-.024,-.006]],[tb*.9,tb*.6],"paha."+c,5); g.panjang(q("lutut")-[0,0,.006],q("mata_kaki"),tb*1.0,"betis."+c,1.5); g.panjang(q("lutut")+[s*.017,.012,-.02],q("mata_kaki")+[s*.012,.004,0],tb*.42,"betis."+c,1.3)
+        k=q("mata_kaki"); u=q("ujung_kaki"); g.poros([k+[0,.045,-.032],k+[0,.015,-.012],k+[0,-.02,-.012]],[tb*1.0,tb*1.3,tb*1.1],"kaki."+c,6)
+        for o in (-.022,-.010,.003,.016,.027): e=u+[o,.02*abs(o)/.02*.5,0]; b=k*.45+e*.55+[0,0,.006]; g.panjang(k+[o*.5,-.02,-.016],b,tb*.38,"kaki."+c,1.35,5); g.panjang(b,e,tb*.32,"kaki."+c,1.3,5)
+    # sisa kain di pinggul & bahu
+    for i in range(14):
+        a=2*np.pi*i/14; q=np.array([.085*np.cos(a),.02+.062*np.sin(a),.525]); l=.13+.09*g.rg.random(); g.poros([q,q*[1.12,1.15,1]-[0,0,l*.5],q*[1.18,1.2,1]-[0,0,l]],[.026,.028,.006],"panggul",4,1,pipih=.16,ax=(-np.sin(a),np.cos(a),0))
+    z=np.load(B+"olah/tengkorak_kera.npz"); v=z["v"].copy(); v=v/np.ptp(v[:,2])*.150; v[:,1]*=.92; v=v-[0,(v[:,1].max()*.45+v[:,1].min()*.55),v[:,2].min()]+[0,-.012,.838]; n0=len(g.v); tf=z["f"]; uv=np.stack([z["uv"][...,0]*.595+.003,z["uv"][...,1]*.595+.402],-1); V=np.r_[np.array(g.v),v]; F=np.r_[np.array(g.f),tf+n0]; UV=np.r_[np.array(g.u),uv]; Bn=g.b+["kepala"]*len(v)
+    fr=v[(np.abs(np.abs(v[:,0])-.030)<.010)&(np.abs(v[:,2]-.918)<.012)]; ym=fr[:,1].min(); g2=G()
+    for s in (1,-1): c=np.array([s*.0285,ym+.016,.920]); r=.0085; g2.poros([c+[0,0,-r],c+[0,0,-r*.7],c,c+[0,0,r*.7],c+[0,0,r]],[r*.1,r*.72,r,r*.72,r*.1],"kepala",8,2)
+    F=np.r_[F,np.array(g2.f)+len(V)]; UV=np.r_[UV,np.array(g2.u)]; V=np.r_[V,np.array(g2.v)]; Bn+=g2.b
+    fn=np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]]); vn=np.zeros_like(V); [np.add.at(vn,F[:,k],fn) for k in range(3)]; vn/=np.linalg.norm(vn,axis=1,keepdims=True)+1e-12
+    np.savez(B+"olah/kerangka.npz",v=V,f=F,uv=UV,vn=vn,ao=np.ones(len(V)),tulang=np.array(Bn)); json.dump(L,open(B+"olah/kerangka_L.json","w")); print("kerangka segitiga",len(F)); atlas("kerangka","kera")
 if __name__=="__main__":
-    for nm in sys.argv[1:]: buat(nm); atlas(nm,JN[nm]["tk"])
+    for nm in sys.argv[1:]:
+        if nm=='kerangka': kerangka()
+        else: buat(nm); atlas(nm,JN[nm]['tk'])

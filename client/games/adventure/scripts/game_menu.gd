@@ -4,6 +4,7 @@ extends CanvasLayer
 ## Tutup game. Tindakan yang berisiko (tutup game) minta
 ## ketukan kedua dalam 3 detik. Pemilik menu (world3d.gd) yang melakukan tindakannya.
 
+const Mutu = preload("res://games/adventure/scripts/visual/mutu.gd")
 const Tema := preload("res://games/adventure/scripts/visual/tema.gd")
 signal resumed
 signal profile_requested
@@ -138,6 +139,10 @@ func _ready() -> void:
 	_quality_hint.add_theme_font_size_override("font_size", 22)
 	_quality_hint.add_theme_color_override("font_color", Color("b3a58c"))
 	_settings.add_child(_quality_hint)
+	var oto := _toggle("Turunkan mutu otomatis bila tersendat", func(on: bool) -> void: Mutu.atur_otomatis(on))
+	Mutu.muat()
+	oto.set_pressed_no_signal(Mutu.otomatis)
+	_settings.add_child(oto)
 	_settings.add_child(_label("Kecepatan putar kamera"))
 	var slider := HSlider.new()
 	slider.min_value = 0.5

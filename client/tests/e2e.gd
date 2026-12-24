@@ -1294,8 +1294,8 @@ func _run() -> void:
 	var hb_v45: Control = HB.new()
 	hb_v45.set_identity("bagus", 47, 3)
 	_check(hb_v45.diamonds == 3, "HUD menyimpan jumlah berlian")
-	_check(HB.DIA_Y < HB.COIN_Y and HB.DIA_Y > HB.EN_Y + HB.EN_H, "berlian di atas koin emas dan di bawah bar energi")
-	_check(HB.COIN_Y - HB.DIA_Y >= 30.0 and HB.DIA_Y - (HB.EN_Y + HB.EN_H / 2.0) >= 34.0, "jarak antar baris cukup (ikon tidak bertumpuk)")
+	_check(HB.DIA_Y > HB.EN_Y + HB.EN_H and (HB.DIA_X - HB.BAR_X >= 80.0 or HB.COIN_Y - HB.DIA_Y >= 30.0), "berlian di bawah bar energi, tidak menumpuk koin emas (3.0.0: sejajar)")
+	_check(HB.DIA_Y - (HB.EN_Y + HB.EN_H) >= 20.0, "jarak antar baris cukup (ikon tidak bertumpuk)")
 	_check(HB.BAR_X + HB.BAR_W <= 280.0, "bar HUD tidak menyentuh jam di sebelahnya")
 	hb_v45.free()
 	var inv_v45: Array = Session.player.state.inventory
@@ -3294,6 +3294,22 @@ func _run() -> void:
 	wu14.queue_free()
 	await process_frame
 
+	print("== paket adventure 3.0.0: cuaca di langit terbuka, pengatur mutu")
+	var At30: GDScript = load("res://games/adventure/scripts/atmosphere.gd")
+	_check(At30.langit_terbuka(Maps.DEFAULT_MAP) and not At30.windy(Maps.ISTANA) and not At30.windy(Maps.TAKHTA) and not At30.windy("toko_ramuan"), "angin dan hujan hanya di langit terbuka (tidak di istana, takhta, ruangan)")
+	var Mu30: GDScript = load("res://games/adventure/scripts/visual/mutu.gd")
+	var mu30: Node = Mu30.new()
+	var sk30: float = Mu30.skala()
+	mu30.nilai(20.0, 60.0)
+	_check(Mu30.tahap == 0, "satu jendela lambat belum menurunkan mutu")
+	mu30.nilai(20.0, 60.0)
+	_check(Mu30.tahap == 1 and Mu30.skala() < sk30, "dua jendela lambat menurunkan resolusi 3D")
+	for _i30 in 6:
+		mu30.nilai(20.0, 60.0)
+	_check(Mu30.tahap == 3 and Mu30.jarak_bayang() == 0.0 and Mu30.lampu() <= 2, "terus lambat: tanpa bayangan, dua lampu")
+	mu30.ulang(true)
+	_check(Mu30.tahap == 0, "pemain mengganti mutu: mulai dari awal")
+	mu30.free()
 	print("== v0.68.3: kamera kembali ke belakang pahlawan")
 	Session.offline = true
 	var wcam: Node = load("res://games/adventure/scenes/world3d.tscn").instantiate()
@@ -3897,7 +3913,7 @@ func _check_attachments(KModels: GDScript) -> void:
 			no_mat += int(mi.get_active_material(i) == null)
 			dekat += int(mi.name != "Jauh")
 	var kulit := (rig.orang.get_node("Skeleton3D/Wajah") as MeshInstance3D).get_active_material(0) as ShaderMaterial
-	_check(no_mat == 0 and dekat <= 5 and (rig.orang.get_node("Skeleton3D/Jauh") as MeshInstance3D).mesh.get_surface_count() <= 3, "bahan lengkap; %d panggilan gambar dekat" % dekat)
+	_check(no_mat == 0 and dekat <= 6 and (rig.orang.get_node("Skeleton3D/Jauh") as MeshInstance3D).mesh.get_surface_count() <= 3, "bahan lengkap; %d panggilan gambar dekat" % dekat)
 	_check(Color(kulit.get_shader_parameter("kulit")).is_equal_approx(Color("7a4a2c")), "kulit memakai warna pilihan")
 	KModels.dress(rig, 0, {}, {})
 	_check(sk.find_children("*", "MeshInstance3D", true, false).size() == 3 and not _busana(rig).has("sayap_malaikat"), "lepas semua: potongan lama dibuang")

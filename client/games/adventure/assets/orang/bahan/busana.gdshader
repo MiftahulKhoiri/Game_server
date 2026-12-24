@@ -8,12 +8,17 @@ uniform sampler2DArray tex_o : filter_linear_mipmap, repeat_enable;
 uniform vec3 pendar : source_color = vec3(1.0, 0.75, 0.3);
 uniform float pendar_kuat = 1.0;
 varying flat float lapis;
-void vertex() { lapis = UV2.x; }
+varying flat float mode;      // UV2.y: 0 = topeng abu biasa, 1 = warna asli konsep, >= 2 = warna konsep diganti (penguat = nilai - 2)
+void vertex() { lapis = UV2.x; mode = UV2.y; }
 void fragment() {
 	vec3 uv = vec3(UV, floor(lapis + 0.5));
 	vec4 a = texture(tex_a, uv);
 	vec3 o = texture(tex_o, uv).rgb;
-	vec3 c = mix(a.rgb, a.rgb * 2.0 * COLOR.rgb, a.a);
+	vec3 dasar = a.rgb;
+	float tp = a.a;
+	if (mode > 1.5) dasar = vec3(clamp(dot(a.rgb, vec3(0.3, 0.59, 0.11)) * (mode - 2.0), 0.0, 1.0));
+	else if (mode > 0.5) tp = 0.0;
+	vec3 c = mix(a.rgb, dasar * 2.0 * COLOR.rgb, tp);
 	vec3 n = texture(tex_n, uv).xyz;
 	NORMAL_MAP = n;
 	NORMAL_MAP_DEPTH = 1.0;

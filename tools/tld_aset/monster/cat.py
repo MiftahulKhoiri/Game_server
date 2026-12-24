@@ -30,24 +30,28 @@ def buat(nm):
         tg=np.clip(K.get("sasaran",.34),.05,.9); a=np.clip(a*((tg/np.maximum(lo,.03))**K.get("rata",.7))[:,None],0,1)
     g=a@[.3,.59,.11]; a=np.clip(g[:,None]+(a-g[:,None])*K.get("jenuh",1.12),0,1); a=np.clip((a-.5)*K.get("kontras",1.08)+.5+K.get("terang",0),0,1); g=a@[.3,.59,.11]; sat=(a.max(1)-a.min(1))/(a.max(1)+.05)
     if "tinta" in K: t=hx(K["tinta"][0]); kk=K["tinta"][1]; a=a*(1-kk)+(g[:,None]**.9*t*1.9)*kk
-    ks=np.clip(K.get("kasar",.72)+(0.45-g)*.25,.2,1); mt=np.zeros(len(P)); e=np.zeros((len(P),3)); H=None; ga=K.get("gaya","asli")
+    if "awal" in K: a=K["awal"](P,a,g,nl,(fbm,sm,hx,retak)); g=a@[.3,.59,.11]
+    a0s=a.copy(); ks=np.clip(K.get("kasar",.72)+(0.45-g)*.25,.2,1); mt=np.zeros(len(P)); e=np.zeros((len(P),3)); H=None; ga=K.get("gaya","asli")
     w=P0+.02*np.stack([fbm(P0,14,q,2)-.5 for q in (1,2,3)],1)*2
     if K.get("logam"):
         m=sm(.30,.16,sat)*sm(.07,.16,g)*sm(.93,.72,g)*sm(*K.get("logam_z",(-9,-8)),P[:,2]); mt=.85*m; ks=ks*(1-m)+(.42+.3*fbm(P0,40,3))*m
     if ga=="lava":
-        d1,c1=retak(w,.075,1); d2,c2=retak(w,.030,2); b=hx("2b2522")*(.55+.9*g[:,None])*(.75+.5*c2[:,None]); b=b*(.7+.6*fbm(P0,60,5)[:,None]); r=np.maximum(sm(.16,.015,d1),.75*sm(.12,.01,d2)*sm(.42,.62,fbm(P0,6,9))); pn=sm(.30,.62,fbm(P0,4.5,11)); r=r*(.35+.75*pn)
-        e=r[:,None]*(hx("ff5a10")*(1-r[:,None])+hx("ffd060")*r[:,None]); a=b*(1-r[:,None])+e*r[:,None]; ks=np.full(len(P),.82); H=lambda p:None; H=-(1-sm(0,.2,d1))*.0060-(1-sm(0,.16,d2))*.0022; pan=(1.0,)
+        a0_=a.copy()
+        d1,c1=retak(w,.085,1); d2,c2=retak(w,.034,2); b=hx("2b2522")*(.55+.9*g[:,None])*(.75+.5*c2[:,None]); b=b*(.7+.6*fbm(P0,60,5)[:,None]); r=np.maximum(sm(.085,.004,d1),.6*sm(.07,.004,d2)*sm(.50,.66,fbm(P0,6,9))); pn=sm(.30,.62,fbm(P0,4.5,11)); r=r*(.12+.95*pn)
+        e=r[:,None]*(hx("ff5a10")*(1-r[:,None])+hx("ffd060")*r[:,None]); a=b*(1-r[:,None])+e*r[:,None]; ks=np.full(len(P),.82); sl=K['selaput'](P,a0_) if 'selaput' in K else np.zeros(len(P)); e=e*(1-.88*sl[:,None]); a=a*(1-sl[:,None])+(a0_*np.array([.62,.34,.26]))*sl[:,None]; H=-(1-sm(0,.2,d1))*.0060-(1-sm(0,.16,d2))*.0022; pan=(1.0,)
     if ga=="batu":
         d1,c1=retak(w,.085,3); d2,c2=retak(w,.034,4); st=hx("8b877c")*(.55+.75*g[:,None])*(.82+.36*c1[:,None])*(.75+.5*fbm(P0,55,6)[:,None]); r=np.maximum(sm(.07,.0,d1),.6*sm(.06,0,d2)); st=st*(1-.72*r[:,None]); ms=sm(.45,.7,fbm(P0,9,8)+.30*nl[:,2]); st=st*(1-ms[:,None])+hx("5b6b34")*(.6+.8*fbm(P0,90,2)[:,None])*(.6+.6*g[:,None])*ms[:,None]; a=st; ks=np.full(len(P),.93); H=-r*.0042+c2*.0012
     if ga in("bayangan","kutuk"):
-        f=np.abs(fbm(w,7,21,3)-.5); r=sm(.022,.002,f)*sm(.45,.62,fbm(P0,5,23)); t=hx(K.get("urat","9a48ff")); 
+        d1,c1=retak(w,.10,21); d2,c2=retak(w+.004*fbm(P0,70,33)[:,None],.040,22); r=np.maximum(sm(.040,.002,d1),.55*sm(.030,.002,d2))*sm(.50,.64,fbm(P0,5,23))*(.4+.6*fbm(P0,26,29)); r=r*(1-(K['selaput'](P,a) if 'selaput' in K else 0)); t=hx(K.get("urat","9a48ff")); 
         if ga=="bayangan": a=(hx("2a2238")*(.5+1.5*g[:,None])+a*.10)*(.8+.4*fbm(P0,30,2)[:,None])
         else: a=a*(hx("b8a8c8")*.86)
-        e=r[:,None]*t; a=a*(1-.6*r[:,None])+e*.5
+        e=r[:,None]*t; a=a*(1-.75*sm(.0,.5,r)[:,None])+e*.5
+    if "sisik" in K:  # sisik timbul: sel voronoi kecil, menghindari selaput/perut/tanduk
+        uk,msk=K["sisik"]; m_=msk(P,a0s,nl)*(1.0 if ga!="lava" else .35); d1,c1=retak(P0+.0015*np.stack([fbm(P0,60,q,2)-.5 for q in (31,32,33)],1),uk,12); dom=sm(0,.55,d1); a=a*(1-m_[:,None]*(1-(.55+.55*dom)*(.80+.42*c1))[:,None]); ks=ks*(1-.22*m_*dom); H=(H if H is not None else 0)+m_*dom*uk*.16; sisikN=True
     if H is not None:  # normal tambahan dari tinggi: beda hingga di ruang tekstur (dekat = tetangga di pulau UV yang sama)
         im=np.zeros((U,U),np.float32); im[ys,xs]=H; mk=ada.astype(np.float32); f=cv2.GaussianBlur(im,(0,0),1)/np.maximum(cv2.GaussianBlur(mk,(0,0),1),1e-3)
         px=np.zeros((U,U,3),np.float32); px[ys,xs]=P0; tx=np.linalg.norm(np.roll(px,-1,1)-px,axis=-1); sc=np.median(tx[ada&np.roll(ada,-1,1)])+1e-9; gx=(np.roll(f,-1,1)-np.roll(f,1,1))/(2*sc); gy=-(np.roll(f,-1,0)-np.roll(f,1,0))/(2*sc); dl=(cv2.erode(ada.astype(np.uint8),np.ones((3,3)))>0); gx=np.where(dl,gx,0)[ys,xs]; gy=np.where(dl,gy,0)[ys,xs]
-        n=n*[.55,.55,1]; n=np.stack([n[:,0]-np.clip(gx,-1.2,1.2)*.8,n[:,1]-np.clip(gy,-1.2,1.2)*.8,n[:,2]],-1)
+        n=n*([.55,.55,1] if ga in ('lava','batu') else [1,1,1]); n=np.stack([n[:,0]-np.clip(gx,-1.2,1.2)*.8,n[:,1]-np.clip(gy,-1.2,1.2)*.8,n[:,2]],-1)
     n/=np.linalg.norm(n,axis=1,keepdims=True)
     for q in K.get("mata",[]):   # (titik, jari-jari, warna, kuat pendar, celah?)
         c=np.array(q[0],float); 
@@ -61,14 +65,16 @@ def buat(nm):
     def simpan(d,s,uk=U):
         im=np.zeros((U,U,3),np.float32); im[ys,xs]=d; ds,lb=cv2.distanceTransformWithLabels((~ada).astype(np.uint8),cv2.DIST_L2,3,labelType=cv2.DIST_LABEL_PIXEL); yy,xx=np.nonzero(ada); lut=np.zeros((lb.max()+1,2),int); lut[lb[yy,xx]]=np.stack([yy,xx],-1); q=lut[lb]; im=im[q[...,0],q[...,1]]
         if uk!=U: im=cv2.resize(im,(uk,uk),interpolation=cv2.INTER_AREA)
-        b_=max(3,int(im.shape[0]*.011)); h_=im.shape[1]//2  # rongga mulut (kiri) & gigi (kanan)
-        if s=="a": im[:b_,:h_]=hx(K.get("rongga","4a1216")); im[:b_,h_:]=hx(K.get("gigi","d9cda8"))
+        b_=max(3,int(im.shape[0]*.011))  # rongga mulut (kiri) & gigi (kanan)
+        L_=im.shape[1]; c_=[int(L_*q) for q in (0,.4,.7,.85,1)]  # rongga | gigi | selaput mata | manik
+        ir=hx(K.get("iris","ffb020"))
+        if s=="a": im[:b_,:c_[1]]=hx(K.get("rongga","4a1216")); im[:b_,c_[1]:c_[2]]=hx(K.get("gigi","d9cda8")); im[:b_,c_[2]:c_[3]]=ir; im[:b_,c_[3]:]=.01
         elif s=="n": im[:b_]=(.5,.5,1)
-        elif s=="o": im[:b_]=(1,.35,0)
-        else: im[:b_]=0; im[:b_,:h_]=hx(K["rongga_pendar"]) if "rongga_pendar" in K else 0
+        elif s=="o": im[:b_]=(1,.35,0); im[:b_,c_[2]:]=(1,.08,0)
+        else: im[:b_]=0; im[:b_,:c_[1]]=hx(K["rongga_pendar"]) if "rongga_pendar" in K else 0; im[:b_,c_[2]:c_[3]]=ir*K.get("iris_kuat",.55)
         cv2.imwrite(B+"olah/kulit/%s_%s.png"%(nm,s),(np.clip(im,0,1)[...,::-1]*255+.5).astype(np.uint8))
     aoa=np.clip(.35+.65*ao,0,1); simpan(a*(1-.35*(1-aoa[:,None])),"a"); simpan(n*.5+.5,"n"); simpan(np.stack([aoa,ks,mt],-1),"o",U//2)
-    if e.max()>.02: simpan(e,"e",U//2)
+    if e.max()>.02 or "iris" in K: simpan(e,"e",U//2)
     print("kulit",nm,"pendar %.2f%%"%(100*(e.max(1)>.1).mean()),flush=True)
 if __name__=="__main__":
     for n in sys.argv[1:]: buat(n)

@@ -101,9 +101,10 @@ static func pahlawan(id: String, outfit: int, eq: Dictionary, look: Dictionary) 
 	var kain := _kain(k.kain, tint)
 	var W := {"kain": kain, "kain2": kain.darkened(0.28), "kulit": k.kulit, "gelap": (k.kulit as Color).darkened(0.25), "logam": (k.logam as Color).lerp(kain, 0.0 if tint == Color(1, 1, 1) else 0.18), "linen": Color("a89c80"), "putih": Color(0.5, 0.5, 0.5)}
 	var b: Array = []
+	var asli: bool = tint == Color(1, 1, 1)
 	var isi := func(l: Array) -> void:
 		for x: Array in l:
-			b.append([x[0], x[1], W[x[2]] if x[2] is String else x[2], pd if x[2] is String and str(x[2]) == "kain" else (x[3] if x.size() > 3 else 0.0)])
+			b.append([x[0], x[1], W[x[2]] if x[2] is String else x[2], (-1.0 if asli and str(x[0]).begins_with("busana_") else pd) if x[2] is String and str(x[2]) == "kain" else (x[3] if x.size() > 3 else 0.0)])
 	# --- baju kosmetik ---
 	var cb := LB.cosm(str(look.get("clothes", "")))
 	var bentuk := LB.shape_of(cb)
@@ -118,7 +119,7 @@ static func pahlawan(id: String, outfit: int, eq: Dictionary, look: Dictionary) 
 		if not bz.is_empty() and ada_busana(bz[0]):
 			baru = true
 			var wk: Color = W.kain if str(eq.armor) != "baju_kulit" else Color("6a4a30")
-			isi.call([[bz[0], bz[1], wk, 0.0], ["sabaton", bz[2], bz[3]]] + ([["sarung", "sg_besi", bz[3]]] if bz[2] == "sr_besi" else []))
+			isi.call([[bz[0], bz[1], wk, -1.0 if asli else 0.0], ["sabaton", bz[2], bz[3]]] + ([["sarung", "sg_besi", bz[3]]] if bz[2] == "sr_besi" else []))
 			ada_mantel = id in ["ksatria", "penyihir"]
 		elif zr.is_empty() and BUSANA.has(id) and ada_busana(BUSANA[id][0][0]):
 			baru = true
@@ -268,7 +269,7 @@ static func _wajah(r: Dictionary, look: Dictionary, w: Dictionary, dibuat: bool)
 	var wanita: bool = r.jk == "f"
 	var morf := {}
 	r["kulit"] = LB.col(look.get("skin_color", ""), w.get("kulit", KULIT_BAWAAN) if not dibuat else KULIT_BAWAAN)
-	r["lipstik"] = 0.40 if wanita else 0.06
+	r["lipstik"] = 0.62 if wanita else 0.06
 	r["mata"] = LB.col(look.get("eye_color", ""), w.get("mata", Color("5a3a22")) if not dibuat else Color("4a2e1a"))
 	if not dibuat:
 		r["rambut"] = w.rambut
@@ -320,29 +321,29 @@ static func _wajah(r: Dictionary, look: Dictionary, w: Dictionary, dibuat: bool)
 
 # ============ WARGA & TOKOH ============
 const COKLAT := Color("5a4030")
-const LINEN := Color("b0a48a")
+const LINEN := Color("82785f")
 
 ## Penampilan tiap warga bernama. kunci: jk, umur, rambut, warna, jenggot, cukur, alis, mata, morf, kulit, busana, tutup, lengan, tinggi (pengali).
 static func _daftar(baju: Color) -> Dictionary:
 	var c := redup(baju, 0.56, 1.15)
 	var g := c.darkened(0.35)
 	return {
-		"bu_sari": {"jk": "f", "umur": "paruh", "rambut": "kuncir", "warna": Color("2c1c12"), "morf": {"tubuh_lebar": 0.55, "muka_bulat": 0.8, "mulut_senyum": 0.5}, "busana": [["kemeja", "k_linen", LINEN], ["rok_panjang", "", c], ["rompi", "", g], ["celemek", "", Color("c8bca4")], ["sepatu_rendah", "", COKLAT], ["ikat_kepala", "", Color("b8a890")]]},
-		"mbak_dewi": {"jk": "f", "rambut": "kepang", "warna": Color("1e1410"), "mata": Color("3a2414"), "morf": {"mata_besar": 0.4, "mulut_senyum": 0.4}, "lipstik": 0.6, "busana": [["kemeja", "k_linen", Color("d0c4b0")], ["rok_panjang", "", c], ["mantel_bahu", "", g], ["sabuk", "", Color("6a4430")], ["kantong", "", COKLAT], ["sepatu_rendah", "", COKLAT], ["kalung", "", Color("60a0c0"), 0.1]]},
+		"bu_sari": {"jk": "f", "umur": "paruh", "rambut": "kuncir", "warna": Color("2c1c12"), "morf": {"tubuh_lebar": 0.55, "muka_bulat": 0.8, "mulut_senyum": 0.5}, "busana": [["kemeja", "k_linen", LINEN], ["rok_panjang", "", c], ["rompi", "", g], ["celemek", "", Color("8c826c")], ["sepatu_rendah", "", COKLAT], ["ikat_kepala", "", Color("80745e")]]},
+		"mbak_dewi": {"jk": "f", "rambut": "kuncir", "warna": Color("1e1410"), "mata": Color("3a2414"), "morf": {"mata_besar": 0.4, "mulut_senyum": 0.4}, "lipstik": 0.6, "busana": [["kemeja", "k_linen", Color("92877a")], ["rok_panjang", "", c], ["mantel_bahu", "", g], ["sabuk", "", Color("6a4430")], ["kantong", "", COKLAT], ["sepatu_rendah", "", COKLAT], ["kalung", "", Color("60a0c0"), 0.1]]},
 		"pak_joko": {"jk": "m", "umur": "tua", "rambut": "pendek", "warna": Color("a8a6a2"), "jenggot": ["kumis"], "cukur": 0.4, "alis": "tebal", "morf": {"muka_tua": 0.8, "muka_persegi": 0.6}, "busana": [["kemeja", "k_gambeson", c], ["tunik", "", g], ["celana", "c_kulit", Color("4a3a2c")], ["sabuk", "", COKLAT], ["tali_silang", "", Color("4a3020")], ["sepatu_tinggi", "st_kulit", Color("4a3222")], ["gelang_kulit", "", COKLAT]]},
 		"pak_budi": {"jk": "m", "umur": "paruh", "rambut": "pendek3", "warna": Color("2a1c12"), "cukur": 0.75, "kulit": Color("b07a50"), "morf": {"tubuh_kurus": 0.3, "hidung_lebar": 0.5}, "tutup": true, "busana": [["kemeja", "k_linen", c], ["celana", "c_kain", Color("5a4c3a")], ["tunik", "", redup(baju, 0.5)], ["sabuk", "", COKLAT], ["topi_jerami", "", Color("7a3a2a")], ["sepatu_rendah", "", Color("4a3626")]]},
-		"rina": {"jk": "b", "rambut": "kepang", "warna": Color("3a2416"), "morf": {"mulut_senyum": 0.6}, "busana": [["kemeja", "k_linen", Color("d8ccb4")], ["rok_panjang", "", c], ["rompi", "", c.darkened(0.2)], ["sepatu_rendah", "", COKLAT]]},
+		"rina": {"jk": "b", "rambut": "kepang", "warna": Color("3a2416"), "morf": {"mulut_senyum": 0.6}, "busana": [["kemeja", "k_linen", Color("988c76")], ["rok_panjang", "", c], ["rompi", "", c.darkened(0.2)], ["sepatu_rendah", "", COKLAT]]},
 		"dika": {"jk": "a", "rambut": "pendek", "warna": Color("241810"), "morf": {}, "kulit": Color("c89468"), "busana": [["kemeja", "k_linen", c], ["tunik", "", c.darkened(0.15)], ["celana", "c_kain", Color("5a4a38")], ["sabuk", "", COKLAT], ["sepatu_rendah", "", COKLAT]]},
 		"kepala_suku": {"jk": "m", "umur": "tua", "rambut": "panjang", "warna": Color("c0bcb4"), "jenggot": ["jenggot_tebal", "kumis"], "cukur": 0.5, "alis": "tebal", "morf": {"muka_tua": 0.7, "tubuh_lebar": 0.3}, "busana": [["dublet", "", Color("35563c")], ["mantel_panjang", "", Color("2c4632")], ["celana", "c_kain", Color("3c342c")], ["sabuk", "", Color("5a3a24")], ["jubah", "jb_bangsawan", Color("6e241e")], ["bulu_bahu", "", Color(0.5, 0.5, 0.5)], ["kalung", "", Color("e8c050"), 0.15], ["sepatu_tinggi", "st_kulit", Color("4a3222")], ["tongkat_tetua", "", Color(0.5, 0.5, 0.5)]]},
 		"mpu_karta": {"jk": "m", "umur": "paruh", "rambut": "", "warna": Color("2e2016"), "jenggot": ["jenggot_tebal", "kumis"], "cukur": 0.9, "alis": "tebal", "kulit": Color("b8845a"), "morf": {"tubuh_otot": 0.9, "tubuh_lebar": 0.35, "muka_persegi": 0.8}, "lengan": true, "busana": [["rompi", "", Color("5c4a3a")], ["celemek", "", Color("4a3222")], ["celana", "c_kulit", Color("40342a")], ["sabuk", "", Color("3a2a1c")], ["gelang_kulit", "", Color("5a3c28")], ["sepatu_tinggi", "st_kulit", Color("3a2a1e")], ["palu_tempa", "", Color("8a909c")]]},
 		"pak_saleh": {"jk": "m", "umur": "tua", "rambut": "pendek2", "warna": Color("8e8a86"), "jenggot": ["kumis"], "cukur": 0.1, "morf": {"muka_tua": 0.6, "tubuh_lebar": 0.6, "muka_bulat": 0.7}, "tutup": true, "busana": [["dublet", "", Color("7a5e24")], ["kerah", "", Color("5a4418")], ["mantel_panjang", "", Color("4c3a1c")], ["celana", "c_kain", Color("3a3026")], ["sabuk", "", COKLAT], ["kantong", "", Color("6a4a2a")], ["kacamata", "", Color(0.5, 0.5, 0.5)], ["kopiah", "", Color("4a3a1c")], ["sepatu_rendah", "", Color("3a2a1e")]]},
-		"tuan_wira": {"jk": "m", "rambut": "gelombang", "warna": Color("1e1612"), "jenggot": ["kumis", "jenggot_kambing"], "alis": "tegas", "mata": Color("4a5a7a"), "kulit": Color("ecc6a4"), "morf": {"muka_lancip": 0.6, "hidung_mancung": 0.8}, "busana": [["dublet", "", Color("4a2f78")], ["kerah", "", Color("33205a")], ["celana", "c_kain", Color("2c2438")], ["jubah", "jb_bangsawan", Color("33205a")], ["sabuk", "", Color("3a2418")], ["kalung", "", Color("c83a5a"), 0.2], ["sarung", "sg_kulit", Color("3a2a20")], ["sepatu_tinggi", "st_kulit", Color("2c201a")]]},
+		"tuan_wira": {"jk": "m", "rambut": "pendek2", "warna": Color("1e1612"), "jenggot": ["kumis", "jenggot_kambing"], "alis": "tegas", "mata": Color("4a5a7a"), "kulit": Color("ecc6a4"), "morf": {"muka_lancip": 0.6, "hidung_mancung": 0.8}, "busana": [["dublet", "", Color("4a2f78")], ["kerah", "", Color("33205a")], ["celana", "c_kain", Color("2c2438")], ["jubah", "jb_bangsawan", Color("33205a")], ["sabuk", "", Color("3a2418")], ["kalung", "", Color("c83a5a"), 0.2], ["sarung", "sg_kulit", Color("3a2a20")], ["sepatu_tinggi", "st_kulit", Color("2c201a")]]},
 		"prajurit_damar": {"jk": "m", "rambut": "pendek3", "warna": Color("241810"), "cukur": 0.5, "busana": _prajurit(Color("4a5a44"))},
 		"laras": {"jk": "f", "rambut": "kuncir", "warna": Color("4a2a18"), "mata": Color("4c7a4a"), "morf": {"mata_tajam": 0.5}, "busana": [["kemeja", "k_linen", LINEN], ["rompi", "", c], ["rok_rompi", "", g], ["celana", "c_kulit", Color("4a3a2a")], ["gelang_kulit", "", COKLAT], ["sabuk", "", COKLAT], ["tudung_turun", "", g], ["tabung_panah", "", COKLAT], ["sepatu_tinggi", "st_kulit", Color("4a3424")], ["busur_panjang", "", Color(0.5, 0.5, 0.5)]]},
 		"nyai_sekar": {"jk": "f", "umur": "tua", "rambut": "panjang", "warna": Color("cac8ce"), "morf": {"muka_tua": 0.9, "hidung_mancung": 0.6, "tubuh_kurus": 0.4}, "busana": [["jubah_badan", "j_kain", c], ["mantel_bahu", "", g], ["sabuk", "", COKLAT], ["kantong", "", COKLAT], ["kalung", "", Color("8a5ad0"), 0.4], ["sepatu_rendah", "", Color("3a2a22")]]},
-		"pak_ujang": {"jk": "m", "umur": "paruh", "rambut": "pendek", "warna": Color("2a1c12"), "jenggot": ["jenggot_kambing", "kumis"], "cukur": 0.5, "kulit": Color("bc865a"), "tutup": true, "morf": {"tubuh_lebar": 0.35, "mulut_senyum": 0.5}, "busana": [["kemeja", "k_linen", Color("c0b090")], ["mantel_panjang", "", c], ["celana", "c_kain", Color("54452f")], ["sabuk", "", COKLAT], ["kantong", "", Color("7a5634")], ["tali_silang", "", COKLAT], ["topi_petualang", "", Color("6a4a30")], ["sepatu_tinggi", "st_kulit", Color("50361f")]]},
-		"penjaga_toko": {"jk": "m", "umur": "paruh", "rambut": "pendek2", "warna": Color("4a3622"), "cukur": 0.35, "morf": {"muka_lancip": 0.5, "tubuh_kurus": 0.4}, "busana": [["kemeja", "k_linen", Color("c8c0a8")], ["rompi", "", Color("3e5a3c")], ["celemek", "", Color("6c7a58")], ["celana", "c_kain", Color("4a4034")], ["kacamata", "", Color(0.5, 0.5, 0.5)], ["kantong", "", COKLAT], ["sepatu_rendah", "", COKLAT]]},
-		"penjaga_makan": {"jk": "f", "umur": "paruh", "rambut": "kuncir", "warna": Color("3a2416"), "morf": {"tubuh_lebar": 0.8, "muka_bulat": 1.0, "mulut_senyum": 0.8}, "tutup": true, "busana": [["kemeja", "k_linen", Color("d4c8ac")], ["rok_panjang", "", Color("7a5a28")], ["celemek", "", Color("d8d0c0")], ["topi_koki", "", Color("d8d2c4")], ["sepatu_rendah", "", COKLAT]]},
+		"pak_ujang": {"jk": "m", "umur": "paruh", "rambut": "pendek", "warna": Color("2a1c12"), "jenggot": ["jenggot_kambing", "kumis"], "cukur": 0.5, "kulit": Color("bc865a"), "tutup": true, "morf": {"tubuh_lebar": 0.35, "mulut_senyum": 0.5}, "busana": [["kemeja", "k_linen", Color("887c62")], ["mantel_panjang", "", c], ["celana", "c_kain", Color("54452f")], ["sabuk", "", COKLAT], ["kantong", "", Color("7a5634")], ["tali_silang", "", COKLAT], ["topi_petualang", "", Color("6a4a30")], ["sepatu_tinggi", "st_kulit", Color("50361f")]]},
+		"penjaga_toko": {"jk": "m", "umur": "paruh", "rambut": "pendek2", "warna": Color("4a3622"), "cukur": 0.35, "morf": {"muka_lancip": 0.5, "tubuh_kurus": 0.4}, "busana": [["kemeja", "k_linen", Color("8e8670")], ["rompi", "", Color("3e5a3c")], ["celemek", "", Color("6c7a58")], ["celana", "c_kain", Color("4a4034")], ["kacamata", "", Color(0.5, 0.5, 0.5)], ["kantong", "", COKLAT], ["sepatu_rendah", "", COKLAT]]},
+		"penjaga_makan": {"jk": "f", "umur": "paruh", "rambut": "kuncir", "warna": Color("3a2416"), "morf": {"tubuh_lebar": 0.8, "muka_bulat": 1.0, "mulut_senyum": 0.8}, "tutup": true, "busana": [["kemeja", "k_linen", Color("948a72")], ["rok_panjang", "", Color("7a5a28")], ["celemek", "", Color("989080")], ["ikat_kepala", "", Color("8c7c64")], ["sepatu_rendah", "", COKLAT]]},
 		"penjaga_alat": {"jk": "m", "umur": "paruh", "rambut": "ikal", "warna": Color("1e1612"), "jenggot": ["kumis"], "cukur": 0.8, "kulit": Color("8a5a38"), "morf": {"tubuh_otot": 0.5, "hidung_lebar": 0.8}, "lengan": false, "busana": [["kemeja", "k_linen", Color("5c6a80")], ["celemek", "", Color("5a4030")], ["celana", "c_tempur", Color("4a4a50")], ["sabuk", "", COKLAT], ["kantong", "", Color("6a4a2a")], ["gelang_kulit", "", COKLAT], ["sepatu_tinggi", "st_kulit", Color("40301f")]]},
 		"kapten_kem": {"jk": "m", "umur": "paruh", "rambut": "panjang", "warna": Color("5a3018"), "jenggot": ["jenggot_tebal", "kumis"], "cukur": 0.8, "alis": "tebal", "morf": {"tubuh_otot": 0.7, "tubuh_lebar": 0.3, "muka_persegi": 0.7}, "busana": [["kemeja", "k_gambeson", Color("4a4434")], ["zirah_kulit", "", Color("5e4128")], ["bulu_bahu", "", Color(0.5, 0.5, 0.5)], ["celana", "c_kulit", Color("40342a")], ["sabuk", "", Color("3a2a1c")], ["sarung", "sg_kulit", Color("4a3424")], ["sepatu_tinggi", "st_kulit", Color("3e2c1e")], ["bulu_betis", "", COKLAT], ["kapak_besar", "", Color("a4acb8")]]},
 		"penjaga_hutan": {"jk": "m", "rambut": "pendek", "warna": Color("4a2e1a"), "cukur": 0.8, "mata": Color("5a7a4a"), "busana": [["kemeja", "k_linen", Color("8a8468")], ["rompi", "", Color("42563a")], ["celana", "c_kulit", Color("463a2a")], ["ikat_kepala", "", Color("b8a898")], ["gelang_kulit", "", COKLAT], ["sabuk", "", COKLAT], ["tudung_turun", "", Color("34462e")], ["sepatu_tinggi", "st_kulit", Color("4a3424")]]},
@@ -351,8 +352,8 @@ static func _daftar(baju: Color) -> Dictionary:
 		"rekrut_prajurit": {"jk": "m", "umur": "paruh", "rambut": "pendek3", "warna": Color("241810"), "jenggot": ["kumis"], "cukur": 0.5, "morf": {"tubuh_lebar": 0.3}, "tutup": true, "busana": _prajurit(Color("3c5a36"), "helm_besi")},
 		"latih_pahlawan": {"jk": "m", "umur": "tua", "rambut": "kuncir", "warna": Color("9a9894"), "jenggot": ["jenggot_tebal"], "cukur": 0.6, "alis": "tebal", "morf": {"tubuh_otot": 0.9, "muka_tua": 0.5, "muka_persegi": 0.5}, "lengan": true, "busana": [["rompi", "", Color("5a2c22")], ["rok_rompi", "", Color("48241c")], ["celana", "c_kain", Color("38302a")], ["sabuk", "", Color("3a2418")], ["gelang_kulit", "", Color("5a3c28")], ["tali_silang", "", COKLAT], ["sepatu_tinggi", "st_kulit", Color("3a2a1e")], ["pedang_dua_tangan", "", Color("a8b2c0")]]},
 		"latih_prajurit": {"jk": "m", "umur": "paruh", "rambut": "", "warna": Color("241810"), "jenggot": ["kumis"], "cukur": 0.9, "kulit": Color("96643e"), "morf": {"tubuh_otot": 0.6}, "busana": _prajurit(Color("6a4a24"))},
-		"penjaga_inap": {"jk": "f", "umur": "paruh", "rambut": "gelombang", "warna": Color("6a4424"), "morf": {"tubuh_lebar": 0.3, "mulut_senyum": 0.7}, "busana": [["kemeja", "k_linen", Color("d8ccb0")], ["rok_panjang", "", Color("7a4a24")], ["rompi", "", Color("5c3018")], ["celemek", "", Color("b8a888")], ["kalung", "", Color("c8a040")], ["sepatu_rendah", "", COKLAT]]},
-		"penjaga_rawat": {"jk": "f", "rambut": "lurus", "warna": Color("4a2e1a"), "mata": Color("5a7a9a"), "morf": {"mulut_senyum": 0.6}, "tutup": true, "busana": [["kemeja", "k_linen", Color("c8ccd0")], ["rok_panjang", "", Color("8a9cb0")], ["celemek", "", Color("dcdcd8")], ["kerudung", "", Color("d8dade")], ["kantong", "", COKLAT], ["sepatu_rendah", "", COKLAT]]},
+		"penjaga_inap": {"jk": "f", "umur": "paruh", "rambut": "kuncir", "warna": Color("6a4424"), "morf": {"tubuh_lebar": 0.3, "mulut_senyum": 0.7}, "busana": [["kemeja", "k_linen", Color("968a72")], ["rok_panjang", "", Color("7a4a24")], ["rompi", "", Color("5c3018")], ["celemek", "", Color("80745c")], ["kalung", "", Color("c8a040")], ["sepatu_rendah", "", COKLAT]]},
+		"penjaga_rawat": {"jk": "f", "rambut": "kuncir", "warna": Color("4a2e1a"), "mata": Color("5a7a9a"), "morf": {"mulut_senyum": 0.6}, "tutup": true, "busana": [["kemeja", "k_linen", Color("8c9094")], ["rok_panjang", "", Color("8a9cb0")], ["celemek", "", Color("a4a49e")], ["kerudung", "", Color("9ca0a4")], ["kantong", "", COKLAT], ["sepatu_rendah", "", COKLAT]]},
 		"penjaga": {"jk": "m", "rambut": "pendek3", "warna": Color("2a1c12"), "jenggot": ["kumis"], "cukur": 0.6, "tutup": true, "busana": _prajurit(Color("6a2a22"), "helm_baja")},
 	}
 
@@ -373,17 +374,33 @@ static func _prajurit(c: Color, helm := "") -> Array:
 const NAIK := {
 	"rekrut_pahlawan": [["busana_ksatria", "", Color("6e1a1a")], ["sabaton", "sr_besi", Color("868e9b")], ["sarung", "sg_besi", Color("868e9b")]],
 	"laras": [["busana_pemanah", "", Color("55683c")], ["sabaton", "sr_kulit", Color("4a3424")]], "penjaga_hutan": [["busana_pemanah", "", Color("3c5236")], ["sabaton", "sr_kulit", Color("4a3424")]],
-	"nyai_sekar": [["busana_penyihir", "", Color("4c3270")], ["sabaton", "sr_kulit", Color("3a2a22")]], "malzareth": [["busana_penyihir", "", Color("1c1428")], ["sabaton", "sr_kulit", Color("1c161c")]],
+	"nyai_sekar": [["busana_penyihir", "", Color("4c3270"), -1.0], ["sabaton", "sr_kulit", Color("3a2a22")]], "malzareth": [["busana_penyihir", "", Color("1c1428")], ["sabaton", "sr_kulit", Color("1c161c")]],
 	"kapten_kem": [["busana_kapak", "", Color("4a3a2c")], ["sabaton", "sr_kulit", Color("3e2c1e")]], "latih_prajurit": [["busana_tombak", "", Color("6a4a24")], ["sabaton", "sr_kulit", Color("3a2c22")]],
 }
-const NAIK_SIMPAN := ["jubah", "pedang_panjang", "tabung_panah", "busur_panjang", "kapak_besar", "tombak_besi", "tongkat_malzareth", "ornamen_bahu", "kalung", "kerah_tinggi", "ikat_kepala", "sarung", "kacamata"]
+const NAIK_WARGA := {"m": "busana_warga", "f": "busana_wargi"}
+const NAIK_BANGSAWAN := ["tuan_wira", "pak_saleh", "kepala_suku", "pak_ujang"]
+const NAIK_SIMPAN := ["celemek", "kantong", "kerudung", "topi_jerami", "topi_petualang", "kopiah", "bulu_bahu", "tongkat_tetua", "palu_tempa", "tiara", "gelang_kulit", "pedang_dua_tangan", "jubah", "pedang_panjang", "tabung_panah", "busur_panjang", "kapak_besar", "tombak_besi", "tongkat_malzareth", "ornamen_bahu", "kalung", "kerah_tinggi", "ikat_kepala", "sarung", "kacamata"]
 
 
 static func _naik(id: String, model: String, r: Dictionary) -> void:
 	var k := id if NAIK.has(id) else model
-	if not NAIK.has(k) or not ada_busana(NAIK[k][0][0]):
+	var b: Array = []
+	if NAIK.has(k):
+		if not ada_busana(NAIK[k][0][0]):
+			return
+		b = NAIK[k].duplicate(true)
+	elif r.jk in ["m", "f"] and not id in ["mpu_karta", "latih_pahlawan", "pak_joko"]:      # warga biasa: warna kain dari baju lamanya
+		var n: String = "busana_bangsawan" if id in NAIK_BANGSAWAN else NAIK_WARGA[r.jk]
+		if not ada_busana(n) or (r.busana as Array).any(func(x: Array) -> bool: return str(x[0]).begins_with("busana_")):
+			return
+		var w := Color("5c5a44")
+		for x: Array in r.busana:
+			if x[0] in ["rompi", "tunik", "dublet", "mantel_panjang", "rok_panjang"]:
+				w = x[2]
+				break
+		b = [[n, "", Color.from_hsv(w.h, w.s * 0.75, clampf(w.v, 0.22, 0.42))], ["sabaton", "sr_kulit", Color("4a3424")]]
+	else:
 		return
-	var b: Array = NAIK[k].duplicate(true)
 	for x: Array in r.busana:
 		if x[0] in NAIK_SIMPAN and not b.any(func(y: Array) -> bool: return y[0] == x[0]):
 			b.append(x)
@@ -392,7 +409,7 @@ static func _naik(id: String, model: String, r: Dictionary) -> void:
 
 ## Warna dasar bila warga tanpa resep khusus.
 const UMUM := {
-	"warga_ibu": {"jk": "f", "rambut": "kuncir", "warna": Color("2c1c12")}, "warga_ibu2": {"jk": "f", "rambut": "gelombang", "warna": Color("3a2416")},
+	"warga_ibu": {"jk": "f", "rambut": "kuncir", "warna": Color("2c1c12")}, "warga_ibu2": {"jk": "f", "rambut": "kuncir", "warna": Color("3a2416")},
 	"warga_bapak": {"jk": "m", "rambut": "pendek", "warna": Color("2a1c12"), "cukur": 0.4}, "warga_bapak2": {"jk": "m", "umur": "paruh", "rambut": "pendek2", "warna": Color("3a2818"), "jenggot": ["kumis"], "cukur": 0.4},
 	"anak_desa": {"jk": "a", "rambut": "pendek", "warna": Color("2a1c12")}, "nenek_penjual": {"jk": "f", "umur": "tua", "rambut": "kuncir", "warna": Color("c8c6c4"), "morf": {"muka_tua": 1.0}, "tutup": true},
 	"petani": {"jk": "m", "umur": "paruh", "rambut": "pendek3", "warna": Color("4a3624"), "jenggot": ["kumis"], "cukur": 0.7, "kulit": Color("b88258"), "tutup": true},
@@ -430,7 +447,7 @@ static func warga(id: String, model: String, baju := Color(1, 1, 1), nama := "")
 			"anak_desa":
 				r["busana"] = [["kemeja", "k_linen", c], ["tunik", "", c.darkened(0.2)], ["celana", "c_kain", Color("5a4a38")], ["sabuk", "", COKLAT], ["sepatu_rendah", "", COKLAT]]
 			"nenek_penjual":
-				r["busana"] = [["kemeja", "k_linen", Color("a89a88")], ["rok_panjang", "", Color("5a4a5e")], ["mantel_bahu", "", Color("6a4438")], ["celemek", "", Color("b8ac94")], ["kerudung", "", Color("8a5a4a")], ["sepatu_rendah", "", COKLAT]]
+				r["busana"] = [["kemeja", "k_linen", Color("7c705e")], ["rok_panjang", "", Color("433a40")], ["mantel_bahu", "", Color("4c3a32")], ["celemek", "", Color("857a66")], ["kerudung", "", Color("5c4a42")], ["sepatu_rendah", "", COKLAT]]
 			"petani":
 				r["busana"] = [["kemeja", "k_linen", Color("a8986c")], ["tunik", "", Color("6e6038")], ["celana", "c_kain", Color("5a4c38")], ["sabuk", "", COKLAT], ["topi_jerami", "", Color("6a4030")], ["sepatu_rendah", "", COKLAT]]
 			_:
@@ -441,7 +458,7 @@ static func warga(id: String, model: String, baju := Color(1, 1, 1), nama := "")
 	r["rambut_warna"] = r.get("warna", Color("2a1c12"))
 	r.erase("warna")
 	if not r.has("lipstik"):
-		r["lipstik"] = 0.35 if r.jk == "f" else (0.12 if r.jk == "b" else 0.05)
+		r["lipstik"] = 0.50 if r.jk == "f" else (0.15 if r.jk == "b" else 0.05)
 	if not r.has("kulit"):
 		r["kulit"] = [Color("d8a67c"), Color("c89064"), Color("e4b894"), Color("b87e54"), Color("d09c72")][absi((id + nama).hash()) % 5].lightened(0.08 if r.jk in ["f", "b"] else 0.0)
 	if not r.has("mata"):

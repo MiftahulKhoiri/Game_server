@@ -7,7 +7,7 @@ extends RefCounted
 ## Dijalankan beberapa kali per detik dari world3d, bukan tiap frame.
 
 const NEAR := 2.4  # lebih dekat dari ini ke kamera: nama tidak ditampilkan (v0.68.4)
-const FAR := 20.0          # lebih jauh dari ini (meter/petak dari kamera) nama tidak digambar
+const FAR := 12.0          # lebih jauh dari ini (meter/petak dari kamera) nama tidak digambar
 const REF_DIST := 8.2      # jarak kamera biasa; di sini skala = 1
 const MIN_SCALE := 0.7
 const MAX_SCALE := 1.4

@@ -27,7 +27,7 @@ def simpan(nm,V,F,C):
     np.savez(B+"tri/%s.npz"%nm,v=V,f=F.astype(np.int32),a=np.c_[C,normal(V,F)*.5+.5]); print(nm,len(V),len(F),V.min(0).round(3),V.max(0).round(3))
 if __name__=="__main__":
     for nm in sys.argv[1:]:
-        V,F,C=las(*baca(B+"obj/glb/%s.glb"%{"belalang":"c6477f41","tengkorak_serigala":"f9430188","tengkorak_beruang":"e01dc94d"}[nm])); V=V-(V.max(0)+V.min(0))/2; V/=np.ptp(V,0).max()
+        V,F,C=las(*baca(B+"obj/glb/%s.glb"%{"belalang":"c6477f41","tengkorak_serigala":"f9430188","tengkorak_beruang":"e01dc94d","tengkorak_kera":"6ef86b9a"}[nm])); V=V-(V.max(0)+V.min(0))/2; V/=np.ptp(V,0).max()
         if nm=="belalang":
             V=V@R("z",float(os.environ.get("Z","-152"))).T
             V=V@R("y",float(os.environ.get("Y","0"))).T; V=V@R("x",float(os.environ.get("X","0"))).T; V[:,0]-=float(os.environ.get("DX","0"))
@@ -37,5 +37,5 @@ if __name__=="__main__":
             for ax in "zyx": V=V@R(ax,float(os.environ.get(ax.upper(),"0"))).T
             if len(F)>400000:  # rapatkan: gabung titik ke kisi
                 g=np.round(V/.0032).astype(np.int64); _,i,j=np.unique(g,axis=0,return_index=True,return_inverse=True); F=j.reshape(-1)[F]; F=F[(F[:,0]!=F[:,1])&(F[:,1]!=F[:,2])&(F[:,0]!=F[:,2])]; V,C=V[i],C[i]
-            V,F,C=cermin(V,F,C,-1)
+            if nm!="tengkorak_kera": V,F,C=cermin(V,F,C,-1)
         simpan(nm,V,F,C)

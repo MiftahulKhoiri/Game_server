@@ -54,6 +54,11 @@ def jenggot_topeng(b, bg):
     return pipi * bawah * dep
 
 
+def rona(b, bg):
+    """Rona pipi perempuan (memakai saluran jenggot)."""
+    s, v = b.ukur, bg.v; return np.exp(-((np.abs(v[:, 0]) - .041 * s) / (.017 * s)) ** 2 - ((v[:, 1] - b.mulut - .034 * s) / (.015 * s)) ** 2) * (v[:, 2] > b.kepala["head"][2] + .03)
+
+
 def kulit_kepala(b, bg):
     v, h, s = bg.v, b.kepala["head"], b.ukur
     z = (v[:, 2] - h[2]) / s
@@ -77,6 +82,11 @@ def jenggot(b, kp):
     t = np.clip((y0 - q.v[:, 1]) / (.05 * s), 0, None); q.v[:, 1] -= t * .105 * s; q.v[:, 0] *= 1 - .22 * np.clip(t, 0, 2) * .8; q.v[:, 2] += np.where(t > 0, .012 * np.sin(np.clip(t, 0, 2)) * s, 0)
     q.w[:, IDX["head"]] = 1; out["jenggot_penyihir"] = q
     return out
+
+
+def rapikan_(r, pilih):
+    from busana import rapikan
+    a = r.asal; r.saring(pilih); r.asal = a; return r
 
 
 def kartu_dahi(b, kp, r, seed=1, panjang=.045, belah=False):
@@ -135,7 +145,7 @@ def buat(jk):
         vg.add([i], float(x), 'REPLACE')
     d = ob.modifiers.new("d", 'DECIMATE'); d.ratio = 4300 / T0; d.vertex_group = "k"; d.vertex_group_factor = 1.5; d.use_collapse_triangulate = True
     q = dari_blender(ob, kp); bpy.data.objects.remove(ob)
-    warnai(q, bibir(b, q, jk), np.clip(ao(q, jauh=.12) * 1.25, 0, 1), jenggot_topeng(b, q), kulit_kepala(b, q))
+    warnai(q, bibir(b, q, jk), np.clip(ao(q, jauh=.12) * 1.25, 0, 1), (jenggot_topeng(b, q) if jk in 'ma' else rona(b, q)), kulit_kepala(b, q))
     isi["kepala"] = q
     # mata, bulu mata, alis
     e = b.pakai(MH + "/eyes/low-poly")
@@ -192,6 +202,8 @@ def buat(jk):
     rm = {}
     for n, (p, tr) in RAMBUT.items():
         r = b.pakai(K + "/dl/" + p)
+        if n in ("lurus", "gelombang", "kepang"):          # poni yang menutup mata & separuh muka dibuang
+            r = rapikan_(r, lambda c, f: not (c[2] > h[2] + .055 * s and abs(c[0]) < .060 * s and b.mulut - .05 * s < c[1] < b.mulut + .098 * s))
         for m1 in ("muka_bulat", "muka_persegi", "muka_lancip"):
             r.morf[m1] = b.morf(r, MORF[m1])
         T, _ = segitiga(r.f); r.v = r.v + normal(r.v, T) * .0045
@@ -206,7 +218,7 @@ def buat(jk):
         else:
             r.w = np.zeros_like(r.w); r.w[:, IDX["head"]] = 1
         warnai(r, None, np.clip(ao(r, [q], jauh=.06, n=20) * 1.35, 0, 1)); rm[n] = r
-    for n_ in ("pendek2", "pendek3", "ikal", "kuncir", "pendek"):
+    for n_ in ("pendek2", "pendek3", "ikal", "kuncir", "pendek", "kepang", "gelombang", "lurus"):
         rm["d_" + n_] = kartu_dahi(b, q, rm[n_], 3, {"panjang": .075, "kuncir": .065, "ikal": .022}.get(n_, .042), n_ == "panjang")
     if jk == "m": rm.update(jenggot(b, q))
     for n_, x in rm.items(): simpan(jk, "r_" + n_ if n_ in RAMBUT else n_, x, ringan(x, max(420, x.nsegi() // 4)))

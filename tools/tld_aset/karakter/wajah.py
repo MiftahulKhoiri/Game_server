@@ -41,13 +41,14 @@ def buat(jk):
     mt = b.pakai(MH + "/eyes/low-poly").v; my = mt[:, 1].mean(); ex = np.abs(mt[:, 0]).mean(); s = b.ukur
     # alis pada potret ditutup kulit di sekitarnya
     L = D @ np.array([.3, .59, .11], "f4"); ey = 384 - (my - TG_[jk]) / 3.9 * fk; e1 = ex / 3.9 * fk; msk = np.zeros((768, 768), "u1")
-    for sx in (-1, 1): cv2.ellipse(msk, (int(384 + sx * e1), int(ey - .021 / 3.9 * fk)), (int(.032 / 3.9 * fk), int(.0125 / 3.9 * fk)), 0, 0, 360, 1, -1)
-    gelap = cv2.dilate(((L < cv2.GaussianBlur(L, (0, 0), 18) * .93) & (msk > 0)).astype("u1"), np.ones((7, 7), "u1")); D8 = cv2.inpaint((D * 255).astype("u1"), gelap, 7, cv2.INPAINT_TELEA).astype("f4") / 255
-    lo = cv2.GaussianBlur(D8, (0, 0), 46); md = np.median(D8[int(ey) + 40:int(ey) + 120, 300:468].reshape(-1, 3), 0); q = D8 / np.maximum(lo, .05) * (lo / md) ** .30 * .5          # cahaya besar dibuang 70%
+    for sx in (-1, 1): cv2.ellipse(msk, (int(384 + sx * e1), int(ey - .0265 / 3.9 * fk)), (int(.037 / 3.9 * fk), int(.0165 / 3.9 * fk)), 0, 0, 360, 1, -1)
+    gelap = cv2.dilate(((L < cv2.GaussianBlur(L, (0, 0), 24) * .96) & (msk > 0)).astype("u1"), np.ones((9, 9), "u1")); D8 = cv2.inpaint((D * 255).astype("u1"), gelap, 7, cv2.INPAINT_TELEA).astype("f4") / 255
+    lo = cv2.GaussianBlur(D8, (0, 0), 46); md = np.median(D8[int(ey) + 40:int(ey) + 120, 300:468].reshape(-1, 3), 0); q = D8 / np.maximum(lo, .05) * (lo / md) ** .30 * .5
+    q = np.clip(D8 / np.maximum(cv2.GaussianBlur(D8, (0, 0), 20), .05), .35, 1.7) * .5          # hanya rincian; rona besar dari kulit dasar
     W = cv2.remap(q, px, py, cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REPLICATE)
     a = np.clip((nr[..., 2] - .30) / .30, 0, 1) * ada_ * np.clip((np.abs(pos[..., 0]) - .078 * s) / -.012, 0, 1) * np.clip((my + .085 * s - pos[..., 1]) / .02, 0, 1) * np.clip((pos[..., 1] - (my - .125 * s)) / .02, 0, 1)
     for sx in (-1, 1): a *= np.clip((np.hypot((pos[..., 0] - sx * ex) / .0155, (pos[..., 1] - my) / .0075) - .75) / .3, 0, 1)      # bukaan mata tetap
-    a = cv2.GaussianBlur(a.astype("f4"), (0, 0), 6)[..., None]; w0 = cv2.GaussianBlur(T0, (0, 0), 30); C = T0 * (1 - a) + np.clip(W, 0, 1) * a; iy, ix = distance_transform_edt(~ada_, return_distances=False, return_indices=True)
+    a = cv2.GaussianBlur(a.astype("f4"), (0, 0), 6)[..., None]; w0 = cv2.GaussianBlur(T0, (0, 0), 30); C = T0 * (1 - a) + np.clip(cv2.GaussianBlur(T0, (0, 0), 16) * W * 2, 0, 1) * a; iy, ix = distance_transform_edt(~ada_, return_distances=False, return_indices=True)
     Image.fromarray((np.clip(C, 0, 1) * 255 + .5).astype("u1")).save(tek)
     H = W @ np.array([.3, .59, .11], "f4"); H = (H - cv2.GaussianBlur(H, (0, 0), 4)) * 2.0; gx, gy = np.gradient(H, axis=1) * 5, np.gradient(H, axis=0) * 5; N0 = np.asarray(Image.open(asal.replace(".png", "_n.png")).convert("RGB")).astype("f4") / 255 * 2 - 1; N0[..., 0] -= gx * a[..., 0]; N0[..., 1] += gy * a[..., 0]; N0 /= np.linalg.norm(N0, axis=-1, keepdims=True); Image.fromarray(((N0 * .5 + .5) * 255 + .5).astype("u1")).save(tek.replace(".png", "_n.png")); print(jk, "kulit diperbarui")
 

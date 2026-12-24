@@ -57,3 +57,6 @@ MULAI ULANG: bash /home/claude/kerja/bahan/karakter/siapkan.sh (memulihkan /tmp/
 - 05.35 dilanjutkan; urut.sh dinyalakan lagi
 - 05.40 rambut dahi & wajah baik; e2e ulang
 - jahitan tengah jubah: hiasan tepi tidak lagi dilukis di tengah (UV disambung)
+- 06.00 konsep penyihir_g jadi. Koreksi: jubah satu kain (belah hanya 16% bawah), belakang perisai kulit gelap+bingkai baja+tali, kain lebih bertekstur, warna warga kusam -> jalankan bgn.sh jk=m & f penuh, lalu lembar potret warga (APA=warga)
+- penyihir proyeksi bagus; warna konsep asli dipertahankan (UV2.y mode, GAIN), lengan lebar. 3 konsep warga (warga/wargi/bangsawan) ditambah di semua.txt; perlu urut.sh diulang setelah selesai (teks baru)
+- 06.12 penyihir selesai di game (warna asli). e2e terhalang tema.gd:269 (agen TAMPILAN, sudah diberi tahu). Menunggu konsep pemanah_g dst (urut.sh pid berjalan). Setelah tiap konsep: bash uji/pr.sh <nama>, lihat, simpan bukti.

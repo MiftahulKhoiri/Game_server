@@ -13,7 +13,9 @@ const WorldBuild = preload("res://games/adventure/scripts/world_build.gd")
 const Heroes = preload("res://games/adventure/scripts/heroes.gd")
 const Perf = preload("res://scripts/perf.gd")
 const HeroFx = preload("res://games/adventure/scripts/hero_fx.gd")
+const Mutu = preload("res://games/adventure/scripts/visual/mutu.gd")
 const Tema := preload("res://games/adventure/scripts/visual/tema.gd")
+const Maps = preload("res://games/adventure/scripts/maps.gd")
 const Monster = preload("res://games/adventure/scripts/visual/monster.gd")
 const Atmosphere = preload("res://games/adventure/scripts/atmosphere.gd")
 const POTION_ID := "ramuan"
@@ -203,8 +205,8 @@ func _gerak_kamera(delta: float) -> void:
 	_cam_maju = move_toward(_cam_maju, 0.0, delta * 1.3)
 	var besar := clampf((_tinggi - 0.9) / 1.9, 0.0, 1.0)
 	var lihat := Vector3(lerpf(0.16, 0.75, besar) + _cam_fokus * 0.30, lerpf(0.50, 1.02, besar), 0.0)
-	var sudut := deg_to_rad(_sudut_dasar + sin(_cam_t * 0.17) * 5.0 + _cam_fokus * 7.0)
-	var jarak := lerpf(3.75, 6.6, besar) * (1.0 - 0.17 * smoothstep(0.0, 1.0, _cam_maju))
+	var sudut := deg_to_rad(_sudut_dasar + sin(_cam_t * 0.17) * (2.0 if _sudut_dasar == 0.0 else 5.0) + _cam_fokus * 7.0)
+	var jarak := lerpf(3.75, 6.6, besar) * maxf(1.0, _tinggi / 2.8) * (1.0 - 0.17 * smoothstep(0.0, 1.0, _cam_maju))
 	var mata := lihat + Vector3(sin(sudut) * jarak, lerpf(0.42, 0.30, besar) + sin(_cam_t * 0.23) * 0.05, cos(sudut) * jarak)
 	var mau := Transform3D(Basis.looking_at(lihat - mata), mata)
 	_cam_kini = mau if _cam_kini == Transform3D.IDENTITY else _cam_kini.interpolate_with(mau, minf(1.0, delta * 5.0))
@@ -425,7 +427,7 @@ func _ukur_musuh() -> void:
 		for b in sk.get_bone_count():
 			y = maxf(y, (sk.global_transform * sk.get_bone_global_pose(b)).origin.y)
 	if y * 1.06 > _tinggi:
-		_tinggi = minf(y * 1.06, 4.5)
+		_tinggi = minf(y * 1.08, 4.5)
 		_ex = ENEMY_X + clampf((_tinggi - 1.2) * 0.38, 0.0, 1.3)
 		_enemy_rig.position.x = _ex
 
@@ -523,7 +525,7 @@ func _pop(text: String, color: Color, hero: bool, size: int) -> void:
 	var at := layar + sela - label.size * 0.5
 	var vs := get_viewport_rect().size
 	at.x = clampf(at.x, 12.0, vs.x - label.size.x - 12.0)
-	at.y = clampf(at.y, 104.0, vs.y * 0.62)
+	at.y = clampf(at.y, 184.0, vs.y * 0.62)  # tulisan naik 62: tetap di bawah bilah nyawa musuh
 	label.global_position = at
 	label.pivot_offset = label.size * 0.5
 	label.scale = Vector2.ONE * 0.5
@@ -782,7 +784,7 @@ func _build_arena() -> SubViewportContainer:
 	var vp := SubViewport.new()
 	vp.own_world_3d = true
 	vp.size = Vector2i(1280, 720)
-	vp.scaling_3d_scale = float(Perf.pick(Perf.SCALE_3D))
+	vp.scaling_3d_scale = Mutu.skala()
 	vp.msaa_3d = Viewport.MSAA_2X if Session.quality >= 2 else Viewport.MSAA_DISABLED
 	holder.add_child(vp)
 
@@ -790,13 +792,14 @@ func _build_arena() -> SubViewportContainer:
 	var map_id := str(Session.player.state.get("map", "desa_awal"))
 	var we := WorldEnvironment.new()
 	we.environment = WorldBuild.environment_for(map_id)
+	Atmosphere.redam(we.environment, map_id)
 	vp.add_child(we)
 
 	var sun := DirectionalLight3D.new()
 	sun.rotation = Vector3(deg_to_rad(-48), deg_to_rad(-30), 0)
 	sun.light_energy = WorldBuild.light_energy_for(map_id) + 0.15
 	sun.light_color = WorldBuild.light_color_for(map_id)
-	sun.shadow_enabled = Session.quality >= 1
+	sun.shadow_enabled = Session.quality >= 1 and Mutu.tahap < 3
 	sun.directional_shadow_max_distance = 14.0
 	vp.add_child(sun)
 	# Waktu dan cuaca dunia berlaku juga di arena (kecuali gua).
@@ -822,7 +825,7 @@ func _build_arena() -> SubViewportContainer:
 	_hero_rig.position = Vector3(HERO_X, 0, 0)
 	_hero_rig.rotation.y = PI / 2.0  # menghadap +x
 	vp.add_child(_hero_rig)
-	var slots := [Vector3(-0.55, 0, 0.85), Vector3(-0.55, 0, -0.85), Vector3(0.0, 0, -1.6)]
+	var slots := [Vector3(-0.75, 0, -0.70), Vector3(-1.35, 0, -0.15), Vector3(-0.20, 0, -1.55)]
 	var party: Array = Session.player.get("state", {}).get("party", [])
 	for i in mini(party.size(), slots.size()):
 		var ally: Node3D = Models.create(str(party[i]))
@@ -832,7 +835,7 @@ func _build_arena() -> SubViewportContainer:
 		vp.add_child(ally)
 		_ally_rigs[str(party[i])] = ally
 	# Pasukan prajurit biasa (tenda hijau): berbaris dua lapis di belakang pendamping.
-	var sol_slots := [Vector3(-1.15, 0, 1.2), Vector3(-1.15, 0, 0.4), Vector3(-1.15, 0, -0.4), Vector3(-1.15, 0, -1.2), Vector3(-1.85, 0, 0.0)]
+	var sol_slots := [Vector3(-1.25, 0, -1.35), Vector3(-0.70, 0, -2.1), Vector3(-1.95, 0, -0.9), Vector3(-1.80, 0, -2.0), Vector3(-2.45, 0, -1.5)]
 	var soldiers := Session.active_soldiers()
 	for n in mini(soldiers, sol_slots.size()):
 		var sold: Node3D = Models.create("prajurit")
@@ -846,8 +849,10 @@ func _build_arena() -> SubViewportContainer:
 	_tinggi = Monster.tinggi(kulit, map_id) if Monster.ada(kulit) else float(Models.HEIGHTS.get(kulit, 1.1))
 	_ex = ENEMY_X + clampf((_tinggi - 1.2) * 0.38, 0.0, 1.3)
 	_enemy_rig.position = Vector3(_ex, 0, 0)
-	if not Atmosphere.langit_terbuka(map_id):
-		_sudut_dasar = -12.0
+	if map_id == Maps.ISTANA or map_id == Maps.TAKHTA:
+		_sudut_dasar = 0.0  # dinding arena istana hanya selebar layar
+	elif not Atmosphere.langit_terbuka(map_id):
+		_sudut_dasar = -10.0
 	_enemy_rig.rotation.y = -PI / 2.0  # menghadap -x
 	vp.add_child(_enemy_rig)
 	_ukur_musuh.call_deferred()

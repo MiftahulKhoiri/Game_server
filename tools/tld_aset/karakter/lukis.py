@@ -136,9 +136,9 @@ class Kanvas:
         w = np.sin(p[..., 1] * a) * np.sin((th * r) * a)
         sr = bising(p * [1, .25, 1], 320, 2, 41); lb = bising(p, 7, 4, 43); lp = bising(p * [1, .32, 1], 16, 3, 45); wl = bising(p, 420, 3, 47)
         sela = np.clip(1 - self.ao * 1.12, 0, 1)
-        L = L0 * (1 + .05 * w * (1 - wol) + .07 * sr + .10 * lb + .12 * lp * lipat + .12 * wl * wol - .62 * sela + .10 * np.exp(-(self.tepi / .004) ** 2))
+        kot = np.clip(bising(p, 5, 4, 49) * .9 - .1, 0, 1); L = L0 * (1 + .09 * w * (1 - wol) + .13 * sr + .17 * lb + .22 * lp * lipat + .16 * wl * wol - .22 * kot - .70 * sela + .10 * np.exp(-(self.tepi / .004) ** 2))
         base = np.array([.5, .5, .5] if warna is None else warna, "f4")
-        self.isi_(m, np.clip(L[..., None] * base, .02, 1), kasar, 0, topeng if warna is None else 0.0, .00022 * w * (1 - wol) + .0030 * lp * lipat + .0006 * wl * wol + .0002 * sr)
+        self.isi_(m, np.clip(L[..., None] * base, .02, 1), kasar, 0, topeng if warna is None else 0.0, .00022 * w * (1 - wol) + .0046 * lp * lipat + .0006 * wl * wol + .0002 * sr)
         if jahit:
             g = np.exp(-((self.tepi - .012) / .0014) ** 2)[m]; self.h[m] -= .0010 * g; self.rgb[m] *= (1 - .22 * g)[:, None]
 

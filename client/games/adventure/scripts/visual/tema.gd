@@ -266,7 +266,7 @@ static func panggung(vp: SubViewport, alas := true, dinding := true) -> void:
 	utama_l.rotation = Vector3(deg_to_rad(-30), deg_to_rad(-38), 0)
 	utama_l.light_color = Color("ffe0b4")
 	utama_l.light_energy = 1.05
-	utama_l.shadow_enabled = Session.quality >= 1 and dinding
+	utama_l.shadow_enabled = _mutu() >= 1 and dinding
 	utama_l.directional_shadow_max_distance = 6.0
 	vp.add_child(utama_l)
 	var tepi := DirectionalLight3D.new()
@@ -303,3 +303,10 @@ static func panggung(vp: SubViewport, alas := true, dinding := true) -> void:
 		a.material_override = am
 		a.position.y = -0.06
 		vp.add_child(a)
+
+
+## Mutu grafis pilihan pemain. Session diambil lewat pohon adegan: berkas ini juga dimuat uji sebelum autoload tersedia.
+static func _mutu() -> int:
+	var t := Engine.get_main_loop() as SceneTree
+	var ses: Node = t.root.get_node_or_null("Session") if t != null else null
+	return int(ses.get("quality")) if ses != null else 1

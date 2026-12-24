@@ -25,25 +25,44 @@ def mulut(v,f,uv,vn,m,GRP):
             w=lebar(y)*.93; h=m["dalam"]*sg*np.sin(np.pi*np.clip((y-g[0,0])/np.ptp(g[:,0]),.12,.9)); P+=[(-w,y,ty(y)-sg*.001),(-w*.6,y,ty(y)+h*.8),(0,y,ty(y)+h),(w*.6,y,ty(y)+h*.8),(w,y,ty(y)-sg*.001)]
         for i in range(8):
             for j in range(4): a=i*5+j; Q+=[(a,a+5,a+6),(a,a+6,a+1)]
-        tambah(P,Q,(.2,.994),bn,(0,0,-sg))
+        tambah(P,Q,(.2,.9945),bn,(0,0,-sg))
         ng=m.get("gigi",9); r=m.get("besar",.006)
         for s_ in (1,-1):
             for i in range(ng):
-                t=(i+.4)/ng; y=ys[0]+(ys[-1]-ys[0])*t*.86; q=r*(1.9 if i in(1,2) else (.75+.5*((i*7)%3)/2)); w=lebar(y)*.90*s_; c=np.array([w,y,ty(y)+sg*r*.2]); tip=c+np.array([-s_*q*.25,q*.35,-sg*q*2.1]); P=[c+np.array([np.cos(a)*q*.42,np.sin(a)*q*.5,0]) for a in np.arange(5)*2*np.pi/5]+[tip]; tambah(P,[(j,(j+1)%5,5) for j in range(5)],(.8,.994),bn,None)
+                t=(i+.4)/ng; y=ys[0]+(ys[-1]-ys[0])*t*.86; q=r*(1.9 if i in(1,2) else (.75+.5*((i*7)%3)/2)); w=lebar(y)*.90*s_; c=np.array([w,y,ty(y)+sg*r*.2]); tip=c+np.array([-s_*q*.25,q*.35,-sg*q*1.7]); P=[c+np.array([np.cos(a)*q*.42,np.sin(a)*q*.5,0]) for a in np.arange(5)*2*np.pi/5]+[tip]; tambah(P,[(j,(j+1)%5,5) for j in range(5)],(.55,.9945),bn,None)
                 if (N[-1]@np.ones(3)).sum()!=0 and np.einsum("ij,ij->i",N[-1][:5],np.array(P[:5])-c).mean()<0: F[-1]=F[-1][:,::-1]; N[-1]=-N[-1]
     # lidah
     P=[];Q=[]; L_=np.linspace(yb-.02*0,g[0,0]*.75+yb*.25,7)
     for i,y in enumerate(L_): w=lb*.45*(1-.75*(i/6)**2); z_=ty(y)-m["dalam"]*.35; P+=[(-w,y,z_-.002),(0,y,z_+.003),(w,y,z_-.002)]
     for i in range(6):
         for j in range(2): a=i*3+j; Q+=[(a,a+3,a+4),(a,a+4,a+1)]
-    tambah(P,Q,(.3,.994),"rahang",(0,0,1)); GRP.update(nama); return np.concatenate(V),np.concatenate(F),np.concatenate(U),np.concatenate(N)
+    tambah(P,Q,(.3,.9945),"rahang",(0,0,1)); GRP.update(nama); return np.concatenate(V),np.concatenate(F),np.concatenate(U),np.concatenate(N)
+def mata3d(v,f,uv,vn,daftar,GRP):
+    """bola mata + manik celah + kelopak; daftar: (y,z,jari,arah buka (x,y,z), celah?)"""
+    from mathutils.bvhtree import BVHTree
+    bv=BVHTree.FromPolygons([Vector(q) for q in v],f.tolist()); V=[v];F=[f];U=[uv];N=[vn]; nt=len(v); vu=np.zeros((len(v),2)); vu[f.reshape(-1)]=uv.reshape(-1,2)
+    def bola(c,r,sk,uvt,pilih=None,nn=12,mm=8,Rr=np.eye(3)):
+        P=[];T=[]
+        for i in range(mm+1):
+            for j in range(nn): t=np.pi*i/mm;p=2*np.pi*j/nn; P.append([np.sin(t)*np.cos(p),np.sin(t)*np.sin(p),np.cos(t)])
+        P=np.array(P); T=[(i*nn+j,(i+1)*nn+j,(i+1)*nn+(j+1)%nn) for i in range(mm) for j in range(nn)]+[(i*nn+j,(i+1)*nn+(j+1)%nn,i*nn+(j+1)%nn) for i in range(mm) for j in range(nn)]; T=np.array(T)
+        n=np.cross(P[T[:,1]]-P[T[:,0]],P[T[:,2]]-P[T[:,0]]); T=np.where((np.einsum("ij,ij->i",n,P[T].mean(1))<0)[:,None],T[:,::-1],T); T=T[np.linalg.norm(n,axis=1)>1e-9]
+        if pilih is not None: T=T[pilih(P[T].mean(1))]
+        b=sum(len(q) for q in V); Q=(P*np.array(sk))@Rr.T*r+c; nq=(P/np.array(sk))@Rr.T; V.append(Q);N.append(nq/np.linalg.norm(nq,axis=1,keepdims=True));F.append(T+b);U.append(np.tile(np.array(uvt,float)[None,None],(len(T),3,1))); GRP.update({b+i:"kepala" for i in range(len(P))})
+    for y,z,r,ar,cl in daftar:
+        for s in (1,-1):
+            h=bv.ray_cast(Vector((s*.5,y,z)),Vector((-s,0,0))); x=h[0][0] if h[0] is not None else s*.03; c=np.array([x-s*r*.45,y,z]); d=np.array(ar,float)*[s,1,1]; d/=np.linalg.norm(d); up=np.array([0,0,1.])-d*d[2]; up/=np.linalg.norm(up); sd=np.cross(up,d); Rr=np.stack([sd,up,d],1)
+            bola(c,r,(1,1,1),(.77,.9945)); bola(c+d*r*.62,r,(.17 if cl else .38,.62 if cl else .38,.44),(.92,.9945),Rr=Rr)
+            k=np.argmin(np.linalg.norm(v-(c+np.array([0,r*2.2,r*.6])),axis=1)); bola(c,r*1.24,(1.12,1.0,1.0),vu[k],pilih=lambda q:~((q[:,2]>.10)&(np.abs(q[:,1]*1.35+.12+q[:,0]*.0)<.62)),nn=16,mm=12,Rr=Rr)
+    return np.concatenate(V),np.concatenate(F),np.concatenate(U),np.concatenate(N)
 def buat(nm):
     t0=time.time(); S=SENDI[nm]; z=np.load(B+"olah/%s.npz"%S.get("jala",nm)); v,f,uv,vn=z["v"].copy(),z["f"],z["uv"],z["vn"]
     if "geser" in S: v=v+np.array(S["geser"])
     LS=S["L"]; GRP={}
+    if "mata" in S: v,f,uv,vn=mata3d(v,f,uv,vn,S["mata"],GRP)
     if "mulut" in S: v,f,uv,vn=mulut(v,f,uv,vn,S["mulut"],GRP)
     if "proporsi" in S:  # ubah bentuk badan (dan sendi ikut): fungsi titik (n,3)->(n,3)
-        h_=S["proporsi"]; v=h_(v); LS={k:([[tuple(h_(np.array([w],float))[0]) for w in q] if isinstance(q[0][0],(tuple,list)) else [tuple(h_(np.array([w],float))[0]) for w in q]] if isinstance(q,list) and isinstance(q[0],(tuple,list)) and isinstance(q[0][0],(tuple,list)) else ([tuple(h_(np.array([w],float))[0]) for w in q] if isinstance(q,list) else (tuple(h_(np.array([q],float))[0]) if isinstance(q,tuple) else q))) for k,q in LS.items()}
+        h_=S["proporsi"]; v=h_(v); ub=lambda q:tuple(h_(np.array([q],float))[0]) if len(q)==3 and not isinstance(q[0],(tuple,list,np.ndarray)) else [ub(w) for w in q]; LS={k:(q if np.isscalar(q) else ub(q)) for k,q in LS.items()}
         fn_=np.cross(v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]]); vn=np.zeros_like(v); [np.add.at(vn,f[:,k],fn_) for k in range(3)]; vn/=np.linalg.norm(vn,axis=1,keepdims=True)+1e-12
     bpy.ops.wm.read_factory_settings(use_empty=True); bpy.context.scene.render.fps=gerak.FPS
     me=bpy.data.meshes.new(nm); me.from_pydata(v,[],f.tolist()); ul=me.uv_layers.new(name="UVMap"); ul.uv.foreach_set("vector",uv.reshape(-1).astype(np.float32)); me.polygons.foreach_set("use_smooth",np.ones(len(f),bool)); me.materials.append(bpy.data.materials.new("monster"))

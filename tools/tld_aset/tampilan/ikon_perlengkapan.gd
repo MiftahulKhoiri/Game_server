@@ -29,7 +29,7 @@ func _initialize() -> void:
 		var d := DirectionalLight3D.new(); d.rotation = Vector3(deg_to_rad(l[0]), deg_to_rad(l[1]), 0); d.light_color = Color(l[2]); d.light_energy = l[3]; vp.add_child(d)
 	cam = Camera3D.new(); cam.projection = Camera3D.PROJECTION_ORTHOGONAL; cam.near = 0.01; vp.add_child(cam); cam.current = true
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://games/adventure/data/lokal/data.json"))
-	root.get_node("Session").cosmetics = data.kosmetik
+	for c: Dictionary in data.kosmetik: root.get_node("Session").cosmetics[str(c.id)] = c
 	var hanya := OS.get_environment("HANYA").split(",", false)
 	var dasar := {"made": true, "gender": "l"}
 	for slot: String in EQ:

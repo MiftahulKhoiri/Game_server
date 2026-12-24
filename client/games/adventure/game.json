@@ -3,7 +3,7 @@
 	"name": "The Last Dragon",
 	"description": "Game petualangan RPG 3D: pahlawan, monster, desa, misi, dan bos. Bisa dimainkan tanpa internet dan tanpa akun. Progres tersimpan di HP, dan dicadangkan ke server bila kamu masuk akun.",
 	"category": "Petualangan",
-	"version": "2.0.0",
+	"version": "3.0.0",
 	"entry_scene": "res://games/adventure/scenes/login.tscn",
 	"min_launcher_version": "0.89.0",
 	"icon": "res://games/adventure/assets/icon/last_dragon_512.png",

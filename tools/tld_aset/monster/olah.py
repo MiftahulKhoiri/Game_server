@@ -16,7 +16,9 @@ GX=GX@R.T; V=V@R.T; N=(A[:,3:6]*2-1)@R.T
 bpy.ops.wm.read_factory_settings(use_empty=True)
 def objek(v,f,n):
     me=bpy.data.meshes.new(n); me.from_pydata(v.tolist() if len(v)<1 else v,[],f.tolist()); o=bpy.data.objects.new(n,me); bpy.context.collection.objects.link(o); bpy.context.view_layer.objects.active=o; o.select_set(True); return o
-from sendi import BUANG
+from sendi import BUANG,LURUS
+if nm in LURUS:
+    q=np.array(LURUS[nm]); V[:,0]-=np.interp(V[:,1],q[:,0],q[:,1]); GX=GX.copy(); GX[:,0]-=np.interp(GX[:,1],q[:,0],q[:,1])
 for q in BUANG.get(nm,[]):  # kotak sisa bayangan lantai dsb: (min,max)
     k=((V>np.array(q[0]))&(V<np.array(q[1]))).all(1); F=F[~k[F].any(1)]
 # buang pulau kecil jala rapat

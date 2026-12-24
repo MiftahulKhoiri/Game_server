@@ -35,3 +35,14 @@ Dibuat dengan `tools/tld_aset/karakter/*` (alat pengembang, tidak ikut paket). S
 
 Add-on Blender MPFB 2 (GPL-3.0) hanya alat bantu; kode dan berkasnya tidak ikut paket. Buatan sendiri: zirah pelat, senjata, perisai, helm, topi, jubah,
 sayap, aksesori, helai rambut dahi, semua lukisan tekstur busana, shader orang, klip busur/tidur/pegangan senjata.
+
+## Antarmuka & ikon barang (3.0.0)
+
+| Berkas | Isi | Sumber & lisensi |
+|---|---|---|
+| `assets/ui/*.png`, `assets/ui/ikon/*.png` | bingkai, tombol, bilah, joystick, perkamen, ikon timbul | buatan sendiri (`tools/tld_aset/tampilan/ui.py`) |
+| `assets/ui/latar.jpg` | latar dinding temaram | diolah dari `assets/bahan/batu_dinding_d.jpg` (lihat bahan) |
+| `assets/items/*.png` | 96 ikon barang & kosmetik | render sendiri: perlengkapan dari model permainan (`ikon_perlengkapan.gd`), barang lain dimodelkan sendiri di Blender (`ikon_barang.py`), disusun `susun_ikon.py` |
+| `assets/fonts/Cinzel.ttf` | huruf judul (tebal 760, dari huruf variabel) | Cinzel, SIL OFL 1.1 (`OFL_Cinzel.txt`) |
+| `assets/fonts/AlegreyaSans-*.ttf` | huruf isi | Alegreya Sans, SIL OFL 1.1 (`OFL_AlegreyaSans.txt`) |
+| `scripts/visual/` hujan, riak, daun_angin, titik_lembut, genangan, percik, asap_efek, tebas, cincin, selubung, kilat, kristal_efek, peta_perkamen `.gdshader` | cuaca & efek | tulisan sendiri |

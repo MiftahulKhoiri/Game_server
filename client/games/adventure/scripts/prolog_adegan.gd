@@ -161,6 +161,7 @@ func _go(i: int) -> void:
 	_t = 0.0
 	_caption.text = CAPTIONS[i]
 	var night := i > 0
+	Atmo.rain = 0.0
 	Atmo.hour_override = 21.3 if night else 17.35
 	Atmo.apply(_env, _moon, _dasar, Maps.DEFAULT_MAP)
 	WorldBuild.set_night(_desa, Atmo.night())
@@ -200,7 +201,7 @@ func _look(from: Vector3, to: Vector3) -> Transform3D:
 func _animate(delta: float, k: float) -> void:
 	match shot:
 		0:  # Aldragor melintas di langit senja
-			_dragon.position = Vector3(-14.0 + 30.0 * k, 5.7 + sin(_t * 1.4) * 0.4, -9.0 + 3.0 * sin(k * PI))
+			_dragon.position = Vector3(-14.0 + 30.0 * k, 6.6 + sin(_t * 1.4) * 0.4, -12.0 + 3.0 * sin(k * PI))
 			_dragon.rotation.y = PI * 0.5
 		1:  # monster berlari dari hutan ke desa, api berkedip
 			for fe: Array in _foes:
@@ -286,7 +287,7 @@ func _build_world() -> void:
 		el.position = Vector3(0, -0.45, 0)
 		el.rotation.y = PI * 0.15
 		_orb.add_child(el)
-	var bola := HeroFx.aura(Color(0.62, 0.34, 1.0, 0.55), 0.78)
+	var bola := HeroFx.aura(Color(0.62, 0.34, 1.0, 0.28), 0.78)
 	bola.position = Vector3.ZERO
 	bola.visible = true
 	_orb.add_child(bola)

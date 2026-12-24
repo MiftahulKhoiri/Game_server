@@ -64,6 +64,9 @@ def bahan(K_, petak=None):
             s = np.sin(b / .010 * 2 * np.pi); t = np.sin((a + .5 * b) / .004 * 2 * np.pi) * np.sign(s); g = bising(p, 150, 3, 111); K_.isi_(m, np.clip((1 + .16 * s + .10 * t + .20 * g - .4 * (1 - K_.ao))[..., None] * np.array([.78, .62, .34]), 0, 1), .85, 0, 0, .0010 * s + .0006 * t)
         elif n in ("papan", "papan_b"):
             K_.kayu(m, (.40, .27, .16), 1); lb = .058; x = p[..., 0] * .8 + p[..., 2] * .6 if n == "papan_b" else a; q = (x / lb) % 1; d = np.minimum(q, 1 - q) * lb; ac = lukis._L[(np.floor(x / lb).astype(int) * 5) % 48, 7, 9]
+            if n == "papan_b":
+                K_.rgb[m] = K_.rgb[m] * np.array([.50, .46, .44]); t = K_.tepi; bb = np.clip((.022 - t) / .002, 0, 1) * m; K_.tempel(bb, np.array([.42, .44, .47]) * (1 + .15 * bising(p, 60, 3, 5))[..., None], .42, 1.0)      # bingkai baja
+                y_ = b - Hm * .5; tl = np.maximum(np.exp(-((y_ - .07) / .013) ** 4), np.exp(-((y_ + .07) / .013) ** 4)) * (t > .03) * m; K_.tempel(np.clip(tl, 0, 1), np.array([.46, .31, .19]), .7); K_.h += .004 * tl       # tali pegangan
             K_.rgb[m] *= ((.82 + .4 * ac) * (1 - .75 * np.exp(-(d / .0016) ** 2)))[m][:, None]; K_.h[m] -= (.003 * np.exp(-(d / .0018) ** 2))[m]
         elif n == "tameng": K_.baja(m, topeng=1.0, kusam=.42)
         elif n == "rantai_perak":

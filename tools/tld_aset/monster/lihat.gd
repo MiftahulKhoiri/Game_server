@@ -84,6 +84,9 @@ func _initialize() -> void:
 			var pus := bb.get_center()
 			var zm := float(E.call("ZOOM", "1"))
 			var tj := pus + Vector3(0, h * float(E.call("NAIK", "0")), 0)
+			if str(E.call("FOKUS", "")) != "":
+				var sk0: Skeleton3D = n.find_children("*", "Skeleton3D", true, false)[0]
+				tj = (sk0.global_transform * sk0.get_bone_global_pose(sk0.find_bone(str(E.call("FOKUS", ""))))).origin + Vector3(sin(0.0), 0, 0.1 * h)
 			cam.position = tj + Vector3(sin(a), 0.22, cos(a)) * R * 2.35 / zm
 			cam.look_at(tj)
 			for i in 3: await process_frame

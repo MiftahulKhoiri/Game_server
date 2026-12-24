@@ -10,6 +10,7 @@ const Movement = preload("res://games/adventure/scripts/movement.gd")
 const WorldBuild = preload("res://games/adventure/scripts/world_build.gd")
 const Tema = preload("res://games/adventure/scripts/visual/tema.gd")
 const Monster = preload("res://games/adventure/scripts/visual/monster.gd")
+const Mutu = preload("res://games/adventure/scripts/visual/mutu.gd")
 const Luar = preload("res://games/adventure/scripts/visual/luar.gd")
 const Models = preload("res://games/adventure/scripts/models.gd")
 const Joystick = preload("res://games/adventure/scripts/joystick.gd")
@@ -194,6 +195,8 @@ var _hutan_boss: Roamer        # Goblin yang menunggu di singgasana hutan (bila 
 var _hutan_sig := -1           # tanda kemajuan terakhir (untuk pesan saat berubah)
 var _toast: Label
 var _status_tw: Tween
+var _mutu: Mutu
+var _tepi: OmniLight3D             # cahaya tepi pahlawan
 var _talk_button: Button
 var _buttons: Array[Button] = []
 var _menu: CanvasLayer
@@ -299,6 +302,9 @@ func _ready() -> void:
 	_embers = Atmosphere.make_embers(Vector3(10, 1.5, 10), [24, 45, 70][clampi(Session.quality, 0, 2)])
 	add_child(_embers)
 
+	_mutu = Mutu.new()
+	add_child(_mutu)
+	_mutu.siapkan(self)
 	_make_player()
 	_life = WorldLife.new()
 	add_child(_life)
@@ -383,7 +389,9 @@ func _load_map(map_id: String) -> void:
 		_terrain.queue_free()
 	if _npc_root != null:
 		_npc_root.queue_free()
-	_terrain = WorldBuild.build(map_id)
+	_terrain = Mutu.saat_bangun(WorldBuild.build.bind(map_id))
+	if _mutu != null:
+		_mutu.ulang()
 	add_child(_terrain)
 	_breakables = Breakables.new()
 	_breakables.setup(_terrain, _terrain)
@@ -423,6 +431,7 @@ func _load_map(map_id: String) -> void:
 		_name_label_of[id] = label
 	_spawn_warga(map_id)
 	_env.environment = WorldBuild.environment_for(map_id)
+	Atmosphere.redam(_env.environment, map_id)
 	_sun.light_energy = WorldBuild.light_energy_for(map_id)
 	_sun.light_color = WorldBuild.light_color_for(map_id)
 	# Waktu dan cuaca berlaku di luar ruangan; suasana dasar peta disimpan dulu.
@@ -1247,6 +1256,19 @@ func _apply_transform() -> void:
 	var laju := float(_player.move_speed) if "move_speed" in _player else 0.0
 	_camera.fov = lerpf(_camera.fov, 52.0 + 4.0 * clampf((laju - SPEED) / SPEED, 0.0, 1.0) + (2.0 if _dash_t > 0.0 else 0.0), minf(1.0, dt * 4.0))
 	_fokus()
+	# Cahaya tepi lembut di belakang-atas pahlawan: siluetnya terbaca di malam, hujan, dan gua.
+	if _tepi == null:
+		_tepi = OmniLight3D.new()
+		_tepi.shadow_enabled = false
+		_tepi.omni_range = 2.6
+		_tepi.omni_attenuation = 1.4
+		_tepi.light_specular = 0.6
+		add_child(_tepi)
+	var gelap := Atmosphere.night() if Atmosphere.outdoors(_map_id) else 0.55
+	_tepi.light_energy = lerpf(0.25, 1.5, maxf(gelap, Atmosphere.rain * 0.45 if Atmosphere.langit_terbuka(_map_id) else 0.0))
+	_tepi.light_color = Color("fff0d8").lerp(Color("b4c8ff"), gelap)
+	var depan := Vector3(-arah.x, 0.0, -arah.z).normalized()
+	_tepi.position = Vector3(_pos.x, 1.75 + jy, _pos.y) + depan * 0.75 + depan.cross(Vector3.UP) * 0.45
 	for a: MeshInstance3D in [_aura_guard, _aura_boost]:
 		if a != null:
 			a.position = Vector3(_pos.x, 0.55, _pos.y)
@@ -2110,7 +2132,7 @@ func _cull_lights() -> void:
 		var d := Vector2(l.global_position.x, l.global_position.z).distance_to(_pos) if l.is_inside_tree() else 0.0
 		cand.append([d, l, on])
 	cand.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
-	var left: int = int(Perf.pick(Perf.LIGHTS))
+	var left: int = Mutu.lampu()
 	for c: Array in cand:
 		var l: OmniLight3D = c[1]
 		var allowed: bool = c[2] and left > 0
@@ -2537,7 +2559,9 @@ func _build_ui() -> void:
 	_menu.resumed.connect(_close_menu)
 	_menu.go_home.connect(_leave_to_home)
 	_menu.quit_game.connect(_quit_game)
-	_menu.settings_changed.connect(_apply_quality)
+	_menu.settings_changed.connect(func() -> void:
+		_mutu.ulang(true)
+		_apply_quality())
 	_menu.profile_requested.connect(_open_profile)
 	_menu.inventory_requested.connect(_open_from_menu.bind(INVENTORY_SCENE))
 	_menu.atribut_requested.connect(_open_from_menu.bind(ATRIBUT_SCENE))
@@ -2924,12 +2948,12 @@ func _quit_game() -> void:
 ## Kualitas grafis dari pengaturan: bayangan matahari dan tepi halus (MSAA).
 func _apply_quality() -> void:
 	var q: int = Session.quality
-	_sun.shadow_enabled = q >= 1
+	_sun.shadow_enabled = q >= 1 and Mutu.jarak_bayang() > 0.0
 	_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if q == 1 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-	_sun.directional_shadow_max_distance = maxf(float(Perf.pick(Perf.SHADOW_DIST)), 1.0)
+	_sun.directional_shadow_max_distance = maxf(Mutu.jarak_bayang(), 1.0)
 	RenderingServer.directional_shadow_atlas_set_size(1024 if q == 1 else 2048, true)
 	get_viewport().msaa_3d = Viewport.MSAA_2X if q >= 2 else Viewport.MSAA_DISABLED
 	# Resolusi 3D lebih rendah di HP beresolusi tinggi (UI tetap tajam): jauh lebih ringan bagi GPU.
-	get_viewport().scaling_3d_scale = float(Perf.pick(Perf.SCALE_3D))
+	get_viewport().scaling_3d_scale = Mutu.skala()
 	if _camera != null:
-		_camera.far = float(Perf.pick(Perf.CAMERA_FAR))
+		_camera.far = Mutu.jauh()

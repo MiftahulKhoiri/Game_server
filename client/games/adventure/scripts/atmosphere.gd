@@ -22,9 +22,9 @@ const NIGHT_TOP := Color("0a1230")
 const NIGHT_HORIZON := Color("1d2a50")
 const NIGHT_GROUND := Color("0d1424")
 const NIGHT_AMBIENT := Color("7585c8")
-const NIGHT_AMBIENT_ENERGY := 0.9   # cukup terang supaya malam tetap bisa dimainkan
+const NIGHT_AMBIENT_ENERGY := 1.45   # cukup terang supaya malam tetap bisa dimainkan
 const MOON_COLOR := Color("9bb4ff")
-const MOON_ENERGY := 0.3
+const MOON_ENERGY := 0.42
 const TWILIGHT := Color("ff9a5a")
 const RAIN_TOP := Color("56606c")
 const RAIN_HORIZON := Color("8e98a2")
@@ -112,6 +112,14 @@ static func hour() -> float:
 static func night() -> float:
 	var s := sin((hour() - 6.0) / 24.0 * TAU)
 	return 1.0 - smoothstep(-0.15, 0.4, s)
+
+
+## Istana & takhta: kaca patri dan kristal ungu diredam sedikit supaya tidak silau (dipanggil sesudah environment_for).
+static func redam(env: Environment, map_id: String) -> void:
+	if env != null and (map_id == Maps.ISTANA or map_id == Maps.TAKHTA):
+		env.adjustment_enabled = true
+		env.adjustment_saturation *= 0.84
+		env.glow_intensity *= 0.80
 
 
 ## Waktu warga desa masuk rumah: dari jam 19.00 sampai 05.00.
@@ -403,7 +411,7 @@ static func apply(env: Environment, sun: DirectionalLight3D, base: Dictionary, m
 	mat.ground_bottom_color = ground
 
 	env.ambient_light_color = n_amb.lerp(base.ambient_color, d)
-	env.ambient_light_energy = lerpf(NIGHT_AMBIENT_ENERGY, float(base.ambient_energy), d)
+	env.ambient_light_energy = lerpf(NIGHT_AMBIENT_ENERGY, float(base.ambient_energy), d) * (1.0 + 0.30 * r)  # hujan: mendung tetapi tetap terbaca
 	env.fog_light_color = hor
 	env.fog_density = float(base.fog_density) * (1.0 + 0.8 * (1.0 - d) + 1.6 * r + 2.2 * dawn_fog())
 	env.adjustment_saturation = float(base.saturation) * (1.0 - 0.25 * r)

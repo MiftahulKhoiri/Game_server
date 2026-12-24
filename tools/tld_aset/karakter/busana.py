@@ -582,14 +582,14 @@ def jubah_punggung(U, lebar=1.0, panjang=1.0):
     """Jubah dari pangkal bahu sampai betis: menyampir di punggung bahu, berlipat dalam, terbelah di bawah, keliman tidak rata."""
     b, s, k = U.b, U.s, U.b.kepala; P = Panel(b, U.badan); rg = np.random.default_rng(12)
     y0, y1 = U.ybh + .050 * s, k["foot.l"][1] + (.215 + (1 - panjang)) * s; hs = np.concatenate([np.linspace(-1, 0, 17), np.linspace(0, 1, 17)]); nu, nv = len(hs), 17; G = np.zeros((nv, nu, 3)); pt = U.pusat(np.array([0, U.ybh, 0]))[2]
-    lb = (abs(k["upperarm.l"][0]) + .010 * s) * lebar; zb = min(U.b.punggung(U.ybh - .06 * s, 0), U.b.punggung(U.ypg, 0)); belah = .60; hem = rg.normal(size=nu) * .010 * s
+    lb = (abs(k["upperarm.l"][0]) + .010 * s) * lebar; zb = min(U.b.punggung(U.ybh - .06 * s, 0), U.b.punggung(U.ypg, 0)); belah = .84; hem = rg.normal(size=nu) * .010 * s
     for i in range(nv):
         v = i / (nv - 1)
         for j, h in enumerate(hs):
             sam = smooth_(1 - v / .16); kn = -1 if j < 17 else 1
-            fr = h * math.pi * 3.6 + .5 * math.sin(h * 5 + 1); lp = (math.cos(fr) * (.014 + .030 * v) + math.cos(fr * 2.3 + 1) * .008 * v) * s
+            fr = h * math.pi * 3.3 + .9 * math.sin(h * 4 + 1) + .5 * v; lp = (math.cos(fr) * (.014 + .030 * v) + math.cos(fr * 2.3 + 1) * .008 * v) * s
             x = h * (lb * (.92 + .02 * v) + .075 * s * v) + math.sin(fr) * .010 * s * v
-            if v > belah: x += kn * .060 * s * ((v - belah) / (1 - belah)) ** 1.3 * (1 - abs(h)) ** 1.5
+            if v > belah: x += kn * .030 * s * ((v - belah) / (1 - belah)) ** 1.3 * (1 - abs(h)) ** 1.5
             z = zb - .062 * s - .085 * s * v ** 1.2 + lp * (1 - .7 * sam) + .085 * abs(h) ** 2.4 * s * (1 - .75 * v)
             y = y0 + (y1 - y0) * v - .010 * s * v * math.cos(fr) + (hem[j] if i == nv - 1 else 0)
             if sam > 0:          # baris atas menyampir di atas bahu

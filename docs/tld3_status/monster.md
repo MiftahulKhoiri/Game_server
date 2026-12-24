@@ -19,3 +19,8 @@ Selesai: konsep naga, goblin. Sedang: konsep lain.
 - Setelah olah goblin: python3 cat.py goblin; rangka.py goblin; pasang.py goblin; tambah DAFTAR; foto.sh
 - semua.txt dipangkas 15: naga serigala orc babi beruang malzareth prajurit_kutukan iblis_lava ogre_rawa kelelawar tikus orc_batu kancil ayam rubah. Varian lain = dasar + kulit + proporsi + alat.
 - Semua proses >1 GB wajib lewat flock; jangan menyelonong.
+## 25 Des 06:10
+- MASUK GAME: goblin (4 jala, 7 kulit, alat: golok/tombak/kapak/pentung/palu, helm, mahkota, pauldron), naga (3 jala: naga, naga_berat, naga_ramping; 5 kulit), ular, *_tulang, belalang. Foto arena: arena.sh/arena.gd -> /tmp/bukti_tld3/monster/
+- rangka.py punya "proporsi" (varian bentuk) & "mulut" (potong bibir + rongga + gigi). cat.py: gaya lava/batu/bayangan/kutuk + selaput.
+- SENDI model berikut: lihat sketsa. Antrean jalan.sh: serigala laten -> dst.
+- 06:25: naga dipoles (mata 3D celah, sisik, retakan kutuk halus), kerangka (golem_kerikil) selesai. serigala.npz jadi -> olah berikutnya. Antrean sisa: orc babi beruang kelelawar tikus kancil ayam iblis_lava. Varian: rubah<-serigala, orc_batu/orc_*<-orc, ogre<-raja goblin/orc. Malzareth & prajurit_kutukan = badan KARAKTER.
