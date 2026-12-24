@@ -54,6 +54,7 @@ def buat():
     for r_,z_ in((.13,.0),(.08,.17)): a.m(sapu(bundar(r_,8),np.c_[(p-[2.5,0])*(1+z_*.6)+[2.5,0],np.full(len(p),z_*.3)],up=(0,0,1)),'batu_halus',M,ang=60)
     ambang(a,M,.6,3.8,4.8,-.9,(.40,.36,.62),(.03,.025,.06),1.)
     for x in(1.,3.): a.barang('large_castle_door',(9.6 if x<2 else 11.4,0,.12),0 if x<2 else 0,1.0) if False else None
+    for vf in(bidang((8.2,0,.02),(0,0,-2.),(0,6,0),1,1),bidang((12.8,0,-2.),(0,0,2.),(0,6,0),1,1),bidang((8,6,.02),(5,0,0),(0,0,-2.),1,1),bidang((8,0,-1.95),(5,0,0),(0,6,0),1,1)): a.m(vf,mat='halang',ang=0)
     # apsis: dinding miring + dinding takhta bermawar
     for A,B in(((5.6,19.0),(1,15.4)),((20,15.4),(15.4,19.0))):
         M,w=dinding(A,B);lub=[(w/2,1.5,1.1,3.3,1.2)];a.m(dinding_lubang(w,H,lub),'batu_gotik',M,ang=5,acak=False);a.m(kusen(*lub[0]),'batu_halus',M);p=garis_lubang(*lub[0])

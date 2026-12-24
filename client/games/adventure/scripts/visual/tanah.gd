@@ -99,14 +99,14 @@ static func padang(root: Node3D, map_id: String) -> int:
 		return 0
 	var q := Perf.q()
 	var total := 0
-	for jenis in 2:
+	for jenis in 3:   # 0 helai rapat, 1 pakis lantai hutan, 2 rumpun tinggi & bunga jarang
 		var hutan := jenis == 1
-		var n: int = ([30, 52, 70] if not hutan else [12, 20, 28])[q]
-		var sisi: float = ([15.0, 19.0, 24.0] if not hutan else [17.0, 21.0, 26.0])[q]
+		var n: int = [[30, 42, 70], [12, 20, 28], [10, 16, 24]][jenis][q]
+		var sisi: float = [[10.0, 13.0, 19.0], [17.0, 21.0, 26.0], [16.0, 21.0, 27.0]][jenis][q]
 		var Flora: GDScript = load(SH + "flora.gd")
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = Flora.mesh("pakis" if hutan else "rumput")
+		mm.mesh = Flora.mesh(["helai", "pakis", "rumput"][jenis])
 		mm.instance_count = n * n
 		var rng := RandomNumberGenerator.new()
 		rng.seed = 91 + jenis
@@ -129,7 +129,7 @@ static func padang(root: Node3D, map_id: String) -> int:
 			_padang[key] = m
 		(_padang[key] as ShaderMaterial).set_shader_parameter("sisi", sisi)
 		var mi := MultiMeshInstance3D.new()
-		mi.name = "Pakis" if hutan else "Padang"
+		mi.name = ["Padang", "Pakis", "Rumpun"][jenis]
 		mi.multimesh = mm
 		mi.material_override = _padang[key]
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

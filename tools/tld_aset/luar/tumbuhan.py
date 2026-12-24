@@ -12,7 +12,7 @@ def dahan(m, a, b, r0, r1, kulit, rg, seg=5, ruas=4, lengkung=.25, gelap=(1, 1, 
     m.pipa(T, np.linspace(r0, r1, ruas + 1), seg, kulit, gelap); return T
 
 
-def batang(m, h, r, kulit, rg, akar=5, miring=.12, seg=11, r1=.55, rona=(1, 1, 1), tebar=1.75):
+def batang(m, h, r, kulit, rg, akar=5, miring=.12, seg=9, r1=.55, rona=(1, 1, 1), tebar=1.75):
     ys = np.array([-.25, 0, .10, .28, .6, 1.1] + list(np.linspace(1.1, h, 5)[1:])); q = ys / h; ph = rg.uniform(0, 6); dx, dz = rg.normal(size=2) * miring
     T = np.stack([dx * q * h * .5 + .05 * np.sin(q * 7 + ph), ys, dz * q * h * .5 + .05 * np.cos(q * 6 + ph)], 1); T[:2, [0, 2]] = 0
     R = r * (1 + (r1 - 1) * np.clip(q, 0, 1)) * (1 + (tebar - 1) * np.exp(-np.clip(ys, 0, 9) / .20)); a0 = rg.uniform(0, 6)
@@ -35,8 +35,8 @@ def berdaun(nama, h, r, kulit, cabang, tajuk, uk, lapis, benih, cb=2.6, tint=(1,
     for i in range(cabang):
         a = i * 2 * math.pi / cabang + rg.uniform(-.35, .35); y0 = rg.uniform(cb, h * .9); t = np.interp(y0, T[:, 1], range(len(T))); k = int(t); p0 = T[k] + (T[min(k + 1, len(T) - 1)] - T[k]) * (t - k)
         d = jr * rg.uniform(.72, 1.0); p1 = V(math.cos(a) * d, yc + rg.uniform(-.35, .5) * tinggi, math.sin(a) * d) + V(T[-1][0], 0, T[-1][2])
-        q = dahan(m, p0, p1, R[-1] * rg.uniform(.55, .75), .05, kulit, rg, 6, 4, .28, np.array(kr) * .85); gum.append((p1, rr * rg.uniform(.85, 1.1)))
-        if rg.random() < .7: e = q[2] + V(rg.uniform(-.8, .8), rg.uniform(.5, 1.1), rg.uniform(-.8, .8)); dahan(m, q[2], e, .06, .025, kulit, rg, 4, 2, .2, np.array(kr) * .8); gum.append((e, rr * .8))
+        q = dahan(m, p0, p1, R[-1] * rg.uniform(.55, .75), .05, kulit, rg, 5, 3, .28, np.array(kr) * .85); gum.append((p1, rr * rg.uniform(.85, 1.1)))
+        if rg.random() < .7: e = q[2] + V(rg.uniform(-.8, .8), rg.uniform(.5, 1.1), rg.uniform(-.8, .8)); dahan(m, q[2], e, .06, .025, kulit, rg, 3, 2, .2, np.array(kr) * .8); gum.append((e, rr * .8))
     at = V(T[-1][0], yc + tinggi, T[-1][2]); dahan(m, T[-1], at, R[-1], .05, kulit, rg, 6, 3, .1, np.array(kr) * .85); gum.append((at, rr * 1.1)); gum.append((V(at[0], yc + .1, at[2]), rr * 1.15))
     lo = min(g[0][1] - g[1] for g in gum); hi = max(g[0][1] + g[1] for g in gum)
     for c, q in gum: rumpun(m, c, q, jatah, uk, lapis, rg, pusat, lo, hi, tint, skala=(1, pipih, 1))
@@ -92,12 +92,20 @@ cemara("pinus", 7.6, .24, 4.0, 1.5, 81, 7, 6, kartu=("pinus",), turun=-.15, taja
 semak("semak", 91, 20, .55, .7, ("semak", "ek"), (1, 1, 1))
 semak("semak_b", 93, 18, .5, .72, ("semak", "rimbun"), (.95, 1.02, .95), 1.0)
 silang("pakis", [("pakis", (0, .42, 1, 1), 2, 1.05, .62, .05, .25, (1, 1, 1)), ("pakis_b", (0, .42, 1, 1), 1, 1.0, .58, .1, .3, (1.05, 1, .9))])
-silang("rumput", [("rumput", (0, .547, 1, 1), 2, .85, .34, .14, .25, (1, 1, 1))])
-silang("rumput_tebal", [("rumput", (0, .547, 1, 1), 2, .9, .34, .2, .2, (1, 1, 1)), ("rumput", (0, 0, 1, .547), 1, .95, .52, .1, .15, (1, 1, .95))])
-silang("rumput_tinggi", [("rumput", (0, 0, 1, .547), 3, .95, .62, .2, .2, (1, .98, .85))])
+silang("rumput", [("rumput", (.12, .547, .88, 1), 3, .56, .34, .10, .22, (1.25, 1.25, 1.15))])
+def helai(nama, n, benih):
+    """rumpun helai rumput: segitiga tunggal melengkung keluar; lapis 99 = tanpa tekstur"""
+    rg = np.random.default_rng(benih); m = M(True)
+    for i in range(n):
+        a = i * 2.4 + rg.uniform(-.4, .4); r = .17 * math.sqrt((i + .3) / n); o = V(math.cos(a), 0, math.sin(a)); b = o * r; h = rg.uniform(.16, .36) * (1.1 - r * 1.6); t = b + o * h * rg.uniform(.15, .55) + V(rg.normal() * .04, h, rg.normal() * .04); q = a + rg.uniform(-1.2, 1.2) + 1.57; s = V(math.cos(q), 0, math.sin(q)) * rg.uniform(.011, .019); g = rg.uniform(.82, 1.15)
+        m.tambah([b - s, b + s, t], [sat(o * .5 + V(0, 1, 0))] * 3, [(0, 1), (1, 1), (.5, 0)], 99, np.array([(.30, .36, .17), (.30, .36, .17), (.80, .86, .42)]) * g, np.array([0, 0, .8]))
+    m.simpan(f"{OUT}/{nama}.bin")
+helai("helai", 15, 5)
+silang("rumput_tebal", [("rumput", (.12, .547, .88, 1), 3, .6, .36, .14, .2, (1.2, 1.2, 1.1)), ("rumput", (.2, 0, .8, .547), 2, .5, .50, .06, .12, (1.2, 1.15, 1.05))])
+silang("rumput_tinggi", [("rumput", (.2, 0, .8, .547), 4, .52, .58, .15, .2, (1.2, 1.12, .95))])
 silang("bunga_kuning", [("bunga", (0, 0, .5, .5), 2, .36, .30, .05, .15, (1.05, 1.05, 1.05))])
 silang("bunga_ungu", [("bunga", (.5, 0, 1, .5), 2, .48, .50, .05, .15, (1.1, 1.1, 1.1))])
 silang("semanggi", [("bunga", (0, .5, .5, 1), 2, .55, .34, .1, .4, (1.05, 1.05, 1.05))])
 silang("jelatang", [("bunga", (.5, .5, 1, 1), 2, .6, .62, .1, .15, (1, 1, 1))])
 silang("gandum", [("gandum", (0, 0, 1, 1), 3, .95, .80, .24, .12, (1, 1, 1))])
-silang("ilalang", [("rumput", (0, 0, 1, .547), 3, .6, .85, .15, .15, (1.05, .95, .7))])
+silang("ilalang", [("rumput", (.22, 0, .78, .547), 4, .42, .85, .14, .14, (1.25, 1.1, .8))])

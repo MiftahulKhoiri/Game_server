@@ -11,7 +11,7 @@ def rak_senjata(a,p,yaw,n=5,s=1.):
     L=['antique_estoc','wooden_axe','ornate_war_hammer','ornate_medieval_mace','picke_dirty_01','wooden_handle_saber','antique_estoc']
     for i in range(n):
         k=L[(i+int(a.rng.integers(7)))%7];x=-.45+.9*i/max(1,n-1);sk={'antique_estoc':1.05,'wooden_axe':2.1,'ornate_war_hammer':2.,'ornate_medieval_mace':2.2,'picke_dirty_01':1.3,'wooden_handle_saber':1.5}[k];Q=M@T((x,.04,.10),R=rotx(-.10)@roty(math.pi/2 if k in('wooden_axe','wooden_handle_saber') else 0));a.barang(k,Q[:3,3],0,1.,R=Q[:3,:3]*sk)
-def tiang_raksasa(a,x0,z0,x1,z1,h=2.75,r=.24,skor=True):
+def tiang_raksasa(a,x0,z0,x1,z1,h=3.0,r=.24,skor=True):
     """gapura dua batang kayu raksasa + balok"""
     A=np.array([x0,0,z0],float);B=np.array([x1,0,z1],float);d=(B-A)/np.linalg.norm(B-A)
     for P in(A,B):
@@ -70,7 +70,7 @@ def buat():
     M,w=dinding((5.5,-1.),(9.5,-1.));ambang(a,M,-.6,5.2,3.4,0,(1.,.5,.2),(.18,.05,.02),4.);a.titik((7.5,1.4,.3),(1.,.5,.22),45,.3)
     for c in((2.2,2.0),(12.7,4.6),(5.6,8.6),(9.2,10.4)): tumpuk_tulang(a,c,3,1.1)
     tengkorak(a,(7.5,2.55,13.1-.28),math.pi,3.6,tanduk=True)
-    for x,z,e in((7.5,6.8,46),(3.2,3.2,26),(11.8,3.2,26),(7.5,11.2,30),(7.5,15.6,24)): a.titik((x,3.0,z),(.55,.62,.85),e,.6,False)
+    for x,z,e in((7.5,6.8,95),(3.2,3.2,60),(11.8,3.2,60),(7.5,11.2,70),(7.5,15.6,50)): a.titik((x,3.0,z),(.50,.68,1.),e,.6,False)
     bongkah(a,R,'MG',.8,(.45,.75),.33);campur(a,R,[0,0,15,20],16,.42,jalan='',genang=[(4.6,7.6,.8),(10.8,8.2,.7),(6.6,12.0,.6)]);a.meta['lapis2']=12
     a.meta['_lampu_arah']=[((7.5,.1,4.),40.)];a.meta.update(kotak=[0,0,0,15,4,20]);return a
 if __name__=='__main__':

@@ -25,6 +25,18 @@ const SIT_DROP := 0.12    # turun (petak) saat duduk (di atas batu)
 const SLEEP_LIFT := 0.12  # naik (petak) saat berbaring
 
 const HeroActions = preload("res://games/adventure/scripts/hero_actions.gd")
+const GerakOrang = preload("res://games/adventure/scripts/visual/gerak_orang.gd")
+
+## Manusia rakitan (visual/orang.gd); null = model lain. gaya = gaya senjata (pedang/kapak/busur/tombak/sihir/"").
+var orang: Node3D = null
+var gaya := ""
+const LAJU_JALAN := 1.15   # m/dt klip jalan 1x
+const LAJU_LARI := 6.3
+var _siaga := 0.0          # sisa waktu kuda-kuda setelah bertarung
+var _kedip := 2.0
+var _wajah: MeshInstance3D = null
+## Klip diam khas (mis. "lipat_tangan", "obor"); "" = berdiri biasa.
+var diam := ""
 
 var _rest: Dictionary = {}  # nama pivot -> rotasi awal
 var _actions: SkeletonModifier3D = null   # gerakan tubuh pahlawan (hero_actions.gd), dibuat saat pertama dipakai
@@ -47,6 +59,72 @@ func setup(p_kind: String, p_pivots: Dictionary) -> void:
 	base_y = position.y
 
 
+## Pasang manusia rakitan: klip dasar lewat AnimationPlayer, aksi lewat gerak_orang.gd.
+func pakai_orang(o: Node3D) -> void:
+	orang = o
+	kind = "biped"
+	anim_player = o.get_node("AnimationPlayer") as AnimationPlayer
+	anim_player.playback_default_blend_time = 0.22
+	_anim_names = {"idle": "idle", "walk": "jalan", "attack": "tebas_cepat", "hurt": "kena", "die": "mati"}
+	_actions_checked = true
+	_actions = GerakOrang.new()
+	_actions.name = "GerakOrang"
+	o.get_node("Skeleton3D").add_child(_actions)
+	orang_berubah("")
+	anim_player.play("idle")
+	anim_player.seek(randf() * 2.0, true)
+	_kedip = randf_range(1.0, 5.0)
+
+
+## Dipanggil Models setelah penampilan diganti.
+func orang_berubah(p_gaya: String) -> void:
+	gaya = p_gaya
+	var r: Dictionary = orang.get_meta("resep", {})
+	var ada_perisai := (r.get("busana", []) as Array).any(func(x: Array) -> bool: return str(x[0]).begins_with("perisai_") and x[0] != "perisai_punggung")
+	_actions.call("atur", gaya, ada_perisai, r)
+	_wajah = orang.get_node_or_null("Skeleton3D/Wajah") as MeshInstance3D
+
+
+func _putar(k: String, laju_klip := 1.0) -> void:
+	if anim_player.current_animation != k:
+		anim_player.play(k)
+	anim_player.speed_scale = laju_klip
+
+
+func _gerak_orang(delta: float) -> void:
+	_siaga = maxf(0.0, _siaga - delta)
+	# kedip dan bibir
+	if _wajah != null and _wajah.mesh != null and _wajah.is_visible_in_tree():
+		_kedip -= delta
+		if _kedip < 0.16:
+			_wajah.set_blend_shape_value(0, 1.0 if pose == "tidur" else clampf(1.0 - absf(_kedip - 0.08) / 0.08, 0.0, 1.0))
+			if _kedip <= 0.0:
+				_kedip = randf_range(1.8, 5.5)
+				_wajah.set_blend_shape_value(0, 0.0)
+		elif pose == "tidur":
+			_wajah.set_blend_shape_value(0, 1.0)
+		var bc := str(_actions.call("current")) == "bicara"
+		_wajah.set_blend_shape_value(1, (0.25 + 0.75 * absf(sin(_t * 9.0) * sin(_t * 5.3 + 1.0))) if bc else 0.0)
+	_actions.set("laju", move_speed)
+	_actions.set("jalan", moving)
+	var run_k := clampf((move_speed - RUN_SPEED) / WALK_REF, 0.0, 1.0) if moving else 0.0
+	_actions.set("lean", run_k)
+	if loop_action != "" and not moving and pose == "" and str(_actions.call("current")) == "":
+		_actions.call("play", loop_action)
+	if pose != "" and not moving:
+		_putar("duduk" if pose == "duduk" else "tidur")
+	elif moving:
+		var v := move_speed * 1.8 / maxf(0.2, absf(scale.y) * 1.8) if move_speed > 0.0 else LAJU_JALAN   # m/dt menurut ukuran tokoh
+		if v < 2.4:
+			_putar("jalan", clampf(v / LAJU_JALAN, 0.7, 2.1))
+		else:
+			_putar("lari", clampf(v / LAJU_LARI, 0.62, 1.6))
+	elif _siaga > 0.0 and gaya != "":
+		_putar({"kapak": "siaga_dua", "tombak": "siaga_dua", "pedang": "siaga_perisai"}.get(gaya, "idle"))
+	else:
+		_putar(diam if diam != "" else "idle")
+
+
 func use_animation_player(ap: AnimationPlayer) -> void:
 	anim_player = ap
 	for name: String in ap.get_animation_list():
@@ -60,6 +138,10 @@ func use_animation_player(ap: AnimationPlayer) -> void:
 
 func play_attack() -> void:
 	_attack = ATTACK_TIME
+	if orang != null:
+		_siaga = 5.0
+		_actions.call("play", {"kapak": "hantam", "tombak": "tusuk", "busur": "bidik", "sihir": "rapal", "pedang": "hantam"}.get(gaya, "tinju"))
+		return
 	if anim_player != null and _anim_names.has("attack"):
 		anim_player.play(_anim_names.attack)
 
@@ -68,6 +150,8 @@ func play_attack() -> void:
 ## Model lain (tanpa tulang itu) memakai klip serang biasa. Mengembalikan true bila gerakannya berjalan.
 func play_action(action: String) -> bool:
 	_ensure_actions()
+	if orang != null and action in ["tinju", "tebas", "tusuk", "hantam", "tendang", "tendang2", "bidik", "rapal", "tangkis"]:
+		_siaga = 5.0
 	if _actions == null:
 		play_attack()
 		return false
@@ -113,12 +197,21 @@ func stop_action() -> void:
 
 func play_hurt() -> void:
 	_hurt = HURT_TIME
+	if orang != null:
+		_siaga = 5.0
+		_actions.call("play", "kena")
+		return
 	if anim_player != null and _anim_names.has("hurt"):
 		anim_player.play(_anim_names.hurt)
 
 
 func play_die() -> void:
 	_dead = 0.001
+	if orang != null:
+		_actions.call("stop")
+		anim_player.speed_scale = 1.5
+		anim_player.play("mati", 0.1)
+		return
 	if anim_player != null and _anim_names.has("die"):
 		anim_player.play(_anim_names.die)
 
@@ -143,6 +236,9 @@ func _process(delta: float) -> void:
 		if not _anim_names.has("die"):  # tanpa klip mati: roboh ke samping
 			rotation.z = lerpf(0.0, PI / 2.0, _dead)
 			position.y = base_y - 0.15 * _dead
+		return
+	if orang != null:
+		_gerak_orang(delta)
 		return
 	if anim_player != null and not _anim_names.is_empty():
 		_drive_animation_player()

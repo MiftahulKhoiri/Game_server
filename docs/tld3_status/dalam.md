@@ -10,3 +10,5 @@ Python butuh: pip pyoidn scikit-image opencv-python-headless bpy.
 [selesai] dasar istana.py & gua.py (SDF gua, gua_dasar.py), bongkah.py. [sedang] panggang penuh istana+takhta (antre.sh), nilai gua
 [selesai ditulis, belum dinilai] benteng.py (gua_batu), desa.py (7 ruangan). Panggang: panggang.sh benteng.py|gua.py|istana.py|takhta.py|"desa.py cepat toko_ramuan"
 [ditulis] arena.py (4 arena). Koreksi koordinator (netral, hangat, patri titik terang) diterapkan di istana/takhta; panggang takhta penuh + gua cepat berjalan 12:54
+[17:25] lanjut setelah jeda: antre cepat takhta,istana,arena,gua
+[17:55] takhta cepat v2 terpasang & bagus; perbaikan: sapu() terbalik sudah betul, 'halang' = penghalang cahaya saja, desa beratap halang. Antre cepat: istana benteng gua arena desa -> lalu jadi.sh + foto tiap peta

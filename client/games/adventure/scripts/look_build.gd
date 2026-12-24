@@ -991,7 +991,11 @@ static func apply_body(rig: Node3D, sk: Skeleton3D, look: Dictionary) -> void:
 	var muscle := float(look.get("muscle", 0)) + float(preset[1])
 	var torso := float(look.get("torso", 0)) + float(preset[2])
 	var head := float(look.get("head", 0))
-	var female := is_female(look)
+	var orang: bool = rig.get("orang") != null
+	if orang:  # manusia 3.0: badan perempuan, lebar, otot, dan bentuk muka memakai morf mesh (resep.gd), bukan skala tulang
+		width = 0.0
+		muscle = 0.0
+	var female := is_female(look) and not orang
 	if female:  # tubuh perempuan: sedikit lebih pendek, bahu lebih sempit, lengan lebih ramping
 		height -= 0.8
 		width -= 0.5
@@ -999,16 +1003,18 @@ static func apply_body(rig: Node3D, sk: Skeleton3D, look: Dictionary) -> void:
 	var kw := 1.0 + STEP_WIDTH * width
 	var km := 1.0 + STEP_MUSCLE * muscle
 	var kt := 1.0 + STEP_TORSO * torso
-	var fs: Vector3 = FACE_SCALE.get(str(look.get("face", "")), Vector3.ONE)
+	var fs: Vector3 = FACE_SCALE.get(str(look.get("face", "")), Vector3.ONE) if not orang else Vector3.ONE
 	var kh := 1.0 + STEP_HEAD * head
 	var kc := km * (0.88 if female else 1.0)  # bahu (dada) lebih sempit
 	var ka := km * (0.88 if female else 1.0)  # lengan atas lebih ramping
 	if female:
 		kh *= 1.04
 	var scales := {}
+	if orang and kt != 1.0:  # tiga ruas punggung; lengan & kepala tidak ikut memanjang
+		scales["spine"] = Vector3(1, kt, 1)
 	if kw != 1.0:
 		scales["hips"] = Vector3(kw, 1, kw)
-	if km != 1.0 or kt != 1.0 or female:
+	if not orang and (km != 1.0 or kt != 1.0 or female):
 		scales["chest"] = Vector3(kc, 1, kc)
 		scales["spine"] = Vector3(1, kt, 1)
 		for side: String in ["l", "r"]:

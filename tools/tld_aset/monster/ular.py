@@ -58,10 +58,10 @@ eye=len(V)
 for s in (1,-1): bola((s*.0166,-.0535,ZB+.0072),(.0036,.0046,.0043),MATA)
 lid=len(V)
 for s in (1,-1): kerucut((0,-.060,ZB-.0022),(s*.004,-.112,ZB-.0045),.0010,LID,4)
-V=np.array(V);F=np.array(F);UV=np.array(UV); V[:,1]+=.35*0
+V=np.array(V);F=np.array(F);UV=np.array(UV); V[:,[0,2]]*=1.55; V[:,1]=np.where(V[:,1]<.012,.012+(V[:,1]-.012)*1.45,V[:,1])  # badan tebal, kepala besar
 # normal keluar
 from collections import defaultdict
-fn=np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]]); cen=V[F].mean(1); ref=np.stack([np.zeros(len(F)),cen[:,1],np.full(len(F),ZB)],1)
+fn=np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]]); cen=V[F].mean(1); ref=np.stack([np.zeros(len(F)),cen[:,1],np.full(len(F),ZB*1.55)],1)
 s=np.einsum("ij,ij->i",fn[:1500],(cen-ref)[:1500]); 
 if np.median(s)<0: F=F[:,::-1];UV=UV[:,::-1]; fn=-fn
 import bpy,bmesh

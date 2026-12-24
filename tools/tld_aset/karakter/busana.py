@@ -77,6 +77,10 @@ def rapikan(bg):
     return bg
 
 
+def rapikan_pot(bg):
+    return rapikan(bg)
+
+
 def bubut(P, prof, nu, pusat, sumbu_, dp, nama, mat, bobot, lebar=1.0, pipih=1.0, tutup=False, info=None, tebal=0):
     """Benda putar: prof [(jarak sepanjang sumbu, jari-jari)]; pipih = skala tegak lurus dp."""
     ax = u(np.asarray(sumbu_, float)); dp = u(np.asarray(dp, float) - ax * (np.asarray(dp, float) @ ax)); sm = np.cross(ax, dp)
@@ -187,6 +191,13 @@ def celana(U):
     return selubung(U, pilih, tb, 9)
 
 
+@potong("celana_bawah", 1000, 420)
+def celana_bawah(U):
+    """Celana tanpa paha atas & pinggul: dipakai di bawah tunik, kilt, atau mantel supaya tidak menembus."""
+    bg = celana(U); k = U.b.kepala; y = k["lowerleg.l"][1] + .15 * U.s
+    bg.saring(lambda c, f: c[1] < y); return rapikan_pot(bg)
+
+
 @potong("tunik", 1900, 700)
 def tunik(U):
     """Rok tunik selutut + badan (di bawah sabuk mengembang)."""
@@ -195,12 +206,12 @@ def tunik(U):
     y1, y0 = U.ypg + .03 * s, k["lowerleg.l"][1] + .10 * s
     lp = lambda a, v: .5 + .5 * math.sin(a * 9 + .6 * math.sin(a * 2))
     q = U.lingkar(P, y1, y0, 11, -180, 180, 45, kulit=U.torso_kaki, lepas=0, halus=14, nama="rok", mat="kain", lingkar=True, maks=.36, tebal=.004,
-                  bentuk=lambda u_, v, a: .010 + .050 * v ** 1.2 + .020 * v * lp(a, v) * smooth_(v * 2))
+                  bentuk=lambda u_, v, a: .016 + .062 * v ** 1.0 + .020 * v * lp(a, v) * smooth_(v * 2))
     bobot_rok(U, q)
     return jadi(P, "tunik")
 
 
-def bobot_rok(U, bg, kuat=.8, betis=.45):
+def bobot_rok(U, bg, kuat=.92, betis=.45):
     """Rok mengikuti kedua paha dengan lembut (tidak robek di tengah)."""
     k, v = U.b.kepala, bg.v
     y0, kn = k["upperleg.l"][1], k["lowerleg.l"][1]

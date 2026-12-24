@@ -4,7 +4,7 @@ from takhta import peta
 from scipy import ndimage as ndi
 from skimage import measure
 JALAN='.=fTBDMGKOX'
-OBOR=(1.,.50,.17);JAMUR=(.16,.85,.72)
+OBOR=(1.,.61,.31);JAMUR=(.16,.85,.72)
 def jit(x,z,s=0):
     h=(x*73856093)^(z*19349663)^(s*83492791);return (h&0xFFFF)/65535.
 def g(R,x,z): return R[z][x] if 0<=z<len(R) and 0<=x<len(R[z]) else ''

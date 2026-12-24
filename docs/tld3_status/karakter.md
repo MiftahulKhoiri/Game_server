@@ -30,3 +30,6 @@ MULAI ULANG: bash /home/claude/kerja/bahan/karakter/siapkan.sh (memulihkan /tmp/
 - PERAKIT JALAN: 5 pahlawan pria+wanita tampil bagus di pentas uji (bahan/karakter/uji/pentas.sh, p1.py). Memperbaiki: sepatu berjari, tangan gelap, jumlah segitiga
 - ARAHAN BARU KOORDINATOR: busana utama pahlawan dibuat lewat FLUX->TRELLIS (skrip /home/claude/kerja/bahan/monster/gen/, antrean flock /tmp/berat.lock), urutan: ksatria pria, ksatria wanita, penyihir, pemanah, tombak, kapak, lalu Ametis. Retopo <=14rb, panggang, ikat ke rangka bersama; kepala/rambut/tangan dari sistem sendiri. Lembar foto ksatria dikirim ke "main" sebelum meneruskan. Sambil antre: integrasi game.
 - Antrean busana 3D: bash /home/claude/kerja/bahan/karakter/gen3d/gen/jalan.sh (lanjut sendiri; hasil konsep/ & tri/; pilih gambar dengan menulis gen/pilih_<nama>.txt; log gen/hasil.log)
+- visual/resep.gd ditulis (pahlawan, 27 warga, Malzareth). Berikut: sambungkan di models.gd, model_rig.gd, hero_actions.gd
+- TERSAMBUNG ke Models/model_rig (pakai_orang), gerak_orang.gd, kait monster.gd; warga tampil semua (uji_model.gd APA=warga). Berikut: celana_bawah, warna lebih kalem, uji e2e, kreator
+- 17.21 dilanjutkan setelah jeda; (1) e2e+kreator sedang dikerjakan

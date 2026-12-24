@@ -25,7 +25,7 @@ float tg(vec2 uv) {
 void vertex() {
 	vec3 o = MODEL_MATRIX[3].xyz;
 	vec3 cam = CAMERA_POSITION_WORLD;
-	vec2 dp = CAMERA_DIRECTION_WORLD.xz;
+	vec2 dp = -INV_VIEW_MATRIX[2].xz;
 	vec2 ps = cam.xz + dp / max(length(dp), 0.001) * sisi * 0.42;
 	vec2 w = o.xz + floor((ps - o.xz) / sisi + 0.5) * sisi;
 	vec2 uv = (w + pinggir) / ukuran;
@@ -48,11 +48,13 @@ void vertex() {
 	vec3 v = mat3(MODEL_MATRIX) * VERTEX;
 	float hy = v.y;
 	lapis = UV2.x;
-	if (hutan < 0.5) {
+	if (lapis > 50.0) {
+		v.y *= 0.75 + 0.7 * smoothstep(0.3, 0.7, n.b);
+	} else if (hutan < 0.5) {
 		if (ac2 > 0.955 && n.b > 0.42) {         // bunga berkelompok
 			lapis = 13.0;
 			vec2 q = n.g > 0.52 ? vec2(0.0, 0.0) : (n.g > 0.42 ? vec2(0.5, 0.0) : vec2(0.0, 0.5));
-			UV = (UV - vec2(0.0, 0.547)) / vec2(1.0, 0.453) * 0.5 + q;
+			UV = vec2((UV.x - 0.12) / 0.76, (UV.y - 0.547) / 0.453) * 0.5 + q;
 			v.xz *= 0.55;
 			v.y *= 1.15;
 		} else if (ac2 > 0.80) {                   // rumput tinggi berbulir
@@ -81,9 +83,12 @@ void vertex() {
 }
 
 void fragment() {
-	vec4 c = texture(gambar, vec3(UV, floor(lapis + 0.5)), -0.5);
-	if (c.a < 0.35) {
-		discard;
+	vec4 c = vec4(0.36, 0.40, 0.30, 1.0);
+	if (lapis < 50.0) {
+		c = texture(gambar, vec3(UV, floor(lapis + 0.5)), -0.5);
+		if (c.a < 0.35) {
+			discard;
+		}
 	}
 	if (!FRONT_FACING) { NORMAL = -NORMAL; }
 	ALBEDO = c.rgb * rona * mix(1.0, 0.72, basah);

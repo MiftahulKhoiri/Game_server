@@ -19,11 +19,12 @@ const PETA := "res://games/adventure/assets/alam/peta/"
 const FONT := "res://games/adventure/assets/fonts/LilitaOne-Regular.ttf"
 const WB_PATH := "res://games/adventure/scripts/world_build.gd"
 
-const SEL := 14.0                             # petak-besar MultiMesh
-const JARAK_DEKAT := [11.0, 17.0, 25.0]       # pohon mesh penuh; lebih jauh = papan
+const SEL := 12.0                             # petak-besar MultiMesh
+const JARAK_DEKAT := [8.0, 12.5, 22.0]       # pohon mesh penuh; lebih jauh = papan
 const JARAK_BATU := [22.0, 34.0, 50.0]
 const JARAK_KECIL := [13.0, 20.0, 28.0]
 const JARAK_BANGUNAN := [40.0, 60.0, 90.0]
+const LOD := [0.35, 0.6, 1.0]               # ketelitian LOD bangunan & benda diam
 const JARAK_STATIK := [30.0, 46.0, 64.0]
 ## Papan pohon jauh: sel atlas & ukuran papan (jauh.gd).
 const JAUH := {"ek_tua": [0, 7.93], "ek_tua_b": [1, 8.28], "ek_sedang": [2, 6.41], "rimbun": [3, 7.61], "birch": [4, 7.16], "birch_b": [5, 6.38],
@@ -173,6 +174,7 @@ static func _mm(root: Node3D, mesh: Mesh, mat: Material, xs: Array, akhir := 0.0
 	if nama != "":
 		mi.name = nama
 	mi.multimesh = mm
+	mi.lod_bias = LOD[Perf.q()]
 	mi.material_override = mat
 	if not bayangan:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -447,6 +449,7 @@ static func _pasang(root: Node3D, id: String, xf: Transform3D, nama := "", jauh 
 	mi.material_override = Bahan.padat()
 	mi.transform = xf
 	mi.set_meta("no_merge", true)
+	mi.lod_bias = LOD[Perf.q()]
 	if jauh > 0.0:
 		mi.visibility_range_end = jauh
 	root.add_child(mi)
@@ -668,7 +671,8 @@ static func _pasar(root: Node3D) -> void:
 		r.mesh(benda(barang[i][0]), _xf(barang[i][1], Vector3.ONE, i * 1.3))
 	var mi := r.pasang(root, "Pasar")
 	mi.visibility_range_end = 45.0
-	tulisan(root, "PASAR", Transform3D(Basis(), Vector3(23.9, 1.7, 8.62)), 46, 0.0055)
+	_pasang(root, "papan_nama", _xf(Vector3(18.2, 0, 8.75), Vector3.ONE * 0.92, 0.12), "", 40.0)
+	tulisan(root, "PASAR\nDESA", Transform3D(Basis(Vector3.UP, 0.12), Vector3(18.2, 0.94, 8.75) + Basis(Vector3.UP, 0.12) * Vector3(0, 0, 0.034)))
 	root.set_meta("pasar", barang.size() + 2)
 
 
@@ -757,6 +761,7 @@ static func bangun(map_id: String) -> Node3D:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if nm.begins_with("tanah"):
 			mi.name = "Tanah"
+			mi.lod_bias = LOD[q] * 1.4
 			mi.material_override = Tanah.bahan(map_id)
 		elif nm.begins_with("air"):
 			mi.name = "Air"
@@ -772,6 +777,7 @@ static func bangun(map_id: String) -> Node3D:
 			mi.material_override = pad
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 			mi.visibility_range_end = JARAK_STATIK[q] + 11.0
+			mi.lod_bias = LOD[q]
 			n_statik += 1
 		root.add_child(mi)
 	if not cocok:

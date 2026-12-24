@@ -109,10 +109,12 @@ def ruang(nama,rows,jend,lantai='lantai_kayu',plester=(1,1,1),lap_dinding='plest
     a.Kb=dinding_rumah(a,(1,z1),(1,1),jend.get('b',()),**kw)[0];a.Kt=dinding_rumah(a,(x1,1),(x1,z1),jend.get('t',()),**kw)[0]
     dinding_rumah(a,(x1,z1),(D+1,z1),jend.get('s1',()),siku=False,**kw);dinding_rumah(a,(D,z1),(1,z1),jend.get('s2',()),siku=False,**kw)
     pintu_keluar(a,D,H-1)
+    # atap (hanya menghalangi cahaya saat panggang, tidak ikut permainan)
+    a.m(bidang((-1,HD+.02,H+1),(W+2,0,0),(0,0,-(H+2)),1,1),'plester',mat='halang',rona=(.8,.75,.65),ang=0)
     # matahari dari timur-selatan lewat jendela barat? -> dari barat ke dalam
-    a.surya((.72,-.60,-.18),SIANG,7.,.02);a.surya((-.05,-.55,-.83),SIANG,3.,.04)
+    a.surya((.72,-.60,-.18),SIANG,11.,.02);a.surya((-.05,-.55,-.83),SIANG,3.,.04)
     for j in jend.get('b',()): sinar_jendela(a,(1,z1),(1,1),j,(.72,-.60,-.18))
-    for s_,pp in(((.3,.8),(W/2,2.35,3.4)),((.3,.8),(W/2,2.35,5.4))): a.titik(pp,(1.,.80,.58),16,.5,False)
+    for s_,pp in(((.3,.8),(W/2,2.35,3.4)),((.3,.8),(W/2,2.35,5.4))): a.titik(pp,(1.,.80,.58),30,.5,False)
     if permadani:
         V,F=bidang((W/2-1.35,.008,6.15),(2.7,0,0),(0,0,-1.55),1,1);uv=np.array([[0,1],[0,0],[1,1],[1,0]],float);a.m((V,F),'karpet2',mat='lantai',uv=uv[F],N=np.broadcast_to(np.array([0,1.,0]),(len(F),3,3)))
     papan_nama(a,W/2,1.12)
@@ -221,12 +223,18 @@ def boneka(a,p,yaw):
     for y in(.6,.93): a.m(sapu(bundar(.014,5),[(math.sin(t)*(.185 if y<.7 else .19),y,math.cos(t)*(.185 if y<.7 else .19)) for t in np.linspace(0,2*math.pi,15)[:-1]],tutup=True),'kain',M,rona=(.4,.28,.18),ang=70)
     for rr,c,z in((.13,'kain_putih',.185),(.085,'kain_merah',.192),(.035,'kain_putih',.199)): warna(a,ubah(putar([(rr,0),(rr,.008),(.0001,.010)],16),T((0,.76,z),R=rotx(math.pi/2))),c,M,ang=40)
     for s in(-1,1): warna(a,ubah(bola(.07,8,5,1.3),T((s*.40,.88,0))),'jerami',M,ang=60)
+def panji_desa(a,M,merah=True,w=.6,h=1.2):
+    nu,nv=8,8;u,v=np.meshgrid(np.linspace(0,1,nu+1),np.linspace(0,1,nv+1),indexing='ij');u=u.ravel();v=v.ravel();F=kisi(nu,nv)[:,::-1]
+    f=lambda ww,hh,y0,z:np.stack([(u-.5)*ww,y0-(v*hh+.14*(1-np.abs(u-.5)*2)*np.clip((v-.8)*5,0,1)),z+.04*np.sin(u*9.4+v*1.5)*v],1)
+    warna(a,(f(w,h,0,.05),F),'emas' if False else 'kaca_kuning',M,ang=80,rona=(.55,.5,.42));warna(a,(f(w-.07,h-.05,-.01,.057),F),'kain_merah' if merah else 'kain_biru',M,ang=80);warna(a,ubah(putar([(.15,0),(.15,.006),(.0001,.008)],20),M@T((0,-h*.42,.085),R=rotx(math.pi/2))),'kaca_kuning',ang=40,rona=(.55,.5,.42));warna(a,ubah(putar([(.11,0),(.11,.006),(.0001,.008)],20),M@T((0,-h*.42,.092),R=rotx(math.pi/2))),'kain_putih',ang=40)
+    for s in(-1,1): a.m(kotak(.02,.22,.008,.002),'baja',M@T((0,-h*.42-.08,.104),R=rotz(s*.7)@np.eye(3)),rona=(.6,.6,.65))
+    a.m(tabung([(-w*.58,.0,.05),(w*.58,.0,.05)],.02,6),'emas',M,ang=60)
 def aula_pelatihan():
-    a=ruang('aula_pelatihan','AULA_ROWS',dict(b=(2.0,4.4),t=(1.6,4.0),u=(2.0,7.0)),lantai='lantai_kayu',plester=(.95,.94,.96));r=a.rng;b=a.barang
+    a=ruang('aula_pelatihan','AULA_ROWS',dict(b=(2.0,4.4),t=(1.6,4.0),u=(2.0,7.0)),lantai='lantai_kayu',plester=(.95,.94,.96),permadani=False);r=a.rng;b=a.barang
     for i,x in enumerate(range(1,10)):
         if i%2==0: rak_senjata(a,(x+.5,0,1.25),0,5,.82)
         else: b('kite_shield',(x+.5,.05,1.32),0,1.15,R=rotx(-.15)*1.1);helm(a,(x+.5-.3,0,1.5),1.) if i%4==1 else b('wooden_bucket_01',(x+.78,0,1.45),0,1.)
-    for x,c in((3.3,True),(5.5,False),(7.7,True)): panji(a,a.K@T((x-1,2.42,.07)),.62,1.25,False)
+    for x,c in((3.3,True),(5.5,False),(7.7,True)): panji_desa(a,a.K@T((x-1,2.42,.07)),c)
     from istana import cakram,cincin
     for x,c in((4.0,'kain_merah'),(7.0,'kain_hijau')):
         P=T((x,0,2.6));warna(a,kotak(1.8,.035,1.55,.012,.6),c,P);a.m(kotak(1.9,.022,1.65,.008,.6),'balok',P,rona=(.8,.7,.6))

@@ -30,24 +30,34 @@ func _punya_tekstur(n: Node) -> bool:
 			var m := mi.get_active_material(i)
 			if m is BaseMaterial3D and (m as BaseMaterial3D).albedo_texture != null:
 				return true
+			if m is ShaderMaterial and ((m as ShaderMaterial).get_shader_parameter("tex") != null or (m as ShaderMaterial).get_shader_parameter("tex_a") != null):
+				return true
 	for c in n.get_children():
 		if _punya_tekstur(c):
 			return true
 	return false
 
 
-## Semua permukaan mesh pahlawan memakai bahan override toon + cahaya tepi.
+## Pahlawan 3.0 (visual/orang.gd): semua permukaan memakai bahan PBR orang (kulit, alis, mata, rambut, busana) dan tekstur ada.
 func _bahan_pahlawan_ok(n: Node) -> bool:
-	if n is MeshInstance3D:
-		var mi := n as MeshInstance3D
-		for i in mi.mesh.get_surface_count():
-			var m := mi.get_surface_override_material(i) as StandardMaterial3D
-			if m == null or m.diffuse_mode != BaseMaterial3D.DIFFUSE_TOON or not m.rim_enabled:
-				return false
-	for c in n.get_children():
-		if not _bahan_pahlawan_ok(c):
+	var dilihat := 0
+	for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+		if mi.mesh == null or mi.mesh.get_surface_count() == 0:
 			return false
-	return true
+		for i in mi.mesh.get_surface_count():
+			var m := mi.get_active_material(i) as ShaderMaterial
+			if m == null or not m.shader.resource_path.begins_with("res://games/adventure/assets/orang/bahan/"):
+				return false
+			dilihat += 1
+	return dilihat >= 5
+
+
+## Potongan busana yang terpasang pada orang rakitan (nama -> [lapisan, warna, pendar]).
+func _busana(rig: Node) -> Dictionary:
+	var out := {}
+	for b: Array in ((rig.get("orang") as Node).get_meta("resep") as Dictionary).busana:
+		out[str(b[0])] = [b[1], b[2], float(b[3]) if b.size() > 3 else 0.0]
+	return out
 
 
 func _check(cond: bool, label: String) -> void:
@@ -733,35 +743,32 @@ func _run() -> void:
 		if not _punya_tekstur(hn) or not _bahan_pahlawan_ok(hn):
 			hero_bad.append(hid)
 		hn.free()
-	_check(hero_bad.is_empty(), "model pahlawan bertekstur dengan bahan toon + cahaya tepi %s" % str(hero_bad))
+	_check(hero_bad.is_empty(), "model pahlawan bertekstur dengan bahan PBR orang 3.0 %s" % str(hero_bad))
 	# Roadmap no. 14-18: pakaian dan perlengkapan terlihat di model.
 	var dk: Node3D = Models.create("ksatria")
 	Models.dress(dk, 1, {"weapon": "pedang_rune", "armor": "zirah_besi", "helmet": "helm_besi"})
-	var helm_bawaan := dk.find_child("Knight_Helmet", true, false) as Node3D
-	var helm_baru := dk.find_child("helm", true, false)
-	var bahu := dk.find_children("bahu", "", true, false)
-	var pedang := dk.find_child("1H_Sword", true, false) as MeshInstance3D
-	var jubah := dk.find_child("Knight_Cape", true, false) as MeshInstance3D
-	var pm := pedang.get_surface_override_material(0) as StandardMaterial3D if pedang != null else null
-	var jm := jubah.get_surface_override_material(0) as StandardMaterial3D if jubah != null else null
-	_check(helm_bawaan != null and not helm_bawaan.visible and helm_baru != null, "helm dipakai: helm bawaan disembunyikan, helm baru terpasang")
-	_check(bahu.size() == 2, "zirah besi memasang 2 bantalan bahu (%d)" % bahu.size())
-	_check(pm != null and pm.emission_enabled, "pedang rune berpendar")
-	_check(jm != null and jm.albedo_color.r > jm.albedo_color.b, "pakaian Merah Kerajaan mewarnai jubah")
+	var dp := _busana(dk)
+	_check(dp.has("helm_besi") and bool((dk.orang.get_meta("resep") as Dictionary).tutup), "helm dipakai: helm besi terpasang dan rambut dirapatkan di bawahnya")
+	_check(dp.has("zirah_besi") and not dp.has("zirah_ksatria"), "zirah besi menggantikan zirah bawaan")
+	_check(float(dp.pedang_panjang[2]) > 0.0, "pedang rune berpendar")
+	_check((dp.jubah[1] as Color).r > (dp.jubah[1] as Color).b, "pakaian Merah Kerajaan mewarnai jubah")
 	Models.dress(dk, 0, {"weapon": "", "armor": "", "helmet": ""})
-	_check(helm_bawaan.visible and dk.find_child("helm", true, false) == null and not pm.emission_enabled
-		and dk.find_children("bahu", "", true, false).is_empty(), "lepas semua: kembali ke tampilan asli")
-	_check(jm.albedo_color.is_equal_approx(jm.get_meta("base_col")), "pakaian Asli memakai warna tekstur asli")
+	dp = _busana(dk)
+	_check(dp.has("zirah_ksatria") and not dp.has("helm_besi") and float(dp.pedang_panjang[2]) == 0.0 and not dp.has("zirah_besi"), "lepas semua: kembali ke tampilan asli")
+	var asli: Node3D = Models.create("ksatria")
+	_check(str(_busana(asli)) == str(dp), "pakaian Asli memakai warna asli kelas")
+	asli.free()
 	dk.free()
 	# Roadmap no. 6-7, 13: klip jalan mengikuti kecepatan, lari condong, aksi ambil.
 	var rk: Node3D = Models.create("pemanah")
 	rk.moving = true
 	rk.move_speed = 1.0
 	rk._process(0.016)
+	_check(rk.anim_player.current_animation == "jalan", "pelan: klip jalan")
 	var pelan: float = rk.anim_player.speed_scale
 	rk.move_speed = 3.3
 	rk._process(0.016)
-	_check(pelan < 1.0 and rk.anim_player.speed_scale > 2.0 and rk.is_running(), "klip jalan mengikuti kecepatan (%.2f -> %.2f), lari terdeteksi" % [pelan, rk.anim_player.speed_scale])
+	_check(pelan < 2.2 and rk.anim_player.current_animation == "lari" and rk.is_running(), "klip jalan mengikuti kecepatan (%.2f -> %.2f), lari terdeteksi" % [pelan, rk.anim_player.speed_scale])
 	_check(rk._actions != null and float(rk._actions.get("lean")) > 0.5, "lari: badan condong ke depan")
 	rk.moving = false
 	rk._process(0.016)
@@ -992,9 +999,7 @@ func _run() -> void:
 	_check(not sekar.sleeping and sekar.model.pose == "duduk", "pagi: penyihir bangun dan duduk lagi")
 	var rina = by_id.get("rina")
 	var dika = by_id.get("dika")
-	var rb := (rina.model.find_child("Rogue_Body", true, false) as MeshInstance3D).get_surface_override_material(0) as StandardMaterial3D
-	var db := (dika.model.find_child("Rogue_Body", true, false) as MeshInstance3D).get_surface_override_material(0) as StandardMaterial3D
-	_check(not rb.albedo_color.is_equal_approx(db.albedo_color), "variasi baju: Rina dan Dika (model sama) berbeda warna")
+	_check(str(_busana(rina.model)) != str(_busana(dika.model)) and rina.model.orang.get_meta("resep").jk != dika.model.orang.get_meta("resep").jk, "variasi baju: Rina dan Dika (model sama) berbeda baju dan tubuh")
 	var HA = load("res://games/adventure/scripts/hero_actions.gd")
 	# Roadmap no. 135, 145: stamina dan layar tempa di pandai besi.
 	_check(w3._tempa != null and not w3._tempa.is_open, "layar tempa tersedia (tertutup)")
@@ -1146,7 +1151,7 @@ func _run() -> void:
 	w3._toggle_menu()
 	w3._menu.profile_requested.emit()
 	_check(w3._profile.is_open and not w3._menu.is_open, "Profil terbuka dari menu")
-	_check(w3._profile._tabs.size() == 5 and w3._profile._preview_rig != null, "Profil memuat 5 pahlawan dengan pratinjau 3D")
+	_check((w3._profile._tabs as Array).filter(func(b: Variant) -> bool: return not (b is Control) or (b as Control).visible).size() == 5 and w3._profile._preview_rig != null, "Profil memuat 5 pahlawan dengan pratinjau 3D")
 	w3._profile._select(2)
 	_check(w3._profile._preview_rig.name == "pemanah", "pratinjau 3D mengikuti pilihan")
 	w3._profile._on_use()
@@ -1406,7 +1411,7 @@ func _run() -> void:
 		for sty_sp: Dictionary in sty_list:
 			if not SHeroActions.ACTIONS.has(str(sty_sp.anim)):
 				sty_ok = false
-	_check(sty_ok and SHeroes.LIST.size() == 5, "5 pahlawan, tiap gaya punya 3 jurus kombo dengan gerakan yang dikenal")
+	_check(sty_ok and SHeroes.LIST.filter(func(h: Dictionary) -> bool: return not h.get("ally_only", false)).size() == 5, "5 pahlawan, tiap gaya punya 3 jurus kombo dengan gerakan yang dikenal")
 	_check(SHeroes.get_hero("penyihir").style == "sihir" and SHeroes.get_hero("pemanah").style == "busur", "Penyihir = sihir, Pemanah = busur")
 	Session.player.state.hero = "pemanah"
 	_check(float(wt.combo_list()[0].reach) >= 5.0 and str(wt.combo_list()[0].get("proj", "")) == "panah", "busur menembak panah jarak jauh")
@@ -1426,22 +1431,22 @@ func _run() -> void:
 	var mage: Node3D = SModels.create("penyihir")
 	get_root().add_child(mage)
 	SModels.dress(mage, 0, {})
-	_check(mage.find_children("tongkat", "", true, false).size() == 1, "Penyihir (model sendiri, v0.80.0) memegang tongkat sihir")
+	_check(_busana(mage).has("tongkat_kristal"), "Penyihir memegang tongkat sihir")
 	SModels.dress(mage, 0, {"weapon": "pedang_rune"})
-	_check(mage.find_children("tongkat", "", true, false).size() == 1, "ganti senjata tidak menumpuk tongkat")
+	_check((mage.orang.get_meta("resep").busana as Array).filter(func(x: Array) -> bool: return str(x[0]).begins_with("tongkat")).size() == 1 and mage.find_children("Busana", "MeshInstance3D", true, false).size() == 1, "ganti senjata tidak menumpuk tongkat")
 	# v0.80.0 (roadmap no. 5, 69, 119, 158): model penyihir sendiri, wajah khas pahlawan, belalang, kuil.
-	_check(not SModels.HERO_GLB.has("penyihir") and SModels.has_glb("penyihir") and mage.find_children("Rogue_Head_Hooded", "", true, false).size() == 1, "Penyihir memakai model sendiri (kerudung ungu), bukan Mage Nenek Penjual")
-	_check(mage.find_children("wajah", "", true, false).size() == 1, "Penyihir punya janggut panjang (wajah khas)")
-	var face_ok := true
-	for fid: String in ["ksatria", "pendekar_kapak", "pemanah", "pendekar_tombak"]:
+	_check((mage.orang.get_meta("resep").jenggot as Array).has("jenggot_penyihir"), "Penyihir punya janggut panjang (wajah khas)")
+	var ciri := {}
+	for fid: String in ["ksatria", "pendekar_kapak", "pemanah", "pendekar_tombak", "penyihir"]:
 		var fm: Node3D = SModels.create(fid)
 		get_root().add_child(fm)
 		SModels.dress(fm, 0, {})
-		face_ok = face_ok and fm.find_children("wajah", "", true, false).size() == 1
+		var fr: Dictionary = fm.orang.get_meta("resep")
+		ciri[str([fr.jk, fr.rambut, fr.rambut_warna, fr.jenggot, fr.morf, fr.alis])] = true
 		SModels.dress(fm, 0, {"helmet": "helm_besi"})
-		face_ok = face_ok and fm.find_children("wajah", "", true, false).size() == 1
+		_check(fm.find_children("Wajah", "MeshInstance3D", true, false).size() == 1, "%s: wajah tidak menumpuk saat ganti perlengkapan" % fid)
 		fm.queue_free()
-	_check(face_ok, "tiap pahlawan punya ciri wajah sendiri, tidak menumpuk saat ganti perlengkapan")
+	_check(ciri.size() == 5, "tiap pahlawan punya ciri wajah sendiri")
 	# v0.81.0 (roadmap no. 31): variasi wajah warga — tiap warga manusia berwajah, tetap sama tiap dibuat, beragam.
 	var wf_ok := true
 	var wf_seen := {}
@@ -1456,20 +1461,21 @@ func _run() -> void:
 		wf_n += 1
 	_check(wf_ok and wf_n >= 20, "semua warga manusia (%d) punya wajah tetap" % wf_n)
 	_check(wf_seen.size() >= 12, "wajah warga beragam (%d bentuk wajah berbeda)" % wf_seen.size())
-	var wf_nodes_ok := true
-	for wf_id: String in ["pak_saleh", "rina", "bu_sari", "kepala_suku"]:
-		for wf_def2: Dictionary in Maps.WARGA:
-			if wf_def2.id == wf_id:
-				var wm: Node3D = SModels.create_warga(wf_def2)
-				get_root().add_child(wm)
-				var wfn: Array = wm.find_children("wajah", "", true, false)
-				# v0.82.2: bagian wajah digabung jadi 1 mesh (warna titik), tetap dengan batas jarak gambar.
-				wf_nodes_ok = wf_nodes_ok and wfn.size() == 1 and (wfn[0] as Node).get_child_count() >= 1
-				for wfp in (wfn[0] as Node).get_children() if wfn.size() == 1 else []:
-					wf_nodes_ok = wf_nodes_ok and (wfp as GeometryInstance3D).visibility_range_end == SModels.WARGA_FACE_FAR
-				wm.queue_free()
-				break
-	_check(wf_nodes_ok, "model warga memakai ciri wajahnya (tidak digambar dari jauh)")
+	var wf_rupa := {}
+	for wf_def2: Dictionary in Maps.WARGA:
+		if not SModels.FACE_KIND.has(str(wf_def2.model)):
+			continue
+		var wm: Node3D = SModels.create_warga(wf_def2)
+		if wm.get("orang") != null:
+			var wr: Dictionary = (wm.orang.get_meta("resep") as Dictionary).duplicate()
+			wf_rupa[str(wf_def2.id)] = str(wr)
+			if str(wf_def2.id) == "pak_saleh":
+				_check(_busana(wm).has("kacamata"), "Pak Saleh memakai kacamata di model")
+		wm.free()
+	var wf_unik := {}
+	for k_: String in wf_rupa:
+		wf_unik[wf_rupa[k_]] = true
+	_check(wf_unik.size() == wf_rupa.size() and wf_rupa.size() >= 20, "%d warga berwajah dan berpakaian berbeda satu sama lain" % wf_unik.size())
 	var wf_saleh: Dictionary = {}
 	for wf_d3: Dictionary in Maps.WARGA:
 		if wf_d3.id == "pak_saleh":
@@ -3382,7 +3388,7 @@ func _test_kreator(login_name: String, pw: String) -> void:
 	kr._redress()
 	await process_frame
 	_check(str(kr._draft.get("hair", "")) == "rambut_panjang", "memilih rambut panjang (gratis) langsung terpakai")
-	_check(kr._rig.find_child("*rambut*", true, false) != null and kr._rig.find_child("*wajah2*", true, false) != null, "rambut dan mata/hidung/mulut tergambar di model")
+	_check(str(kr._rig.orang.get_meta("resep").rambut) == "panjang" and float(kr._rig.orang.get_meta("resep").morf.get("mata_sipit", 0.0)) > 0.0 and (kr._rig.orang.get_meta("resep").jenggot as Array).has("kumis") and Color(kr._rig.orang.get_meta("resep").mata).is_equal_approx(Color("3a78c8")), "rambut dan mata/hidung/mulut tergambar di model")
 	var mod: Node = kr._rig.find_child("BentukTubuh", true, false)
 	_check(mod != null and (mod.get("scales") as Dictionary).has("head") and kr._rig.scale.y > (kr._rig.get_meta("base_scale") as Vector3).y, "ukuran tubuh: lebih tinggi, otot & kepala lewat pengubah tulang")
 	var sk := kr._rig.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
@@ -3507,7 +3513,7 @@ func _test_kreator(login_name: String, pw: String) -> void:
 		kr._select(boots)
 		await kr._use_selected()
 		_check(str(Session.player.state.equipment.get("boots", "")) == "sepatu_biasa", "memakai sepatu dari layar Perlengkapan")
-		_check(kr._rig.find_child("*sepatu_l*", true, false) != null, "sepatu terlihat di kaki model")
+		_check(_busana(kr._rig).has("sepatu_rendah"), "sepatu terlihat di kaki model")
 		kr._select(boots)
 		await kr._use_selected()
 		_check(str(Session.player.state.equipment.get("boots", "")) == "", "melepas sepatu")
@@ -3521,7 +3527,7 @@ func _test_kreator(login_name: String, pw: String) -> void:
 			wings = e
 	kr._select(wings)
 	await process_frame
-	_check(kr._rig.find_child("*sayap*", true, false) != null and kr._btn_buy.visible, "Toko: sayap dipratinjau di model sebelum dibeli, tombol Beli tampil")
+	_check(_busana(kr._rig).has("sayap_malaikat") and kr._btn_buy.visible, "Toko: sayap dipratinjau di model sebelum dibeli, tombol Beli tampil")
 	kr._on_buy()
 	_check(kr._confirm.visible, "Beli meminta konfirmasi dengan saldo")
 	kr.request_close()
@@ -3536,12 +3542,11 @@ func _test_kreator(login_name: String, pw: String) -> void:
 	var kn: Node3D = KModels.create("ksatria")
 	root.add_child(kn)
 	KModels.dress(kn, 0, {"weapon": "pedang_panjang", "offhand": "perisai_besi", "boots": "sepatu_besi"}, {})
-	_check(kn.find_child("*senjata*", true, false) != null and kn.find_child("*perisai*", true, false) != null, "pedang panjang dan perisai terpasang di tangan model")
-	var hidden := true
-	for mi: Node in kn.find_children("*", "MeshInstance3D", true, false):
-		if str(mi.name) == "1H_Sword" or str(mi.name) == "Badge_Shield":
-			hidden = hidden and not (mi as MeshInstance3D).visible
-	_check(hidden, "senjata dan perisai bawaan disembunyikan saat diganti")
+	var kp := _busana(kn)
+	_check(kp.has("pedang_panjang") and kp.has("perisai_besi") and str(kp.sepatu_tinggi[0]) == "st_besi", "pedang panjang, perisai, dan sepatu besi terpasang di model")
+	KModels.dress(kn, 0, {"weapon": "kapak_tangan", "offhand": "perisai_kayu"}, {})
+	kp = _busana(kn)
+	_check(kp.has("kapak_tangan") and kp.has("perisai_kayu") and not kp.has("pedang_panjang") and not kp.has("perisai_besi"), "senjata dan perisai bawaan hilang saat diganti")
 	kn.queue_free()
 	Session.set_player(saved_player)
 	Session.offline = saved_offline
@@ -3571,6 +3576,16 @@ func _visual_sig(rig: Node3D) -> String:
 				colr += str((m as StandardMaterial3D).albedo_color) + str((m as StandardMaterial3D).emission_enabled)
 			elif m is ShaderMaterial:
 				colr += str((m as ShaderMaterial).get_shader_parameter("skin"))
+			if mi.mesh is ArrayMesh:  # orang 3.0: bentuk, warna, dan lapisan tiap permukaan
+				var sa := mi.mesh.surface_get_arrays(i)
+				var jml := Vector3.ZERO
+				for vv: Vector3 in sa[Mesh.ARRAY_VERTEX]:
+					jml += vv.abs()
+				colr += str(jml.snappedf(0.001)) + str(hash(sa[Mesh.ARRAY_COLOR])) + str(hash(sa[Mesh.ARRAY_TEX_UV2]))
+				var am := mi.mesh.surface_get_material(i) as ShaderMaterial
+				if am != null:
+					for pn: String in ["kulit", "bibir_kuat", "jenggot_kuat", "kulit_kepala", "rambut", "tex"]:
+						colr += str(am.get_shader_parameter(pn))
 		parts.append("%s|%s|%s|%s|%s" % [rig.get_path_to(mi), mi.transform.origin.snappedf(0.0001), mi.scale.snappedf(0.0001), mi.get_aabb().size.snappedf(0.0001), colr])
 	parts.sort()
 	var bm := rig.find_child("BentukTubuh", true, false)
@@ -3684,13 +3699,14 @@ func _test_body_shape(KModels: GDScript, body_look: Dictionary) -> Node3D:
 			ok = ok and bsk.get_bone_pose_scale(bsk.find_bone(b)).is_equal_approx(first[b])
 		_check(ok, "modifier dipanggil %dx berturut-turut: skala %d tulang sama dengan hasil pemanggilan pertama" % [target, bones.size()])
 	# Pose berubah (animasi menulis skala lain) lalu modifier dipanggil 100x: hasil = skala baru x pengali, sekali.
-	var hi_i := bsk.find_bone("hips")
+	var tl: String = bones[0]
+	var hi_i := bsk.find_bone(tl)
 	bsk.set_bone_pose_scale(hi_i, Vector3(1.2, 1.0, 1.2))
 	bm.call("_process_modification")
 	var once := bsk.get_bone_pose_scale(hi_i)
 	for _k in 100:
 		bm.call("_process_modification")
-	_check(once.is_equal_approx(Vector3(1.2, 1.0, 1.2) * (bm.scales["hips"] as Vector3)) and bsk.get_bone_pose_scale(hi_i).is_equal_approx(once), "pose animasi berubah: modifier memakai pose baru sekali saja (%s)" % once)
+	_check(once.is_equal_approx(Vector3(1.2, 1.0, 1.2) * (bm.scales[tl] as Vector3)) and bsk.get_bone_pose_scale(hi_i).is_equal_approx(once), "pose animasi berubah: modifier memakai pose baru sekali saja (%s)" % once)
 	for _f in 3:
 		await process_frame
 	return br
@@ -3810,7 +3826,7 @@ func _test_drafts(KT: GDScript, login_name: String, pw: String) -> void:
 
 ## v0.82.2 (C): tempelan di tulang yang benar, posisi/tembus, bahan, dan ikut animasi.
 func _check_attachments(KModels: GDScript) -> void:
-	var LB: GDScript = load("res://games/adventure/scripts/look_build.gd")
+	var O: GDScript = load("res://games/adventure/scripts/visual/orang.gd")
 	var rig: Node3D = KModels.create("ksatria")
 	root.add_child(rig)
 	var look := {"made": true, "hair": "rambut_panjang", "hair_color": "#a8321e", "skin_color": "#7a4a2c", "eyes": "besar", "nose": "mancung",
@@ -3819,85 +3835,78 @@ func _check_attachments(KModels: GDScript) -> void:
 	var eq := {"weapon": "pedang_panjang", "offhand": "perisai_besi", "boots": "sepatu_armor", "helmet": "helm_ksatria", "armor": "zirah_berat"}
 	KModels.dress(rig, 0, eq, look)
 	var sk := rig.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
-	var want := {"rambut": "head", "wajah": "head", "wajah2": "head", "helm": "head", "jubah": "chest", "sayap": "chest", "kalung": "chest",
-		"sabuk": "hips", "kantong": "hips", "sepatu_l": "foot.l", "sepatu_r": "foot.r", "sarung_l": "hand.l", "sarung_r": "hand.r", "senjata": "handslot.r",
-		"perisai": "handslot.l", "ornamen_l": "upperarm.l", "ornamen_r": "upperarm.r", "cincin": "hand.r"}
-	var found := {}
+	# Tiap potongan harus terikat ke tulang yang benar (bobot terbesar) dan berada di tempatnya pada pose diam.
+	var want := {"helm_ksatria": ["head"], "jubah": ["jubah1.m", "jubah2.m", "jubah3.m", "jubah1.l", "jubah2.l", "jubah3.l", "jubah1.r", "jubah2.r", "jubah3.r", "chest"], "sayap_malaikat": ["chest"], "kalung": ["chest"], "sabuk": ["hips", "spine"], "kantong": ["hips"],
+		"sepatu_tinggi": ["foot.l", "foot.r", "toes.l", "toes.r", "lowerleg.l", "lowerleg.r"], "pedang_panjang": ["handslot.r"], "perisai_besi": ["lowerarm.l"], "ornamen_bahu": ["upperarm.l", "upperarm.r", "clavicle.l", "clavicle.r"], "cincin": ["index1.r"], "zirah_berat": [], "manset_besi": ["lowerarm.l", "lowerarm.r", "hand.l", "hand.r"]}
+	var pakai := _busana(rig)
+	var missing: Array = want.keys().filter(func(k: String) -> bool: return not pakai.has(k))
 	var wrong: Array = []
 	var boxes := {}
-	for c: Node in sk.get_children():
-		if not (c is BoneAttachment3D) or not c.has_meta("Perlengkapan"):
+	var d: Dictionary = O.data("m")
+	for n: String in pakai:
+		if not d.pot.has(n):
+			missing.append(n)
 			continue
-		var ba := c as BoneAttachment3D
-		var part := ba.get_child(0) as Node3D
-		var pname := str(part.name)
-		found[pname] = true
-		if want.has(pname) and want[pname] != ba.bone_name:
-			wrong.append("%s@%s" % [pname, ba.bone_name])
-		var bi := sk.find_bone(ba.bone_name)
-		boxes[pname] = KModels._aabb_of(part, sk.get_bone_global_rest(bi) * part.transform)
-	var missing: Array = want.keys().filter(func(k: String) -> bool: return not found.has(k))
-	_check(wrong.is_empty() and missing.is_empty(), "setiap bagian menempel di tulang yang benar (salah %s, hilang %s)" % [wrong, missing])
-	var list: Array = []
-	KModels._meshes(sk, Transform3D.IDENTITY, list)
-	var bx: Dictionary = LB.boxes(list)
-	var head: AABB = bx.Head
-	var body: AABB = bx.Body
-	var foot_l := sk.get_bone_global_rest(sk.find_bone("foot.l")).origin
-	var hand_r := sk.get_bone_global_rest(sk.find_bone("handslot.r")).origin
-	var hb: AABB = boxes.rambut
-	var helm: AABB = boxes.helm
-	_check(hb.end.y < helm.end.y and hb.size.x <= helm.size.x + 0.001, "rambut di bawah helm tidak menembus helm (atas %.3f < %.3f, lebar %.3f <= %.3f)" % [hb.end.y, helm.end.y, hb.size.x, helm.size.x])
-	var face: AABB = boxes.wajah2
-	_check(face.end.z >= head.end.z - 0.02 and face.get_center().y > head.position.y and face.get_center().y < head.end.y, "mata/hidung/mulut di depan wajah, di dalam tinggi kepala")
-	_check((boxes.sepatu_l as AABB).grow(0.03).has_point(foot_l), "sepatu kiri di kaki kiri")
-	_check((boxes.senjata as AABB).grow(0.05).has_point(hand_r), "senjata di genggaman tangan kanan")
-	_check((boxes.jubah as AABB).get_center().z < body.position.z + 0.02, "jubah di punggung, tidak menembus ke depan badan")
-	_check((boxes.sayap as AABB).end.z < body.position.z, "sayap seluruhnya di belakang badan (%.3f < %.3f)" % [(boxes.sayap as AABB).end.z, body.position.z])
-	_check((boxes.kalung as AABB).end.z > body.end.z, "liontin kalung di depan dada (tidak tenggelam di zirah)")
-	# Bahan: semua bagian buatan punya bahan; kulit memakai shader kulit dengan warna pilihan; dikembalikan saat dilepas.
+		var q: Dictionary = d.pot[n][0]
+		var berat := {}
+		for k in (q.B as PackedInt32Array).size():
+			berat[q.B[k]] = float(berat.get(q.B[k], 0.0)) + q.W[k]
+		var top := -1
+		for b: int in berat:
+			if top < 0 or berat[b] > berat[top]:
+				top = b
+		if want.has(n) and not (want[n] as Array).is_empty() and not (want[n] as Array).has(sk.get_bone_name(top)):
+			wrong.append("%s@%s" % [n, sk.get_bone_name(top)])
+		var bx := AABB(q.P[0], Vector3.ZERO)
+		for v: Vector3 in q.P:
+			bx = bx.expand(v)
+		boxes[n] = bx
+	_check(wrong.is_empty() and missing.is_empty(), "setiap potongan terikat ke tulang yang benar (salah %s, hilang %s)" % [wrong, missing])
+	var letak := func(b: String) -> Vector3: return sk.get_bone_global_rest(sk.find_bone(b)).origin
+	var kepala: AABB = AABB((d.pot.kepala[0].P as PackedVector3Array)[0], Vector3.ZERO)
+	for v: Vector3 in d.pot.kepala[0].P:
+		if v.y > letak.call("head").y:
+			kepala = kepala.expand(v)
+	var rb: PackedVector3Array = O._rapatkan(d.pot.r_panjang[0].P, letak.call("head"), float(d.rangka.tinggi))
+	var tembus := 0
+	var helm: AABB = boxes.helm_ksatria
+	for v: Vector3 in rb:
+		if v.y > letak.call("head").y + 0.09 and not helm.has_point(v):
+			tembus += 1
+	_check(tembus == 0, "rambut di bawah helm tidak menembus helm (%d titik di luar)" % tembus)
+	_check((boxes.sepatu_tinggi as AABB).has_point(letak.call("foot.l")) and (boxes.sepatu_tinggi as AABB).position.y < 0.01, "sepatu membungkus kaki dan menapak tanah")
+	_check((boxes.pedang_panjang as AABB).grow(0.05).has_point(letak.call("handslot.r")), "senjata di genggaman tangan kanan")
+	_check((boxes.jubah as AABB).get_center().z < letak.call("chest").z, "jubah di punggung, tidak menembus ke depan badan")
+	_check((boxes.sayap_malaikat as AABB).end.z < letak.call("chest").z, "sayap seluruhnya di belakang badan")
+	_check((boxes.kalung as AABB).end.z > letak.call("chest").z + 0.05, "liontin kalung di depan dada")
+	# Bahan: tiap permukaan berbahan; kulit memakai warna pilihan; satu orang = paling banyak 5 panggilan gambar dekat, 3 jauh.
 	var no_mat := 0
-	var parts_n := 0
-	for c: Node in sk.get_children():
-		if c is BoneAttachment3D and c.has_meta("Perlengkapan"):
-			for mi: Node in c.find_children("*", "MeshInstance3D", true, false):
-				parts_n += 1
-				if (mi as MeshInstance3D).material_override == null:
-					no_mat += 1
-	var skin_ok := true
-	for mi: Node in rig.find_children("*_Head", "MeshInstance3D", true, false) + rig.find_children("*_Arm*", "MeshInstance3D", true, false):
-		var m := (mi as MeshInstance3D).get_surface_override_material(0)
-		skin_ok = skin_ok and m is ShaderMaterial and (m as ShaderMaterial).get_shader_parameter("skin") == Color("7a4a2c")
-	_check(no_mat == 0 and skin_ok, "bahan: %d mesh tempelan berbahan, kepala & lengan memakai shader kulit pilihan" % parts_n)
-	LB.merge_parts = false
-	KModels.dress(rig, 0, eq, look)
-	var unmerged := 0
-	for c: Node in sk.get_children():
-		if c is BoneAttachment3D and c.has_meta("Perlengkapan"):
-			unmerged += c.find_children("*", "MeshInstance3D", true, false).size()
-	LB.merge_parts = true
-	KModels.dress(rig, 0, eq, look)
-	_check(parts_n * 2 <= unmerged, "bagian satu tempelan digabung: %d mesh tempelan (tanpa penggabungan %d)" % [parts_n, unmerged])
+	var dekat := 0
+	for mi: MeshInstance3D in rig.find_children("*", "MeshInstance3D", true, false):
+		for i in mi.mesh.get_surface_count():
+			no_mat += int(mi.get_active_material(i) == null)
+			dekat += int(mi.name != "Jauh")
+	var kulit := (rig.orang.get_node("Skeleton3D/Wajah") as MeshInstance3D).get_active_material(0) as ShaderMaterial
+	_check(no_mat == 0 and dekat <= 5 and (rig.orang.get_node("Skeleton3D/Jauh") as MeshInstance3D).mesh.get_surface_count() <= 3, "bahan lengkap; %d panggilan gambar dekat" % dekat)
+	_check(Color(kulit.get_shader_parameter("kulit")).is_equal_approx(Color("7a4a2c")), "kulit memakai warna pilihan")
 	KModels.dress(rig, 0, {}, {})
-	var restored := true
-	for mi: Node in rig.find_children("*_Head", "MeshInstance3D", true, false):
-		restored = restored and (mi as MeshInstance3D).get_surface_override_material(0) is StandardMaterial3D
-	_check(restored and sk.get_children().filter(func(n: Node) -> bool: return n.has_meta("Perlengkapan")).size() <= 2, "lepas semua: bahan asli kembali, tempelan lama dibuang")
-	# Ikut animasi: setelah berjalan dan menyerang, setiap tempelan berada di pose tulangnya.
+	_check(sk.find_children("*", "MeshInstance3D", true, false).size() == 3 and not _busana(rig).has("sayap_malaikat"), "lepas semua: potongan lama dibuang")
+	# Ikut animasi: berjalan dan menyerang menggerakkan tangan bersama senjatanya, tanpa nilai rusak.
 	KModels.dress(rig, 0, eq, look)
 	rig.set("moving", true)
 	rig.set("move_speed", 1.5)
+	var hs := sk.find_bone("handslot.r")
+	var jejak := 0.0
+	var lalu := Vector3.ZERO
 	for f in 90:
 		if f == 45:
 			rig.call("play_attack")
 		await process_frame
-	var max_err := 0.0
-	for c: Node in sk.get_children():
-		if c is BoneAttachment3D and c.has_meta("Perlengkapan"):
-			var ba := c as BoneAttachment3D
-			var want_xf := sk.global_transform * sk.get_bone_global_pose(sk.find_bone(ba.bone_name))
-			max_err = maxf(max_err, ba.global_transform.origin.distance_to(want_xf.origin))
-	_check(max_err < 0.01, "semua tempelan ikut tulangnya saat berjalan & menyerang (selisih %.4f)" % max_err)
+		var g := sk.get_bone_global_pose(hs)
+		if f > 0:
+			jejak += g.origin.distance_to(lalu)
+		lalu = g.origin
+	_check(is_finite(jejak) and jejak > 0.3, "senjata ikut tangan saat berjalan & menyerang (jejak %.2f m)" % jejak)
 	rig.queue_free()
 
 
@@ -3918,7 +3927,7 @@ func _test_leaks(KModels: GDScript, KT: GDScript) -> void:
 		await process_frame
 	var mon := func() -> Array:
 		return [Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT),
-			Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT), Performance.get_monitor(Performance.OBJECT_COUNT), LB.material_count()]
+			Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT), Performance.get_monitor(Performance.OBJECT_COUNT), (load("res://games/adventure/scripts/visual/orang.gd")._bahan as Dictionary).size()]
 	var before: Array = mon.call()
 	for i in 400:
 		var lk: Array = looks[i % looks.size()]
@@ -3967,16 +3976,13 @@ func _test_gender(KModels: GDScript, KT: GDScript) -> void:
 		var r: Node3D = KModels.create(hid)
 		root.add_child(r)
 		KModels.dress(r, 0, {}, fem)
-		var body: Node = r.find_child("BentukTubuh", true, false)
-		var narrow: bool = body != null and ((body.get("scales") as Dictionary).get("chest", Vector3.ONE) as Vector3).x < 1.0
-		var face_ok: bool = r.find_child("*wajah2*", true, false) != null  # bulu mata + bibir
-		var hair_ok: bool = r.find_child("*rambut*", true, false) != null or hid == "penyihir"  # Penyihir berkerudung
-		var smaller: bool = r.scale.y < (r.get_meta("base_scale") as Vector3).y
-		all_ok = all_ok and narrow and face_ok and hair_ok and smaller
-		if hid == "pendekar_kapak":
-			var hm := r.find_children("Barbarian_Head", "MeshInstance3D", true, false)
-			var sm: Material = (hm[0] as MeshInstance3D).get_surface_override_material(0) if not hm.is_empty() else null
-			_check(sm is ShaderMaterial and bool((sm as ShaderMaterial).get_shader_parameter("grey_swap")), "Pendekar Kapak perempuan: janggut bawaan model diganti warna kulit")
+		var rs: Dictionary = r.orang.get_meta("resep")
+		var sk2 := r.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+		var pria: Skeleton3D = load("res://games/adventure/scripts/visual/orang.gd").rangka("m")
+		var bahu := sk2.get_bone_global_rest(sk2.find_bone("upperarm.l")).origin.x < pria.get_bone_global_rest(pria.find_bone("upperarm.l")).origin.x
+		var pendek := sk2.get_bone_global_rest(sk2.find_bone("head")).origin.y < pria.get_bone_global_rest(pria.find_bone("head")).origin.y
+		pria.free()
+		all_ok = all_ok and rs.jk == "f" and bahu and pendek and float(rs.lipstik) > 0.2 and str(rs.rambut) != "" and (rs.jenggot as Array).is_empty()
 		r.queue_free()
 	_check(all_ok, "kelima pahlawan bisa perempuan: bahu & tinggi menyesuaikan, bulu mata/bibir, rambut panjang")
 	# Server: jenis kelamin tersimpan; perempuan tidak berjenggot walau klien mengirim jenggot.

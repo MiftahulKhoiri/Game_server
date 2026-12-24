@@ -28,21 +28,21 @@ func _initialize() -> void:
 	en.background_color = Color(E.call("LATAR", "4a5560"))
 	en.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	en.ambient_light_color = Color("b8c4d8")
-	en.ambient_light_energy = float(E.call("AMB", "0.55"))
+	en.ambient_light_energy = float(E.call("AMB", "0.38"))
 	en.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	we.environment = en
 	vp.add_child(we)
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-48, 35, 0)
 	sun.light_color = Color("ffe6c4")
-	sun.light_energy = float(E.call("SURYA", "1.25"))
+	sun.light_energy = float(E.call("SURYA", "0.85"))
 	sun.shadow_enabled = true
 	vp.add_child(sun)
 	var lt := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(40, 40)
 	var gm := StandardMaterial3D.new()
-	gm.albedo_color = Color("6a6455")
+	gm.albedo_color = Color("4c4a3e")
 	pm.material = gm
 	lt.mesh = pm
 	vp.add_child(lt)

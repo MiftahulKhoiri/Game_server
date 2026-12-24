@@ -11,3 +11,5 @@ SEDANG: benda.py (palisade, gapura, tenda, batu, dst), lalu luar.gd (penempatan)
 SEDANG: scripts/visual/tanah.gd (tanah+air+lava), luar.gd (penempatan pohon/batu/bangunan), langit.gd; panggang ke assets/alam/peta/<peta>.res (MeshLibrary)
 [13:25] SELESAI: tanah.py (assets/alam/peta/*.png + bin/peta), shader tanah/air/lava/padang/langit/pohon_jauh/asap/api, tanah.gd, langit.gd, atlas pohon_jauh.webp (jauh.gd).
 SEDANG: luar.gd + panggang.gd (gabung bin/peta + benda statis -> assets/alam/peta/<peta>.res), sambungkan world_build.gd
+[17:25] world_build.gd SUDAH menyalurkan 4 peta luar ke scripts/visual/luar.gd (desa_awal tampil bagus). Foto: /home/claude/kerja/bahan/luar/alat/f.sh <peta> <keluar> "x,z,yaw,jam,hujan;..." [mutu]; hitung segitiga: seg.sh; panggang ulang: tools/tld_aset/luar/panggang.sh
+SEDANG: poles desa (rumput helai, genangan, segitiga <=250rb Seimbang) -> kirim lembar ke main -> hutan -> perbatasan -> gunung (butuh mesh gunung_api di benda.py) -> luar_arena.gd (masih kosong) -> sesuaikan e2e -> ASSETS.md -> laporan

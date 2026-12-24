@@ -15,7 +15,7 @@ const JAUH := 11.0
 
 ## Lapisan tekstur bawaan tiap potongan.
 const LAPIS := {
-	"kemeja": "k_linen", "celana": "c_kain", "tunik": "t_kain", "rok_panjang": "rp_kain", "jubah_badan": "j_kain", "sepatu_rendah": "sr_kulit", "sepatu_tinggi": "st_kulit",
+	"kemeja": "k_linen", "celana": "c_kain", "celana_bawah": "c_kain", "tunik": "t_kain", "rok_panjang": "rp_kain", "jubah_badan": "j_kain", "sepatu_rendah": "sr_kulit", "sepatu_tinggi": "st_kulit",
 	"sarung": "sg_kulit", "zirah_ksatria": "z_ksatria", "zirah_besi": "z_besi", "zirah_berat": "z_berat", "zirah_legenda": "z_legenda", "zirah_kulit": "z_kulit", "lamela": "z_lamela",
 	"rompi": "r_kulit", "rok_rompi": "rr_kulit", "mantel_bahu": "mt_kain", "mantel_panjang": "mp_kain", "dublet": "d_beludru", "tabir": "tb_kain", "selempang": "sl_kain", "bulu_bahu": "bb_bulu", "kilt": "kl_kulit",
 	"jubah": "jb_polos", "tudung": "td_kain", "tudung_turun": "tt_kain", "tabung_panah": "tp",
@@ -242,8 +242,13 @@ static func _tambah_rambut(t: Tumpukan, d: Dictionary, r: Dictionary, lod: int) 
 static func _tambah_busana(t: Tumpukan, d: Dictionary, r: Dictionary, lod: int) -> void:
 	var pot: Dictionary = d.pot
 	var morf: Dictionary = r.get("morf", {})
+	var berok := false
+	for b: Array in r.get("busana", []):
+		berok = berok or b[0] in ["tunik", "kilt", "lamela", "rok_panjang", "jubah_badan"]
 	for b: Array in r.get("busana", []):
 		var n := str(b[0])
+		if n == "celana" and berok:
+			n = "celana_bawah"
 		if not pot.has(n):
 			continue
 		var q: Variant = pot[n][lod]

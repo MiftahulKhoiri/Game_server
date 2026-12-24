@@ -96,15 +96,15 @@ void fragment() {
 	vec3 nm = vec3(nr.rg, 1.0);
 	float dalam = 1.0;
 	// genangan
-	float gn = smoothstep(0.30, 0.55, b.g * (0.75 + 0.9 * basah) + (0.5 - nr.b) * 0.35 + (n2.r - 0.5) * 0.3) * step(0.02, b.g);
+	float gn = smoothstep(0.38, 0.72, b.g * (0.62 + 1.1 * basah) + (0.5 - nr.b) * 0.35 + (n2.r - 0.5) * 0.3) * step(0.02, b.g);
 	float lembap = max(basah * 0.8, smoothstep(0.05, 0.35, b.g));
 	c *= mix(1.0, 0.58, lembap);
 	kasar = mix(kasar, 0.55, lembap * 0.7);
 	if (gn > 0.01) {
 		vec3 v = normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz);
-		float fr = 0.06 + 0.7 * pow(1.0 - clamp(v.y, 0.0, 1.0), 4.0);
-		c = mix(c, c * 0.35, gn);
-		EMISSION = langit * fr * gn * 0.8;
+		float fr = 0.22 + 0.7 * pow(1.0 - clamp(v.y, 0.0, 1.0), 4.0);
+		c = mix(c, c * 0.45, gn);
+		EMISSION = langit * fr * gn * (0.45 + 0.9 * texture(derau, p * 0.09 + v.xz * 0.3).g);
 		nm = mix(nm, vec3(0.5 + (texture(derau, p * 0.6 + TIME * 0.05).r - 0.5) * 0.12 * (0.3 + basah), 0.5, 1.0), gn);
 		kasar = mix(kasar, 0.06, gn);
 	}

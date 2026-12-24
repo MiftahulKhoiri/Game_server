@@ -64,7 +64,7 @@ def sampel(m,x,c,steps,cfg=5.0,iv=(0.5,1.0),rt=3.0):
         if iv[0]<=a<=iv[1]: v=v*(1+cfg)-m(x,T,nc)*cfg
         x=x-v*float(a-b)
     print("  sampel %.0f dtk"%(time.time()-t0),flush=True); return x
-STEP=int(os.environ.get("STEP","14")); O="/tmp/monster/tri/"
+STEP=int(os.environ.get("STEP","12")); O="/tmp/monster/tri/"
 os.makedirs(O,exist_ok=True); tahap=sys.argv[1]
 # tahap terpisah supaya RAM kecil & bisa dilanjutkan: kond, bentuk, laten, jala
 with torch.no_grad():

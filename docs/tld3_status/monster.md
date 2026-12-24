@@ -5,3 +5,7 @@ Cara: gambar konsep FLUX.2-klein-4B (Apache-2.0) + gambar→3D TRELLIS-image-lar
  2. `gen/tri.py nama=gambar.png` : tri/<nama>.npz (jala + warna + gaussian)
  3. (berikutnya) olah.py bpy: rapikan, UV, panggang, rangka, gerak -> client/games/adventure/assets/monster/<nama>.glb ; scripts/visual/monster.gd
 Selesai: konsep naga, goblin. Sedang: konsep lain. 
+## 13:10
+- SATU perintah lanjutkan produksi: `(setsid bash /tmp/monster/gen/jalan.sh >/dev/null 2>&1 &)` (melewati yang jadi; daftar gen/semua.txt; log gen/hasil3d.log, gen/hasil.log)
+- Alat (repo tools/tld_aset/monster): tri.py -> sketsa.py (tandai sendi di sendi.py) -> olah.py (jala ringan+panggang) -> rangka.py (rangka+klip+glb) -> pasang.py (tekstur) -> resep di scripts/visual/monster.gd ; foto: /tmp/monster/foto.sh + lihat.gd
+- Selesai penuh: ular (6 kulit). Kait Models.create sudah dipasang KARAKTER. Pi 5 diukur: ±3 jam/model, tidak dipakai.

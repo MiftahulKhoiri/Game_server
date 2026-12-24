@@ -2191,7 +2191,7 @@ static func _env_luar(env: Environment, map_id: String) -> void:
 	var sm := env.sky.sky_material as ProceduralSkyMaterial
 	var top := Color("3f6ea6")
 	var hor := Color("c4d2d8")
-	var amb := 0.62
+	var amb := 0.72
 	var fog := 0.0075
 	match map_id:
 		Maps.PERBATASAN:
@@ -2228,7 +2228,7 @@ static func light_energy_for(map_id: String) -> float:
 	if dlm != null:
 		return dlm.light_energy_for(map_id)
 	if Luar.ada(map_id):
-		return 1.05 if map_id == Maps.GUNUNG else 1.65
+		return 1.0 if map_id == Maps.GUNUNG else 1.3
 	if Maps.is_interior(map_id):
 		return 0.3
 	if map_id == Maps.ISTANA or map_id == Maps.TAKHTA:

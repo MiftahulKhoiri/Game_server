@@ -8,6 +8,46 @@ extends RefCounted
 const Rig = preload("res://games/adventure/scripts/model_rig.gd")
 const LookBuild = preload("res://games/adventure/scripts/look_build.gd")
 const WB = preload("res://games/adventure/scripts/world_build.gd")
+const Orang = preload("res://games/adventure/scripts/visual/orang.gd")
+const Resep = preload("res://games/adventure/scripts/visual/resep.gd")
+
+## Manusia 1,80 m = 1,0 petak.
+const SKALA_ORANG := 1.0 / 1.8
+## Pengait monster 3.0 (scripts/visual/monster.gd milik agen MONSTER): func ada(id) -> bool, func buat(id) -> Node3D (model_rig).
+const MONSTER := "res://games/adventure/scripts/visual/monster.gd"
+static var _monster: GDScript = null
+static var _monster_dicari := false
+
+
+static func _dari_monster(id: String) -> Node3D:
+	if not _monster_dicari:
+		_monster_dicari = true
+		if ResourceLoader.exists(MONSTER):
+			_monster = load(MONSTER)
+	if _monster == null or not bool(_monster.call("ada", id)):
+		return null
+	var n := _monster.call("buat", id) as Node3D
+	if n != null:
+		n.name = id
+	return n
+
+
+## Manusia 3.0: rig berisi orang rakitan. Pahlawan memakai busana kelasnya sampai dress() dipanggil.
+static func _orang(id: String) -> Node3D:
+	var rig := Rig.new()
+	var r: Dictionary = Resep.pahlawan(id, 0, {}, {}) if HEROES.has(id) else Resep.warga("", id)
+	var o: Node3D = Orang.rakit(r)
+	rig.add_child(o)
+	rig.setup("biped", {})
+	rig.pakai_orang(o)
+	rig.orang_berubah(_gaya(id))
+	rig.scale = Vector3.ONE * SKALA_ORANG * float({"malzareth": 1.22, "prajurit": 0.98}.get(id, 1.0))
+	rig.set_meta("model", id)
+	return rig
+
+
+static func _gaya(id: String) -> String:
+	return {"ksatria": "pedang", "pendekar_kapak": "kapak", "pemanah": "busur", "pendekar_tombak": "tombak", "penyihir": "sihir", "prajurit": "tombak", "malzareth": "sihir"}.get(id, "")
 
 const MODEL_DIR := "res://assets/models/"
 ## Model di dalam paket The Last Dragon (bisa diperbarui lewat unduhan, tanpa APK baru). Bila ada berkas
@@ -231,6 +271,13 @@ const BONE_SCALES := {"rubah": 1.2, "babi": 1.3, "ular": 1.15, "serigala": 1.25,
 
 
 static func create(id: String) -> Node3D:
+	var mo := _dari_monster(id)
+	if mo != null:
+		return mo
+	if Resep.ada(id) and Orang.ada():
+		var no := _orang(id)
+		no.name = id
+		return no
 	if VARIANTS.has(id):
 		var v: Dictionary = VARIANTS[id]
 		var base := create(str(v.base))
@@ -442,6 +489,13 @@ static func _meshes(n: Node, xf: Transform3D, out: Array) -> void:
 ## look = penampilan Character Creator (state.look, v0.82.0); kosong = tampilan lama.
 static func dress(rig: Node3D, outfit: int, equipment: Dictionary, look := {}) -> void:
 	if rig == null:
+		return
+	if rig.get("orang") != null:
+		var id := str(rig.get_meta("model", rig.name))
+		if HEROES.has(id):
+			Orang.pasang(rig.orang, Resep.pahlawan(id, outfit, equipment, look))
+			rig.call("orang_berubah", _gaya(id))
+			LookBuild.apply_body(rig, rig.orang.get_node("Skeleton3D"), look)
 		return
 	var sk: Skeleton3D = null
 	for n in rig.find_children("*", "Skeleton3D", true, false):
@@ -850,7 +904,7 @@ static func _pad_mesh(c: Color) -> Node3D:
 ## Variasi warga (roadmap no. 31-32): warna baju (jubah/badan/kaki) dan kulit/rambut (kepala, lengan).
 ## Putih = warna asli. Bekerja pada model KayKit (pahlawan maupun warga).
 static func npc_look(rig: Node3D, baju := Color(1, 1, 1), kulit := Color(1, 1, 1)) -> void:
-	if rig == null:
+	if rig == null or rig.get("orang") != null:
 		return
 	var list: Array = []
 	_meshes(rig, Transform3D.IDENTITY, list)
@@ -865,6 +919,12 @@ static func npc_look(rig: Node3D, baju := Color(1, 1, 1), kulit := Color(1, 1, 1
 
 ## Model warga dari definisi Maps.WARGA: model, ukuran, dan variasi warnanya.
 static func create_warga(def: Dictionary) -> Node3D:
+	if Resep.ada(str(def.model)) and Orang.ada():
+		var o := create(str(def.model))
+		Orang.pasang(o.orang, Resep.warga(str(def.get("id", "")), "warga_bapak" if HEROES.has(str(def.model)) and str(def.model) != "pemanah" else ("warga_ibu" if str(def.model) == "pemanah" else str(def.model)), def.get("baju", Color(1, 1, 1)), str(def.get("name", ""))))
+		o.call("orang_berubah", _gaya(str(def.model)))
+		o.scale = o.scale * float(def.get("ukuran", 1.0))
+		return o
 	var m := create(str(def.model))
 	if def.has("ukuran"):
 		m.scale = m.scale * float(def.ukuran)

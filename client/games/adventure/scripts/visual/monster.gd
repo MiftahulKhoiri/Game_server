@@ -11,6 +11,12 @@ const UNGU := Color("a050ff")
 ## id -> resep. jala = berkas GLB; t = tinggi (petak) atau p = panjang (petak); kulit = nama tekstur (bawaan: jala);
 ## warna = pengali; pendar = [warna, kuat]; alat = [[nama, tulang], ...]; bos, naga = perilaku.
 const DAFTAR := {
+	"ular_sawah": {"jala": "ular", "p": 2.0},
+	"ular_hutan": {"jala": "ular", "p": 2.3, "kulit": "ular_hutan"},
+	"ular_belang": {"jala": "ular", "p": 2.2, "kulit": "ular_belang"},
+	"ular_lava": {"jala": "ular", "p": 2.3, "kulit": "ular_lava", "pendar": [Color.WHITE, 2.2]},
+	"ular_batu": {"jala": "ular", "p": 2.3, "kulit": "ular_batu"},
+	"ular_bayangan": {"jala": "ular", "p": 2.4, "kulit": "ular_bayangan", "pendar": [Color.WHITE, 2.0]},
 }
 
 static var _bahan := {}

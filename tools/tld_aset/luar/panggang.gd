@@ -18,6 +18,8 @@ func _initialize() -> void:
 			if cair: a[Mesh.ARRAY_COLOR] = c
 			var m := ArrayMesh.new()
 			m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+			if not cair:
+				var ig := ImporterMesh.new(); ig.add_surface(Mesh.PRIMITIVE_TRIANGLES, a); ig.generate_lods(60.0, 25.0, []); m = ig.get_mesh()
 			lib.create_item(n); lib.set_item_name(n, f.get_basename().split("__")[1]); lib.set_item_mesh(n, m); n += 1
 		var st: Array = L.statik(map_id)
 		var g: Dictionary = L.gabung(st)

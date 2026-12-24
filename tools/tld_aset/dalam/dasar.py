@@ -67,7 +67,7 @@ def sapu(prof,path,up=(0,1,0),tutup=False,skala=None):
     q=np.array(prof,float); q=np.vstack([q,q[:1]]); sc=np.ones(n) if skala is None else np.asarray(skala,float)
     V=(P[:,None]+sc[:,None,None]*(q[None,:,0,None]*s[:,None]+q[None,:,1,None]*u[:,None]))
     if tutup: V=np.concatenate([V,V[:1]]);n+=1
-    F=kisi(n-1,len(q)-1)[:,::-1]; return V.reshape(-1,3),F
+    F=kisi(n-1,len(q)-1); return V.reshape(-1,3),F
 def bundar(r,n=8): a=np.arange(n)*2*math.pi/n; return [(r*math.cos(t),r*math.sin(t)) for t in a]
 def tabung(path,r,n=6,skala=None):
     P=np.array(path,float); d=P[-1]-P[0]; up=(0,1,0) if abs(d[1])<.9*np.linalg.norm(d)+1e-9 else (0,0,1)
@@ -214,7 +214,8 @@ class Adegan:
         import time;t0=time.time()
         # kumpulkan & las titik per bahan
         G={}
-        for b in s.b: G.setdefault(b['mat'],[]).append(b)
+        for b in s.b:
+            if b['mat']!='halang': G.setdefault(b['mat'],[]).append(b)
         out={};PP=[];NN=[];CC=[]
         for mat,L in G.items():
             P=np.concatenate([b['P'] for b in L]);U=np.concatenate([b['U'] for b in L]);N=np.concatenate([b['N'] for b in L])
