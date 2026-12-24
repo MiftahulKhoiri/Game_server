@@ -3,6 +3,7 @@ extends Control
 ## prajurit biasa (satu per satu, maks Session.MAX_SOLDIERS). Dibuka dengan mengajak bicara perekrut di depan tenda
 ## (Session.recruit_kind = "pahlawan" / "prajurit"). Memasang pahlawan ke barisan tetap di layar Atribut.
 
+const Sambung := preload("res://games/adventure/scripts/lokal/sambung.gd")
 const Heroes = preload("res://games/adventure/scripts/heroes.gd")
 const Models = preload("res://games/adventure/scripts/models.gd")
 const WORLD_SCENE := "res://games/adventure/scenes/world3d.tscn"
@@ -47,11 +48,11 @@ func _rebuild() -> void:
 
 
 func _on_buy_hero(id: String) -> void:
-	await _act(Api.buy_ally.bind(id), "Pahlawan bergabung! Pasang di Menu > Atribut.")
+	await _act(Sambung.api().buy_ally.bind(id), "Pahlawan bergabung! Pasang di Menu > Atribut.")
 
 
 func _on_buy_soldier() -> void:
-	await _act(Api.buy_soldier, "Prajurit bergabung dengan pasukanmu!")
+	await _act(Sambung.api().buy_soldier, "Prajurit bergabung dengan pasukanmu!")
 
 
 func _act(call: Callable, ok_text: String) -> void:

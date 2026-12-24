@@ -2,6 +2,18 @@
 
 Riwayat rilis sebelum v0.84.0 ada di pesan commit dan tag Git (`git log --oneline`).
 
+## The Last Dragon 2.0.0 — bisa dimainkan tanpa internet (24 Desember 2026)
+
+- Seluruh aturan permainan kini juga berjalan di HP (`client/games/adventure/scripts/lokal/mesin.gd`, terjemahan
+  `internal/game` + penangan API). Bisa main sebagai tamu tanpa akun. Cukup unduh paket (launcher 0.89.0), server tidak berubah.
+- Progres tersimpan di HP (tulis atomik, sha256, tiga salinan) dan dicadangkan ke server saat tersambung. Progres 1.x di
+  server dibawa saat pertama dibuka dan data server lamanya tidak diubah. Bila isi HP dan server berbeda, pemain memilih;
+  yang tidak dipilih diarsipkan. Pertarungan yang sedang berjalan di server 1.x tidak ikut dibawa.
+- Tukar barang antarpemain dan teman dinonaktifkan dengan penjelasan.
+- Uji: `scripts/tld-lokal-test.sh` (40.169 permintaan dibandingkan dengan server Go, 0 selisih, cerita sampai tamat),
+  `scripts/tld-offline-test.sh`, `client/tests/tld_cadangan_test.gd`, `E2E_LOKAL=1 scripts/client-test.sh`.
+  **Bila aturan di `internal/game` diubah, mesin lokal harus ikut diubah**: jalankan `scripts/tld-lokal-test.sh`.
+
 ## Petualangan Hidup SMP 2.0.0 (24 Desember 2026)
 
 Game kuis SMP 1.0.0 dirombak total menjadi petualangan 3D orang ketiga (id tetap `education_smp`, tanpa APK baru).

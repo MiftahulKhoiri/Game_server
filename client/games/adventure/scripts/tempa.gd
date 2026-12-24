@@ -3,6 +3,8 @@ extends CanvasLayer
 ## dari memukul pohon, batu, dan rumput) menjadi barang. Resep dan aturannya di server (GET /v1/progress,
 ## POST /v1/craft); layar ini hanya menampilkan dan mengirim permintaan.
 
+const Sambung := preload("res://games/adventure/scripts/lokal/sambung.gd")
+
 signal closed
 
 const ITEM_ART_DIR := "res://games/adventure/assets/items/"
@@ -79,10 +81,10 @@ func open() -> void:
 	is_open = true
 	_status.text = "%s: Bawakan bahannya, akan kutempa untukmu." % keeper
 	if _recipes.is_empty():
-		var res: Dictionary = await Api.progress_get()
+		var res: Dictionary = await Sambung.api().progress_get()
 		if res.ok:
 			_recipes = res.data.get("recipes", [])
-		var shop: Dictionary = await Api.shop_get()
+		var shop: Dictionary = await Sambung.api().shop_get()
 		if shop.ok:
 			for d: Dictionary in shop.data.get("items", []):
 				_catalog[str(d.id)] = d
@@ -111,7 +113,7 @@ func _rebuild() -> void:
 	for c in _list.get_children():
 		c.queue_free()
 	if _recipes.is_empty():
-		_list.add_child(_label("Daftar resep belum termuat (server tidak terjangkau).", 24))
+		_list.add_child(_label("Daftar resep belum termuat. Tutup lalu buka lagi.", 24))
 		return
 	for r: Dictionary in _recipes:
 		var row := HBoxContainer.new()
@@ -147,7 +149,7 @@ func _on_craft(id: String) -> void:
 		return
 	_busy = true
 	_rebuild()
-	var res: Dictionary = await Api.craft(id, 1)
+	var res: Dictionary = await Sambung.api().craft(id, 1)
 	_busy = false
 	if res.ok:
 		Session.merge_server_player(res.data)

@@ -1,14 +1,16 @@
 extends Control
-## Layar awal The Last Dragon (1.5.0):
-##   Beranda    : Semua Game, Lanjutkan/Mulai (bila sudah masuk), Pengaturan. Masuk, daftar, dan keluar akun
-##                hanya ada di Pengaturan launcher; tanpa sesi tampil satu tombol "Masuk lewat launcher".
-##   Pengaturan : status server (centang hijau bila terjangkau), layar (kualitas grafis, kamera,
-##                layar menyala) dan suara (NPC, musik, volume). Alamat server dan pembaruan aplikasi (APK)
-##                juga diatur di Pengaturan launcher, berlaku untuk semua game.
+## Layar awal The Last Dragon (2.0.0, offline):
+##   Beranda    : Semua Game, Lanjutkan/Mulai, Main sebagai tamu / Masuk lewat launcher (tanpa akun), Pengaturan.
+##                Permainan berjalan di HP; server hanya dipakai untuk mengambil progres lama dan mencadangkan.
+##   Pengaturan : simpanan (status, cadangkan sekarang, arsip), status server, layar, dan suara. Masuk, daftar,
+##                alamat server, dan pembaruan aplikasi (APK) ada di Pengaturan launcher.
 ## Seluruh antarmuka dibuat lewat kode agar mudah ditinjau di Pull Request.
 
 const Version = preload("res://scripts/version.gd")
 const JudulLatar = preload("res://games/adventure/scripts/judul_latar.gd")
+const Sambung := preload("res://games/adventure/scripts/lokal/sambung.gd")
+const Simpanan := preload("res://games/adventure/scripts/lokal/simpanan.gd")
+const Pilihan := preload("res://games/adventure/scripts/lokal/pilihan.gd")
 const PengaturanUmum = preload("res://games/adventure/scripts/pengaturan_umum.gd")
 const JUDUL_GAMBAR := "res://games/adventure/assets/ui/judul.jpg"  # gambar judul The Last Dragon 16:9 (1672x941); bila tidak ada, dipakai diorama 3D
 const JUDUL_BAYANG := 170.0  # tinggi bayangan gelap di bawah gambar judul layar penuh (tempat tombol)
@@ -33,12 +35,16 @@ var _page := "home"
 # Beranda
 var _btn_continue: Button
 var _btn_masuk: Button  # hanya tampil bila tidak ada sesi: kembali ke launcher (layar Masuk)
+var _btn_tamu: Button   # tanpa sesi: main tanpa akun
 var _btn_settings: Button
 var _home_status: Label
 
 var home_footer: Label
 
 # Pengaturan
+var _simpan_status: Label
+var _btn_cadang: Button
+var _btn_arsip: Button
 var _server_msg: Label
 var _server_row: HBoxContainer  # ringkasan setelah server terjangkau
 var _server_label: Label
@@ -49,6 +55,8 @@ var _server_ok := false
 var _testing := false
 var _update_required := false
 var _busy := false
+var _sb: Node        # Sambung (/root/TldLokal)
+var _hasil_pilih := ""  # "", "kosong", "rusak", "versi": keadaan simpanan slot beranda
 
 
 ## Lingkaran hijau bertanda centang (digambar sendiri, tidak bergantung pada huruf/font).
@@ -106,7 +114,43 @@ func _ready() -> void:
 	_build_settings()
 
 	_show_page("home")
+	_mulai()
+
+
+## Sambungan dibuat satu bingkai kemudian: /root masih sibuk memasang adegan ini saat _ready.
+func _mulai() -> void:
+	await get_tree().process_frame
+	if not is_inside_tree():
+		return
+	_sb = Sambung.pastikan()
+	_sb.tutup()  # kembali dari dunia ke Beranda
+	_sb.status_berubah.connect(_tampilkan_status)
+	_muat_beranda()
 	_test_server()
+
+
+## Pilih slot untuk tombol Lanjutkan dan tampilkan keadaan simpanannya.
+func _muat_beranda(baru := false) -> void:
+	_hasil_pilih = _sb.pilih(_sb.slot_beranda())
+	_refresh_session(baru)
+	_tampilkan_status()
+
+
+func _ada_simpanan() -> bool:
+	return _sb != null and not _sb.data.is_empty()
+
+
+func _tampilkan_status() -> void:
+	if _sb == null or _sb.aktif or not is_inside_tree():
+		return
+	var t: String = _sb.teks_status()
+	_simpan_status.text = t if t != "" else "Belum ada petualangan di HP ini."
+	_btn_cadang.visible = Api.token != "" and _ada_simpanan()
+	_btn_arsip.visible = _ada_simpanan()
+	if t == "" or _busy:
+		return
+	var masalah: bool = _sb.galat_simpan != "" or not _sb.konflik.is_empty()
+	_home_msg(t, YELLOW if masalah else GREEN)
 
 
 func _exit_tree() -> void:
@@ -119,7 +163,10 @@ func _exit_tree() -> void:
 func _notification(what: int) -> void:
 	if what != NOTIFICATION_WM_GO_BACK_REQUEST:
 		return
-	if _page != "home":
+	var tanya := get_node_or_null("Pilihan")
+	if tanya != null:
+		tanya.batal()
+	elif _page != "home":
 		_show_page("home")
 	elif _platform() != null:
 		_platform().exit_to_launcher()
@@ -186,9 +233,11 @@ func _build_home() -> void:
 	_btn_continue.pressed.connect(_on_continue)
 	_btn_masuk = _make_button("Masuk lewat launcher")
 	_btn_masuk.pressed.connect(_to_launcher_login)
+	_btn_tamu = _make_button("Main sebagai tamu")
+	_btn_tamu.pressed.connect(_on_tamu)
 	_btn_settings = _make_button("Pengaturan")
 	_btn_settings.pressed.connect(func() -> void: _show_page("settings"))
-	var home_buttons: Array[Button] = [_btn_continue, _btn_masuk, _btn_settings]
+	var home_buttons: Array[Button] = [_btn_continue, _btn_tamu, _btn_masuk, _btn_settings]
 	if _platform() != null:
 		# Platform multi-game (v0.84.0): kembali ke daftar semua game.
 		var b_games := _make_button("Semua Game")
@@ -200,8 +249,8 @@ func _build_home() -> void:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.clip_text = true
 		baris.add_child(b)
-	for b: Button in [_btn_continue, _btn_masuk]:
-		b.size_flags_stretch_ratio = 1.8  # teksnya panjang
+	for b: Button in [_btn_continue, _btn_tamu, _btn_masuk]:
+		b.size_flags_stretch_ratio = 1.6  # teksnya panjang
 	_refresh_session()
 
 	_home_status = _make_status()
@@ -324,6 +373,26 @@ func _style_home_button(b: Button) -> void:
 func _build_settings() -> void:
 	var p := _new_page("settings", "Pengaturan")
 
+	var kepala := _make_label("Simpanan", 32)
+	kepala.add_theme_color_override("font_color", Color("ffd27a"))
+	p.add_child(kepala)
+	_simpan_status = _make_label("", 24)
+	_simpan_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	p.add_child(_simpan_status)
+	var baris := HBoxContainer.new()
+	baris.add_theme_constant_override("separation", 12)
+	p.add_child(baris)
+	_btn_cadang = _make_button("Cadangkan sekarang")
+	_btn_cadang.pressed.connect(_on_cadangkan)
+	_btn_arsip = _make_button("Arsip progres")
+	_btn_arsip.pressed.connect(_on_arsip)
+	for b: Button in [_btn_cadang, _btn_arsip]:
+		b.custom_minimum_size = Vector2(0, 72)
+		b.add_theme_font_size_override("font_size", 26)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.visible = false
+		baris.add_child(b)
+
 	_server_msg = _make_status()
 	p.add_child(_server_msg)
 
@@ -337,7 +406,7 @@ func _build_settings() -> void:
 	_server_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_server_row.add_child(_server_label)
 	p.add_child(_server_row)
-	var note := _make_label("Akun, alamat server, dan pembaruan aplikasi diatur di Pengaturan launcher (halaman utama aplikasi).", 20)
+	var note := _make_label("Permainan berjalan tanpa internet. Akun, alamat server, dan pembaruan aplikasi diatur di Pengaturan launcher (halaman utama aplikasi).", 20)
 	note.name = "LauncherNote"
 	note.modulate = Color(1, 1, 1, 0.7)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -388,13 +457,18 @@ func _show_page(id: String) -> void:
 		get_tree().quit_on_go_back = id == "home" and _platform() == null
 
 
-## Tanpa sesi: satu tombol ke launcher. Dengan sesi: Lanjutkan (atau Mulai untuk pemain yang belum pernah main).
+## Dengan akun: Lanjutkan (atau Mulai untuk yang belum pernah main). Tanpa akun: lanjutkan petualangan terakhir di HP
+## ini, main sebagai tamu, atau masuk lewat launcher.
 func _refresh_session(baru := false) -> void:
-	var ada := Api.token != ""
-	_btn_continue.visible = ada
-	_btn_masuk.visible = not ada
+	var masuk := Api.token != ""
+	var ada := _ada_simpanan()
+	var tamu: bool = ada and str(_sb.indeks.slot.get(_sb.slot, {}).get("jenis", "")) == "tamu"
+	_btn_continue.visible = masuk or ada
+	_btn_masuk.visible = not masuk
+	_btn_tamu.visible = not masuk and not tamu
 	var kata := "Mulai" if baru else "Lanjutkan"
-	_btn_continue.text = "%s sebagai %s" % [kata, Session.saved_name] if Session.saved_name != "" else kata + " petualangan"
+	var nama: String = _sb.nama_slot(_sb.slot) if ada else Session.saved_name
+	_btn_continue.text = "%s sebagai %s" % [kata, nama] if nama != "" else kata + " petualangan"
 
 
 ## Kembali ke launcher untuk masuk/daftar. Launcher 0.88.0+ langsung membuka layar Masuk; launcher lama
@@ -407,27 +481,6 @@ func _to_launcher_login() -> void:
 		p.exit_to_login()
 	else:
 		p.exit_to_launcher()
-
-
-func _need_login_msg() -> String:
-	var p := _platform()
-	if p != null and p.has_method("exit_to_login"):
-		return "Kamu belum masuk. Tekan \"Masuk lewat launcher\"."
-	return "Kamu belum masuk. Masuk dulu di Pengaturan launcher, lalu buka game ini lagi."
-
-
-## Mulai/Lanjutkan hanya bila server terjangkau dan aplikasi tidak kedaluwarsa.
-func _gate() -> bool:
-	if _testing:
-		_home_msg("Mengecek server... coba lagi sebentar.", Color.WHITE)
-		return false
-	if not _server_ok:
-		_home_msg("Server belum terhubung. Cek alamat server di Pengaturan launcher.", RED)
-		return false
-	if _update_required:
-		_home_msg("Aplikasi terlalu lama. Update lewat Pengaturan launcher.", RED)
-		return false
-	return true
 
 
 func _home_msg(text: String, color: Color) -> void:
@@ -449,8 +502,8 @@ func _home_msg(text: String, color: Color) -> void:
 
 # --- Server ------------------------------------------------------------------------------
 
-## Tes server (otomatis saat dibuka) memakai alamat dari Pengaturan launcher. Bila terjangkau, tanda
-## centang hijau tampil dan info pembaruan diperbarui.
+## Tes server (otomatis saat dibuka) memakai alamat dari Pengaturan launcher. Tidak pernah menahan permainan: hanya
+## untuk mengambil progres lama, mencadangkan, dan memberi tahu pembaruan.
 func _test_server() -> void:
 	if _testing:
 		return
@@ -458,46 +511,62 @@ func _test_server() -> void:
 	_server_msg.visible = true
 	_server_msg.text = "Mengecek server..."
 	_server_msg.modulate = Color.WHITE
-	_home_msg("Mengecek server...", Color.WHITE)
+	if not _ada_simpanan():
+		_home_msg("Mengecek server...", Color.WHITE)
 	var res: Dictionary = await Api.version_info()
 	_testing = false
+	if not is_inside_tree() or _sb.aktif:
+		return
 	if not res.ok:
 		_set_server_ok(false)
-		_server_msg.text = "Server tidak terjangkau: %s\nCek alamat server di Pengaturan launcher." % str(res.error)
-		_server_msg.modulate = RED
-		_home_msg("Server belum terhubung. Cek alamat server di Pengaturan launcher.", RED)
+		_server_msg.text = "Server tidak terjangkau. Kamu tetap bisa main; progres dicadangkan setelah server terjangkau."
+		_server_msg.modulate = YELLOW
+		if _ada_simpanan() or _busy:
+			_tampilkan_status()
+		elif Api.token != "":
+			_home_msg("Server tidak terjangkau. Kamu tetap bisa main.", YELLOW)
+		else:
+			_home_msg("Bisa dimainkan tanpa internet. Masuk akun kalau mau progres dicadangkan.", Color.WHITE)
 		return
 	var info: Dictionary = res.data
 	Session.save_config()  # alamat yang terbukti benar dipakai lagi lain kali
 	_server_label.text = "Server tersambung\n%s  |  v%s" % [Api.base_url, str(info.get("server", "?"))]
 	_set_server_ok(true)
 	_apply_version_info(info)
-	if not _update_required:
-		await _check_session()
+	await _check_session()
 
 
-## Pastikan sesi tersimpan masih berlaku sebelum pemain menekan Lanjutkan; kedaluwarsa (401) -> minta masuk.
+## Kenali akun di server, cadangkan progres HP, dan tanyakan bila server punya progres lain. Sesi kedaluwarsa (401)
+## tidak menghalangi permainan.
 func _check_session() -> void:
 	if Api.token == "":
-		if Session.login_notice != "":  # dikeluarkan dari dunia: sesi kedaluwarsa (roadmap no. 223)
-			_home_msg(Session.login_notice, RED)
-		else:
-			_home_msg(_need_login_msg(), YELLOW)
+		if Session.login_notice != "":
+			_home_msg(Session.login_notice, YELLOW)
+		elif not _ada_simpanan():
+			_home_msg("Bisa dimainkan tanpa internet. Masuk akun kalau mau progres dicadangkan.", Color.WHITE)
 		return
 	Session.login_notice = ""
 	var res: Dictionary = await Api.get_me()
-	if _busy or Api.token == "":
-		return  # pemain sudah menekan Lanjutkan, hasilnya ditangani di sana
+	if _busy or Api.token == "" or not is_inside_tree() or _sb.aktif:
+		return  # pemain sudah menekan Lanjutkan
 	if res.ok:
 		Session.set_player(res.data)
 		Session.save_config()
-		var st: Dictionary = Session.player.state
-		_refresh_session(int(st.level) == 1 and int(st.xp) == 0 and int(st.story) == 0)
-		_home_msg("Server tersambung", GREEN)
+		var s: String = _sb.cari_slot_akun(str(res.data.id))
+		if s != "":
+			_sb.kenali(s, str(res.data.id), str(res.data.name))
+		_hasil_pilih = _sb.pilih(s)
+		_refresh_session(not _ada_simpanan() and Sambung.masih_baru(Session.player))
+		if not _ada_simpanan():
+			_home_msg("Server tersambung", GREEN)
+			return
+		await _sb.cadangkan()
+		if is_inside_tree() and not _busy and not _sb.aktif and not _sb.konflik.is_empty():
+			await _tanya_konflik()
 	elif int(res.status) == 401:
 		_session_ended()
-	else:
-		_home_msg(str(res.error), RED)
+	elif not _ada_simpanan():
+		_home_msg(str(res.error), YELLOW)
 
 
 func _set_server_ok(ok: bool) -> void:
@@ -508,8 +577,8 @@ func _set_server_ok(ok: bool) -> void:
 
 # --- Pembaruan ---------------------------------------------------------------------------
 
-## Bandingkan versi aplikasi dengan jawaban server: ajak update bila ada versi baru dan kunci
-## Lanjutkan bila versi aplikasi di bawah batas minimum. Tanpa pembaruan, hanya versi yang tampil.
+## Bandingkan versi aplikasi dengan jawaban server: ajak update bila ada versi baru, dan beri tahu
+## bila versi aplikasi di bawah batas minimum (cadangan berhenti, permainan tetap jalan). Tanpa pembaruan, hanya versi yang tampil.
 func _apply_version_info(info: Dictionary) -> void:
 	var mine := Version.app_version()
 	var min_client := str(info.get("min_client", "0.0.0"))
@@ -517,7 +586,7 @@ func _apply_version_info(info: Dictionary) -> void:
 	_update_required = false
 	_btn_settings.text = "Pengaturan"
 	if Version.compare(mine, min_client) < 0:
-		_require_update("Aplikasimu v%s terlalu lama. Wajib update ke v%s atau lebih baru." % [mine, latest])
+		_require_update("Aplikasimu v%s terlalu lama. Server butuh v%s atau lebih baru." % [mine, latest])
 	elif Version.compare(mine, latest) < 0:
 		_show_update_msg("Versi baru tersedia: v%s (kamu v%s). Perbarui lewat Pengaturan launcher." % [latest, mine], YELLOW)
 	else:
@@ -532,46 +601,228 @@ func _show_update_msg(text: String, color: Color) -> void:
 
 func _require_update(message: String) -> void:
 	_update_required = true
-	_show_update_msg(message + " Perbarui lewat Pengaturan launcher.", RED)
-	_home_msg("Aplikasi terlalu lama. Update lewat Pengaturan launcher.", RED)
+	_show_update_msg(message + " Perbarui lewat Pengaturan launcher. Tanpa itu kamu tetap bisa main, tetapi progres tidak dicadangkan.", RED)
 
 
 # --- Mulai / Lanjutkan ---------------------------------------------------------------------
 
 func _on_continue() -> void:
-	if not _gate():
+	if _busy or _sb == null:
 		return
-	_set_busy(true, "Menghubungkan...")
-	var res: Dictionary = await Api.get_me()
-	if not res.ok:
+	if _hasil_pilih == "versi":
+		_home_msg("Progres ini dibuat versi game yang lebih baru. Perbarui The Last Dragon dulu.", RED)
+		return
+	if not _ada_simpanan():
+		if Api.token != "":
+			await _ambil_awal()
+		return
+	_set_busy(true, "")
+	if not _sb.konflik.is_empty() and not await _tanya_konflik():
 		_set_busy(false, "")
-		if res.status == 426:
-			_require_update(str(res.error))
-		elif res.status == 401:
-			_session_ended()
-		else:
-			_home_msg(str(res.error), RED)
+		_tampilkan_status()
 		return
-	Session.offline = false
-	Session.set_player(res.data)
+	if Api.token != "" and _sb.slot_tamu() != "" and not _sb.tamu_ditawarkan(_sb.slot):
+		if not await _tawarkan_tamu(_sb.slot, _sb.data):
+			_set_busy(false, "")
+			_tampilkan_status()
+			return
+	_main(_sb.slot)
+
+
+## Mulai main dari slot (simpanan sudah ada).
+func _main(s: String) -> void:
+	var why: String = _sb.buka(s)
+	if why != "":
+		_set_busy(false, "")
+		_home_msg(why, RED)
+		return
 	Session.save_config()
 	get_tree().change_scene_to_file(WORLD_SCENE)
 
 
-## Token ditolak server. Nama tetap diingat (Session.saved_name) supaya sudah terisi di layar Masuk launcher.
+## Akun ini belum punya simpanan di HP: ambil dari server (cadangan, atau progres versi 1.x). Server tidak terjangkau:
+## pemain memilih, dan progres server yang ditemukan nanti ditanyakan dulu, tidak pernah ditimpa.
+func _ambil_awal() -> void:
+	_set_busy(true, "Mengambil petualanganmu dari server...")
+	var r: Dictionary = await _sb.cari_awal()
+	if not is_inside_tree():
+		return
+	if not r.ok:
+		_set_busy(false, "")
+		match int(r.status):
+			401:
+				_session_ended()
+			426:
+				_home_msg(str(r.error), RED)
+			_:
+				await _tanpa_server()
+		return
+	var s: String = r.slot
+	var why: String = _sb.isi_slot(s, r.isi, r.sumber, int(r.rev_server))
+	if why == "":
+		_hasil_pilih = _sb.pilih(s)
+		if _sb.slot_tamu() != "" and not _sb.tamu_ditawarkan(s) and not await _tawarkan_tamu(s, r.isi):
+			_set_busy(false, "")
+			_muat_beranda()
+			return
+		_main(s)
+		return
+	_set_busy(false, "")
+	_home_msg(why, RED)
+
+
+func _tanpa_server() -> void:
+	var tamu: String = _sb.slot_tamu()
+	var tombol := ["Coba lagi", "Main dulu, mulai petualangan baru"]
+	if tamu != "":
+		tombol.append("Main dulu dengan progres tamu %s" % _sb.nama_slot(tamu))
+	tombol.append("Batal")
+	_set_busy(true, "")
+	var i: int = await Pilihan.tanya(self, "Server tidak terjangkau",
+		"Progres %s di server belum bisa diambil. Kamu bisa main dulu di HP ini. Nanti, kalau di server ada progres, kamu ditanya mau memakai yang mana." % (Session.saved_name if Session.saved_name != "" else "akunmu"), tombol)
+	_set_busy(false, "")
+	if i == 0:
+		await _ambil_awal()
+		return
+	if i < 1 or i == tombol.size() - 1:
+		_home_msg("Server tidak terjangkau. Kamu tetap bisa main.", YELLOW)
+		return
+	var nama: String = Session.saved_name if Session.saved_name != "" else "Petualang"
+	var s: String = _sb.cari_slot_akun()
+	if s == "":
+		s = _sb.buat_slot("akun", nama)
+	var why: String = _sb.bawa_tamu(s) if i == 2 else _sb.isi_slot(s, {"player": Sambung.pemain_baru(nama)}, "baru", 0, false)
+	if why != "":
+		_home_msg(why, RED)
+		return
+	_set_busy(true, "")
+	_main(s)
+
+
+## Dua progres: di HP dan di server. true = boleh lanjut main ("Nanti" = main dengan progres HP, cadangan menunggu).
+func _tanya_konflik() -> bool:
+	var k: Dictionary = _sb.konflik
+	var asal := "cadangan dari HP lain" if str(k.sumber) == "cadangan" else "progres lama akunmu"
+	var i: int = await Pilihan.tanya(self, "Ada dua progres",
+		"Di HP ini: %s.\nDi server (%s): %s.\nPilih yang mau dilanjutkan. Yang tidak dipilih disimpan di arsip HP ini." % [
+			Sambung.ringkas(_sb.data), asal, Sambung.ringkas(k.isi)],
+		["Pakai yang di HP ini", "Pakai yang di server", "Nanti saja"])
+	if not is_inside_tree():
+		return false
+	if i < 0:
+		return false
+	if i < 2:
+		var why: String = _sb.selesaikan_konflik(i == 1)
+		if why != "":
+			_home_msg(why, RED)
+			return false
+		_muat_beranda()
+		_sb.cadangkan()
+	return true
+
+
+## Progres tamu di HP ini boleh dibawa ke akun. false = pemain membatalkan.
+func _tawarkan_tamu(s: String, akun: Dictionary) -> bool:
+	var tamu: String = _sb.slot_tamu()
+	var isi: Dictionary = Simpanan.muat(tamu).get("data", {})
+	var i: int = await Pilihan.tanya(self, "Bawa progres tamu?",
+		"Kamu pernah main sebagai tamu %s: %s.\nProgres akun %s: %s.\nYang tidak dipilih tetap disimpan di HP ini." % [
+			_sb.nama_slot(tamu), Sambung.ringkas(isi), _sb.nama_slot(s), Sambung.ringkas(akun)],
+		["Bawa progres tamu ke akun", "Tetap pakai progres akun"])
+	if i < 0 or not is_inside_tree():
+		return false
+	_sb.catat_tawaran(s)
+	if i == 0:
+		var why: String = _sb.bawa_tamu(s)
+		if why != "":
+			_home_msg(why, RED)
+			return false
+	return true
+
+
+# --- Tanpa akun ----------------------------------------------------------------------------
+
+static func cek_nama(t: String) -> String:
+	return "" if RegEx.create_from_string("^[A-Za-z0-9_]{3,20}$").search(t) != null else "Nama 3-20 karakter: huruf, angka, atau _"
+
+
+func _on_tamu() -> void:
+	if _busy or _sb == null:
+		return
+	var s: String = _sb.slot_tamu()
+	if s == "":
+		_set_busy(true, "")
+		var nama: String = await Pilihan.tanya_nama(self, "Siapa namamu?",
+			"Progres tamu tersimpan di HP ini saja. Nanti bisa dibawa ke akun.", "Petualang", cek_nama)
+		_set_busy(false, "")
+		if nama == "" or not is_inside_tree():
+			return
+		s = _sb.buat_slot("tamu", nama)
+		var why: String = _sb.isi_slot(s, {"player": Sambung.pemain_baru(nama)}, "baru")
+		if why != "":
+			_home_msg(why, RED)
+			return
+	_set_busy(true, "")
+	_main(s)
+
+
+# --- Simpanan (Pengaturan) -----------------------------------------------------------------
+
+func _on_cadangkan() -> void:
+	if _busy:
+		return
+	_simpan_status.text = "Mencadangkan..."
+	_btn_cadang.disabled = true
+	var r: String = await _sb.cadangkan()
+	if not is_inside_tree():
+		return
+	_btn_cadang.disabled = false
+	_tampilkan_status()
+	if r == "jaringan":
+		_simpan_status.text = "Server tidak terjangkau. Progres tetap aman di HP dan dicadangkan nanti."
+	elif r == "konflik":
+		await _tanya_konflik()
+
+
+func _on_arsip() -> void:
+	if _busy:
+		return
+	var isi: Array = Simpanan.daftar_arsip(_sb.slot).slice(0, 4)
+	if isi.is_empty():
+		await Pilihan.tanya(self, "Arsip progres", "Belum ada arsip. Progres yang tidak kamu pilih nanti disimpan di sini.", ["Tutup"])
+		return
+	var tombol: Array = isi.map(func(a: Dictionary) -> String: return Sambung.ringkas(a.data))
+	tombol.append("Tutup")
+	var i: int = await Pilihan.tanya(self, "Arsip progres", "Progres sekarang: %s.\nPilih arsip untuk dipakai lagi. Progres sekarang ikut diarsipkan." % Sambung.ringkas(_sb.data), tombol)
+	if i < 0 or i >= isi.size() or not is_inside_tree():
+		return
+	var cad: Dictionary = _sb.data.get("cadangan", {})
+	var why: String = _sb.isi_slot(_sb.slot, isi[i].data, "arsip", int(cad.get("rev_server", 0)), bool(_sb.data.get("cek_lama", true)))
+	_muat_beranda()
+	if why != "":
+		_simpan_status.text = why
+
+
+## Token ditolak server. Nama tetap diingat (Session.saved_name) supaya sudah terisi di layar Masuk launcher. Simpanan
+## akun ini di HP tetap bisa dimainkan.
 func _session_ended() -> void:
 	Api.token = ""
 	Session.player = {}
 	Session.save_config()
-	Session.login_notice = "Sesi sudah berakhir. Silakan masuk lagi lewat launcher."
-	_refresh_session()
-	_home_msg(Session.login_notice, RED)
+	var ada := _ada_simpanan()
+	if ada:
+		_sb.indeks.terakhir = _sb.slot
+	Session.login_notice = "Sesi sudah berakhir. Silakan masuk lagi lewat launcher" + (" supaya progres dicadangkan. Kamu tetap bisa main." if ada else ".")
+	_muat_beranda()
+	_home_msg(Session.login_notice, YELLOW)
 
 
 func _set_busy(busy: bool, message: String) -> void:
 	_busy = busy
 	_btn_continue.disabled = busy
-	_home_msg(message, Color.WHITE)
+	_btn_tamu.disabled = busy
+	if message != "":
+		_home_msg(message, Color.WHITE)
 
 
 func _make_label(text: String, font_size: int) -> Label:

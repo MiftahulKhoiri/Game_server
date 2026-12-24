@@ -1211,7 +1211,7 @@ func _phase_install() -> void:
 
 	print("== The Last Dragon tanpa sesi -> layar Masuk launcher -> kembali main")
 	var home = current_scene
-	_check(home._btn_masuk.visible and not home._btn_continue.visible, "tanpa sesi: hanya tombol Masuk lewat launcher")
+	_check(home._btn_masuk.visible and home._btn_tamu.visible and not home._btn_continue.visible, "tanpa sesi: main sebagai tamu atau Masuk lewat launcher")
 	home._btn_masuk.pressed.emit()
 	_check(await _wait_scene("res://launcher/scenes/main_menu.tscn"), "Masuk lewat launcher kembali ke launcher")
 	await _wait(0.3)
@@ -1231,8 +1231,19 @@ func _phase_install() -> void:
 	await home._on_continue()
 	_check(await _wait_scene("res://games/adventure/scenes/world3d.tscn"), "masuk ke dunia The Last Dragon")
 	await _wait(1.0)
+	var sb: Node = root.get_node("TldLokal")
+	_check(sb.aktif and sb.mesin != null and str(sb.mesin.get_script().resource_path).ends_with("lokal/mesin.gd"), "permainan berjalan di mesin lokal dari paket")
+	_check((await sb.api_lokal.shop_sell("ramuan", 1)).ok, "jual ramuan di HP")
+	var emas := int(sb.mesin.ekspor().player.state.gold)
 	await GM.exit_to_launcher()
 	_check(await _wait_scene("res://launcher/scenes/main_menu.tscn"), "kembali dari Petualangan ke launcher")
+	_check(not sb.aktif and root.get_node("Session").player.get("name", "") == "Peluncur_Baru", "launcher memakai data akunnya lagi")
+	for i in 100:
+		if not sb._mencadangkan and int(sb.data.cadangan.pada) > 0:
+			break
+		await _wait(0.1)
+	var cad: Dictionary = await GM.api.progress_get("the_last_dragon")
+	_check(cad.ok and int(cad.data.data.isi.player.state.gold) == emas, "progres The Last Dragon dicadangkan di latar (emas %d)" % emas)
 	_check(current_scene.settings == null, "kembali biasa tidak membuka Pengaturan")
 	await root.get_node("Api").logout()
 	root.get_node("Api").token = ""
@@ -1378,4 +1389,21 @@ func _phase_offline() -> void:
 	_check(FileAccess.file_exists("user://user_data/registry/sync_pending.json"), "progres ditandai untuk sinkron saat online")
 	await GM.exit_to_launcher()
 	_check(await _wait_scene("res://launcher/scenes/main_menu.tscn"), "kembali ke launcher saat offline")
+
+	print("== The Last Dragon dari paket tanpa server dan tanpa akun")
+	root.get_node("Api").base_url = "http://127.0.0.1:9"
+	root.get_node("Api").token = ""
+	GM.play("adventure")
+	_check(await _wait_scene("res://games/adventure/scenes/login.tscn"), "The Last Dragon terbuka saat offline")
+	await _wait(2.5)
+	var tld = current_scene
+	_check(tld._btn_continue.text == "Lanjutkan sebagai Peluncur_Baru" and tld._btn_tamu.visible, "petualangan di HP ini bisa dilanjutkan, atau main sebagai tamu (%s)" % tld._home_status.text)
+	var s_tamu: String = tld._sb.buat_slot("tamu", "Tamu_Uji")
+	tld._sb.isi_slot(s_tamu, {"player": tld.Sambung.pemain_baru("Tamu_Uji")}, "baru")
+	tld._on_tamu()
+	_check(await _wait_scene("res://games/adventure/scenes/world3d.tscn"), "main sebagai tamu dari paket, server mati")
+	await _wait(1.0)
+	_check(root.get_node("Session").player.name == "Tamu_Uji" and not current_scene._net_label.visible, "dunia berjalan tanpa peringatan koneksi")
+	await GM.exit_to_launcher()
+	_check(await _wait_scene("res://launcher/scenes/main_menu.tscn"), "kembali ke launcher")
 

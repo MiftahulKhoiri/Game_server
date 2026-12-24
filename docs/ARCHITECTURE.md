@@ -167,8 +167,8 @@ alam, model baru) cukup diunduh dari launcher (tombol UPDATE), tanpa APK baru. A
 (`make patch`) atau APK untuk diubah: autoload `Api`/`Session`/`Sound` (state pemain, akun, suara) dan model
 karakter bersama. Model: `models.gd` mencari `res://games/adventure/assets/models/<id>.glb` dulu, lalu
 `res://assets/models/` — jadi model baru/perbaikan model cukup ditaruh di paket. Skrip game tanpa `class_name`
-(kelas global paket tidak masuk cache kelas APK); pakai `const X = preload(...)`. Progres tetap di server
-(`players.state`). Rilis pembaruan: naikkan `version` di `client/games/adventure/game.json`, lalu
+(kelas global paket tidak masuk cache kelas APK); pakai `const X = preload(...)`. Sejak 2.0.0
+progres ada di HP (docs/TLD_OFFLINE.md), dicadangkan ke slot `the_last_dragon`; `players.state` tinggal progres 1.x. Rilis pembaruan: naikkan `version` di `client/games/adventure/game.json`, lalu
 `make game-pack GAMES=adventure`.
 
 **Siklus hidup** (`GameManager`): `play(id)` → (paket unduhan: verifikasi SHA-256 + direktori PCK, muat

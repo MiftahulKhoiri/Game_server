@@ -3,6 +3,7 @@
 #
 # Memulai server dengan database sementara, lalu menjalankan client/tests/e2e.gd.
 # Pakai:  GODOT=/path/ke/godot scripts/client-test.sh      (atau: make client-test)
+#         E2E_LOKAL=1 scripts/client-test.sh  -> panggilan permainan dijawab mesin lokal (paket adventure 2.0.0)
 # Opsional: LOG_DIR=/folder  -> log server disalin ke LOG_DIR/client-test-server.log
 set -euo pipefail
 

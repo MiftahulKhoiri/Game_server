@@ -6,6 +6,7 @@ extends Node
 ##   - Aldragor yang pulih terbang mengitari langit Desa Awal setelah cerita tamat.
 ## Kemajuan (State.Story) dan hadiahnya diurus server (internal/game/story.go); di sini hanya tampilan.
 
+const Sambung := preload("res://games/adventure/scripts/lokal/sambung.gd")
 const Maps = preload("res://games/adventure/scripts/maps.gd")
 const Models = preload("res://games/adventure/scripts/models.gd")
 const HeroFx = preload("res://games/adventure/scripts/hero_fx.gd")
@@ -351,7 +352,7 @@ func smash_stone() -> void:
 		return
 	_busy = true
 	await world._flush_save()  # server memeriksa posisi tersimpan
-	var res: Dictionary = await Api.story_talk("batu_sihir")
+	var res: Dictionary = await Sambung.api().story_talk("batu_sihir")
 	_busy = false
 	if not res.ok:
 		world._set_status(str(res.error))

@@ -4,6 +4,7 @@ extends Control
 ## (dibayar di awal) lalu berjalan menurut jam server, juga saat game ditutup; hasilnya diambil di sini.
 ## Dibuka dengan mengajak bicara pelatih (Session.train_kind = "pahlawan" / "prajurit").
 
+const Sambung := preload("res://games/adventure/scripts/lokal/sambung.gd")
 const Heroes = preload("res://games/adventure/scripts/heroes.gd")
 const Models = preload("res://games/adventure/scripts/models.gd")
 const WORLD_SCENE := "res://games/adventure/scenes/world3d.tscn"
@@ -23,7 +24,7 @@ func _ready() -> void:
 	_kind = Session.train_kind if Session.train_kind in ["pahlawan", "prajurit"] else "pahlawan"
 	_build_ui()
 	_rebuild()
-	var t: Dictionary = await Api.server_time()
+	var t: Dictionary = await Sambung.api().server_time()
 	if t.ok and is_inside_tree():
 		_offset = int(t.data.get("unix", 0)) - int(Time.get_unix_time_from_system())
 		_rebuild()
@@ -145,11 +146,11 @@ func _add_row(model_id: String, title: String, level: int, job: Dictionary, targ
 
 
 func _on_start(target: String) -> void:
-	await _act(Api.train_start.bind(_kind, target), "Latihan dimulai! Kembali lagi nanti untuk mengambil hasilnya.")
+	await _act(Sambung.api().train_start.bind(_kind, target), "Latihan dimulai! Kembali lagi nanti untuk mengambil hasilnya.")
 
 
 func _on_claim() -> void:
-	await _act(Api.train_claim.bind(_kind), "Latihan selesai, level naik!")
+	await _act(Sambung.api().train_claim.bind(_kind), "Latihan selesai, level naik!")
 
 
 func _act(call: Callable, ok_text: String) -> void:

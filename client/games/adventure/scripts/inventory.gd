@@ -2,6 +2,7 @@ extends Control
 ## Ransel: lihat barang, pakai ramuan, pasang/lepas perlengkapan, dan istirahat di desa.
 ## Semua aturan dijalankan SERVER (docs/API.md); layar ini hanya mengirim permintaan.
 
+const Sambung := preload("res://games/adventure/scripts/lokal/sambung.gd")
 const WORLD_SCENE := "res://games/adventure/scenes/world3d.tscn"
 const ITEM_ART_DIR := "res://games/adventure/assets/items/"
 const KIND_COLORS := {
@@ -23,7 +24,7 @@ var _busy := false
 
 func _ready() -> void:
 	_build_ui()
-	var res: Dictionary = await Api.item_catalog()  # katalog semua barang
+	var res: Dictionary = await Sambung.api().item_catalog()  # katalog semua barang
 	if not res.ok:
 		_message.text = str(res.error)
 		return
@@ -118,19 +119,19 @@ func _on_use(id: String) -> void:
 		text = "Energi terisi dan kekuatan naik untuk 3 pertarungan berikutnya."
 	elif str(_catalog.get(id, {}).get("kind", "")) == "food":
 		text = "%s dimakan: +%d HP." % [_name_of(id), int(_catalog.get(id, {}).get("heal", 0))]
-	await _act(Api.inventory_use.bind(id), text)
+	await _act(Sambung.api().inventory_use.bind(id), text)
 
 
 func _on_equip(id: String) -> void:
-	await _act(Api.inventory_equip.bind(id), "%s dipakai." % _name_of(id))
+	await _act(Sambung.api().inventory_equip.bind(id), "%s dipakai." % _name_of(id))
 
 
 func _on_unequip(slot: String) -> void:
-	await _act(Api.inventory_unequip.bind(slot), "Perlengkapan dilepas.")
+	await _act(Sambung.api().inventory_unequip.bind(slot), "Perlengkapan dilepas.")
 
 
 func _on_rest() -> void:
-	await _act(Api.rest, "Kamu beristirahat. HP dan energi pulih penuh.")
+	await _act(Sambung.api().rest, "Kamu beristirahat. HP dan energi pulih penuh.")
 
 
 ## Menjalankan permintaan ke server, lalu menggabungkan pemain dari server.

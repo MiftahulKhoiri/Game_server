@@ -11,6 +11,7 @@ extends Node
 ## Jadwal kejadian dihitung dari jam dunia bersama (atmosphere.gd = internal/game/worldtime.go); semua
 ## hadiah diberikan server.
 
+const Sambung := preload("res://games/adventure/scripts/lokal/sambung.gd")
 const Maps = preload("res://games/adventure/scripts/maps.gd")
 const Atmosphere = preload("res://games/adventure/scripts/atmosphere.gd")
 const HeroFx = preload("res://games/adventure/scripts/hero_fx.gd")
@@ -306,7 +307,7 @@ func _on_claim() -> void:
 	if _busy or Session.offline:
 		return
 	_busy = true
-	var res: Dictionary = await Api.raid_claim()
+	var res: Dictionary = await Sambung.api().raid_claim()
 	_busy = false
 	if res.ok:
 		Session.merge_server_player(res.data)
@@ -432,7 +433,7 @@ func inspect(id: String) -> void:
 		return
 	_busy = true
 	await world._flush_save()  # server memeriksa posisi tersimpan
-	var res: Dictionary = await Api.world_secret(id)
+	var res: Dictionary = await Sambung.api().world_secret(id)
 	_busy = false
 	if not res.ok:
 		world._set_status(str(res.error))

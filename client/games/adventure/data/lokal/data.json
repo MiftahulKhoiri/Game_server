@@ -1,0 +1,8685 @@
+{
+ "avatar": [
+  "ksatria",
+  "pemanah",
+  "penyihir",
+  "putri",
+  "sopir_cargo",
+  "penjelajah",
+  "astronot",
+  "naga",
+  "kucing",
+  "burung_hantu",
+  "robot",
+  "rubah"
+ ],
+ "awal": {
+  "level": 1,
+  "xp": 0,
+  "hp": 30,
+  "max_hp": 30,
+  "gold": 0,
+  "map": "desa_awal",
+  "x": 5,
+  "y": 5,
+  "fx": 5.5,
+  "fz": 5.5,
+  "yaw": 0,
+  "inventory": [
+   {
+    "id": "ramuan",
+    "qty": 2
+   }
+  ],
+  "hero": "ksatria",
+  "raid": {
+   "id": 0,
+   "kills": 0
+  },
+  "hutan": {
+   "wave": 0,
+   "kills": 0
+  },
+  "equipment": {
+   "weapon": "",
+   "armor": ""
+  },
+  "look": {}
+ },
+ "barang": [
+  {
+   "id": "ramuan",
+   "name": "Ramuan Penyembuh",
+   "kind": "consumable",
+   "buy_price": 15,
+   "sell_price": 6,
+   "shop": "toko",
+   "rarity": "biasa",
+   "tier": "common"
+  },
+  {
+   "id": "taring_goblin",
+   "name": "Taring Goblin",
+   "kind": "material",
+   "buy_price": 0,
+   "sell_price": 12,
+   "rarity": "langka",
+   "tier": "rare"
+  },
+  {
+   "id": "lambang_malzareth",
+   "name": "Lambang Malzareth",
+   "kind": "special",
+   "buy_price": 0,
+   "sell_price": 0,
+   "rarity": "biasa",
+   "tier": "common"
+  },
+  {
+   "id": "koin_kuno",
+   "name": "Koin Kuno",
+   "kind": "treasure",
+   "buy_price": 0,
+   "sell_price": 25,
+   "rarity": "langka",
+   "tier": "rare"
+  },
+  {
+   "id": "permata_merah",
+   "name": "Permata Merah",
+   "kind": "treasure",
+   "buy_price": 0,
+   "sell_price": 60,
+   "rarity": "langka",
+   "tier": "rare"
+  },
+  {
+   "id": "berlian",
+   "name": "Berlian",
+   "kind": "treasure",
+   "buy_price": 0,
+   "sell_price": 500,
+   "rarity": "langka",
+   "tier": "rare"
+  },
+  {
+   "id": "ramuan_kekuatan",
+   "name": "Ramuan Kekuatan",
+   "kind": "consumable",
+   "buy_price": 40,
+   "sell_price": 20,
+   "shop": "toko",
+   "rarity": "biasa",
+   "tier": "common"
+  },
+  {
+   "id": "roti",
+   "name": "Roti Hangat",
+   "kind": "food",
+   "buy_price": 8,
+   "sell_price": 3,
+   "shop": "makan",
+   "heal": 10,
+   "rarity": "biasa",
+   "tier": "common"
+  },
+  {
+   "id": "sup_ayam",
+   "name": "Sup Ayam",
+   "kind": "food",
+   "buy_price": 20,
+   "sell_price": 8,
+   "shop": "makan",
+   "heal": 25,
+   "rarity": "biasa",
+   "tier": "common"
+  },
+  {
+   "id": "daging_bakar",
+   "name": "Daging Bakar",
+   "kind": "food",
+   "buy_price": 45,
+   "sell_price": 18,
+   "shop": "makan",
+   "heal": 50,
+   "rarity": "biasa",
+   "tier": "common"
+  },
+  {
+   "id": "kartu_keahlian",
+   "name": "Kartu Keahlian",
+   "kind": "material",
+   "buy_price": 60,
+   "sell_price": 20,
+   "shop": "peralatan",
+   "rarity": "biasa",
+   "tier": "common"
+  },
+  {
+   "id": "radar_musuh",
+   "name": "Radar Musuh",
+   "kind": "special",
+   "buy_price": 0,
+   "sell_price": 0,
+   "rarity": "biasa",
+   "tier": "common"
+  },
+  {
+   "id": "kayu",
+   "name": "Kayu",
+   "kind": "material",
+   "buy_price": 0,
+   "sell_price": 1,
+   "rarity": "biasa",
+   "tier": "common"
+  },
+  {
+   "id": "bongkah_batu",
+   "name": "Bongkah Batu",
+   "kind": "material",
+   "buy_price": 0,
+   "sell_price": 2,
+   "rarity": "biasa",
+   "tier": "common"
+  },
+  {
+   "id": "serat",
+   "name": "Serat Rumput",
+   "kind": "material",
+   "buy_price": 0,
+   "sell_price": 1,
+   "rarity": "biasa",
+   "tier": "common"
+  },
+  {
+   "id": "pedang_besi",
+   "name": "Pedang Besi",
+   "kind": "equipment",
+   "buy_price": 120,
+   "sell_price": 40,
+   "shop": "peralatan",
+   "slot": "weapon",
+   "attack": 3,
+   "rarity": "biasa",
+   "tier": "common"
+  },
+  {
+   "id": "pedang_baja",
+   "name": "Pedang Baja",
+   "kind": "equipment",
+   "buy_price": 320,
+   "sell_price": 110,
+   "shop": "peralatan",
+   "slot": "weapon",
+   "attack": 6,
+   "rarity": "langka",
+   "tier": "rare"
+  },
+  {
+   "id": "pedang_rune",
+   "name": "Pedang Rune",
+   "kind": "equipment",
+   "buy_price": 0,
+   "sell_price": 0,
+   "slot": "weapon",
+   "attack": 10,
+   "rarity": "epik",
+   "tier": "epic"
+  },
+  {
+   "id": "baju_kulit",
+   "name": "Baju Kulit",
+   "kind": "equipment",
+   "buy_price": 80,
+   "sell_price": 25,
+   "shop": "peralatan",
+   "slot": "armor",
+   "defense": 2,
+   "rarity": "biasa",
+   "tier": "common"
+  },
+  {
+   "id": "zirah_besi",
+   "name": "Zirah Besi",
+   "kind": "equipment",
+   "buy_price": 240,
+   "sell_price": 80,
+   "shop": "peralatan",
+   "slot": "armor",
+   "defense": 4,
+   "rarity": "langka",
+   "tier": "rare"
+  },
+  {
+   "id": "helm_kulit",
+   "name": "Helm Kulit",
+   "kind": "equipment",
+   "buy_price": 60,
+   "sell_price": 20,
+   "shop": "peralatan",
+   "slot": "helmet",
+   "defense": 1,
+   "rarity": "biasa",
+   "tier": "common"
+  },
+  {
+   "id": "helm_besi",
+   "name": "Helm Besi",
+   "kind": "equipment",
+   "buy_price": 180,
+   "sell_price": 60,
+   "shop": "peralatan",
+   "slot": "helmet",
+   "defense": 3,
+   "rarity": "langka",
+   "tier": "rare"
+  },
+  {
+   "id": "belati",
+   "name": "Belati",
+   "kind": "equipment",
+   "buy_price": 90,
+   "sell_price": 30,
+   "shop": "peralatan",
+   "slot": "weapon",
+   "attack": 2,
+   "rarity": "biasa",
+   "tier": "common",
+   "style": "pedang",
+   "speed_pct": 80,
+   "crit": 6,
+   "level": 1,
+   "desc": "Ringan dan cepat, mudah menusuk titik lemah."
+  },
+  {
+   "id": "pedang_pendek",
+   "name": "Pedang Pendek",
+   "kind": "equipment",
+   "buy_price": 110,
+   "sell_price": 36,
+   "shop": "peralatan",
+   "slot": "weapon",
+   "attack": 3,
+   "rarity": "biasa",
+   "tier": "common",
+   "style": "pedang",
+   "speed_pct": 90,
+   "level": 1,
+   "desc": "Pedang satu tangan yang lincah."
+  },
+  {
+   "id": "pedang_panjang",
+   "name": "Pedang Panjang",
+   "kind": "equipment",
+   "buy_price": 420,
+   "sell_price": 140,
+   "shop": "peralatan",
+   "slot": "weapon",
+   "attack": 7,
+   "rarity": "biasa",
+   "tier": "uncommon",
+   "style": "pedang",
+   "speed_pct": 105,
+   "level": 8,
+   "desc": "Jangkauan tebasan lebih panjang."
+  },
+  {
+   "id": "pedang_dua_tangan",
+   "name": "Pedang Dua Tangan",
+   "kind": "equipment",
+   "buy_price": 900,
+   "sell_price": 300,
+   "shop": "peralatan",
+   "slot": "weapon",
+   "attack": 11,
+   "rarity": "langka",
+   "tier": "rare",
+   "style": "pedang",
+   "speed_pct": 125,
+   "crit": 2,
+   "level": 15,
+   "desc": "Berat dan lambat, tebasannya membelah."
+  },
+  {
+   "id": "pedang_legenda",
+   "name": "Pedang Legenda",
+   "kind": "equipment",
+   "buy_price": 6000,
+   "sell_price": 2000,
+   "shop": "peralatan",
+   "slot": "weapon",
+   "attack": 18,
+   "rarity": "epik",
+   "tier": "legendary",
+   "style": "pedang",
+   "speed_pct": 95,
+   "crit": 8,
+   "level": 30,
+   "desc": "Bilah bercahaya dari zaman para naga."
+  },
+  {
+   "id": "kapak_tangan",
+   "name": "Kapak Tangan",
+   "kind": "equipment",
+   "buy_price": 140,
+   "sell_price": 46,
+   "shop": "peralatan",
+   "slot": "weapon",
+   "attack": 4,
+   "rarity": "biasa",
+   "tier": "common",
+   "style": "kapak",
+   "speed_pct": 95,
+   "level": 1,
+   "desc": "Kapak kecil yang mudah diayun."
+  },
+  {
+   "id": "kapak_besar",
+   "name": "Kapak Besar",
+   "kind": "equipment",
+   "buy_price": 700,
+   "sell_price": 233,
+   "shop": "peralatan",
+   "slot": "weapon",
+   "attack": 10,
+   "rarity": "langka",
+   "tier": "rare",
+   "style": "kapak",
+   "speed_pct": 115,
+   "level": 10,
+   "desc": "Kapak dua mata untuk pendekar kuat."
+  },
+  {
+   "id": "palu_perang",
+   "name": "Palu Perang",
+   "kind": "equipment",
+   "buy_price": 1400,
+   "sell_price": 466,
+   "shop": "peralatan",
+   "slot": "weapon",
+   "attack": 14,
+   "rarity": "epik",
+   "tier": "epic",
+   "style": "kapak",
+   "speed_pct": 130,
+   "level": 18,
+   "desc": "Pukulannya menggetarkan tanah."
+  },
+  {
+   "id": "tombak_besi",
+   "name": "Tombak Besi",
+   "kind": "equipment",
+   "buy_price": 150,
+   "sell_price": 50,
+   "shop": "peralatan",
+   "slot": "weapon",
+   "attack": 4,
+   "rarity": "biasa",
+   "tier": "common",
+   "style": "tombak",
+   "speed_pct": 100,
+   "level": 1,
+   "desc": "Tombak baja dengan gagang kayu jati."
+  },
+  {
+   "id": "tombak_naga",
+   "name": "Tombak Naga",
+   "kind": "equipment",
+   "buy_price": 2200,
+   "sell_price": 733,
+   "shop": "peralatan",
+   "slot": "weapon",
+   "attack": 12,
+   "rarity": "epik",
+   "tier": "epic",
+   "style": "tombak",
+   "speed_pct": 95,
+   "crit": 4,
+   "level": 20,
+   "desc": "Mata tombak dari sisik naga."
+  },
+  {
+   "id": "tongkat_kayu",
+   "name": "Tongkat Sihir Kayu",
+   "kind": "equipment",
+   "buy_price": 130,
+   "sell_price": 43,
+   "shop": "peralatan",
+   "slot": "weapon",
+   "attack": 3,
+   "rarity": "biasa",
+   "tier": "common",
+   "style": "sihir",
+   "speed_pct": 100,
+   "level": 1,
+   "desc": "Tongkat penyihir pemula."
+  },
+  {
+   "id": "tongkat_kristal",
+   "name": "Tongkat Kristal",
+   "kind": "equipment",
+   "buy_price": 950,
+   "sell_price": 316,
+   "shop": "peralatan",
+   "slot": "weapon",
+   "attack": 9,
+   "rarity": "langka",
+   "tier": "rare",
+   "style": "sihir",
+   "speed_pct": 95,
+   "crit": 3,
+   "level": 12,
+   "desc": "Kristal birunya memperkuat mantra."
+  },
+  {
+   "id": "busur_pendek",
+   "name": "Busur Pendek",
+   "kind": "equipment",
+   "buy_price": 130,
+   "sell_price": 43,
+   "shop": "peralatan",
+   "slot": "weapon",
+   "attack": 3,
+   "rarity": "biasa",
+   "tier": "common",
+   "style": "busur",
+   "speed_pct": 90,
+   "level": 1,
+   "desc": "Busur ringan, tembakan cepat."
+  },
+  {
+   "id": "busur_panjang",
+   "name": "Busur Panjang",
+   "kind": "equipment",
+   "buy_price": 800,
+   "sell_price": 266,
+   "shop": "peralatan",
+   "slot": "weapon",
+   "attack": 8,
+   "rarity": "langka",
+   "tier": "rare",
+   "style": "busur",
+   "speed_pct": 105,
+   "crit": 5,
+   "level": 10,
+   "desc": "Busur besar untuk tembakan jauh dan tepat."
+  },
+  {
+   "id": "pedang_naga_purba",
+   "name": "Pedang Naga Purba",
+   "kind": "equipment",
+   "buy_price": 25000,
+   "sell_price": 8333,
+   "shop": "peralatan",
+   "slot": "weapon",
+   "attack": 22,
+   "rarity": "epik",
+   "tier": "mythic",
+   "speed_pct": 100,
+   "crit": 10,
+   "level": 45,
+   "desc": "Senjata mitos; menyesuaikan diri dengan pahlawan mana pun."
+  },
+  {
+   "id": "perisai_kayu",
+   "name": "Perisai Kayu",
+   "kind": "equipment",
+   "buy_price": 80,
+   "sell_price": 26,
+   "shop": "peralatan",
+   "slot": "offhand",
+   "defense": 1,
+   "rarity": "biasa",
+   "tier": "common",
+   "level": 1,
+   "desc": "Papan kayu berlapis kulit."
+  },
+  {
+   "id": "perisai_besi",
+   "name": "Perisai Besi",
+   "kind": "equipment",
+   "buy_price": 350,
+   "sell_price": 116,
+   "shop": "peralatan",
+   "slot": "offhand",
+   "defense": 3,
+   "rarity": "biasa",
+   "tier": "uncommon",
+   "level": 8,
+   "desc": "Perisai bundar berlapis besi."
+  },
+  {
+   "id": "perisai_legenda",
+   "name": "Perisai Legenda",
+   "kind": "equipment",
+   "buy_price": 3500,
+   "sell_price": 1166,
+   "shop": "peralatan",
+   "slot": "offhand",
+   "defense": 6,
+   "rarity": "epik",
+   "tier": "legendary",
+   "level": 25,
+   "desc": "Lambang singa emas, tak pernah retak."
+  },
+  {
+   "id": "zirah_berat",
+   "name": "Zirah Berat",
+   "kind": "equipment",
+   "buy_price": 900,
+   "sell_price": 300,
+   "shop": "peralatan",
+   "slot": "armor",
+   "defense": 7,
+   "rarity": "langka",
+   "tier": "rare",
+   "level": 15,
+   "desc": "Lempeng baja tebal; lambat tetapi kokoh."
+  },
+  {
+   "id": "zirah_legenda",
+   "name": "Zirah Legenda",
+   "kind": "equipment",
+   "buy_price": 5000,
+   "sell_price": 1666,
+   "shop": "peralatan",
+   "slot": "armor",
+   "defense": 11,
+   "rarity": "epik",
+   "tier": "legendary",
+   "level": 30,
+   "desc": "Zirah emas para pahlawan lama."
+  },
+  {
+   "id": "helm_baja",
+   "name": "Helm Baja",
+   "kind": "equipment",
+   "buy_price": 450,
+   "sell_price": 150,
+   "shop": "peralatan",
+   "slot": "helmet",
+   "defense": 4,
+   "rarity": "biasa",
+   "tier": "uncommon",
+   "level": 10,
+   "desc": "Helm baja dengan pelindung pipi."
+  },
+  {
+   "id": "helm_ksatria",
+   "name": "Helm Ksatria",
+   "kind": "equipment",
+   "buy_price": 1100,
+   "sell_price": 366,
+   "shop": "peralatan",
+   "slot": "helmet",
+   "defense": 6,
+   "rarity": "langka",
+   "tier": "rare",
+   "level": 18,
+   "desc": "Helm tertutup berjambul."
+  },
+  {
+   "id": "helm_legenda",
+   "name": "Helm Legenda",
+   "kind": "equipment",
+   "buy_price": 4500,
+   "sell_price": 1500,
+   "shop": "peralatan",
+   "slot": "helmet",
+   "defense": 9,
+   "rarity": "epik",
+   "tier": "legendary",
+   "level": 30,
+   "desc": "Helm bertanduk emas."
+  },
+  {
+   "id": "sepatu_biasa",
+   "name": "Sepatu Biasa",
+   "kind": "equipment",
+   "buy_price": 20,
+   "sell_price": 6,
+   "shop": "peralatan",
+   "slot": "boots",
+   "rarity": "biasa",
+   "tier": "common",
+   "level": 1,
+   "desc": "Sepatu kain sehari-hari."
+  },
+  {
+   "id": "sepatu_petualang",
+   "name": "Sepatu Petualang",
+   "kind": "equipment",
+   "buy_price": 60,
+   "sell_price": 20,
+   "shop": "peralatan",
+   "slot": "boots",
+   "defense": 1,
+   "rarity": "biasa",
+   "tier": "common",
+   "level": 1,
+   "desc": "Nyaman untuk perjalanan jauh."
+  },
+  {
+   "id": "sepatu_kulit",
+   "name": "Sepatu Kulit",
+   "kind": "equipment",
+   "buy_price": 90,
+   "sell_price": 30,
+   "shop": "peralatan",
+   "slot": "boots",
+   "defense": 1,
+   "rarity": "biasa",
+   "tier": "uncommon",
+   "level": 3,
+   "desc": "Kulit tebal tahan air."
+  },
+  {
+   "id": "sepatu_besi",
+   "name": "Sepatu Besi",
+   "kind": "equipment",
+   "buy_price": 260,
+   "sell_price": 86,
+   "shop": "peralatan",
+   "slot": "boots",
+   "defense": 2,
+   "rarity": "biasa",
+   "tier": "uncommon",
+   "level": 8,
+   "desc": "Ujung besi melindungi kaki."
+  },
+  {
+   "id": "sepatu_armor",
+   "name": "Sepatu Armor",
+   "kind": "equipment",
+   "buy_price": 600,
+   "sell_price": 200,
+   "shop": "peralatan",
+   "slot": "boots",
+   "defense": 3,
+   "rarity": "langka",
+   "tier": "rare",
+   "level": 15,
+   "desc": "Pelat baja sampai lutut."
+  },
+  {
+   "id": "sepatu_legenda",
+   "name": "Sepatu Legenda",
+   "kind": "equipment",
+   "buy_price": 3000,
+   "sell_price": 1000,
+   "shop": "peralatan",
+   "slot": "boots",
+   "defense": 5,
+   "rarity": "epik",
+   "tier": "legendary",
+   "level": 30,
+   "desc": "Ringan seperti bulu, keras seperti batu."
+  }
+ ],
+ "bisa_diinjak": ".=fTBDMGKOX",
+ "bos": [
+  {
+   "Map": "gua_batu",
+   "X": 7,
+   "Y": 14,
+   "EnemyID": "raja_goblin"
+  },
+  {
+   "Map": "istana_kegelapan",
+   "X": 15,
+   "Y": 14,
+   "EnemyID": "aldragor"
+  },
+  {
+   "Map": "ruang_takhta",
+   "X": 10,
+   "Y": 13,
+   "EnemyID": "malzareth"
+  }
+ ],
+ "catatan": "Dibuat dari sumber Go oleh internal/game/ekspor_lokal_test.go; JANGAN DIUBAH MANUAL.",
+ "cerita": [
+  {
+   "id": "prolog_kepala",
+   "chapter": "Prolog: Serangan di Desa Awal",
+   "goal": "Bicara dengan Kepala Desa di utara desa",
+   "kind": "talk",
+   "npc": "kepala_suku",
+   "map": "desa_awal",
+   "x": 40,
+   "y": 7,
+   "near": 9,
+   "reward_items": [
+    {
+     "id": "ramuan",
+     "qty": 3
+    },
+    {
+     "id": "roti",
+     "qty": 2
+    }
+   ],
+   "done": "Kepala Desa memintamu mencari Elara. Bekal perjalanan masuk ke ransel."
+  },
+  {
+   "id": "prolog_kapten",
+   "chapter": "Prolog: Serangan di Desa Awal",
+   "goal": "Keluar lewat gerbang selatan dan temui Kapten Rimba di kem Perbatasan",
+   "kind": "brief",
+   "done": "Kapten Rimba menunjukkan jejak para penyerbu: semuanya menuju Hutan Binatang."
+  },
+  {
+   "id": "hutan_penjaga",
+   "chapter": "Bab 1: Hutan Binatang",
+   "goal": "Masuki Hutan Binatang dan temukan Penjaga Hutan yang terluka",
+   "kind": "talk",
+   "npc": "penjaga_hutan",
+   "map": "hutan_lebat",
+   "x": 26,
+   "y": 4,
+   "near": 5,
+   "reward_items": [
+    {
+     "id": "ramuan",
+     "qty": 2
+    }
+   ],
+   "done": "Penjaga Hutan melihat pasukan Goblin membawa seorang gadis ke gua di balik hutan."
+  },
+  {
+   "id": "hutan_goblin",
+   "chapter": "Bab 1: Hutan Binatang",
+   "goal": "Hadapi binatang terkutuk dan kalahkan tiga Goblin di Hutan Binatang",
+   "kind": "trial",
+   "trial": "hutan_lebat",
+   "reward_gold": 150,
+   "done": "Jejak pasukan Goblin mengarah ke Gua Goblin. Elara dibawa ke sana!"
+  },
+  {
+   "id": "gua_raja",
+   "chapter": "Bab 2: Gua Goblin",
+   "goal": "Masuki Gua Goblin dan kalahkan Raja Orc Batu yang menguasainya",
+   "kind": "trial",
+   "trial": "gua_goblin",
+   "reward_gold": 250,
+   "reward_items": [
+    {
+     "id": "lambang_malzareth",
+     "qty": 1
+    }
+   ],
+   "done": "Kamu menemukan Lambang Malzareth: para Goblin dan Orc Batu hanya diperintah penyihir itu. Sumber kekuatannya ada di gunung berapi."
+  },
+  {
+   "id": "gunung_orc",
+   "chapter": "Bab 3: Gunung Berapi",
+   "goal": "Lewati lereng Gunung Berapi dan kalahkan tiga Naga Lava",
+   "kind": "trial",
+   "trial": "gunung_batu",
+   "reward_gold": 350,
+   "done": "Jalan ke Benteng Orc di perut gunung terbuka."
+  },
+  {
+   "id": "benteng_panglima",
+   "chapter": "Bab 3: Gunung Berapi",
+   "goal": "Masuki Benteng Orc dan kalahkan Panglima Orc Batu di singgasananya",
+   "kind": "kill",
+   "enemy": "raja_goblin",
+   "reward_gold": 400,
+   "done": "Panglima Orc Batu tumbang. Di balik singgasananya berdenyut Batu Sihir penguat kutukan."
+  },
+  {
+   "id": "benteng_batu",
+   "chapter": "Bab 3: Gunung Berapi",
+   "goal": "Hancurkan Batu Sihir penguat kutukan di Benteng Orc",
+   "kind": "talk",
+   "npc": "batu_sihir",
+   "map": "gua_batu",
+   "x": 9,
+   "y": 12,
+   "near": 2,
+   "done": "Batu Sihir hancur! Kutukan di gunung melemah, tetapi belum hilang selama Malzareth hidup."
+  },
+  {
+   "id": "benteng_orctua",
+   "chapter": "Bab 3: Gunung Berapi",
+   "goal": "Bicara dengan Orc Tua yang mulai sadar",
+   "kind": "talk",
+   "npc": "orc_tua",
+   "map": "gua_batu",
+   "x": 5,
+   "y": 12,
+   "near": 4,
+   "reward_items": [
+    {
+     "id": "ramuan",
+     "qty": 3
+    }
+   ],
+   "done": "Orc Tua menunjukkan lorong rahasia di selatan benteng: jalan menuju Istana Kegelapan."
+  },
+  {
+   "id": "istana_naga",
+   "chapter": "Bab 4: Istana Kegelapan",
+   "goal": "Masuki halaman Istana Kegelapan dan kalahkan Aldragor tanpa membunuhnya",
+   "kind": "kill",
+   "enemy": "aldragor",
+   "reward_gold": 600,
+   "done": "Aldragor jatuh dan berhenti menyerang. Gerbang ruang takhta terbuka."
+  },
+  {
+   "id": "istana_malzareth",
+   "chapter": "Bab 4: Istana Kegelapan",
+   "goal": "Masuki ruang takhta, bebaskan Elara, dan kalahkan Malzareth",
+   "kind": "kill",
+   "enemy": "malzareth",
+   "reward_gold": 1000,
+   "done": "Malzareth kalah! Kutukan terputus dan Elara bebas. Bawa dia pulang ke Desa Awal."
+  },
+  {
+   "id": "epilog",
+   "chapter": "Epilog: Dunia Kembali Damai",
+   "goal": "Bawa Elara pulang dan temui Kepala Desa",
+   "kind": "talk",
+   "npc": "kepala_suku",
+   "map": "desa_awal",
+   "x": 40,
+   "y": 7,
+   "near": 9,
+   "reward_gold": 1500,
+   "reward_items": [
+    {
+     "id": "pedang_rune",
+     "qty": 1
+    },
+    {
+     "id": "permata_merah",
+     "qty": 3
+    }
+   ],
+   "done": "Elara kembali ke pelukan ayahnya. Kutukan telah berakhir. TAMAT."
+  }
+ ],
+ "desa": [
+  "aula_pelatihan",
+  "desa_awal",
+  "penginapan",
+  "rumah_makan",
+  "rumah_pemain",
+  "rumah_sehat",
+  "toko_peralatan",
+  "toko_ramuan"
+ ],
+ "formasi": [
+  {
+   "id": "",
+   "name": "Barisan",
+   "desc": "Seimbang: prajurit menahan 2 dari 3 serangan.",
+   "atk_pct": 100,
+   "taken_pct": 100,
+   "share": 2,
+   "first_pct": 0
+  },
+  {
+   "id": "perisai",
+   "name": "Dinding Perisai",
+   "desc": "Kerusakan diterima -30%, serangan -20%.",
+   "atk_pct": 80,
+   "taken_pct": 70,
+   "share": 2,
+   "first_pct": 0
+  },
+  {
+   "id": "tombak",
+   "name": "Formasi Tombak",
+   "desc": "Serangan +25%, kerusakan diterima +15%.",
+   "atk_pct": 125,
+   "taken_pct": 115,
+   "share": 2,
+   "first_pct": 0
+  },
+  {
+   "id": "pemanah",
+   "name": "Formasi Pemanah",
+   "desc": "Jarang diincar (1 dari 3 serangan), serangan -10%.",
+   "atk_pct": 90,
+   "taken_pct": 100,
+   "share": 1,
+   "first_pct": 0
+  },
+  {
+   "id": "lingkaran",
+   "name": "Lingkaran",
+   "desc": "Mengepung pemain: menahan semua serangan, kerusakan diterima -10%, serangan -20%.",
+   "atk_pct": 80,
+   "taken_pct": 90,
+   "share": 3,
+   "first_pct": 0
+  },
+  {
+   "id": "serbu",
+   "name": "Serbuan",
+   "desc": "Serbuan pembuka x2, kerusakan diterima +15%.",
+   "atk_pct": 100,
+   "taken_pct": 115,
+   "share": 2,
+   "first_pct": 200
+  }
+ ],
+ "gaya": {
+  "busur": {
+   "id": "busur",
+   "attack_ms": 950,
+   "damage_pct": 100,
+   "crit_bonus": 8,
+   "pierce_def": 0,
+   "reach_tiles": 6
+  },
+  "kapak": {
+   "id": "kapak",
+   "attack_ms": 1200,
+   "damage_pct": 128,
+   "crit_bonus": 0,
+   "pierce_def": 0,
+   "reach_tiles": 2
+  },
+  "pedang": {
+   "id": "pedang",
+   "attack_ms": 900,
+   "damage_pct": 100,
+   "crit_bonus": 0,
+   "pierce_def": 0,
+   "reach_tiles": 2
+  },
+  "sihir": {
+   "id": "sihir",
+   "attack_ms": 1050,
+   "damage_pct": 95,
+   "crit_bonus": 0,
+   "pierce_def": 50,
+   "reach_tiles": 5
+  },
+  "tombak": {
+   "id": "tombak",
+   "attack_ms": 750,
+   "damage_pct": 92,
+   "crit_bonus": 0,
+   "pierce_def": 0,
+   "reach_tiles": 3
+  }
+ },
+ "gaya_perisai": [
+  "pedang",
+  "kapak",
+  "tombak"
+ ],
+ "gerbang": [
+  {
+   "from": "gua_batu",
+   "step": 9,
+   "to": "istana_kegelapan"
+  },
+  {
+   "from": "istana_kegelapan",
+   "step": 10,
+   "to": "ruang_takhta"
+  }
+ ],
+ "isi_peti": {
+  "1": [
+   {
+    "id": "",
+    "qty": 0,
+    "weight": 36
+   },
+   {
+    "id": "ramuan",
+    "qty": 2,
+    "weight": 20
+   },
+   {
+    "id": "ramuan_kekuatan",
+    "qty": 1,
+    "weight": 12
+   },
+   {
+    "id": "kartu_keahlian",
+    "qty": 1,
+    "weight": 9
+   },
+   {
+    "id": "koin_kuno",
+    "qty": 1,
+    "weight": 8
+   },
+   {
+    "id": "permata_merah",
+    "qty": 1,
+    "weight": 7
+   },
+   {
+    "id": "berlian",
+    "qty": 1,
+    "weight": 5
+   }
+  ],
+  "2": [
+   {
+    "id": "",
+    "qty": 0,
+    "weight": 36
+   },
+   {
+    "id": "ramuan",
+    "qty": 2,
+    "weight": 20
+   },
+   {
+    "id": "ramuan_kekuatan",
+    "qty": 1,
+    "weight": 12
+   },
+   {
+    "id": "kartu_keahlian",
+    "qty": 1,
+    "weight": 9
+   },
+   {
+    "id": "koin_kuno",
+    "qty": 1,
+    "weight": 8
+   },
+   {
+    "id": "permata_merah",
+    "qty": 1,
+    "weight": 7
+   },
+   {
+    "id": "berlian",
+    "qty": 1,
+    "weight": 7
+   }
+  ],
+  "3": [
+   {
+    "id": "",
+    "qty": 0,
+    "weight": 36
+   },
+   {
+    "id": "ramuan",
+    "qty": 2,
+    "weight": 20
+   },
+   {
+    "id": "ramuan_kekuatan",
+    "qty": 1,
+    "weight": 12
+   },
+   {
+    "id": "kartu_keahlian",
+    "qty": 1,
+    "weight": 9
+   },
+   {
+    "id": "koin_kuno",
+    "qty": 1,
+    "weight": 8
+   },
+   {
+    "id": "permata_merah",
+    "qty": 1,
+    "weight": 7
+   },
+   {
+    "id": "berlian",
+    "qty": 1,
+    "weight": 9
+   }
+  ],
+  "4": [
+   {
+    "id": "",
+    "qty": 0,
+    "weight": 36
+   },
+   {
+    "id": "ramuan",
+    "qty": 2,
+    "weight": 20
+   },
+   {
+    "id": "ramuan_kekuatan",
+    "qty": 1,
+    "weight": 12
+   },
+   {
+    "id": "kartu_keahlian",
+    "qty": 1,
+    "weight": 9
+   },
+   {
+    "id": "koin_kuno",
+    "qty": 1,
+    "weight": 8
+   },
+   {
+    "id": "permata_merah",
+    "qty": 1,
+    "weight": 7
+   },
+   {
+    "id": "berlian",
+    "qty": 1,
+    "weight": 11
+   }
+  ]
+ },
+ "isi_ulang": {
+  "attack": 900,
+  "defend": 1800,
+  "dodge": 2500,
+  "flee": 3000,
+  "petir": 20000,
+  "potion": 2500,
+  "skill1": 5000,
+  "skill2": 14000,
+  "udara": 2200
+ },
+ "jelajah": [
+  "desa_awal",
+  "perbatasan",
+  "hutan_lebat",
+  "gunung_batu",
+  "gua_goblin",
+  "gua_batu",
+  "istana_kegelapan",
+  "ruang_takhta"
+ ],
+ "kata_taktik": {
+  "ambush": "menyergap",
+  "area": "menghantam ke segala arah",
+  "heavy": "menyerang sekuat tenaga",
+  "quick": "menyerang cepat",
+  "ranged": "menyembur dari jauh"
+ },
+ "kategori": [
+  "skin",
+  "rambut",
+  "pakaian",
+  "celana",
+  "sarung",
+  "topi",
+  "jubah",
+  "aksesori"
+ ],
+ "kemampuan": [
+  {
+   "id": "tajam",
+   "name": "Tajam",
+   "max": 5,
+   "per": 2
+  },
+  {
+   "id": "kulit_tebal",
+   "name": "Kulit Tebal",
+   "max": 5,
+   "per": 2
+  },
+  {
+   "id": "vitalitas",
+   "name": "Vitalitas",
+   "max": 5,
+   "per": 10
+  },
+  {
+   "id": "mata_elang",
+   "name": "Mata Elang",
+   "max": 3,
+   "per": 4,
+   "needs": "tajam",
+   "need_rank": 3
+  },
+  {
+   "id": "hemat_tenaga",
+   "name": "Hemat Tenaga",
+   "max": 3,
+   "per": 3,
+   "needs": "vitalitas",
+   "need_rank": 2
+  },
+  {
+   "id": "benteng",
+   "name": "Benteng",
+   "max": 3,
+   "per": 5,
+   "needs": "kulit_tebal",
+   "need_rank": 3
+  }
+ ],
+ "kosmetik": [
+  {
+   "id": "skin_asli",
+   "name": "Asli",
+   "desc": "Warna asli pahlawan.",
+   "category": "skin",
+   "tier": "common",
+   "price": 0,
+   "color": "#ffffff"
+  },
+  {
+   "id": "skin_merah",
+   "name": "Merah Kerajaan",
+   "desc": "Warna pengawal istana.",
+   "category": "skin",
+   "tier": "common",
+   "price": 0,
+   "color": "#ff9c8c",
+   "outfit": 1
+  },
+  {
+   "id": "skin_hijau",
+   "name": "Hijau Rimba",
+   "desc": "Menyatu dengan hutan.",
+   "category": "skin",
+   "tier": "common",
+   "price": 0,
+   "color": "#a6e09a",
+   "outfit": 2
+  },
+  {
+   "id": "skin_biru",
+   "name": "Biru Malam",
+   "desc": "Warna langit senja.",
+   "category": "skin",
+   "tier": "common",
+   "price": 0,
+   "color": "#9cb6ff",
+   "outfit": 3
+  },
+  {
+   "id": "skin_salju",
+   "name": "Putih Salju",
+   "desc": "Seputih puncak gunung.",
+   "category": "skin",
+   "tier": "uncommon",
+   "price": 250,
+   "level": 1,
+   "color": "#eef4ff"
+  },
+  {
+   "id": "skin_senja",
+   "name": "Jingga Senja",
+   "desc": "Hangat seperti matahari terbenam.",
+   "category": "skin",
+   "tier": "rare",
+   "price": 450,
+   "level": 5,
+   "color": "#ffb070"
+  },
+  {
+   "id": "skin_emas",
+   "name": "Emas Bangsawan",
+   "desc": "Berkilau seperti mahkota raja.",
+   "category": "skin",
+   "tier": "epic",
+   "price": 1200,
+   "level": 10,
+   "color": "#ffd25a"
+  },
+  {
+   "id": "skin_bayangan",
+   "name": "Bayangan",
+   "desc": "Kelam dan misterius.",
+   "category": "skin",
+   "tier": "legendary",
+   "price": 3000,
+   "level": 20,
+   "color": "#6a5a8a"
+  },
+  {
+   "id": "skin_naga",
+   "name": "Sisik Naga",
+   "desc": "Berpendar bara naga terakhir.",
+   "category": "skin",
+   "tier": "mythic",
+   "price": 9000,
+   "level": 35,
+   "color": "#ff6a3a",
+   "glow": "#ff4a12"
+  },
+  {
+   "id": "rambut_pendek",
+   "name": "Pendek",
+   "desc": "Rapi dan praktis.",
+   "category": "rambut",
+   "tier": "common",
+   "price": 0,
+   "shape": "pendek"
+  },
+  {
+   "id": "rambut_lurus",
+   "name": "Lurus Sebahu",
+   "desc": "Lurus jatuh sampai bahu.",
+   "category": "rambut",
+   "tier": "common",
+   "price": 0,
+   "shape": "lurus"
+  },
+  {
+   "id": "rambut_panjang",
+   "name": "Panjang",
+   "desc": "Terurai sampai punggung.",
+   "category": "rambut",
+   "tier": "common",
+   "price": 0,
+   "shape": "panjang"
+  },
+  {
+   "id": "rambut_botak",
+   "name": "Botak",
+   "desc": "Licin, tanpa rambut.",
+   "category": "rambut",
+   "tier": "common",
+   "price": 0,
+   "shape": "botak"
+  },
+  {
+   "id": "rambut_bergelombang",
+   "name": "Bergelombang",
+   "desc": "Ombak lembut di sisi kepala.",
+   "category": "rambut",
+   "tier": "uncommon",
+   "price": 120,
+   "level": 1,
+   "shape": "gelombang"
+  },
+  {
+   "id": "rambut_ikal",
+   "name": "Ikal",
+   "desc": "Ikal-ikal kecil yang lebat.",
+   "category": "rambut",
+   "tier": "uncommon",
+   "price": 150,
+   "level": 1,
+   "shape": "ikal"
+  },
+  {
+   "id": "rambut_kepang",
+   "name": "Kepang",
+   "desc": "Kepang panjang di punggung.",
+   "category": "rambut",
+   "tier": "rare",
+   "price": 220,
+   "level": 3,
+   "shape": "kepang"
+  },
+  {
+   "id": "rambut_kuncir",
+   "name": "Kuncir Pendekar",
+   "desc": "Diikat tinggi ala pendekar.",
+   "category": "rambut",
+   "tier": "rare",
+   "price": 260,
+   "level": 5,
+   "shape": "kuncir"
+  },
+  {
+   "id": "rambut_jambul",
+   "name": "Jambul Liar",
+   "desc": "Berdiri tegak menantang angin.",
+   "category": "rambut",
+   "tier": "epic",
+   "price": 800,
+   "level": 12,
+   "shape": "jambul"
+  },
+  {
+   "id": "baju_biasa",
+   "name": "Baju Biasa",
+   "desc": "Pakaian bawaan pahlawan.",
+   "category": "pakaian",
+   "tier": "common",
+   "price": 0,
+   "color": "#ffffff",
+   "shape": "biasa"
+  },
+  {
+   "id": "baju_petualang",
+   "name": "Baju Petualang",
+   "desc": "Rompi kulit dengan sabuk kantong.",
+   "category": "pakaian",
+   "tier": "uncommon",
+   "price": 180,
+   "level": 1,
+   "color": "#c9a27a",
+   "shape": "petualang"
+  },
+  {
+   "id": "jubah_petualang",
+   "name": "Jubah Petualang",
+   "desc": "Mantel pendek pelindung debu.",
+   "category": "pakaian",
+   "tier": "rare",
+   "price": 380,
+   "level": 5,
+   "color": "#7a8a5a",
+   "shape": "jubah_pendek"
+  },
+  {
+   "id": "jubah_penyihir",
+   "name": "Jubah Penyihir",
+   "desc": "Jubah panjang bersulam bintang.",
+   "category": "pakaian",
+   "tier": "rare",
+   "price": 450,
+   "level": 8,
+   "color": "#5a4a9a",
+   "shape": "jubah_panjang"
+  },
+  {
+   "id": "pakaian_bangsawan",
+   "name": "Busana Bangsawan",
+   "desc": "Beludru merah berhias emas.",
+   "category": "pakaian",
+   "tier": "epic",
+   "price": 1500,
+   "level": 15,
+   "color": "#9a2a3a",
+   "shape": "bangsawan"
+  },
+  {
+   "id": "celana_kain",
+   "name": "Celana Kain",
+   "desc": "Celana bawaan.",
+   "category": "celana",
+   "tier": "common",
+   "price": 0,
+   "color": "#ffffff"
+  },
+  {
+   "id": "celana_kulit",
+   "name": "Celana Kulit",
+   "desc": "Kulit lentur untuk berlari.",
+   "category": "celana",
+   "tier": "uncommon",
+   "price": 90,
+   "level": 1,
+   "color": "#8a5a36"
+  },
+  {
+   "id": "celana_tempur",
+   "name": "Celana Tempur",
+   "desc": "Berlapis kain tebal di lutut.",
+   "category": "celana",
+   "tier": "rare",
+   "price": 280,
+   "level": 6,
+   "color": "#4a5a6a"
+  },
+  {
+   "id": "sarung_kulit",
+   "name": "Sarung Tangan Kulit",
+   "desc": "Pegangan senjata lebih mantap.",
+   "category": "sarung",
+   "tier": "common",
+   "price": 60,
+   "level": 1,
+   "color": "#7a4a2a"
+  },
+  {
+   "id": "sarung_besi",
+   "name": "Sarung Tangan Besi",
+   "desc": "Buku jari berlapis besi.",
+   "category": "sarung",
+   "tier": "rare",
+   "price": 240,
+   "level": 8,
+   "color": "#aab4c2"
+  },
+  {
+   "id": "sarung_naga",
+   "name": "Sarung Tangan Naga",
+   "desc": "Dari kulit naga merah.",
+   "category": "sarung",
+   "tier": "legendary",
+   "price": 2200,
+   "level": 25,
+   "color": "#c83a1e"
+  },
+  {
+   "id": "topi_petualang",
+   "name": "Topi Petualang",
+   "desc": "Bertepi lebar dengan bulu burung.",
+   "category": "topi",
+   "tier": "uncommon",
+   "price": 140,
+   "level": 1,
+   "color": "#7a5232",
+   "shape": "topi"
+  },
+  {
+   "id": "tudung_kepala",
+   "name": "Tudung Kepala",
+   "desc": "Tudung kain menutupi rambut.",
+   "category": "topi",
+   "tier": "uncommon",
+   "price": 180,
+   "level": 3,
+   "color": "#3a4a3a",
+   "shape": "tudung"
+  },
+  {
+   "id": "mahkota",
+   "name": "Mahkota",
+   "desc": "Mahkota emas raja desa.",
+   "category": "topi",
+   "tier": "legendary",
+   "price": 4000,
+   "level": 25,
+   "color": "#ffd25a",
+   "shape": "mahkota"
+  },
+  {
+   "id": "mahkota_naga",
+   "name": "Mahkota Naga",
+   "desc": "Bertatah permata api.",
+   "category": "topi",
+   "tier": "mythic",
+   "price": 12000,
+   "level": 40,
+   "color": "#ff8a3a",
+   "glow": "#ff4a12",
+   "shape": "mahkota"
+  },
+  {
+   "id": "jubah_merah",
+   "name": "Jubah Merah",
+   "desc": "Jubah merah pahlawan desa.",
+   "category": "jubah",
+   "tier": "uncommon",
+   "price": 220,
+   "level": 1,
+   "color": "#b8322a"
+  },
+  {
+   "id": "jubah_biru",
+   "name": "Jubah Biru",
+   "desc": "Jubah biru pengembara.",
+   "category": "jubah",
+   "tier": "uncommon",
+   "price": 220,
+   "level": 1,
+   "color": "#2a5ab8"
+  },
+  {
+   "id": "jubah_bangsawan",
+   "name": "Jubah Bangsawan",
+   "desc": "Ungu bersulam benang emas.",
+   "category": "jubah",
+   "tier": "rare",
+   "price": 650,
+   "level": 8,
+   "color": "#6a2a8a"
+  },
+  {
+   "id": "jubah_bintang",
+   "name": "Jubah Bintang",
+   "desc": "Berkelip seperti langit malam.",
+   "category": "jubah",
+   "tier": "epic",
+   "price": 2400,
+   "level": 18,
+   "color": "#1a2a5a",
+   "glow": "#8ab0ff"
+  },
+  {
+   "id": "sabuk_kulit",
+   "name": "Sabuk Kulit",
+   "desc": "Sabuk dengan gesper perunggu.",
+   "category": "aksesori",
+   "tier": "common",
+   "price": 80,
+   "level": 1,
+   "color": "#6a4426",
+   "shape": "sabuk"
+  },
+  {
+   "id": "kalung_perak",
+   "name": "Kalung Perak",
+   "desc": "Rantai perak sederhana.",
+   "category": "aksesori",
+   "tier": "uncommon",
+   "price": 160,
+   "level": 1,
+   "color": "#d8dce4",
+   "shape": "kalung"
+  },
+  {
+   "id": "cincin_emas",
+   "name": "Cincin Emas",
+   "desc": "Cincin emas di jari kanan.",
+   "category": "aksesori",
+   "tier": "rare",
+   "price": 320,
+   "level": 5,
+   "color": "#ffd25a",
+   "shape": "cincin"
+  },
+  {
+   "id": "perisai_punggung",
+   "name": "Perisai Punggung",
+   "desc": "Perisai bundar tersandang di punggung.",
+   "category": "aksesori",
+   "tier": "rare",
+   "price": 420,
+   "level": 6,
+   "color": "#8a6a3a",
+   "shape": "perisai_punggung"
+  },
+  {
+   "id": "ornamen_bahu",
+   "name": "Ornamen Bahu",
+   "desc": "Hiasan logam di kedua bahu.",
+   "category": "aksesori",
+   "tier": "rare",
+   "price": 520,
+   "level": 8,
+   "color": "#c8a24a",
+   "shape": "ornamen"
+  },
+  {
+   "id": "kalung_permata",
+   "name": "Kalung Permata",
+   "desc": "Permata merah berpendar lembut.",
+   "category": "aksesori",
+   "tier": "epic",
+   "price": 1100,
+   "level": 12,
+   "color": "#e83a5a",
+   "shape": "kalung"
+  },
+  {
+   "id": "sayap_malaikat",
+   "name": "Sayap Malaikat",
+   "desc": "Sayap hias berbulu putih.",
+   "category": "aksesori",
+   "tier": "legendary",
+   "price": 6000,
+   "level": 25,
+   "color": "#f4f4ff",
+   "glow": "#c8d8ff",
+   "shape": "sayap"
+  },
+  {
+   "id": "sayap_naga",
+   "name": "Sayap Naga",
+   "desc": "Sayap hias naga terakhir.",
+   "category": "aksesori",
+   "tier": "mythic",
+   "price": 15000,
+   "level": 40,
+   "color": "#8a1e12",
+   "glow": "#ff4a12",
+   "shape": "sayap_naga"
+  }
+ ],
+ "kuat_asal": {
+  "istana_kegelapan": 400
+ },
+ "kuat_peta": {
+  "gua_batu": 380,
+  "gua_goblin": 150,
+  "gunung_batu": 220,
+  "hutan_lebat": 100,
+  "istana_kegelapan": 500,
+  "perbatasan": 150
+ },
+ "kulit": [
+  "#d9a477",
+  "#f4d2b4",
+  "#e8bc94",
+  "#c48a5e",
+  "#a06a42",
+  "#7a4a2c",
+  "#5a3420",
+  "#ffe2cc"
+ ],
+ "luar": [
+  "desa_awal",
+  "perbatasan",
+  "gunung_batu",
+  "hutan_lebat"
+ ],
+ "mata": [
+  "#3a2414",
+  "#141414",
+  "#3a78c8",
+  "#3c8c4a",
+  "#8a6a2a",
+  "#7a7a86",
+  "#9a3ac8",
+  "#c83a2a"
+ ],
+ "misi": [
+  {
+   "id": "kebun_babi",
+   "title": "Kebun yang Dirusak",
+   "giver": "nenek_penjual",
+   "description": "Sejak kutukan Malzareth, babi hutan di Perbatasan menjadi buas dan mengobrak-abrik kebun sayur desa. Kalahkan 3 babi hutan di Perbatasan.",
+   "target_ids": [
+    "babi_hutan"
+   ],
+   "target_count": 3,
+   "reward_gold": 35,
+   "reward_items": [
+    {
+     "id": "baju_kulit",
+     "qty": 1
+    }
+   ],
+   "story_min": 1
+  },
+  {
+   "id": "serigala_perbatasan",
+   "title": "Serigala di Jalan Raja",
+   "giver": "petani",
+   "description": "Serigala-serigala yang terkena kutukan menghadang pedagang di jalan raja Perbatasan. Kalahkan 4 serigala hutan.",
+   "target_ids": [
+    "serigala_hutan"
+   ],
+   "target_count": 4,
+   "reward_gold": 70,
+   "reward_items": [
+    {
+     "id": "ramuan",
+     "qty": 2
+    }
+   ],
+   "story_min": 1
+  },
+  {
+   "id": "ramuan_nenek",
+   "title": "Obat untuk Korban Serangan",
+   "giver": "nenek_penjual",
+   "description": "Banyak warga terluka saat desa diserang malam itu. Nenek bisa meracik obat dari 3 Taring Goblin. Bawa taringnya ke Nenek, lalu ambil hadiahnya.",
+   "target_ids": null,
+   "target_count": 3,
+   "reward_gold": 30,
+   "reward_items": [
+    {
+     "id": "ramuan",
+     "qty": 3
+    }
+   ],
+   "collect_id": "taring_goblin",
+   "story_min": 3
+  },
+  {
+   "id": "sisa_pasukan",
+   "title": "Sisa Pasukan Terkutuk",
+   "giver": "petani",
+   "description": "Panglima Orc Batu sudah tumbang, tetapi orc-orc yang masih terkutuk berkeliaran di Benteng Orc. Kalahkan 5 orc di sana (Orc Gua, Orc Penjaga, atau Orc Buas).",
+   "target_ids": [
+    "orc_gua",
+    "orc_penjaga",
+    "orc_buas"
+   ],
+   "target_count": 5,
+   "reward_gold": 300,
+   "reward_items": [
+    {
+     "id": "zirah_besi",
+     "qty": 1
+    }
+   ],
+   "story_min": 7
+  },
+  {
+   "id": "permata_nenek",
+   "title": "Permata Pengikat Kutukan",
+   "giver": "nenek_penjual",
+   "description": "Permata Merah menyimpan sisa sihir Malzareth. Serahkan 3 Permata Merah kepada Nenek agar disucikan di kuil desa.",
+   "target_ids": null,
+   "target_count": 3,
+   "reward_gold": 120,
+   "reward_items": [
+    {
+     "id": "pedang_baja",
+     "qty": 1
+    }
+   ],
+   "collect_id": "permata_merah",
+   "story_min": 7
+  }
+ ],
+ "musuh": [
+  {
+   "ID": "tikus_sawah",
+   "Name": "Tikus Raksasa",
+   "HP": 10,
+   "Attack": 3,
+   "Defense": 0,
+   "XP": 6,
+   "Gold": 2,
+   "Zones": [
+    "perbatasan"
+   ],
+   "Boss": false,
+   "MinLevel": 1,
+   "DropID": "ramuan",
+   "DropPercent": 10,
+   "Special": "",
+   "SpecialName": "",
+   "Time": "siang",
+   "Raid": false,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "biasa",
+    "HeavyEvery": 0,
+    "HeavyPct": 0,
+    "RecoverMs": 0,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 0,
+    "Ambush": 0,
+    "Pack": false,
+    "Press": false,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "goblin_penyerbu",
+   "Name": "Goblin Penyerbu",
+   "HP": 28,
+   "Attack": 7,
+   "Defense": 2,
+   "XP": 22,
+   "Gold": 9,
+   "Zones": [
+    "desa_awal"
+   ],
+   "Boss": false,
+   "MinLevel": 1,
+   "DropID": "ramuan",
+   "DropPercent": 25,
+   "Special": "",
+   "SpecialName": "",
+   "Time": "malam",
+   "Raid": true,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "goblin",
+    "HeavyEvery": 0,
+    "HeavyPct": 0,
+    "RecoverMs": 0,
+    "QuickPct": 85,
+    "QuickIvPct": 85,
+    "IntervalPct": 0,
+    "Ambush": 0,
+    "Pack": true,
+    "Press": false,
+    "RetreatPct": 25,
+    "Evasive": false,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "orc_penyerbu",
+   "Name": "Orc Penyerbu",
+   "HP": 52,
+   "Attack": 11,
+   "Defense": 4,
+   "XP": 40,
+   "Gold": 16,
+   "Zones": [
+    "desa_awal"
+   ],
+   "Boss": false,
+   "MinLevel": 4,
+   "DropID": "taring_goblin",
+   "DropPercent": 35,
+   "Special": "terkam",
+   "SpecialName": "Hantaman Orc",
+   "Time": "malam",
+   "Raid": true,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "orc",
+    "HeavyEvery": 3,
+    "HeavyPct": 160,
+    "RecoverMs": 700,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 110,
+    "Ambush": 0,
+    "Pack": false,
+    "Press": true,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "rubah_tulang_penyerbu",
+   "Name": "Rubah Tulang",
+   "HP": 30,
+   "Attack": 7,
+   "Defense": 1,
+   "XP": 18,
+   "Gold": 7,
+   "Zones": [
+    "desa_awal"
+   ],
+   "Boss": false,
+   "MinLevel": 1,
+   "DropID": "ramuan",
+   "DropPercent": 20,
+   "Special": "",
+   "SpecialName": "",
+   "Time": "malam",
+   "Raid": true,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "biasa",
+    "HeavyEvery": 0,
+    "HeavyPct": 0,
+    "RecoverMs": 0,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 0,
+    "Ambush": 0,
+    "Pack": false,
+    "Press": false,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "babi_tulang_penyerbu",
+   "Name": "Babi Tulang",
+   "HP": 40,
+   "Attack": 9,
+   "Defense": 2,
+   "XP": 24,
+   "Gold": 9,
+   "Zones": [
+    "desa_awal"
+   ],
+   "Boss": false,
+   "MinLevel": 2,
+   "DropID": "ramuan",
+   "DropPercent": 20,
+   "Special": "terkam",
+   "SpecialName": "Serudukan Tulang",
+   "Time": "malam",
+   "Raid": true,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "babi",
+    "HeavyEvery": 2,
+    "HeavyPct": 150,
+    "RecoverMs": 900,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 0,
+    "Ambush": 0,
+    "Pack": false,
+    "Press": false,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "serigala_tulang_penyerbu",
+   "Name": "Serigala Tulang",
+   "HP": 46,
+   "Attack": 10,
+   "Defense": 2,
+   "XP": 30,
+   "Gold": 11,
+   "Zones": [
+    "desa_awal"
+   ],
+   "Boss": false,
+   "MinLevel": 3,
+   "DropID": "ramuan",
+   "DropPercent": 25,
+   "Special": "terkam",
+   "SpecialName": "Gigitan Tulang",
+   "Time": "malam",
+   "Raid": true,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "serigala",
+    "HeavyEvery": 0,
+    "HeavyPct": 0,
+    "RecoverMs": 0,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 0,
+    "Ambush": 140,
+    "Pack": true,
+    "Press": true,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "beruang_tulang_penyerbu",
+   "Name": "Beruang Tulang",
+   "HP": 70,
+   "Attack": 13,
+   "Defense": 4,
+   "XP": 46,
+   "Gold": 18,
+   "Zones": [
+    "desa_awal"
+   ],
+   "Boss": false,
+   "MinLevel": 5,
+   "DropID": "taring_goblin",
+   "DropPercent": 30,
+   "Special": "terkam",
+   "SpecialName": "Cakaran Tulang",
+   "Time": "malam",
+   "Raid": true,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "biasa",
+    "HeavyEvery": 0,
+    "HeavyPct": 0,
+    "RecoverMs": 0,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 0,
+    "Ambush": 0,
+    "Pack": false,
+    "Press": false,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "belalang_raksasa",
+   "Name": "Belalang Raksasa",
+   "HP": 14,
+   "Attack": 4,
+   "Defense": 1,
+   "XP": 8,
+   "Gold": 3,
+   "Zones": [
+    "perbatasan"
+   ],
+   "Boss": false,
+   "MinLevel": 1,
+   "DropID": "ramuan",
+   "DropPercent": 10,
+   "Special": "",
+   "SpecialName": "",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "belalang",
+    "HeavyEvery": 0,
+    "HeavyPct": 0,
+    "RecoverMs": 0,
+    "QuickPct": 75,
+    "QuickIvPct": 75,
+    "IntervalPct": 0,
+    "Ambush": 130,
+    "Pack": false,
+    "Press": false,
+    "RetreatPct": 0,
+    "Evasive": true,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "ular_sawah",
+   "Name": "Ular Sawah",
+   "HP": 20,
+   "Attack": 6,
+   "Defense": 1,
+   "XP": 12,
+   "Gold": 5,
+   "Zones": [
+    "perbatasan"
+   ],
+   "Boss": false,
+   "MinLevel": 2,
+   "DropID": "ramuan",
+   "DropPercent": 15,
+   "Special": "",
+   "SpecialName": "",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "ular",
+    "HeavyEvery": 0,
+    "HeavyPct": 0,
+    "RecoverMs": 0,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 105,
+    "Ambush": 150,
+    "Pack": false,
+    "Press": false,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "babi_hutan",
+   "Name": "Babi Hutan",
+   "HP": 34,
+   "Attack": 8,
+   "Defense": 3,
+   "XP": 22,
+   "Gold": 9,
+   "Zones": [
+    "perbatasan"
+   ],
+   "Boss": false,
+   "MinLevel": 3,
+   "DropID": "ramuan",
+   "DropPercent": 25,
+   "Special": "terkam",
+   "SpecialName": "Serudukan",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "babi",
+    "HeavyEvery": 2,
+    "HeavyPct": 150,
+    "RecoverMs": 900,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 0,
+    "Ambush": 0,
+    "Pack": false,
+    "Press": false,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "ular_hutan",
+   "Name": "Ular Hutan",
+   "HP": 18,
+   "Attack": 6,
+   "Defense": 1,
+   "XP": 11,
+   "Gold": 5,
+   "Zones": [
+    "perbatasan"
+   ],
+   "Boss": false,
+   "MinLevel": 1,
+   "DropID": "ramuan",
+   "DropPercent": 10,
+   "Special": "racun",
+   "SpecialName": "Gigitan Racun",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "ular",
+    "HeavyEvery": 0,
+    "HeavyPct": 0,
+    "RecoverMs": 0,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 105,
+    "Ambush": 150,
+    "Pack": false,
+    "Press": false,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "serigala_hutan",
+   "Name": "Serigala Hutan",
+   "HP": 32,
+   "Attack": 9,
+   "Defense": 2,
+   "XP": 20,
+   "Gold": 9,
+   "Zones": [
+    "perbatasan"
+   ],
+   "Boss": false,
+   "MinLevel": 2,
+   "DropID": "ramuan",
+   "DropPercent": 20,
+   "Special": "terkam",
+   "SpecialName": "Terkaman",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "serigala",
+    "HeavyEvery": 0,
+    "HeavyPct": 0,
+    "RecoverMs": 0,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 0,
+    "Ambush": 140,
+    "Pack": true,
+    "Press": true,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "serigala_alfa",
+   "Name": "Serigala Alfa",
+   "HP": 55,
+   "Attack": 12,
+   "Defense": 4,
+   "XP": 38,
+   "Gold": 16,
+   "Zones": [
+    "perbatasan"
+   ],
+   "Boss": false,
+   "MinLevel": 5,
+   "DropID": "ramuan",
+   "DropPercent": 30,
+   "Special": "terkam",
+   "SpecialName": "Terkaman Alfa",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "serigala",
+    "HeavyEvery": 0,
+    "HeavyPct": 0,
+    "RecoverMs": 0,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 0,
+    "Ambush": 140,
+    "Pack": true,
+    "Press": true,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "kancil_hutan",
+   "Name": "Kancil Hutan",
+   "HP": 24,
+   "Attack": 6,
+   "Defense": 1,
+   "XP": 7,
+   "Gold": 3,
+   "Zones": [
+    "hutan_lebat"
+   ],
+   "Boss": false,
+   "MinLevel": 1,
+   "DropID": "ramuan",
+   "DropPercent": 8,
+   "Special": "",
+   "SpecialName": "",
+   "Time": "siang",
+   "Raid": false,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "biasa",
+    "HeavyEvery": 0,
+    "HeavyPct": 0,
+    "RecoverMs": 0,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 0,
+    "Ambush": 0,
+    "Pack": false,
+    "Press": false,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "rubah_hutan",
+   "Name": "Rubah Hutan",
+   "HP": 32,
+   "Attack": 8,
+   "Defense": 2,
+   "XP": 10,
+   "Gold": 4,
+   "Zones": [
+    "hutan_lebat"
+   ],
+   "Boss": false,
+   "MinLevel": 2,
+   "DropID": "ramuan",
+   "DropPercent": 10,
+   "Special": "",
+   "SpecialName": "",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "biasa",
+    "HeavyEvery": 0,
+    "HeavyPct": 0,
+    "RecoverMs": 0,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 0,
+    "Ambush": 0,
+    "Pack": false,
+    "Press": false,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "ular_belang",
+   "Name": "Ular Belang",
+   "HP": 38,
+   "Attack": 11,
+   "Defense": 2,
+   "XP": 13,
+   "Gold": 5,
+   "Zones": [
+    "hutan_lebat"
+   ],
+   "Boss": false,
+   "MinLevel": 3,
+   "DropID": "ramuan",
+   "DropPercent": 10,
+   "Special": "racun",
+   "SpecialName": "Gigitan Racun",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "ular",
+    "HeavyEvery": 0,
+    "HeavyPct": 0,
+    "RecoverMs": 0,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 105,
+    "Ambush": 150,
+    "Pack": false,
+    "Press": false,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "babi_bertaring",
+   "Name": "Babi Bertaring",
+   "HP": 48,
+   "Attack": 10,
+   "Defense": 3,
+   "XP": 14,
+   "Gold": 6,
+   "Zones": [
+    "hutan_lebat"
+   ],
+   "Boss": false,
+   "MinLevel": 3,
+   "DropID": "ramuan",
+   "DropPercent": 12,
+   "Special": "terkam",
+   "SpecialName": "Serudukan",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "babi",
+    "HeavyEvery": 2,
+    "HeavyPct": 150,
+    "RecoverMs": 900,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 0,
+    "Ambush": 0,
+    "Pack": false,
+    "Press": false,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "serigala_hitam",
+   "Name": "Serigala Hitam",
+   "HP": 54,
+   "Attack": 12,
+   "Defense": 3,
+   "XP": 17,
+   "Gold": 7,
+   "Zones": [
+    "hutan_lebat"
+   ],
+   "Boss": false,
+   "MinLevel": 4,
+   "DropID": "ramuan",
+   "DropPercent": 15,
+   "Special": "terkam",
+   "SpecialName": "Terkaman",
+   "Time": "malam",
+   "Raid": false,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "serigala",
+    "HeavyEvery": 0,
+    "HeavyPct": 0,
+    "RecoverMs": 0,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 0,
+    "Ambush": 140,
+    "Pack": true,
+    "Press": true,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "beruang_hutan",
+   "Name": "Beruang Hutan",
+   "HP": 82,
+   "Attack": 14,
+   "Defense": 5,
+   "XP": 26,
+   "Gold": 10,
+   "Zones": [
+    "hutan_lebat"
+   ],
+   "Boss": false,
+   "MinLevel": 6,
+   "DropID": "ramuan",
+   "DropPercent": 20,
+   "Special": "terkam",
+   "SpecialName": "Cakaran Beruang",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "biasa",
+    "HeavyEvery": 0,
+    "HeavyPct": 0,
+    "RecoverMs": 0,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 0,
+    "Ambush": 0,
+    "Pack": false,
+    "Press": false,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "kelelawar_hutan",
+   "Name": "Kelelawar Terkutuk",
+   "HP": 44,
+   "Attack": 11,
+   "Defense": 2,
+   "XP": 14,
+   "Gold": 6,
+   "Zones": [
+    "hutan_lebat"
+   ],
+   "Boss": false,
+   "MinLevel": 3,
+   "DropID": "ramuan",
+   "DropPercent": 12,
+   "Special": "racun",
+   "SpecialName": "Gigitan Kelelawar",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "kelelawar",
+    "HeavyEvery": 0,
+    "HeavyPct": 0,
+    "RecoverMs": 0,
+    "QuickPct": 70,
+    "QuickIvPct": 70,
+    "IntervalPct": 0,
+    "Ambush": 0,
+    "Pack": false,
+    "Press": false,
+    "RetreatPct": 0,
+    "Evasive": true,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "goblin_hutan_1",
+   "Name": "Goblin Level 1",
+   "HP": 340,
+   "Attack": 28,
+   "Defense": 6,
+   "XP": 135,
+   "Gold": 60,
+   "Zones": [
+    "hutan_lebat"
+   ],
+   "Boss": true,
+   "MinLevel": 1,
+   "DropID": "taring_goblin",
+   "DropPercent": 100,
+   "Special": "gempa",
+   "SpecialName": "Hantaman Goblin",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "goblin",
+    "HeavyEvery": 0,
+    "HeavyPct": 0,
+    "RecoverMs": 0,
+    "QuickPct": 85,
+    "QuickIvPct": 85,
+    "IntervalPct": 0,
+    "Ambush": 0,
+    "Pack": true,
+    "Press": false,
+    "RetreatPct": 25,
+    "Evasive": false,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "goblin_hutan_2",
+   "Name": "Goblin Level 2",
+   "HP": 600,
+   "Attack": 38,
+   "Defense": 9,
+   "XP": 270,
+   "Gold": 120,
+   "Zones": [
+    "hutan_lebat"
+   ],
+   "Boss": true,
+   "MinLevel": 1,
+   "DropID": "taring_goblin",
+   "DropPercent": 100,
+   "Special": "gempa",
+   "SpecialName": "Hantaman Goblin",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "goblin",
+    "HeavyEvery": 0,
+    "HeavyPct": 0,
+    "RecoverMs": 0,
+    "QuickPct": 85,
+    "QuickIvPct": 85,
+    "IntervalPct": 0,
+    "Ambush": 0,
+    "Pack": true,
+    "Press": false,
+    "RetreatPct": 25,
+    "Evasive": false,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "goblin_hutan_3",
+   "Name": "Goblin Level 3",
+   "HP": 1040,
+   "Attack": 50,
+   "Defense": 12,
+   "XP": 480,
+   "Gold": 225,
+   "Zones": [
+    "hutan_lebat"
+   ],
+   "Boss": true,
+   "MinLevel": 1,
+   "DropID": "permata_merah",
+   "DropPercent": 100,
+   "Special": "gempa",
+   "SpecialName": "Hantaman Goblin",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "goblin",
+    "HeavyEvery": 0,
+    "HeavyPct": 0,
+    "RecoverMs": 0,
+    "QuickPct": 85,
+    "QuickIvPct": 85,
+    "IntervalPct": 0,
+    "Ambush": 0,
+    "Pack": true,
+    "Press": false,
+    "RetreatPct": 25,
+    "Evasive": false,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "kepala_goblin_1",
+   "Name": "Orc Batu Lv 1",
+   "HP": 1100,
+   "Attack": 46,
+   "Defense": 9,
+   "XP": 360,
+   "Gold": 160,
+   "Zones": [
+    "gua_goblin"
+   ],
+   "Boss": true,
+   "MinLevel": 1,
+   "DropID": "taring_goblin",
+   "DropPercent": 100,
+   "Special": "gempa",
+   "SpecialName": "Hantaman Orc Batu",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 1450,
+   "Profile": {
+    "ID": "orc",
+    "HeavyEvery": 3,
+    "HeavyPct": 160,
+    "RecoverMs": 700,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 110,
+    "Ambush": 0,
+    "Pack": false,
+    "Press": true,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "kepala_goblin_2",
+   "Name": "Orc Batu Lv 2",
+   "HP": 2000,
+   "Attack": 62,
+   "Defense": 13,
+   "XP": 600,
+   "Gold": 260,
+   "Zones": [
+    "gua_goblin"
+   ],
+   "Boss": true,
+   "MinLevel": 1,
+   "DropID": "taring_goblin",
+   "DropPercent": 100,
+   "Special": "gempa",
+   "SpecialName": "Hantaman Orc Batu",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 1250,
+   "Profile": {
+    "ID": "orc",
+    "HeavyEvery": 3,
+    "HeavyPct": 160,
+    "RecoverMs": 700,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 110,
+    "Ambush": 0,
+    "Pack": false,
+    "Press": true,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "kepala_goblin_3",
+   "Name": "Raja Orc Batu",
+   "HP": 2800,
+   "Attack": 76,
+   "Defense": 17,
+   "XP": 950,
+   "Gold": 420,
+   "Zones": [
+    "gua_goblin"
+   ],
+   "Boss": true,
+   "MinLevel": 1,
+   "DropID": "permata_merah",
+   "DropPercent": 100,
+   "Special": "gempa",
+   "SpecialName": "Hantaman Orc Batu",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 1100,
+   "Profile": {
+    "ID": "orc",
+    "HeavyEvery": 3,
+    "HeavyPct": 160,
+    "RecoverMs": 700,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 110,
+    "Ambush": 0,
+    "Pack": false,
+    "Press": true,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "ogre_gunung_1",
+   "Name": "Naga Lava Lv 1",
+   "HP": 3600,
+   "Attack": 86,
+   "Defense": 20,
+   "XP": 1300,
+   "Gold": 560,
+   "Zones": [
+    "gunung_batu"
+   ],
+   "Boss": true,
+   "MinLevel": 1,
+   "DropID": "koin_kuno",
+   "DropPercent": 100,
+   "Special": "gempa",
+   "SpecialName": "Semburan Lava",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 1400,
+   "Profile": {
+    "ID": "naga",
+    "HeavyEvery": 3,
+    "HeavyPct": 150,
+    "RecoverMs": 500,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 0,
+    "Ambush": 0,
+    "Pack": false,
+    "Press": false,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": true,
+    "HeavyRanged": true
+   }
+  },
+  {
+   "ID": "ogre_gunung_2",
+   "Name": "Naga Lava Lv 2",
+   "HP": 4800,
+   "Attack": 98,
+   "Defense": 23,
+   "XP": 1700,
+   "Gold": 720,
+   "Zones": [
+    "gunung_batu"
+   ],
+   "Boss": true,
+   "MinLevel": 1,
+   "DropID": "koin_kuno",
+   "DropPercent": 100,
+   "Special": "gempa",
+   "SpecialName": "Semburan Lava",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 1250,
+   "Profile": {
+    "ID": "naga",
+    "HeavyEvery": 3,
+    "HeavyPct": 150,
+    "RecoverMs": 500,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 0,
+    "Ambush": 0,
+    "Pack": false,
+    "Press": false,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": true,
+    "HeavyRanged": true
+   }
+  },
+  {
+   "ID": "ogre_gunung_3",
+   "Name": "Induk Naga Lava",
+   "HP": 6200,
+   "Attack": 112,
+   "Defense": 26,
+   "XP": 2200,
+   "Gold": 900,
+   "Zones": [
+    "gunung_batu"
+   ],
+   "Boss": true,
+   "MinLevel": 1,
+   "DropID": "permata_merah",
+   "DropPercent": 100,
+   "Special": "gempa",
+   "SpecialName": "Semburan Lava",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 1100,
+   "Profile": {
+    "ID": "naga",
+    "HeavyEvery": 3,
+    "HeavyPct": 150,
+    "RecoverMs": 500,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 0,
+    "Ambush": 0,
+    "Pack": false,
+    "Press": false,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": true,
+    "HeavyRanged": true
+   }
+  },
+  {
+   "ID": "goblin_penjaga",
+   "Name": "Goblin Penjaga",
+   "HP": 66,
+   "Attack": 12,
+   "Defense": 4,
+   "XP": 38,
+   "Gold": 16,
+   "Zones": [
+    "gua_goblin",
+    "gunung_batu",
+    "gua_batu",
+    "istana_kegelapan"
+   ],
+   "Boss": false,
+   "MinLevel": 5,
+   "DropID": "taring_goblin",
+   "DropPercent": 40,
+   "Special": "",
+   "SpecialName": "",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "goblin",
+    "HeavyEvery": 0,
+    "HeavyPct": 0,
+    "RecoverMs": 0,
+    "QuickPct": 85,
+    "QuickIvPct": 85,
+    "IntervalPct": 0,
+    "Ambush": 0,
+    "Pack": true,
+    "Press": false,
+    "RetreatPct": 25,
+    "Evasive": false,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "goblin",
+   "Name": "Goblin Gunung",
+   "HP": 34,
+   "Attack": 9,
+   "Defense": 2,
+   "XP": 24,
+   "Gold": 10,
+   "Zones": [
+    "gua_goblin",
+    "gunung_batu",
+    "gua_batu",
+    "istana_kegelapan"
+   ],
+   "Boss": false,
+   "MinLevel": 2,
+   "DropID": "taring_goblin",
+   "DropPercent": 35,
+   "Special": "",
+   "SpecialName": "",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "goblin",
+    "HeavyEvery": 0,
+    "HeavyPct": 0,
+    "RecoverMs": 0,
+    "QuickPct": 85,
+    "QuickIvPct": 85,
+    "IntervalPct": 0,
+    "Ambush": 0,
+    "Pack": true,
+    "Press": false,
+    "RetreatPct": 25,
+    "Evasive": false,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "goblin_pemburu",
+   "Name": "Goblin Pemburu",
+   "HP": 48,
+   "Attack": 11,
+   "Defense": 3,
+   "XP": 32,
+   "Gold": 14,
+   "Zones": [
+    "gua_goblin",
+    "gunung_batu",
+    "gua_batu",
+    "istana_kegelapan"
+   ],
+   "Boss": false,
+   "MinLevel": 4,
+   "DropID": "taring_goblin",
+   "DropPercent": 40,
+   "Special": "terkam",
+   "SpecialName": "Tusukan Licik",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "goblin",
+    "HeavyEvery": 0,
+    "HeavyPct": 0,
+    "RecoverMs": 0,
+    "QuickPct": 85,
+    "QuickIvPct": 85,
+    "IntervalPct": 0,
+    "Ambush": 0,
+    "Pack": true,
+    "Press": false,
+    "RetreatPct": 25,
+    "Evasive": false,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "ogre_rawa",
+   "Name": "Ogre Rawa",
+   "HP": 60,
+   "Attack": 11,
+   "Defense": 4,
+   "XP": 38,
+   "Gold": 18,
+   "Zones": [
+    "gunung_batu",
+    "gua_batu",
+    "istana_kegelapan"
+   ],
+   "Boss": false,
+   "MinLevel": 4,
+   "DropID": "koin_kuno",
+   "DropPercent": 25,
+   "Special": "terkam",
+   "SpecialName": "Pukulan Gada",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "orc",
+    "HeavyEvery": 3,
+    "HeavyPct": 160,
+    "RecoverMs": 700,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 110,
+    "Ambush": 0,
+    "Pack": false,
+    "Press": true,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "ogre_batu",
+   "Name": "Prajurit Orc Batu",
+   "HP": 70,
+   "Attack": 12,
+   "Defense": 5,
+   "XP": 45,
+   "Gold": 25,
+   "Zones": [
+    "gunung_batu",
+    "gua_batu",
+    "istana_kegelapan"
+   ],
+   "Boss": false,
+   "MinLevel": 5,
+   "DropID": "permata_merah",
+   "DropPercent": 30,
+   "Special": "kulit_batu",
+   "SpecialName": "Kulit Batu",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "orc",
+    "HeavyEvery": 3,
+    "HeavyPct": 160,
+    "RecoverMs": 700,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 110,
+    "Ambush": 0,
+    "Pack": false,
+    "Press": true,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "orc_gua",
+   "Name": "Orc Gua",
+   "HP": 56,
+   "Attack": 12,
+   "Defense": 5,
+   "XP": 34,
+   "Gold": 15,
+   "Zones": [
+    "gua_batu"
+   ],
+   "Boss": false,
+   "MinLevel": 5,
+   "DropID": "koin_kuno",
+   "DropPercent": 25,
+   "Special": "",
+   "SpecialName": "",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "orc",
+    "HeavyEvery": 3,
+    "HeavyPct": 160,
+    "RecoverMs": 700,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 110,
+    "Ambush": 0,
+    "Pack": false,
+    "Press": true,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "orc_penjaga",
+   "Name": "Orc Penjaga",
+   "HP": 68,
+   "Attack": 13,
+   "Defense": 6,
+   "XP": 42,
+   "Gold": 18,
+   "Zones": [
+    "gua_batu"
+   ],
+   "Boss": false,
+   "MinLevel": 6,
+   "DropID": "permata_merah",
+   "DropPercent": 20,
+   "Special": "",
+   "SpecialName": "",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "orc",
+    "HeavyEvery": 3,
+    "HeavyPct": 160,
+    "RecoverMs": 700,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 110,
+    "Ambush": 0,
+    "Pack": false,
+    "Press": true,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "orc_buas",
+   "Name": "Orc Buas",
+   "HP": 80,
+   "Attack": 15,
+   "Defense": 6,
+   "XP": 52,
+   "Gold": 22,
+   "Zones": [
+    "gua_batu"
+   ],
+   "Boss": false,
+   "MinLevel": 7,
+   "DropID": "permata_merah",
+   "DropPercent": 25,
+   "Special": "terkam",
+   "SpecialName": "Amukan Orc",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "orc",
+    "HeavyEvery": 3,
+    "HeavyPct": 160,
+    "RecoverMs": 700,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 110,
+    "Ambush": 0,
+    "Pack": false,
+    "Press": true,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "raja_goblin",
+   "Name": "Panglima Orc Batu",
+   "HP": 7500,
+   "Attack": 120,
+   "Defense": 28,
+   "XP": 2800,
+   "Gold": 1100,
+   "Zones": [
+    "gua_batu"
+   ],
+   "Boss": true,
+   "MinLevel": 1,
+   "DropID": "permata_merah",
+   "DropPercent": 100,
+   "Special": "gempa",
+   "SpecialName": "Hantaman Gada Batu",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 1200,
+   "Profile": {
+    "ID": "orc",
+    "HeavyEvery": 3,
+    "HeavyPct": 160,
+    "RecoverMs": 700,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 110,
+    "Ambush": 0,
+    "Pack": false,
+    "Press": true,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "aldragor",
+   "Name": "Aldragor",
+   "HP": 9000,
+   "Attack": 130,
+   "Defense": 30,
+   "XP": 3600,
+   "Gold": 1400,
+   "Zones": [
+    "istana_kegelapan"
+   ],
+   "Boss": true,
+   "MinLevel": 1,
+   "DropID": "permata_merah",
+   "DropPercent": 100,
+   "Special": "gempa",
+   "SpecialName": "Semburan Api Naga",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 1150,
+   "Profile": {
+    "ID": "naga",
+    "HeavyEvery": 3,
+    "HeavyPct": 150,
+    "RecoverMs": 500,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 0,
+    "Ambush": 0,
+    "Pack": false,
+    "Press": false,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": true,
+    "HeavyRanged": true
+   }
+  },
+  {
+   "ID": "malzareth",
+   "Name": "Malzareth",
+   "HP": 11000,
+   "Attack": 140,
+   "Defense": 32,
+   "XP": 5000,
+   "Gold": 2000,
+   "Zones": [
+    "ruang_takhta"
+   ],
+   "Boss": true,
+   "MinLevel": 1,
+   "DropID": "berlian",
+   "DropPercent": 100,
+   "Special": "gempa",
+   "SpecialName": "Sihir Hitam",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 1100,
+   "Profile": {
+    "ID": "malzareth",
+    "HeavyEvery": 0,
+    "HeavyPct": 0,
+    "RecoverMs": 0,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 0,
+    "Ambush": 0,
+    "Pack": false,
+    "Press": false,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "rubah_tulang",
+   "Name": "Rubah Tulang",
+   "HP": 36,
+   "Attack": 9,
+   "Defense": 2,
+   "XP": 16,
+   "Gold": 6,
+   "Zones": [
+    "gua_goblin"
+   ],
+   "Boss": false,
+   "MinLevel": 2,
+   "DropID": "ramuan",
+   "DropPercent": 12,
+   "Special": "",
+   "SpecialName": "",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "biasa",
+    "HeavyEvery": 0,
+    "HeavyPct": 0,
+    "RecoverMs": 0,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 0,
+    "Ambush": 0,
+    "Pack": false,
+    "Press": false,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "ular_tulang",
+   "Name": "Ular Tulang",
+   "HP": 42,
+   "Attack": 11,
+   "Defense": 2,
+   "XP": 19,
+   "Gold": 7,
+   "Zones": [
+    "gua_goblin"
+   ],
+   "Boss": false,
+   "MinLevel": 3,
+   "DropID": "ramuan",
+   "DropPercent": 12,
+   "Special": "racun",
+   "SpecialName": "Taring Tulang",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "ular",
+    "HeavyEvery": 0,
+    "HeavyPct": 0,
+    "RecoverMs": 0,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 105,
+    "Ambush": 150,
+    "Pack": false,
+    "Press": false,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "babi_tulang",
+   "Name": "Babi Tulang",
+   "HP": 52,
+   "Attack": 11,
+   "Defense": 3,
+   "XP": 21,
+   "Gold": 8,
+   "Zones": [
+    "gua_goblin"
+   ],
+   "Boss": false,
+   "MinLevel": 3,
+   "DropID": "ramuan",
+   "DropPercent": 15,
+   "Special": "terkam",
+   "SpecialName": "Serudukan Tulang",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "babi",
+    "HeavyEvery": 2,
+    "HeavyPct": 150,
+    "RecoverMs": 900,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 0,
+    "Ambush": 0,
+    "Pack": false,
+    "Press": false,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "serigala_tulang",
+   "Name": "Serigala Tulang",
+   "HP": 58,
+   "Attack": 13,
+   "Defense": 3,
+   "XP": 30,
+   "Gold": 12,
+   "Zones": [
+    "gua_goblin"
+   ],
+   "Boss": false,
+   "MinLevel": 3,
+   "DropID": "ramuan",
+   "DropPercent": 20,
+   "Special": "terkam",
+   "SpecialName": "Gigitan Tulang",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "serigala",
+    "HeavyEvery": 0,
+    "HeavyPct": 0,
+    "RecoverMs": 0,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 0,
+    "Ambush": 140,
+    "Pack": true,
+    "Press": true,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "beruang_tulang",
+   "Name": "Beruang Tulang",
+   "HP": 92,
+   "Attack": 15,
+   "Defense": 5,
+   "XP": 44,
+   "Gold": 18,
+   "Zones": [
+    "gua_goblin"
+   ],
+   "Boss": false,
+   "MinLevel": 5,
+   "DropID": "taring_goblin",
+   "DropPercent": 30,
+   "Special": "terkam",
+   "SpecialName": "Cakaran Tulang",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "biasa",
+    "HeavyEvery": 0,
+    "HeavyPct": 0,
+    "RecoverMs": 0,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 0,
+    "Ambush": 0,
+    "Pack": false,
+    "Press": false,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "rubah_lava",
+   "Name": "Rubah Lava",
+   "HP": 32,
+   "Attack": 8,
+   "Defense": 2,
+   "XP": 10,
+   "Gold": 4,
+   "Zones": [
+    "gunung_batu"
+   ],
+   "Boss": false,
+   "MinLevel": 2,
+   "DropID": "ramuan",
+   "DropPercent": 15,
+   "Special": "",
+   "SpecialName": "",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "biasa",
+    "HeavyEvery": 0,
+    "HeavyPct": 0,
+    "RecoverMs": 0,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 0,
+    "Ambush": 0,
+    "Pack": false,
+    "Press": false,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "ular_lava",
+   "Name": "Ular Lava",
+   "HP": 38,
+   "Attack": 11,
+   "Defense": 2,
+   "XP": 13,
+   "Gold": 5,
+   "Zones": [
+    "gunung_batu"
+   ],
+   "Boss": false,
+   "MinLevel": 3,
+   "DropID": "ramuan",
+   "DropPercent": 15,
+   "Special": "racun",
+   "SpecialName": "Taring Lava",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "ular",
+    "HeavyEvery": 0,
+    "HeavyPct": 0,
+    "RecoverMs": 0,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 105,
+    "Ambush": 150,
+    "Pack": false,
+    "Press": false,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "babi_lava",
+   "Name": "Babi Lava",
+   "HP": 48,
+   "Attack": 10,
+   "Defense": 3,
+   "XP": 14,
+   "Gold": 6,
+   "Zones": [
+    "gunung_batu"
+   ],
+   "Boss": false,
+   "MinLevel": 3,
+   "DropID": "ramuan",
+   "DropPercent": 15,
+   "Special": "terkam",
+   "SpecialName": "Serudukan Lava",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "babi",
+    "HeavyEvery": 2,
+    "HeavyPct": 150,
+    "RecoverMs": 900,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 0,
+    "Ambush": 0,
+    "Pack": false,
+    "Press": false,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "serigala_lava",
+   "Name": "Serigala Lava",
+   "HP": 54,
+   "Attack": 12,
+   "Defense": 3,
+   "XP": 17,
+   "Gold": 7,
+   "Zones": [
+    "gunung_batu"
+   ],
+   "Boss": false,
+   "MinLevel": 4,
+   "DropID": "ramuan",
+   "DropPercent": 15,
+   "Special": "terkam",
+   "SpecialName": "Terkaman Lava",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "serigala",
+    "HeavyEvery": 0,
+    "HeavyPct": 0,
+    "RecoverMs": 0,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 0,
+    "Ambush": 140,
+    "Pack": true,
+    "Press": true,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "beruang_lava",
+   "Name": "Beruang Lava",
+   "HP": 82,
+   "Attack": 14,
+   "Defense": 5,
+   "XP": 26,
+   "Gold": 10,
+   "Zones": [
+    "gunung_batu"
+   ],
+   "Boss": false,
+   "MinLevel": 6,
+   "DropID": "ramuan",
+   "DropPercent": 15,
+   "Special": "terkam",
+   "SpecialName": "Cakaran Lava",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "biasa",
+    "HeavyEvery": 0,
+    "HeavyPct": 0,
+    "RecoverMs": 0,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 0,
+    "Ambush": 0,
+    "Pack": false,
+    "Press": false,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "rubah_batu",
+   "Name": "Rubah Batu",
+   "HP": 32,
+   "Attack": 8,
+   "Defense": 2,
+   "XP": 10,
+   "Gold": 4,
+   "Zones": [
+    "gua_batu"
+   ],
+   "Boss": false,
+   "MinLevel": 2,
+   "DropID": "ramuan",
+   "DropPercent": 15,
+   "Special": "",
+   "SpecialName": "",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "biasa",
+    "HeavyEvery": 0,
+    "HeavyPct": 0,
+    "RecoverMs": 0,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 0,
+    "Ambush": 0,
+    "Pack": false,
+    "Press": false,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "ular_batu",
+   "Name": "Ular Batu",
+   "HP": 38,
+   "Attack": 11,
+   "Defense": 2,
+   "XP": 13,
+   "Gold": 5,
+   "Zones": [
+    "gua_batu"
+   ],
+   "Boss": false,
+   "MinLevel": 3,
+   "DropID": "ramuan",
+   "DropPercent": 15,
+   "Special": "racun",
+   "SpecialName": "Taring Batu",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "ular",
+    "HeavyEvery": 0,
+    "HeavyPct": 0,
+    "RecoverMs": 0,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 105,
+    "Ambush": 150,
+    "Pack": false,
+    "Press": false,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "babi_batu",
+   "Name": "Babi Batu",
+   "HP": 48,
+   "Attack": 10,
+   "Defense": 3,
+   "XP": 14,
+   "Gold": 6,
+   "Zones": [
+    "gua_batu"
+   ],
+   "Boss": false,
+   "MinLevel": 3,
+   "DropID": "ramuan",
+   "DropPercent": 15,
+   "Special": "terkam",
+   "SpecialName": "Serudukan Batu",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "babi",
+    "HeavyEvery": 2,
+    "HeavyPct": 150,
+    "RecoverMs": 900,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 0,
+    "Ambush": 0,
+    "Pack": false,
+    "Press": false,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "serigala_batu",
+   "Name": "Serigala Batu",
+   "HP": 54,
+   "Attack": 12,
+   "Defense": 3,
+   "XP": 17,
+   "Gold": 7,
+   "Zones": [
+    "gua_batu"
+   ],
+   "Boss": false,
+   "MinLevel": 4,
+   "DropID": "ramuan",
+   "DropPercent": 15,
+   "Special": "terkam",
+   "SpecialName": "Terkaman Batu",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "serigala",
+    "HeavyEvery": 0,
+    "HeavyPct": 0,
+    "RecoverMs": 0,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 0,
+    "Ambush": 140,
+    "Pack": true,
+    "Press": true,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "beruang_batu",
+   "Name": "Beruang Batu",
+   "HP": 82,
+   "Attack": 14,
+   "Defense": 5,
+   "XP": 26,
+   "Gold": 10,
+   "Zones": [
+    "gua_batu"
+   ],
+   "Boss": false,
+   "MinLevel": 6,
+   "DropID": "ramuan",
+   "DropPercent": 15,
+   "Special": "terkam",
+   "SpecialName": "Cakaran Batu",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "golem",
+    "HeavyEvery": 3,
+    "HeavyPct": 170,
+    "RecoverMs": 600,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 125,
+    "Ambush": 0,
+    "Pack": false,
+    "Press": false,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": true,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "rubah_bayangan",
+   "Name": "Rubah Bayangan",
+   "HP": 128,
+   "Attack": 22,
+   "Defense": 4,
+   "XP": 40,
+   "Gold": 16,
+   "Zones": [
+    "istana_kegelapan"
+   ],
+   "Boss": false,
+   "MinLevel": 10,
+   "DropID": "permata_merah",
+   "DropPercent": 25,
+   "Special": "",
+   "SpecialName": "",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "biasa",
+    "HeavyEvery": 0,
+    "HeavyPct": 0,
+    "RecoverMs": 0,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 0,
+    "Ambush": 0,
+    "Pack": false,
+    "Press": false,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "ular_bayangan",
+   "Name": "Ular Bayangan",
+   "HP": 152,
+   "Attack": 30,
+   "Defense": 4,
+   "XP": 52,
+   "Gold": 20,
+   "Zones": [
+    "istana_kegelapan"
+   ],
+   "Boss": false,
+   "MinLevel": 11,
+   "DropID": "permata_merah",
+   "DropPercent": 25,
+   "Special": "racun",
+   "SpecialName": "Taring Bayangan",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "ular",
+    "HeavyEvery": 0,
+    "HeavyPct": 0,
+    "RecoverMs": 0,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 105,
+    "Ambush": 150,
+    "Pack": false,
+    "Press": false,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "babi_bayangan",
+   "Name": "Babi Bayangan",
+   "HP": 192,
+   "Attack": 28,
+   "Defense": 6,
+   "XP": 56,
+   "Gold": 24,
+   "Zones": [
+    "istana_kegelapan"
+   ],
+   "Boss": false,
+   "MinLevel": 11,
+   "DropID": "permata_merah",
+   "DropPercent": 25,
+   "Special": "terkam",
+   "SpecialName": "Serudukan Bayangan",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "babi",
+    "HeavyEvery": 2,
+    "HeavyPct": 150,
+    "RecoverMs": 900,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 0,
+    "Ambush": 0,
+    "Pack": false,
+    "Press": false,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "serigala_bayangan",
+   "Name": "Serigala Bayangan",
+   "HP": 216,
+   "Attack": 33,
+   "Defense": 6,
+   "XP": 68,
+   "Gold": 28,
+   "Zones": [
+    "istana_kegelapan"
+   ],
+   "Boss": false,
+   "MinLevel": 12,
+   "DropID": "permata_merah",
+   "DropPercent": 25,
+   "Special": "terkam",
+   "SpecialName": "Terkaman Bayangan",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "serigala",
+    "HeavyEvery": 0,
+    "HeavyPct": 0,
+    "RecoverMs": 0,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 0,
+    "Ambush": 140,
+    "Pack": true,
+    "Press": true,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "beruang_bayangan",
+   "Name": "Beruang Bayangan",
+   "HP": 328,
+   "Attack": 39,
+   "Defense": 10,
+   "XP": 104,
+   "Gold": 40,
+   "Zones": [
+    "istana_kegelapan"
+   ],
+   "Boss": false,
+   "MinLevel": 14,
+   "DropID": "permata_merah",
+   "DropPercent": 25,
+   "Special": "terkam",
+   "SpecialName": "Cakaran Bayangan",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "biasa",
+    "HeavyEvery": 0,
+    "HeavyPct": 0,
+    "RecoverMs": 0,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 0,
+    "Ambush": 0,
+    "Pack": false,
+    "Press": false,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "naga_bayangan",
+   "Name": "Naga Bayangan",
+   "HP": 260,
+   "Attack": 34,
+   "Defense": 14,
+   "XP": 150,
+   "Gold": 55,
+   "Zones": [
+    "istana_kegelapan"
+   ],
+   "Boss": false,
+   "MinLevel": 12,
+   "DropID": "permata_merah",
+   "DropPercent": 30,
+   "Special": "racun",
+   "SpecialName": "Napas Bayangan",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "naga",
+    "HeavyEvery": 3,
+    "HeavyPct": 150,
+    "RecoverMs": 500,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 0,
+    "Ambush": 0,
+    "Pack": false,
+    "Press": false,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": true,
+    "HeavyRanged": true
+   }
+  },
+  {
+   "ID": "naga_api",
+   "Name": "Naga Api Muda",
+   "HP": 300,
+   "Attack": 37,
+   "Defense": 15,
+   "XP": 170,
+   "Gold": 60,
+   "Zones": [
+    "istana_kegelapan"
+   ],
+   "Boss": false,
+   "MinLevel": 13,
+   "DropID": "permata_merah",
+   "DropPercent": 35,
+   "Special": "terkam",
+   "SpecialName": "Semburan Api",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "naga",
+    "HeavyEvery": 3,
+    "HeavyPct": 150,
+    "RecoverMs": 500,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 0,
+    "Ambush": 0,
+    "Pack": false,
+    "Press": false,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": true,
+    "HeavyRanged": true
+   }
+  },
+  {
+   "ID": "kelelawar_istana",
+   "Name": "Kelelawar Kegelapan",
+   "HP": 95,
+   "Attack": 22,
+   "Defense": 6,
+   "XP": 60,
+   "Gold": 22,
+   "Zones": [
+    "istana_kegelapan"
+   ],
+   "Boss": false,
+   "MinLevel": 10,
+   "DropID": "ramuan",
+   "DropPercent": 30,
+   "Special": "racun",
+   "SpecialName": "Gigitan Kegelapan",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "kelelawar",
+    "HeavyEvery": 0,
+    "HeavyPct": 0,
+    "RecoverMs": 0,
+    "QuickPct": 70,
+    "QuickIvPct": 70,
+    "IntervalPct": 0,
+    "Ambush": 0,
+    "Pack": false,
+    "Press": false,
+    "RetreatPct": 0,
+    "Evasive": true,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "prajurit_kutukan",
+   "Name": "Prajurit Terkutuk",
+   "HP": 130,
+   "Attack": 24,
+   "Defense": 9,
+   "XP": 75,
+   "Gold": 28,
+   "Zones": [
+    "istana_kegelapan"
+   ],
+   "Boss": false,
+   "MinLevel": 10,
+   "DropID": "koin_kuno",
+   "DropPercent": 30,
+   "Special": "",
+   "SpecialName": "",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "orc",
+    "HeavyEvery": 3,
+    "HeavyPct": 160,
+    "RecoverMs": 700,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 110,
+    "Ambush": 0,
+    "Pack": false,
+    "Press": true,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "orc_kegelapan",
+   "Name": "Orc Kegelapan",
+   "HP": 170,
+   "Attack": 27,
+   "Defense": 11,
+   "XP": 95,
+   "Gold": 34,
+   "Zones": [
+    "istana_kegelapan"
+   ],
+   "Boss": false,
+   "MinLevel": 11,
+   "DropID": "permata_merah",
+   "DropPercent": 20,
+   "Special": "terkam",
+   "SpecialName": "Amukan Kegelapan",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "orc",
+    "HeavyEvery": 3,
+    "HeavyPct": 160,
+    "RecoverMs": 700,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 110,
+    "Ambush": 0,
+    "Pack": false,
+    "Press": true,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "iblis_bayangan",
+   "Name": "Iblis Bayangan",
+   "HP": 210,
+   "Attack": 30,
+   "Defense": 13,
+   "XP": 120,
+   "Gold": 42,
+   "Zones": [
+    "istana_kegelapan"
+   ],
+   "Boss": false,
+   "MinLevel": 12,
+   "DropID": "permata_merah",
+   "DropPercent": 25,
+   "Special": "racun",
+   "SpecialName": "Kabut Bayangan",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "biasa",
+    "HeavyEvery": 0,
+    "HeavyPct": 0,
+    "RecoverMs": 0,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 0,
+    "Ambush": 0,
+    "Pack": false,
+    "Press": false,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "kelelawar_gua",
+   "Name": "Kelelawar Gua",
+   "HP": 30,
+   "Attack": 9,
+   "Defense": 2,
+   "XP": 20,
+   "Gold": 9,
+   "Zones": [
+    "gua_goblin"
+   ],
+   "Boss": false,
+   "MinLevel": 3,
+   "DropID": "ramuan",
+   "DropPercent": 20,
+   "Special": "racun",
+   "SpecialName": "Gigitan Kelelawar",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "kelelawar",
+    "HeavyEvery": 0,
+    "HeavyPct": 0,
+    "RecoverMs": 0,
+    "QuickPct": 70,
+    "QuickIvPct": 70,
+    "IntervalPct": 0,
+    "Ambush": 0,
+    "Pack": false,
+    "Press": false,
+    "RetreatPct": 0,
+    "Evasive": true,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "golem_kerikil",
+   "Name": "Kerangka Pejuang",
+   "HP": 50,
+   "Attack": 10,
+   "Defense": 6,
+   "XP": 32,
+   "Gold": 14,
+   "Zones": [
+    "pensiun"
+   ],
+   "Boss": false,
+   "MinLevel": 4,
+   "DropID": "koin_kuno",
+   "DropPercent": 25,
+   "Special": "",
+   "SpecialName": "",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "golem",
+    "HeavyEvery": 3,
+    "HeavyPct": 170,
+    "RecoverMs": 600,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 125,
+    "Ambush": 0,
+    "Pack": false,
+    "Press": false,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": true,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "goblin_penjaga",
+   "Name": "Kerangka Penjaga",
+   "HP": 45,
+   "Attack": 11,
+   "Defense": 4,
+   "XP": 28,
+   "Gold": 12,
+   "Zones": [
+    "pensiun"
+   ],
+   "Boss": false,
+   "MinLevel": 5,
+   "DropID": "taring_goblin",
+   "DropPercent": 50,
+   "Special": "",
+   "SpecialName": "",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "goblin",
+    "HeavyEvery": 0,
+    "HeavyPct": 0,
+    "RecoverMs": 0,
+    "QuickPct": 85,
+    "QuickIvPct": 85,
+    "IntervalPct": 0,
+    "Ambush": 0,
+    "Pack": true,
+    "Press": false,
+    "RetreatPct": 25,
+    "Evasive": false,
+    "HeavyArea": false,
+    "HeavyRanged": false
+   }
+  },
+  {
+   "ID": "golem_lava",
+   "Name": "Iblis Lava",
+   "HP": 62,
+   "Attack": 13,
+   "Defense": 6,
+   "XP": 40,
+   "Gold": 18,
+   "Zones": [
+    "gua_batu"
+   ],
+   "Boss": false,
+   "MinLevel": 6,
+   "DropID": "permata_merah",
+   "DropPercent": 20,
+   "Special": "kulit_batu",
+   "SpecialName": "Kobaran Lava",
+   "Time": "",
+   "Raid": false,
+   "IntervalMs": 0,
+   "Profile": {
+    "ID": "golem",
+    "HeavyEvery": 3,
+    "HeavyPct": 170,
+    "RecoverMs": 600,
+    "QuickPct": 0,
+    "QuickIvPct": 0,
+    "IntervalPct": 125,
+    "Ambush": 0,
+    "Pack": false,
+    "Press": false,
+    "RetreatPct": 0,
+    "Evasive": false,
+    "HeavyArea": true,
+    "HeavyRanged": false
+   }
+  }
+ ],
+ "pahlawan": [
+  {
+   "id": "ksatria",
+   "name": "Ksatria",
+   "weapon": "Pedang dan perisai",
+   "skill1": "Tebasan Kuat",
+   "skill2": "Perisai Cahaya",
+   "price": 250,
+   "style": "pedang"
+  },
+  {
+   "id": "pendekar_kapak",
+   "name": "Pendekar Kapak",
+   "weapon": "Kapak besar",
+   "skill1": "Belahan Kapak",
+   "skill2": "Teriakan Perang",
+   "price": 350,
+   "style": "kapak"
+  },
+  {
+   "id": "pemanah",
+   "name": "Pemanah",
+   "weapon": "Busur silang",
+   "skill1": "Panah Tembus",
+   "skill2": "Kabut Pelindung",
+   "price": 300,
+   "style": "busur"
+  },
+  {
+   "id": "pendekar_tombak",
+   "name": "Pendekar Tombak",
+   "weapon": "Tombak",
+   "skill1": "Tusukan Kilat",
+   "skill2": "Putaran Tombak",
+   "price": 300,
+   "style": "tombak"
+  },
+  {
+   "id": "penyihir",
+   "name": "Penyihir",
+   "weapon": "Tongkat sihir",
+   "skill1": "Bola Api",
+   "skill2": "Perisai Mantra",
+   "price": 400,
+   "style": "sihir"
+  }
+ ],
+ "pencapaian": [
+  {
+   "id": "menang_10",
+   "name": "Pemburu Pemula: menang 10 kali",
+   "gold": 30
+  },
+  {
+   "id": "menang_100",
+   "name": "Pembasmi Monster: menang 100 kali",
+   "gold": 200
+  },
+  {
+   "id": "level_5",
+   "name": "Petualang: mencapai level 5",
+   "gold": 50
+  },
+  {
+   "id": "level_10",
+   "name": "Pahlawan Desa: mencapai level 10",
+   "gold": 150
+  },
+  {
+   "id": "misi_1",
+   "name": "Penolong: menyelesaikan misi pertama",
+   "gold": 20
+  },
+  {
+   "id": "misi_5",
+   "name": "Andalan Desa: menyelesaikan 5 misi",
+   "gold": 100
+  },
+  {
+   "id": "tempa_1",
+   "name": "Pengrajin: menempa barang pertama",
+   "gold": 20
+  },
+  {
+   "id": "rumah",
+   "name": "Tuan Rumah: memiliki rumah sendiri",
+   "gold": 50
+  },
+  {
+   "id": "sahabat",
+   "name": "Kawan Sejati: bersahabat dengan seorang warga",
+   "gold": 40
+  },
+  {
+   "id": "kemampuan_1",
+   "name": "Berkembang: mempelajari kemampuan pertama",
+   "gold": 20
+  },
+  {
+   "id": "penjelajah",
+   "name": "Penjelajah: mengunjungi semua wilayah",
+   "gold": 100
+  },
+  {
+   "id": "pembela_desa",
+   "name": "Pembela Desa: menghalau Serbuan Goblin",
+   "gold": 80
+  },
+  {
+   "id": "pencari_rahasia",
+   "name": "Pencari Rahasia: menemukan semua tempat rahasia",
+   "gold": 150
+  },
+  {
+   "id": "legenda",
+   "name": "Legenda Eldoria: mematahkan kutukan Malzareth",
+   "gold": 500
+  }
+ ],
+ "penjaga_toko": {
+  "makan": "penjaga_makan",
+  "peralatan": "penjaga_alat",
+  "toko": "penjaga_toko"
+ },
+ "peran": {
+  "ksatria": "tank",
+  "pemanah": "ranged",
+  "pendekar_kapak": "heavy",
+  "pendekar_tombak": "quick",
+  "penyihir": "magic"
+ },
+ "peta_nama": {
+  "aula_pelatihan": "aula_pelatihan",
+  "desa_awal": "desa_awal",
+  "gua_batu": "Benteng Orc",
+  "gua_goblin": "Gua Goblin",
+  "gunung_batu": "Lereng Gunung Berapi",
+  "hutan_lebat": "Hutan Binatang",
+  "istana_kegelapan": "Istana Kegelapan",
+  "penginapan": "penginapan",
+  "perbatasan": "perbatasan",
+  "ruang_takhta": "Ruang Takhta",
+  "rumah_makan": "rumah_makan",
+  "rumah_pemain": "rumah_pemain",
+  "rumah_sehat": "rumah_sehat",
+  "toko_peralatan": "toko_peralatan",
+  "toko_ramuan": "toko_ramuan"
+ },
+ "peta_ukuran": {
+  "aula_pelatihan": {
+   "Width": 11,
+   "Height": 8
+  },
+  "desa_awal": {
+   "Width": 85,
+   "Height": 50
+  },
+  "gua_batu": {
+   "Width": 15,
+   "Height": 20
+  },
+  "gua_goblin": {
+   "Width": 61,
+   "Height": 72
+  },
+  "gunung_batu": {
+   "Width": 180,
+   "Height": 50
+  },
+  "hutan_lebat": {
+   "Width": 170,
+   "Height": 50
+  },
+  "istana_kegelapan": {
+   "Width": 31,
+   "Height": 26
+  },
+  "penginapan": {
+   "Width": 9,
+   "Height": 8
+  },
+  "perbatasan": {
+   "Width": 45,
+   "Height": 50
+  },
+  "ruang_takhta": {
+   "Width": 21,
+   "Height": 20
+  },
+  "rumah_makan": {
+   "Width": 9,
+   "Height": 8
+  },
+  "rumah_pemain": {
+   "Width": 9,
+   "Height": 8
+  },
+  "rumah_sehat": {
+   "Width": 9,
+   "Height": 8
+  },
+  "toko_peralatan": {
+   "Width": 9,
+   "Height": 8
+  },
+  "toko_ramuan": {
+   "Width": 9,
+   "Height": 8
+  }
+ },
+ "petak": {
+  "aula_pelatihan": [
+   "HHHHHHHHHHH",
+   "HRRRRRRRRRH",
+   "H=========H",
+   "H=========H",
+   "HF=======FH",
+   "H=========H",
+   "H=========H",
+   "HHHHHDHHHHH"
+  ],
+  "desa_awal": [
+   "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP#R#################R#########R#R########",
+   "P..HHH...HHH...HHH...HHH...HHH...HHH..HHHHH.P################RR##############R#######",
+   "P..HDH...HDH...HDH...HDH...HDH...HDH..HHHHH.P###################..###################",
+   "P..f=f...f=f...f=f...f=f...f=f...f=f..HHDHH.P###############.####..##################",
+   "P...=.....=.....=.....=.....=.....=.....=...P##############..###=....####SSSSSSSS###R",
+   "P...=.....=.....=.....=.....=.....=.....=...P###############.###=...#####S......S####",
+   "P..=======================================..P##############.....=.#.####.S.....RS####",
+   "P..=======================================..P#################..=.#f.#...S......S####",
+   "P..f....f........===========.....f....f.....P####.###########...==============..S###R",
+   "P..FFFFFFFFF..#..===========.#.#fFFFFFFFFF..P##....f~~~~~f####.#=#..#..#.S..==..S####",
+   "P..FCCC.f..F.....===========.....F..f.CCCF..P####..==============..#...#.SSS==SSS####",
+   "P..FCCC....F...#.===========...#.F....CCCF..P###...~~~~~~~###.#.=##..###.f##f.#######",
+   "P..F......fF.#...===========f#..fF......fF..P###.#.~~~~~~~###.##=##.#..#.#......####R",
+   "P..F..f....f...#.=====W=====...#....ff..fF..P#####..~~~~~#######=#..##..##.#.f.#f####",
+   "P..F.f.....F.f...===========.....F.......F..P###....############=#####.####.#..#...##",
+   "P..F...f...F.#.#f===========f#.#.F.......F..P##.##f...##.#.#####=#####......#.###.###",
+   "P..FFFFFFFFF..f..===========.....FFFFFFFFF..P#..#....#.#..f####.=.#####.f##.#...#..R#",
+   "P............f#..===========..#.............P#....f....f#.f..f..=.....ff.#ff.......##",
+   "P..#..........f..===========.......#.....#..P##.#.....#....f.#..=...f.......#.....f##",
+   "P....HHH..#.HHH.......=.......HHHf...HHH....P##......#..........=..f........#......##",
+   "P...fHDH....HDH.......=.......HDH.#..HDH.#..P#..........f.#.fff.=.f..ff...#........##",
+   "P..#.f=f..#ff=ff#.#...=...#.#.f=f....f=f....S...f...f........=======......f#......f##",
+   "P.....=...f..=........=........=..#f..=..#.........ff...f....=======..f......f.....##",
+   "P.....============================================================================.##",
+   "P.......f.............=..............f........f.f....f.......=======....##f..#ff.f.##",
+   "P....f.......f........=.......f.............S........#.......=======f.~~~~~........##",
+   "P.~~~~~~~~~~.f........=..........~~~~~~~~~~.Pf.f..#....f......f.=ff..~~~~~~~f......##",
+   "P.~FFFFFFFF~.#.#.#.#..=.f...#.#.#~FFFFFFFF~.P..#......##...f....=f...~~~~~~~f..f...##",
+   "P.~FTTTTTTF~......f...=...#......~FTTTTTTF~.P#......f...........=f...~~~~~~~f......##",
+   "P.~FTTTTTT.B..HHH..#..=.....HHH..B.TTTTTTF~.P#...f..f.ff.f.....f=f..##~~~~~........##",
+   "P.~FTTTTTTF~..HDH.....=..#..HDH..~FTTTTTTF~.P#..#.#.#.#.#.#.#.##=#...#.#.##.......f##",
+   "P.~FTTTTTTF~#.f=f..#..=..f..f=f.#~FTTTTTTF~.P#.................#=....R.....R...R..R##",
+   "P.~FFFFFFFF~..f=......=...#.f=...~FFFFFFFF~.P#.##.#.#.#.#....#..=..R.RR.....R.....R##",
+   "P.~~~~~~~~~~#f.===============...~~~~~~~~~~.P##................#=#R.........R..R...#R",
+   "P.~~~~~~~~~~..#..#ff..=..#.#...#.~~~~~~~~~~.P#.##.#.#.#.#.......=...R.RR.....R.RRR.##",
+   "P.~FFFFFFFF~#......#..=......#...~FFFFFFFF~.P#..................=#.......R.R.......##",
+   "P.~FTTTTTTF~...#.#....=..#.#...#.~FTTTTTTF~.P#.##.#.#.#.#.#======fR....RR#RRR...RR.##",
+   "P.~FTTTTTT.B.......#..=.......f..B.TTTTTTF~.P#....#.#..##.#=..#.=.RR.R.RRRR.RR..R..##",
+   "P.~FTTTTTTF~..HHH.....=.....HHH..~FTTTTTTF~.P#.####...#.#.#=.##.=.....R.......R..R.##",
+   "P.~FTTTTTTF~..HDH.#...=..#..HDH.#~FTTTTTTF~.P#.##....#....#=###.=.R.R.R...R.RR.....##",
+   "P#~FFFFFFFF~#.f=f.....=.....f=f..~FFFFFFFF~#P..##~~~.##.#.#=###.================R..##",
+   "P#~~~~~~~~~~...=..#.f.=..f#..=..#~~~~~~~~~~#P#..~~~~~.#....#.###=..RR............R.##",
+   "P##............===============............##P#...~~~..##.#.#...#=.....R..R.R...RR..##",
+   "P##~~~~~~..AA.........=..#....f.f#..~~~~~~##P#..#..==============..RRR..R..RR.R....##",
+   "P##~~~~~~..AA.........=....#.#.#f...~~~~~~##Pf.###...#.....##.##=...........R.R....##",
+   "P##~~~~~~......U=======.JJf.......f.~~~~~~##P#..#.....#.##.#..#.=#RR.R.RR...RRR....#R",
+   "P##~~~~~~..AA......Y..=.JJ.#...#f#..~~~~~~##P#.#...#.#####...#.#........R..R.....R.##",
+   "P##........AA....Q....=......#f..........f##P#####..########....#.......#.#..#..#..##",
+   "P##...................=...................##P########R#########RR#################R##",
+   "PPPPPPPPPPPPPPPPPPPNN===NNPPPPPPPPPPPPPPPPPPP##############R#####R###############R###"
+  ],
+  "gua_batu": [
+   "RRRRRRRMRRRRRRR",
+   "RMMMMMMMMMMMMMR",
+   "RMGGGMMMMMGGGMR",
+   "RMGGGMLLLMGGGMR",
+   "RMMMMMLLLMMMMMR",
+   "RRMMMMMMMMMMMRR",
+   "RRMGGGMMMGGGMRR",
+   "RRMGGGMMMGGGMRR",
+   "RRMMMMMMMMMMMRR",
+   "RRRRMMMMMMMRRRR",
+   "RRRRRMGGGMRRRRR",
+   "RRRRRMGGGMRRRRR",
+   "RRRRRMMMMMRRRRR",
+   "RRRRRRMMMRRRRRR",
+   "RRRRRRMKMRRRRRR",
+   "RRRRRRMMMRRRRRR",
+   "RRRRRRMMMRRRRRR",
+   "RRRRRRRMRRRRRRR",
+   "RRRRRRRMRRRRRRR",
+   "RRRRRRRMRRRRRRR"
+  ],
+  "gua_goblin": [
+   "RRRRRRRRRRRRRRRRRRRRRRRRRRRRR===RRRRRRRRRRRRRRRRRRRRRRRRRRRRR",
+   "RRRRRRRRRRRRRRRRRRRRRRRRRRRRR===RRRRRRRRRRRRRMMMMMMMMMMMRRRRR",
+   "RRRRRRRRRRRRRRRRRRRRRRRRRRRRR===RRRRRRRRRRRRMMMMMMMMMMMXRRRRR",
+   "RRMMMMRRRRRRRRRRRRRRRRRRRRRRR===RRRRRRRRRRRRMMRRRRRRRRRRRRRRR",
+   "RMXMMXRRRRRRRRRRRRRRRRRRRRRRR===RRRRRRRRRRRRMMRRRRRRRRRRRRRRR",
+   "RMMRRRRRRRRRRRRRRRRRRRRRRRRRR===RRRRRRRRRRRRMMRRRRRRRRRRRRRRR",
+   "RMMRRRRRRRRRRRRRRRRRRRRMMMMMMX=XMMMMMMMMMMMMMMRRRRRRRRRRRRRRR",
+   "RMMRRRRRRRRRRRRRRRRRRRRMMMGGG===GGGMMMMMMMMMMMRRRRRRRRRRRRRRR",
+   "RMMRRRRRR===============MMGGG===GGGMM===============RRRRRRRRR",
+   "RMMRRRRR================MMGGG===GGGMM================RRRRRRRR",
+   "RMMRRRRR================MMGGG===GGGMM================RRRRRRRR",
+   "RMMRRRRR===RRRRRRRRRRRRMMMGGG===GGGMMMRRRRRRRRRRRR===RRRRRRRR",
+   "RMMRRRRR===RRRRRRRRRRRRMMMMMM===MMMMMMRRRRRRRRRRRR===RRRRRRRR",
+   "RMMMMMMMMM=RRRRRRRRRRRRRRRRRR===RRRRRRRRRRRRRRRRRR===RRRRRRRR",
+   "RMMMMMMMMM=RRRRRRRRRRRRRRRRRR===RRRRRRRRRRRRRRRRRR===RRRRRRRR",
+   "RRRRRRRR===RRRRRRRRRRRRRRRRRR===RRRRRRRMMMMMMMMRRR=MMMMMMMMRR",
+   "RRRRRRRR===RRRRRRRRRRRRRRRRRR===RRRRRRMMMMMMMMXRRR=MMMMMMMMRR",
+   "RRRRRRRR===RRRRRRRRRRRRRRRRRR===RRRRRRMMRRRRRRRRRR===RRRRMMRR",
+   "RRRRRRRR===RRRRRRRRRRRRRRRRRR===RRRRRRMMRRRRRRRRRR===RRRRMMRR",
+   "RRRRRRRR===RRRRRRRRRRRRRRRRRR===RRRRRRMMRRRRRRRRRR===RRRRMMRR",
+   "RRRRRRRR===RRRRRRRRRRRRMMMMMM===MMMMMMMMRRRRRRRRRR===RRRRMMRR",
+   "RRRRRRRR==========RRRRRMMGGGGGGGGGGGMMMMRRR==========RRRRMMRR",
+   "RRRRRRRR===========RRRRMMGGGGGGGGGGGMMMMRR===========RRRRMMRR",
+   "RRRRRRRRR==========RRRRMMGGGGGGGGGGGMMMMRR==========RRRRRMMRR",
+   "RRRRRRRRRRRRRRRR===RRRRMMGGGGGGGGGGGMMMMRR===RRRRRRRRRRRRMXRR",
+   "RRRRRRRRRRRRRRRR===RRRRMMGGGGGGGGGGGMMRRRR===RRRRRRRRRRRRRRRR",
+   "RRRRRRRRRRRRRRRR===RRRRMMGGGGGGGGGGGMMRRRR===RRRRRRRRRRRRRRRR",
+   "RRRMMMMMMMMMMRRR===RRRRMMMMMM===MMMMMMRRRR===RRRMMMMMMMMMMRRR",
+   "RRRMGGGGGGGGMRRR===RRRRRRRRRR===RRRRRRRRRR===RRRMGGGGGGGGMRRR",
+   "RRRMGGGGGGGGMMMMM==RRMMRRRRRR===RRRRRRRRRR==MMMMMGGGGGGGGMRRR",
+   "RRRMGGGGGGGGMMMMM==RRMMRRR======RRRRRRRRRR==MMMMMGGGGGGGGMRRR",
+   "RRRMGGGGGGGGMRRR===RRMMRR=======RRRRRRRRRR===RRRMGGGGGGGGMRRR",
+   "RRRMMMMMMMMMMRRR===RRMMMMMM====RRRRRRRRRRR===RRRMMMMMMMMMMRRR",
+   "RRRRRRRRRRRRRRRR===RRMMMMMM=RRRRRRRRRRRRRR===RRRRRRRRRRRRRRRR",
+   "R~~~~~~~~~~~~~~~BBB~~~~~~BBB~~~~~~~~~~~~~~BBB~~~~~~~~~~~~~~~R",
+   "R~~~~~~~~~~~~~~~BBB~~~~~~BBB~~~~~~~~~~~~~~BBB~~~~~~~~~~~~~~~R",
+   "RRRRRRRRRRRRRRRR===RRRRRR===RRRRRRRRRRMMRR===RRRRRRRRRRRRRRRR",
+   "RRRRRRR============RRRRRR=========RRRRMMRR============RRRRRRR",
+   "RRRRRR=============RRRRRR==========RRRMMRRMM===========RRRRRR",
+   "RRRRRR============RRRRRRRR=======MMMMMMMRRMM===========RRRRRR",
+   "RRRRRR===RRRRRRRRRRRRRRRRRRRRRRR=MMMMMMMRRMMRRRRRRRR===RRRRRR",
+   "RRRRRR===RRRRRRRRRRRRRRRRRRRRRRR===RRRRRRRMMRRRRRRRR===RRRRRR",
+   "RRRRRR===RRRRRRRRRRRRRRRRRRRRRRR===RRRRRRRMMRRRRRRRR===RRRRRR",
+   "RRMMMMMM=RRRRRRRRRRRRRMMMMMMMMMM===MMMMRRRMMRRRRRRRR=MMMMMMRR",
+   "RMMMMMMM=RRRRRRRRRRRRRMMGGGGGGGGGGGGGMMRRRMMRRRRRRRR=MMMMMMRR",
+   "RMMRRR===RRRRRRRRRRRRRMMGGGGGGGGGGGGGMMRRRMMRRRRRRRR===RRMMRR",
+   "RMMRRR===RRRMMMMMMMMMMMMGGGGGGGGGGGGGMMRRMMMMMMMMRRR===RRMMRR",
+   "RMMRRR===RRRMGGGGGGMMMMMGGGGGGGGGGGGGMMRRMGGGGGGMRRR===RRMMRR",
+   "RMMRRR===RRRMGGGGGGMRRMMGGGGGGGGGGGGGMMRRMGGGGGGMRRR===RRMMRR",
+   "RMMRRR===RRRXGGGGGGMRRMMGGGGGGGGGGGGGMMRRMGGGGGGMRRR===RRMMRR",
+   "RMMRRR===RRRMGGGGGGMRRMMMMMMM===MMMMMMMRRMGGGGGGMRRR===RRMMRR",
+   "RMMRRR===RRRMMMMMMMMRRRRRRRRR===RRRRRRRRRMMMMMMMMRRR===RRMMRR",
+   "RMMRRR===RRRRRRRRRRRRRRRRRRRR===RRRRRRRRRRRRRRRRRRRR===RRMMRR",
+   "RMMMMR===RRRRRRRRRRRRRRRRRRRR===RRRRRRRRRRRRRRRRRRRR===RRMXRR",
+   "RMMMXR===RRRRRRRRRRRRRRRRRRRR===RRRRRRRRRRRRRRRRRRRR===RRRRRR",
+   "RRRRRR===RRRRRRRRRRMMMMMMMMMM===MMMMMMMMMMRRRRRRRRRR===RRRRRR",
+   "RRRRRR===RRRRRRRRRRMMGGGGGGGGGGGGGGGGGGGMMRRRRRRRRRR===RRRRRR",
+   "RRRRRR===RRRRRRRRRRMMGGGGGGGGGGGGGGGGGGGMMRRRRRRRRRR===RRRRRR",
+   "RRRRRR===RRRRRRRRRRMMGGGGGGGGGGGGGGGGGGGMMRRRRRRRRRR===RRRRRR",
+   "RRRRRR==============MMMMMMMMMMMMMMMMMMMMM==============RRRRRR",
+   "RRRRRRMM============MMMMMMMMMMMMMMMMMMMMM===========MM=RRRRRR",
+   "RRRRRRMM============MMMMMMMMMMZMMMMMMMMMM===========MMRRRRRRR",
+   "RRRRRRMMRRRRRRRRRRRMMMMMMMMMMMMMMMMMMMMMMMRRRRRRRRRRMMRRRRRRR",
+   "RRRRRRMMRRRRRRRRRRRMMMMMMMMXMMMMMXMMMMMMMMRRRRRRRRRRMMRRRRRRR",
+   "RRRRRRMMRRRRRRRRRRRMMMMMXMMMMMMMMMMMXMMMMMRRRRRRRRRRMMRRRRRRR",
+   "RRRMMMMMRRRRRRRRRRRMMMMMMMMMMMMMMMMMMMMMMMRRRRRRRRRRMMMMMMRRR",
+   "RRMMMMMMRRRRRRRRRRRMMMMMMMMMM===MMMMMMMMMMRRRRRRRRRRMMMMMMRRR",
+   "RRMMRRRRRRRRRRRRRRRRRRRRRRRRR===RRRRRRRRRRRRRRRRRRRRRRRRMMRRR",
+   "RRMMRRRRRRRRRRRRRRRRRRRRRRRRR===RRRRRRRRRRRRRRRRRRRRRRRRMMRRR",
+   "RRMXRRRRRRRRRRRRRRRRRRRRRRRRR===RRRRRRRRRRRRRRRRRRRRRRRRMXRRR",
+   "RRRRRRRRRRRRRRRRRRRRRRRRRRRRR===RRRRRRRRRRRRRRRRRRRRRRRRRRRRR",
+   "RRRRRRRRRRRRRRRRRRRRRRRRRRRRR===RRRRRRRRRRRRRRRRRRRRRRRRRRRRR"
+  ],
+  "gunung_batu": [
+   "RRRRRRRRRRRRRRRRRRRRR===RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRLLRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR",
+   "RRRRRRRRRRRRRRRRRRRRR===RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRLLRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRLRRRRRRRRRRRRRRRRLR",
+   "RRRRRRRRRRRRRRRRRRRRR===RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRLLRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRLRRRRRRRRRRRRRRLLLR",
+   "RRRRRXMXMXMMMMMMXMXM=====MMMMMMMXMMMRRRRRRRRRRRLLRRRRRRRRRRRLLRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRLLRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRLRRRRRRRRRRRLLLLLRR",
+   "RRRRRXMMGGGGGGGGGGGG=====GGGGGGGGMMXRRRRRRRRRRRLLLRRRRRRRRRRLLRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRLLRRRRLRRRRRRRRRRRRRR============================================RRRRLLLRRRR",
+   "RRRRRMMMGGGGGGGGGGGG=====GGGGGGGG===========================BB====================================RRRRRRRLLRRLLLLLRLRRRRRRRRR============================================RRRRRRRRRRR",
+   "RRRRRMMMGGGGGGGGGGGG=====GGGGGGGG===========================BB====================================RRRRRRLLRLLLLLLLLLLLLRRRRRR============================================RRRRRRRRRRR",
+   "RRRRRMMMGGGGGGGGGGGG=====GGGGGGGG===========================BB====================================RRRRRRLLLLLLRRRLLLLLLRRRRRR===RRRRRRRRRRRRRRRRRRRRRRRRRRRRRMMMRRLRRR===RRRRRRRRRRR",
+   "RRRRRMMMGGGGGGGGGGGG=====GGGGGGGGMMMRRRRRRRRRRRRLLRRRRRRRRRRLLRRRRRRRRRRRRRRRRRRRRRRRRRRRRRMMXR===RRRRRRLLLRLLRRRRRRLLRRRRRRR===RRRRRRRRRRRRRRRRRRRRRRRGGGRRRMMMRRRLRR===RRRRRRRRRRR",
+   "RRRRRXMM===MMXMMMMMM=====MMMMM===MMMRRRRRRRRRRRRLLRRRRRRRRRRLLRRRRRRRRRRRRRRRRRRRRRRRGGGGRRMMXR===RRRRRRLLRRRRRRRRRRLLRRRRRRR===RRRRRRRRRRRRRRRRRRMXMMGGGGMMMMMMRGGGRR===RRRRRRRGGGR",
+   "RRRRRRRR===RRRRRRRRR===RRRRRRR===RRRRRRRRRRRRRRLLRRRRRRRRRRRLLRRRRRRRRRRRRRRRRRRRRRRRGGGGMMMMMR=================================RRRRRRRRRRRGGGGRRRMMMMGGGGMMMRRRRXGGRR===RRRRMMMGGGR",
+   "RRRRRRRR===RRRRRRRRR===RRRRRRR===LLRRRRRRRRRRRRLLRRRRRRRRRRRLLRRRRRRRRRRRRRRRRRRGXXGRGGGGMMRRRR=================================RMXMMXMMMMMGGGGRRRMMMMGXGXMMMRRRGGGGLR===RRRRMMMGGXR",
+   "RRRRRRRR===RRRRRRRRR===RRRRRRR===RRLRRRRRRRRRRRRLLRRRRRRRRRRLLRRRRRRRRRRRRMMMMXMGGGXRRGGGXMRRRR=================================RMMMMMMMMMMGGGGRRGGGGRRRRRRRRRRRGGGGRR===RRRRXMMGGGR",
+   "RRRRRRRR===RLRRRRRRR===RRRRRRR===LLLLRRRRRRRRRRRRLLLRRRRRRRRLLRRRRRRRRRRRRMMMMMMGGGXRRMMMRRRRRRRRRRRRRRLLRRRRRRRRRLLRRRRRRRRRRRRRMMMMXMMMMMGGGGRRGGGGRRRRRRRRRRRRXMMRR===RRRRMMMRRRR",
+   "RRRRRRRR===RRLRRRRRR===RRRRRRR===RRRLRLLLLRRRRRRRLLRRRRRRRRRLLRRRRRRRRRRRRMMMMMMGXGGRRMMMRRRRRRRRRRRRRRRLLRRRRRRRRLLRRRRRRRRRRRRRMMMRRRRRRRRRRRRRGGGGMMRRRRRRRRRRMMMRR===RRRRMMMRRRR",
+   "RRRRRRRR===RRRLRRRRR===RLRRLLL===RRRRLRRRRLRRRRRRLLRRRRRRRRRLLRRRRRRRRRRRRMMMRRRRRRRRRMMMGXGGRRRRRRRRRRRLLRRRR=================================RRGGRGMMGGGGRRRRRRMMMRR===RRRRMMMRRRR",
+   "RRRRRRRR===RRRRLLRRL===LRLMXMM==============================BB================RRRRRRRRMMMGGGGRRRRRRRRRRRLLRRRR=================================RRRRRXMMGGGGRRRRRRMMMRR===RRRRMMMRRRR",
+   "RRRRRRRR===RRRRRRLLR===RRRMMMM==============================BB================RRRRRRRRRMMGGGGRRRRRRRRRRRRLLRRR=================================RRRRRRMMGGGXRRRRRRMMMMM===RRRRMMMRRRR",
+   "RRRLLRRR===RRRRRRRRR===RRRMMMM==============================BB================RRRRRRRRRMXGGXXRRRRRRRRRRRRLLRRR===RRRLLRRRRRRRMMXRRRRRRRRRRRR===RRRRRRMMGGGGRRRRRRMMMMM===RRRRXMMRRRR",
+   "RRRRLRRR===RRGGGXRRR===RRRMMMRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRLLLLRRRRRRRRLLR===LRRRRRRRRRRRRRRRRRRRRLLLRRRRLLRR===RRRRLLRLRLRRMMMRRRRRRRRRRRR===RRRRRRRRRRRRRRRRRRXMMMM===RRRRMXXRRRR",
+   "RRRRLRRR===RRGGGGRRR===RRRMMMRRRGGGGRRRRRRRRRRRRRRRRRRRRRRRRLLRRLLRRRLLLRLL======================================RRRRRLLGGGGRMMMRRRRRRRRRRRR===RRRRRRRRRRRRRRRRRRRRRRR===MMMMMRRRRRR",
+   "RRRLRRRR===RRXGGGRRR===RRRMMMMMMGGGGRRRRRRRRRRRRRRRLRRRRRRRRLLRRRRLLLLLRRRR======================================RRRRRLLGGGGXMMMRRRRRRRRRRRR===RRRRRRRRRRRRRRRRRGGGGRR===MMMMMRRRRRR",
+   "RRRLRRRR===RRGGGGRRR===RRRRMMMMMGGGGRRRRRRRRRRRLLLLLLRRRRRRRLLRRLRRRRLRRRRR======================================RRRRLRLGGGGMRRRRRRRRRRRRRRR==================RRGGGXRR===MMMMMRRRRRR",
+   "RRRLRRRR===RRRMMMRRR===RRRRMMMMMGXGGRGGGGLLRRLLLLLLRLRRRRRRRLLRRLRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRLMMMRRRRLLRRRRRRRLRRLGGGGXRRRRRRRRRRRRRRR==================RRGGGGRR===RRRRRRRRRRR",
+   "RRRLRRRR===RRRMMMRRR===RRRRRRRRRRRLRRGGGGMMMMLLRRRRRRRRRRRRRLLRLRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRLXMMRGGGGRRRRLLLLRRRLLRRRRRRRRRRRRRRRRRRR==================RRRMMMRR===RRRRRRRRRRR",
+   "RRRRLRRR===RRRMMXRRR===RRRRRRRRLLLLLLXGGGMMMMLLLLLLLLRRRRRRRLLRLRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRLMMMMGGGGRRLLRRRRRRRLLRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR===MMMMRRRR===RRRRRRRRRRR",
+   "RRRRRLRR===RRRMMMRRR===RRRRRRRRLLLLLLGGGXMMMMLLLLLLLLRRRLRRRLLRLRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRLLRMMMGGGGRRRRRRRRRRRLLLRRRRRRRRRRRRRRRRRRRRRRRRRRLLLRRRR===MMMMRRRR===RRRRRRRRRRR",
+   "RRRRRLRR===RRRMMMRRR===RRRRRRRRLLLLLLLLLLRMMMRRRLLRRLLLLLRRRLLRLRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRGGGRMMMGXGGRRRRRRRRRRRR============================RRLLRRL===MXMXRRRR===RRRRRRRRRRR",
+   "RRRRRLRR===RRRMMMRRR========================================BB==========================RRRMXMMMXGGGRRRRRRRRRRRRRRRRRRRR============================RRRLLLL===LLRRRRRR===RRRRRRRRRRR",
+   "RRRRRRLR===MMMMRRRRR========================================BB==========================RRRMMMMMMGGGGRRRRRRRRRRRRRRRRRRR============================RRRRRLR===RRRRRRRR===RRRRRRRRRRR",
+   "RRRRMMMM===MMMMRRRRR========================================BB==========================RRRMMMMMMGGGGRRRRRLLRRRRRRRRRRRR===RRRRRRRRRRRRRRRRRRRRRR===RRRRRRR===RRRRRRRR===RRRRRRRRRRR",
+   "RRRRMMMM===MMMMRRRRRRRRRRRRRRRRRRMMMRRRRRRRRRRRRRRRRRRRLLLLLLLLLLLLRRRRRRLRRRRRRRRRRR===RRRMMMRRRLLRRRRRLRLRLLLRRRRLLRRR===RRRRRRRRRRRRRRRRRRRRRR===RRRRRRR===RRRRRRRR===RRRRRRRRRRR",
+   "RRRRMMMX===RRRRRRRRXGGGRRGGGXRRRRMMMRRRRRRRRRRRRRRRRRRRLLLLLLLLLLLLXGGGMMMMMMMMMMRRRR======================================RRRRRRRRRRRRRRRRRRRRRR===RRRRRRR===RRRRRRRR===RRRRRRRRRRR",
+   "RRRRMMMR===RRRRRRRRGGGGRRGGGGXMMMMMMRRRRRRRRRRRRRRRRRRRLLLLLLLLLLLLGGGGMMMMMMMMMMRRRR======================================RRRRRRRRRRRRRRRRRRRRRR===RRRRRRR===RRRRRRRR===RRRRRRRRRRR",
+   "RRRRMMMR===RRRRRRRRXGGGRRGGGGMMMMRRRRRRRRRRRRRRRRRRRRRRLLLLLLLLLLLLGGGGMMMMMXMMMMRRRR======================================RRRRRRRRRRRRRRRRRRRRRR===XMMMMMMMMMMMMMMMMMMMMMMMMMMRRRRR",
+   "RRRRMMMR===RRRRRRRRGGGGRRGGGGMMMMRRRRRRRRRRRRRRRRRRRRRRRLLLLLLLLLLRRRRRRRLRRRRXMMRRRRRRRMMMRMMMRRLLRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRLR===MMGGGGGGGGGGGGGGGGGGGGGGGMMRRRRR",
+   "RRRRMMMR===LLRRRRLLRMMMLRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRLRRRRRRRRRRLRRRRRMMMRRRRRRRMMXRXMXRLLLRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRLL===MMGGXGGGGGGGGGGGGGGGXGGGGMMRRRRR",
+   "RRRGGGGR===LLRRRRRRLMMMLRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRLRRRRRRRRRLRRRRRXMMRRRRRRRMMMRMMMLLRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRLRLRRLLR===MMGGGGGGGGGGGGGGGGGGGGGGGMMRRRRR",
+   "RRRGGGGR===LLRRRRRRRMMMMMXMMMMMRRRRRRRRL=================================RRRRRMMMRRRRRRRMMMRMMMGGGGRRRRRRGGGGRRRRRRRRRRRRRRRRRRRRRRRRRRRRLRRLRLLR===MMGGGGGGGGGGGGGGGGGGGGGGGMMRRRRR",
+   "RRRGGGGR===LLRRRRRRRMMMMMMMMMMXRRRRRRRRL=================================RRRRRMMMMMMXMMMXMMRMMMGGGGRXMXMMGGGGRRRRRRRRRRRRRRRRRRRRRRRRLRRRLRRRLRLR===MMGGGGGGGGGGGGGGGGGGGGGGGMMRRRRR",
+   "RRRGGGGR===LLRRRRRRRMMMXMXMMMMMRRRRRRRRL=================================RRRRRMMMMMMMMMXRRRRRMMGGGGRMMMMMGGGXR============================RRRRLRRRRRMMGGGGGGGXMMMMMXGGGGGGGGGMMRRRRR",
+   "RRRRRRRR===LLRLLLRRRRRRRRRRRMMMRRRRRRRRL===RRRRRRRRRRRRRRRRRRRMMMRRRRR===RRRRRMMMMMMMMXXRRRRRMMGGGGRMMMMMGXGGR============================RRRRRLRRRRMMGGGGGGGMMMZMMMGGGGGGGGGMMRRRRR",
+   "RRRLLLLR===================================MXMRRRRRRRRLLRRRRRRMMMRRRRR===RRRRRRRRRRRRRRRRRRRRRLLRRRRMMMRRRRRRR============================RRRRRLRRRRMMGGGGGGGMMMMMMMGGGGGGGGGMMRRRRR",
+   "RRRRRRRL===================================MMMMMRRGGGXLRRRRRRRMMMRRRRR===RRRRRRRRRRRRRRRRRRRRRLLRRRRMMMRRRRRRR===RRLLLLRRRRRRRRLLLLLRRL===RRRLRLRRRRMMGGGGGGGXMMMMMXGGGGGGGGGMMRRRRR",
+   "RRRRRMMM===================================MXMMMRRGGGGMMMMMMMMMMXRRRRR===========================================RLRRRRLLLRLLLLLLLRRLLR=============MMGGGGGGGGGGGGGGGGGGGGGGGMMRRRRR",
+   "RRRRRMMMRRLLRRRRRRRRRRRRRRRRRRRRRRRRLLRRRRRRRMMMRRGGGGMMMMMMMMRRRRRRRL===========================================RRRRRRRRRLRRRLLRRRRLRR=============MMMMMMMMMMM===MMMMMMXMMMMMMRRRRR",
+   "RRRRRMMMRRLLRRRRRRRRRRRRRRRRRRRRRRRRRRLRRRRRGGGGRRGGGGMXXMMMMXRRRRRRLL===========================================RRRLRRRRLRLLLLLRRRRLLR==============RRRRRRRRRR===RRRRRRRRRRRRRRRRRR",
+   "RRRRGGGGRRLLRRRRRRRRRRRRRRRRRRRRRRRRRRLRRRRRXGGXRRRLLRRRRRRRRRRRRRRLLLLLLRLLLLLLLLLRRRRRRRRRRLLRRRRRRRRLRRRRRLRRRLLLLLLLLRLRRRRRLLLRLLRLRRRRRRRRRLRRRRRRRRRRRRR===RRRRRRRRRRRRRRRRRR",
+   "RRRRGGGGRRLLRRRRRRRRRRRRRRRRRRRRRRRRRRLRRRRRGGXGRRLLRRRRRRRRRRRRRRLLRLLLLLLLLRRRRLLRRRRRRRRRRRRRRRRRRRRRRRRRRRLLLRRRRRRRRRRRRRRRRRRLRLRLRRRRRRRRRLRRRRRRRRRRRRR===RRRRRRRRRRRRRRRRRR",
+   "RRRRRRRRRRRLLRRRRRRRRRRRRRRRRRRRRRRRRRLLRRRRRRRRRRRLLRRRRRRRRRRRRRLRRRLLRLLRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRLLRRRRRRRRRLRRRRRRRRRRRRR===RRRRRRRRRRRRRRRRRR"
+  ],
+  "hutan_lebat": [
+   "######################=###################################################################################################################################################",
+   "###.#####..##....f....==........#..#########.........#####################...########......###########..................#####.......#############..................#######",
+   "##....#......f........==.............####............R##########......#####..####...........##########.................#####...f.......######.......................######",
+   "##....................==f..........f...R..............#########........#########............##########....f.###.......######...........#####...........####...........####",
+   "##....................==...............f.............##########.........#######.............##########.....####......########.........###...f...........###...........####",
+   "##........f...........==.................##...f.....###########..........#####...............#########....#####....R.#.######..f.....###.................##..R..##....####",
+   "##....................==........##.f.....##.........###########..........####.................#######....#####.....f......###f.......###....~f.........f.......###...#####",
+   "##.....##............#==........###................###########..........#####..........ff......#####....#####.........f....#f.........##..~~~~~...##...........###...#####",
+   "###...###...#......f..==...f....###................#######...f........########..................###.....####.............................~~~~~~~..###..........f#.....####",
+   "###...###..##.........==........###......f.........######.......f..###############........###............##.............f.................~~~~~f.####.................####",
+   "###...###...###.......==........##....##...........######...~f.....################.......###.......................f.................#.....~....#####...##............###",
+   "####..###f..###.......==============================================================================================================================================....##",
+   "#########....#......##==============================================================================================================================================....##",
+   "########..............==...#..f.......####..#.#f#.#......##.....#..f#...#...f#....ff...#..#.###.###.f....#.....##...#f.#.....##....######.........#####.........f.==....##",
+   "#.....#...............==#......f.....####......##...f.#.....~.............####...........###.........####............f..#.f..##...##########.......####...........==...###",
+   "#....f.#.............#==##R.....#########................f...............######..........###......................f....##....#...############......f###f..........==.#####",
+   "##....###..........##.==###....##########..........f.....................######...##.....###.....#..............#...........##....###..######........##...f.......==######",
+   "##...####.........###.==#################R...............................#####......f.#...##.........f.......f.###.f.....#.##..........######........###..........==######",
+   "##...###f.........####==#################.....f...........................####.............#....................###.f....###...........######.......#####.........==.#####",
+   "#...####....####...###==.################....#..........................f.####....f.##.....f............................#f.............######.....f.#####.........==....##",
+   "#..##############.....==.######.....####...f###..f.........................###......#.#.ff.............................#................#####.......#####.........==.....#",
+   "################......==.######......f.......#.......................#.....##.....f.##f......f.f.........................................####.....f..###..........==.....#",
+   "###############......f==.######..............f.f............##....#####.....#.....Rf#f..R..........##.......###.................................................##==.....#",
+   "#############.........==.#######.............R.............############..............#.......f....######...#####.......#..##..........f.........................##==.....#",
+   "############..........==============================================================================================================================.....f...R.f##==...f.#",
+   "############..........==============================================================================================================================...f.f......##==#....#",
+   "############..........==....###...................###..###....#####................f...#.f#.#.#...f.#.....#.##.f#f#.###...............#f.#...f...#==...........###==##..##",
+   "#####...####...####...==....###....................................f......#...........#.......#####.......##############f.########.R.######.......==........######==######",
+   "#.......###...######..==..ff##..f...f...f............f...................###...ff.R.##..R.....#####.....###############..f#######.....####......f.==........f#####==######",
+   "#.......##...#######..==......f.....................R.............##...f####..f......#........#######f.###########...##...######.......###.....##.==........######==######",
+   "#.......##.R.#######..==....................f........##.......#######...####..f...........f..########..###########.R..##f.#####.........#......##.==#...f...####..==.#####",
+   "##.....##...########.#==.#......f....................###.R...########...###ff...............###..####.....####.###.........###.........R.......##.==#f..f.f.###...==.#####",
+   "##.....##...########..==###.....f.................f...###...f#######....###................###.............########.....##..##....................==#......###....==.#####",
+   "##.....##....#######.f==###......#...............f.....###...######.....##.......f..#......###.f...........########.........##......f.f........f..==...........f..==.#####",
+   "##.....##.......#####.==###.....###........##...........##...######....###....f.....##......##.....f......##########........###f.....#............==..............==.#####",
+   "#.....###........####.==###......#........##..........f..#....####R...####..........#......###...........###########..f......###.....f............==#.##..........==.#####",
+   "#....#####..R....####.==##...f..........~..#....f........##..####....f###...........#f########...........##########....f#.....###............#####==####..........==######",
+   "#....######.....#####f==##.....#.#.#..#.#.#..##..ff..###.####.#.#.f....#.##.....#.#.#f########...........#####R..#.............#............######==.###..f.......==###..#",
+   "##..#################.==.#.##f###..#f.#...#.....###...#....#.#.##...##f....#...#f.##.#..######...........##..............#...f............f.######==f###..........==###..#",
+   "#####################.==#...#f.#...f...#..#.f#...#......#.#......##.#......f#f.#f...##..######f.......................~..##.###.###.####.f...##f..==.##...........==######",
+   "#####################f==................~.......f..........########.........##......##.######........................~~.#.f#..##f.#.f.f....#.#f.#.==##............==######",
+   "####################..==..............f...........f........#########........##........######..........................~~#...##...#..##..#.#.##...f==...ff...#.....==######",
+   "################......==...###...............f.f......f.....###..####.......###.......#####................f.........f..~...........ff.......f....==#.##...###....==.#####",
+   "###..##########.......==f..###...............................#...#####......####......##....f......................ff....f.f..........ff.R........==......####....==..####",
+   "##.....#######......##==============================================================================================================================================...###",
+   "##.........###...f####==============================================================================================================================================...###",
+   "#...........###..########.####....................................f....###....###...###..................####.f....f........###.........##........==......###...#####...##",
+   "##.##..f...###################.........f..............####.............###....###...###..f...............####........###....##..........###.f.Kf..==..f...####.######..###",
+   "######....####################......................#######..........f#####..####.f#####..###...........######.......###...............####.......==......###########..###",
+   "#PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPNN==NNPPPPPPPPPPPPPPPPPPP#"
+  ],
+  "istana_kegelapan": [
+   "SSSSSSSSSSSSSSOOOSSSSSSSSSSSSSS",
+   "SSSSSSSSSSSSSOOOOOSSSSSSSSSSSSS",
+   "SSSSSSSSSSSSSOOOOOSSSSSSSSSSSSS",
+   "PPPPPPPPPPPPPOOOOOPPPPPPPPPPPPP",
+   "POOOOOOOOOOOOOOOOOOOOOOOOOOOOOP",
+   "POLLLOOOOOOOOOOOOOOOOOOOOOLLLOP",
+   "POLLLOOSOOOOOOOOOOOOOOOSOOLLLOP",
+   "POOOOOOOOOOOOOOOOOOOOOOOOOOOOOP",
+   "POOOOOOOOOOOOOOOOOOOOOOOOOOOOOP",
+   "POOSOOOOOOOOOOOOOOOOOOOOOOOSOOP",
+   "POOOOOOOOOOOOOOOOOOOOOOOOOOOOOP",
+   "POOOOOOSOOOOOOOOOOOOOOOSOOOOOOP",
+   "POOOOOOOOOOOOOOOOOOOOOOOOOOOOOP",
+   "POOSOOOOOOOOOOOOOOOOOOOOOOOSOOP",
+   "POOOOOOOOOOOOOOKOOOOOOOOOOOOOOP",
+   "POOSOOOOOOOOOOOOOOOOOOOOOOOSOOP",
+   "POOOOOOOOOOOOOOOOOOOOOOOOOOOOOP",
+   "POOOOOOSOOOOOOOOOOOOOOOSOOOOOOP",
+   "POOOOOOOOOOOOOOOOOOOOOOOOOOOOOP",
+   "POOSOOOOOOOOOOOOOOOOOOOOOOOSOOP",
+   "POLLLOOOOOOOOOOOOOOOOOOOOOLLLOP",
+   "POLLLOOOOOOOOOOOOOOOOOOOOOLLLOP",
+   "POOOOOOOOOOOOOOOOOOOOOOOOOOOOOP",
+   "PPPPPPPPPPPPPOOOOOPPPPPPPPPPPPP",
+   "SSSSSSSSSSSSSOOOOOSSSSSSSSSSSSS",
+   "SSSSSSSSSSSSSSOOOSSSSSSSSSSSSSS"
+  ],
+  "penginapan": [
+   "HHHHHHHHH",
+   "HLLLLLLLH",
+   "HxxxxxxxH",
+   "HSSSSSSSH",
+   "H=======H",
+   "HR=F=F=RH",
+   "H=======H",
+   "HHHHDHHHH"
+  ],
+  "perbatasan": [
+   "##############PPPPPNN===NNPPPPP##############",
+   "#..###...........f....=....AA##.............#",
+   "#......TTTTTT....##..Y=....AA####....#......#",
+   "#....f.TTTTTT..#####..=..U...####.........f.#",
+   "#........f....#######f=....AA####...........#",
+   "#.............#######.=....AA.##...........f#",
+   "#.....=====================.......f.f.......#",
+   "#............##########..==============.....#",
+   "#......f.....##########...=...##.........f..#",
+   "#.............##########..=..####...........#",
+   "#.........##..##########..=.f####...........#",
+   "#..###.#####...#########..=..######.......###",
+   "###########....~########..=..#####.....######",
+   "########......~~~#######..=..######..########",
+   "#######......~~~~~#####...SS.SSSSSS...#######",
+   "#######.......~~~..####..=STTTTTTTS...#######",
+   "########.......~..#####..=STTTTTTTS...#######",
+   "########....##...#####...======TTT....#######",
+   "#######...############..=.STTTTTTTS...#######",
+   "######...f###########...=.STTTTTTTS..########",
+   "####..ff...##########..=..SSSS.SSSS.....#####",
+   "###.........########...=f.#########.......###",
+   "##...........######.......########.........##",
+   "##...........#####.........######...TTTT....#",
+   "#.............####.........######.f.TTTT....#",
+   "#......===========..===.....####............#",
+   "#.............###.........=============.f...#",
+   "##...........####.f=.......#####.........f..#",
+   "##...........####..=......####.##...........#",
+   "###.........####...=..#######...............#",
+   "####.......#####..=..f#########.............#",
+   "#####.f...######..=..###########.##.......#.#",
+   "######...fSSSS.SSSS..################...#####",
+   "#####.....STTTTTTTS..################..######",
+   "#####....#STTTTTTTS..########################",
+   "######..##.TTT=====f.########################",
+   "#######..#STTTTTTTS...#######################",
+   "########.#STTTTTTTS=..#######################",
+   "#######.##SSSS.SSSS=..########~#######.######",
+   "####.......######..=...######~~~###.......###",
+   "##...........####...=..#####~~~~~.......f...#",
+   "##..........f#####..=...#####~~~#.......f...#",
+   "#.............####...=..######~#............#",
+   "#......================================.....#",
+   "#.............#####...=..#######............#",
+   "##...........#######..=...#######...........#",
+   "#............#######...=..#######..f........#",
+   "#...f......########....=..#..######.........#",
+   "#.......f.########....=......#########f.....#",
+   "######################=######################"
+  ],
+  "ruang_takhta": [
+   "SSSSSSSSSOOOSSSSSSSSS",
+   "SSSSSSSSOOOOOSSSSSSSS",
+   "SLOOOOOOOOOOOOOOOOOLS",
+   "SLOOSOOOOOOOOOOOSOOLS",
+   "SLOOOOOOOOOOOOOOOOOLS",
+   "SLOOOOOOOOOOOOOOOOOLS",
+   "SLOOSOOOOOOOOOOOSOOLS",
+   "SLOOOOOOOOOOOOOOOOOLS",
+   "SLOOOOOOOOOOOOOOOOOLS",
+   "SLOOSOOOOOOOOOOOSOOLS",
+   "SLOOOOOOOOOOOOOOOOOLS",
+   "SLOOOOOOOOOOOOOOOOOLS",
+   "SLOOSOOOOOOOOOOOSOOLS",
+   "SLOOOOOOOOKOOOOOOOOLS",
+   "SLOOOOOOOOOOOOOOOOOLS",
+   "SLLLOOOOOOOOOOOOOLLLS",
+   "SSSLOOOOOOOOOOOOOLSSS",
+   "SSSSLOOOOOOOOOOOLSSSS",
+   "SSSSSLOOOOOOOOOLSSSSS",
+   "SSSSSSSSSSSSSSSSSSSSS"
+  ],
+  "rumah_makan": [
+   "HHHHHHHHH",
+   "HRRRRRRRH",
+   "HxxxxxxxH",
+   "HSSSSSSSH",
+   "H=======H",
+   "H=FF=FF=H",
+   "H=======H",
+   "HHHHDHHHH"
+  ],
+  "rumah_pemain": [
+   "HHHHHHHHH",
+   "HR=P=LLQH",
+   "H=======H",
+   "H==F====H",
+   "H=======H",
+   "HQ======H",
+   "H=======H",
+   "HHHHDHHHH"
+  ],
+  "rumah_sehat": [
+   "HHHHHHHHH",
+   "HRRxxxRRH",
+   "HxxxxxxxH",
+   "HSSSSSSSH",
+   "H=======H",
+   "HF=====FH",
+   "H=======H",
+   "HHHHDHHHH"
+  ],
+  "toko_peralatan": [
+   "HHHHHHHHH",
+   "HRRRRRRRH",
+   "HxxxxxxxH",
+   "HSSSSSSSH",
+   "H=======H",
+   "HF=====FH",
+   "H=======H",
+   "HHHHDHHHH"
+  ],
+  "toko_ramuan": [
+   "HHHHHHHHH",
+   "HRRRRRRRH",
+   "HxxxxxxxH",
+   "HSSSSSSSH",
+   "H=======H",
+   "HF=====FH",
+   "H=======H",
+   "HHHHDHHHH"
+  ]
+ },
+ "peti": [
+  {
+   "id": "desa_1",
+   "map": "desa_awal",
+   "x": 43,
+   "y": 8,
+   "tier": 1
+  },
+  {
+   "id": "desa_2",
+   "map": "desa_awal",
+   "x": 2,
+   "y": 22,
+   "tier": 1
+  },
+  {
+   "id": "desa_3",
+   "map": "desa_awal",
+   "x": 20,
+   "y": 44,
+   "tier": 1
+  },
+  {
+   "id": "timur_1",
+   "map": "desa_awal",
+   "x": 50,
+   "y": 10,
+   "tier": 1
+  },
+  {
+   "id": "timur_2",
+   "map": "desa_awal",
+   "x": 77,
+   "y": 7,
+   "tier": 2
+  },
+  {
+   "id": "timur_3",
+   "map": "desa_awal",
+   "x": 81,
+   "y": 22,
+   "tier": 2
+  },
+  {
+   "id": "timur_4",
+   "map": "desa_awal",
+   "x": 59,
+   "y": 33,
+   "tier": 1
+  },
+  {
+   "id": "timur_5",
+   "map": "desa_awal",
+   "x": 80,
+   "y": 44,
+   "tier": 3
+  },
+  {
+   "id": "timur_6",
+   "map": "desa_awal",
+   "x": 51,
+   "y": 44,
+   "tier": 2
+  },
+  {
+   "id": "perbatasan_1",
+   "map": "perbatasan",
+   "x": 3,
+   "y": 3,
+   "tier": 2
+  },
+  {
+   "id": "perbatasan_2",
+   "map": "perbatasan",
+   "x": 30,
+   "y": 17,
+   "tier": 2
+  },
+  {
+   "id": "perbatasan_3",
+   "map": "perbatasan",
+   "x": 40,
+   "y": 24,
+   "tier": 2
+  },
+  {
+   "id": "perbatasan_4",
+   "map": "perbatasan",
+   "x": 6,
+   "y": 45,
+   "tier": 2
+  },
+  {
+   "id": "perbatasan_5",
+   "map": "perbatasan",
+   "x": 40,
+   "y": 45,
+   "tier": 2
+  },
+  {
+   "id": "hutan_1",
+   "map": "hutan_lebat",
+   "x": 38,
+   "y": 6,
+   "tier": 2
+  },
+  {
+   "id": "hutan_2",
+   "map": "hutan_lebat",
+   "x": 43,
+   "y": 30,
+   "tier": 2
+  },
+  {
+   "id": "hutan_3",
+   "map": "hutan_lebat",
+   "x": 127,
+   "y": 42,
+   "tier": 2
+  },
+  {
+   "id": "hutan_4",
+   "map": "hutan_lebat",
+   "x": 80,
+   "y": 15,
+   "tier": 3
+  },
+  {
+   "id": "hutan_5",
+   "map": "hutan_lebat",
+   "x": 25,
+   "y": 26,
+   "tier": 2
+  },
+  {
+   "id": "hutan_6",
+   "map": "hutan_lebat",
+   "x": 144,
+   "y": 21,
+   "tier": 3
+  },
+  {
+   "id": "gua_gob_1",
+   "map": "gua_goblin",
+   "x": 2,
+   "y": 69,
+   "tier": 3
+  },
+  {
+   "id": "gua_gob_2",
+   "map": "gua_goblin",
+   "x": 57,
+   "y": 23,
+   "tier": 3
+  },
+  {
+   "id": "gua_gob_3",
+   "map": "gua_goblin",
+   "x": 4,
+   "y": 3,
+   "tier": 3
+  },
+  {
+   "id": "gunung_1",
+   "map": "gunung_batu",
+   "x": 4,
+   "y": 48,
+   "tier": 3
+  },
+  {
+   "id": "gunung_2",
+   "map": "gunung_batu",
+   "x": 47,
+   "y": 48,
+   "tier": 3
+  },
+  {
+   "id": "gunung_3",
+   "map": "gunung_batu",
+   "x": 89,
+   "y": 15,
+   "tier": 3
+  },
+  {
+   "id": "gunung_4",
+   "map": "gunung_batu",
+   "x": 104,
+   "y": 27,
+   "tier": 3
+  },
+  {
+   "id": "gunung_5",
+   "map": "gunung_batu",
+   "x": 151,
+   "y": 15,
+   "tier": 3
+  },
+  {
+   "id": "gua_1",
+   "map": "gua_batu",
+   "x": 1,
+   "y": 1,
+   "tier": 4
+  },
+  {
+   "id": "gua_2",
+   "map": "gua_batu",
+   "x": 13,
+   "y": 1,
+   "tier": 4
+  }
+ ],
+ "pilihan": {
+  "beard": [
+   {
+    "id": "",
+    "name": "Tanpa"
+   },
+   {
+    "id": "kumis",
+    "name": "Kumis"
+   },
+   {
+    "id": "tipis",
+    "name": "Jenggot Tipis"
+   },
+   {
+    "id": "tebal",
+    "name": "Jenggot Tebal"
+   },
+   {
+    "id": "kambing",
+    "name": "Jenggot Kambing"
+   },
+   {
+    "id": "lengkap",
+    "name": "Kumis + Jenggot"
+   },
+   {
+    "id": "penyihir",
+    "name": "Jenggot Penyihir"
+   }
+  ],
+  "body": [
+   {
+    "id": "sedang",
+    "name": "Sedang"
+   },
+   {
+    "id": "ramping",
+    "name": "Ramping"
+   },
+   {
+    "id": "kekar",
+    "name": "Kekar"
+   },
+   {
+    "id": "gempal",
+    "name": "Gempal"
+   }
+  ],
+  "brow": [
+   {
+    "id": "tegas",
+    "name": "Tegas"
+   },
+   {
+    "id": "tipis",
+    "name": "Tipis"
+   },
+   {
+    "id": "tebal",
+    "name": "Tebal"
+   },
+   {
+    "id": "melengkung",
+    "name": "Melengkung"
+   }
+  ],
+  "eyes": [
+   {
+    "id": "bulat",
+    "name": "Bulat"
+   },
+   {
+    "id": "sipit",
+    "name": "Sipit"
+   },
+   {
+    "id": "besar",
+    "name": "Besar"
+   },
+   {
+    "id": "tajam",
+    "name": "Tajam"
+   }
+  ],
+  "face": [
+   {
+    "id": "oval",
+    "name": "Oval"
+   },
+   {
+    "id": "bulat",
+    "name": "Bulat"
+   },
+   {
+    "id": "persegi",
+    "name": "Persegi"
+   },
+   {
+    "id": "lancip",
+    "name": "Lancip"
+   }
+  ],
+  "gender": [
+   {
+    "id": "pria",
+    "name": "Laki-laki"
+   },
+   {
+    "id": "wanita",
+    "name": "Perempuan"
+   }
+  ],
+  "mouth": [
+   {
+    "id": "senyum",
+    "name": "Senyum"
+   },
+   {
+    "id": "datar",
+    "name": "Datar"
+   },
+   {
+    "id": "tipis",
+    "name": "Tipis"
+   },
+   {
+    "id": "lebar",
+    "name": "Lebar"
+   }
+  ],
+  "nose": [
+   {
+    "id": "kecil",
+    "name": "Kecil"
+   },
+   {
+    "id": "mancung",
+    "name": "Mancung"
+   },
+   {
+    "id": "lebar",
+    "name": "Lebar"
+   }
+  ]
+ },
+ "pintu": [
+  {
+   "Map": "desa_awal",
+   "X": 21,
+   "Y": 49,
+   "To": "perbatasan",
+   "AtX": 21,
+   "AtY": 1,
+   "Ax": 21,
+   "Ay": 1,
+   "Cost": {
+    "17": 1,
+    "18": 1.4142135381698608,
+    "19": 2.4142136573791504,
+    "20": 51.72792053222656
+   }
+  },
+  {
+   "Map": "desa_awal",
+   "X": 22,
+   "Y": 49,
+   "To": "perbatasan",
+   "AtX": 22,
+   "AtY": 1,
+   "Ax": 22,
+   "Ay": 1,
+   "Cost": {
+    "17": 1.4142135381698608,
+    "18": 1,
+    "19": 1.4142135381698608,
+    "20": 51.3137092590332
+   }
+  },
+  {
+   "Map": "desa_awal",
+   "X": 23,
+   "Y": 49,
+   "To": "perbatasan",
+   "AtX": 23,
+   "AtY": 1,
+   "Ax": 23,
+   "Ay": 1,
+   "Cost": {
+    "17": 2.4142136573791504,
+    "18": 1.4142135381698608,
+    "19": 1,
+    "20": 50.899497985839844
+   }
+  },
+  {
+   "Map": "desa_awal",
+   "X": 4,
+   "Y": 2,
+   "To": "toko_peralatan",
+   "AtX": 4,
+   "AtY": 6,
+   "Ax": 4,
+   "Ay": 6,
+   "Cost": {
+    "10": 1
+   }
+  },
+  {
+   "Map": "desa_awal",
+   "X": 38,
+   "Y": 20,
+   "To": "aula_pelatihan",
+   "AtX": 5,
+   "AtY": 6,
+   "Ax": 5,
+   "Ay": 6,
+   "Cost": {
+    "11": 1
+   }
+  },
+  {
+   "Map": "desa_awal",
+   "X": 16,
+   "Y": 2,
+   "To": "toko_ramuan",
+   "AtX": 4,
+   "AtY": 6,
+   "Ax": 4,
+   "Ay": 6,
+   "Cost": {
+    "12": 1
+   }
+  },
+  {
+   "Map": "desa_awal",
+   "X": 22,
+   "Y": 2,
+   "To": "rumah_makan",
+   "AtX": 4,
+   "AtY": 6,
+   "Ax": 4,
+   "Ay": 6,
+   "Cost": {
+    "13": 1
+   }
+  },
+  {
+   "Map": "desa_awal",
+   "X": 28,
+   "Y": 2,
+   "To": "rumah_sehat",
+   "AtX": 4,
+   "AtY": 6,
+   "Ax": 4,
+   "Ay": 6,
+   "Cost": {
+    "14": 1
+   }
+  },
+  {
+   "Map": "desa_awal",
+   "X": 29,
+   "Y": 39,
+   "To": "penginapan",
+   "AtX": 4,
+   "AtY": 6,
+   "Ax": 4,
+   "Ay": 6,
+   "Cost": {
+    "15": 1
+   }
+  },
+  {
+   "Map": "desa_awal",
+   "X": 15,
+   "Y": 39,
+   "To": "rumah_pemain",
+   "AtX": 4,
+   "AtY": 6,
+   "Ax": 4,
+   "Ay": 6,
+   "Cost": {
+    "16": 1
+   }
+  },
+  {
+   "Map": "toko_peralatan",
+   "X": 4,
+   "Y": 7,
+   "To": "desa_awal",
+   "AtX": 4,
+   "AtY": 3,
+   "Ax": 4,
+   "Ay": 3,
+   "Cost": {
+    "0": 54.213199615478516,
+    "1": 54.627410888671875,
+    "2": 55.0416259765625,
+    "3": 1,
+    "4": 41.870052337646484,
+    "5": 12.414213180541992,
+    "6": 18.414213180541992,
+    "7": 24.414213180541992,
+    "8": 49.52691650390625,
+    "9": 44.55635070800781
+   }
+  },
+  {
+   "Map": "aula_pelatihan",
+   "X": 5,
+   "Y": 7,
+   "To": "desa_awal",
+   "AtX": 38,
+   "AtY": 21,
+   "Ax": 38,
+   "Ay": 21,
+   "Cost": {
+    "0": 35.627410888671875,
+    "1": 35.213199615478516,
+    "2": 34.798988342285156,
+    "3": 41.87005615234375,
+    "4": 1,
+    "5": 29.870052337646484,
+    "6": 26.213199615478516,
+    "7": 23.727920532226562,
+    "8": 25.142133712768555,
+    "9": 31.870052337646484
+   }
+  },
+  {
+   "Map": "toko_ramuan",
+   "X": 4,
+   "Y": 7,
+   "To": "desa_awal",
+   "AtX": 16,
+   "AtY": 3,
+   "Ax": 16,
+   "Ay": 3,
+   "Cost": {
+    "0": 48.071067810058594,
+    "1": 48.48527908325195,
+    "2": 48.89949035644531,
+    "3": 12.414213180541992,
+    "4": 29.870052337646484,
+    "5": 1,
+    "6": 6.41421365737915,
+    "7": 12.414213180541992,
+    "8": 43.38478088378906,
+    "9": 40.071067810058594
+   }
+  },
+  {
+   "Map": "rumah_makan",
+   "X": 4,
+   "Y": 7,
+   "To": "desa_awal",
+   "AtX": 22,
+   "AtY": 3,
+   "Ax": 22,
+   "Ay": 3,
+   "Cost": {
+    "0": 46.414215087890625,
+    "1": 46.828426361083984,
+    "2": 46.414215087890625,
+    "3": 18.414213180541992,
+    "4": 25.627412796020508,
+    "5": 6.41421365737915,
+    "6": 1,
+    "7": 6.41421365737915,
+    "8": 40.899497985839844,
+    "9": 40.899497985839844
+   }
+  },
+  {
+   "Map": "rumah_sehat",
+   "X": 4,
+   "Y": 7,
+   "To": "desa_awal",
+   "AtX": 28,
+   "AtY": 3,
+   "Ax": 28,
+   "Ay": 3,
+   "Cost": {
+    "0": 48.89949035644531,
+    "1": 48.48527908325195,
+    "2": 48.071067810058594,
+    "3": 24.414213180541992,
+    "4": 23.142131805419922,
+    "5": 12.414213180541992,
+    "6": 6.41421365737915,
+    "7": 1,
+    "8": 40.07107162475586,
+    "9": 43.3847770690918
+   }
+  },
+  {
+   "Map": "penginapan",
+   "X": 4,
+   "Y": 7,
+   "To": "desa_awal",
+   "AtX": 29,
+   "AtY": 40,
+   "Ax": 29,
+   "Ay": 40,
+   "Cost": {
+    "0": 12.899494171142578,
+    "1": 12.48528003692627,
+    "2": 11.48528003692627,
+    "3": 49.52691650390625,
+    "4": 25.142133712768555,
+    "5": 43.970558166503906,
+    "6": 41.48527908325195,
+    "7": 40.65685272216797,
+    "8": 1,
+    "9": 14.414213180541992
+   }
+  },
+  {
+   "Map": "rumah_pemain",
+   "X": 4,
+   "Y": 7,
+   "To": "desa_awal",
+   "AtX": 15,
+   "AtY": 40,
+   "Ax": 15,
+   "Ay": 40,
+   "Cost": {
+    "0": 11.48528003692627,
+    "1": 11.899494171142578,
+    "2": 12.31370735168457,
+    "3": 44.556358337402344,
+    "4": 31.870052337646484,
+    "5": 40.65685272216797,
+    "6": 41.48527908325195,
+    "7": 43.970558166503906,
+    "8": 14.414213180541992,
+    "9": 1
+   }
+  },
+  {
+   "Map": "perbatasan",
+   "X": 21,
+   "Y": 0,
+   "To": "desa_awal",
+   "AtX": 21,
+   "AtY": 48,
+   "Ax": 21,
+   "Ay": 48,
+   "Cost": {
+    "0": 1,
+    "1": 1.4142135381698608,
+    "2": 2.4142136573791504,
+    "3": 53.6274299621582,
+    "4": 35.041629791259766,
+    "5": 48.071067810058594,
+    "6": 46.414215087890625,
+    "7": 48.89949035644531,
+    "8": 12.899494171142578,
+    "9": 11.485280990600586
+   }
+  },
+  {
+   "Map": "perbatasan",
+   "X": 22,
+   "Y": 0,
+   "To": "desa_awal",
+   "AtX": 22,
+   "AtY": 48,
+   "Ax": 22,
+   "Ay": 48,
+   "Cost": {
+    "0": 1.4142135381698608,
+    "1": 1,
+    "2": 1.4142135381698608,
+    "3": 54.04164123535156,
+    "4": 34.62741470336914,
+    "5": 48.48527908325195,
+    "6": 46.82843017578125,
+    "7": 48.48527908325195,
+    "8": 12.485280990600586,
+    "9": 11.899494171142578
+   }
+  },
+  {
+   "Map": "perbatasan",
+   "X": 23,
+   "Y": 0,
+   "To": "desa_awal",
+   "AtX": 23,
+   "AtY": 48,
+   "Ax": 23,
+   "Ay": 48,
+   "Cost": {
+    "0": 2.4142136573791504,
+    "1": 1.4142135381698608,
+    "2": 1,
+    "3": 54.45585632324219,
+    "4": 34.213199615478516,
+    "5": 48.89949035644531,
+    "6": 46.414215087890625,
+    "7": 48.071067810058594,
+    "8": 12.071066856384277,
+    "9": 12.31370735168457
+   }
+  },
+  {
+   "Map": "perbatasan",
+   "X": 22,
+   "Y": 49,
+   "To": "hutan_lebat",
+   "AtX": 22,
+   "AtY": 1,
+   "Ax": 22,
+   "Ay": 1,
+   "Cost": {
+    "21": 1,
+    "22": 146.22543334960938,
+    "23": 147.22543334960938
+   }
+  },
+  {
+   "Map": "hutan_lebat",
+   "X": 22,
+   "Y": 0,
+   "To": "perbatasan",
+   "AtX": 22,
+   "AtY": 48,
+   "Ax": 22,
+   "Ay": 48,
+   "Cost": {
+    "17": 51.72792434692383,
+    "18": 51.3137092590332,
+    "19": 50.89949417114258,
+    "20": 1
+   }
+  },
+  {
+   "Map": "hutan_lebat",
+   "X": 146,
+   "Y": 49,
+   "To": "gua_goblin",
+   "AtX": 30,
+   "AtY": 1,
+   "Ax": 30,
+   "Ay": 1,
+   "Cost": {
+    "24": 1.4142135381698608,
+    "25": 1,
+    "26": 1.4142135381698608,
+    "27": 75.14214324951172,
+    "28": 74.7279281616211,
+    "29": 74.31371307373047
+   }
+  },
+  {
+   "Map": "hutan_lebat",
+   "X": 147,
+   "Y": 49,
+   "To": "gua_goblin",
+   "AtX": 31,
+   "AtY": 1,
+   "Ax": 31,
+   "Ay": 1,
+   "Cost": {
+    "24": 2.4142136573791504,
+    "25": 1.4142135381698608,
+    "26": 1,
+    "27": 75.55635833740234,
+    "28": 75.14214324951172,
+    "29": 74.7279281616211
+   }
+  },
+  {
+   "Map": "gua_goblin",
+   "X": 29,
+   "Y": 0,
+   "To": "hutan_lebat",
+   "AtX": 146,
+   "AtY": 48,
+   "Ax": 146,
+   "Ay": 48,
+   "Cost": {
+    "21": 146.22543334960938,
+    "22": 1,
+    "23": 1.4142135381698608
+   }
+  },
+  {
+   "Map": "gua_goblin",
+   "X": 30,
+   "Y": 0,
+   "To": "hutan_lebat",
+   "AtX": 147,
+   "AtY": 48,
+   "Ax": 147,
+   "Ay": 48,
+   "Cost": {
+    "21": 147.22543334960938,
+    "22": 1.4142135381698608,
+    "23": 1
+   }
+  },
+  {
+   "Map": "gua_goblin",
+   "X": 31,
+   "Y": 0,
+   "To": "hutan_lebat",
+   "AtX": 147,
+   "AtY": 48,
+   "Ax": 147,
+   "Ay": 48,
+   "Cost": {
+    "21": 147.22543334960938,
+    "22": 1.4142135381698608,
+    "23": 1
+   }
+  },
+  {
+   "Map": "gua_goblin",
+   "X": 29,
+   "Y": 71,
+   "To": "gunung_batu",
+   "AtX": 21,
+   "AtY": 1,
+   "Ax": 21,
+   "Ay": 1,
+   "Cost": {
+    "30": 1,
+    "31": 1.4142135381698608,
+    "32": 2.4142136573791504,
+    "33": 174.42642211914062,
+    "34": 174.84063720703125,
+    "35": 175.25485229492188
+   }
+  },
+  {
+   "Map": "gua_goblin",
+   "X": 30,
+   "Y": 71,
+   "To": "gunung_batu",
+   "AtX": 22,
+   "AtY": 1,
+   "Ax": 22,
+   "Ay": 1,
+   "Cost": {
+    "30": 1.4142135381698608,
+    "31": 1,
+    "32": 1.4142135381698608,
+    "33": 174.01220703125,
+    "34": 174.42642211914062,
+    "35": 174.84063720703125
+   }
+  },
+  {
+   "Map": "gua_goblin",
+   "X": 31,
+   "Y": 71,
+   "To": "gunung_batu",
+   "AtX": 23,
+   "AtY": 1,
+   "Ax": 23,
+   "Ay": 1,
+   "Cost": {
+    "30": 2.4142136573791504,
+    "31": 1.4142135381698608,
+    "32": 1,
+    "33": 173.59799194335938,
+    "34": 174.01220703125,
+    "35": 174.42642211914062
+   }
+  },
+  {
+   "Map": "gunung_batu",
+   "X": 21,
+   "Y": 0,
+   "To": "gua_goblin",
+   "AtX": 29,
+   "AtY": 70,
+   "Ax": 29,
+   "Ay": 70,
+   "Cost": {
+    "24": 74.7279281616211,
+    "25": 75.14214324951172,
+    "26": 75.55635833740234,
+    "27": 1,
+    "28": 1.4142135381698608,
+    "29": 2.4142136573791504
+   }
+  },
+  {
+   "Map": "gunung_batu",
+   "X": 22,
+   "Y": 0,
+   "To": "gua_goblin",
+   "AtX": 30,
+   "AtY": 70,
+   "Ax": 30,
+   "Ay": 70,
+   "Cost": {
+    "24": 74.313720703125,
+    "25": 74.7279281616211,
+    "26": 75.14214324951172,
+    "27": 1.4142135381698608,
+    "28": 1,
+    "29": 1.4142135381698608
+   }
+  },
+  {
+   "Map": "gunung_batu",
+   "X": 23,
+   "Y": 0,
+   "To": "gua_goblin",
+   "AtX": 31,
+   "AtY": 70,
+   "Ax": 31,
+   "Ay": 70,
+   "Cost": {
+    "24": 73.89950561523438,
+    "25": 74.31371307373047,
+    "26": 74.7279281616211,
+    "27": 2.4142136573791504,
+    "28": 1.4142135381698608,
+    "29": 1
+   }
+  },
+  {
+   "Map": "gunung_batu",
+   "X": 159,
+   "Y": 49,
+   "To": "gua_batu",
+   "AtX": 7,
+   "AtY": 1,
+   "Ax": 7,
+   "Ay": 1,
+   "Cost": {
+    "36": 1,
+    "37": 19.65685272216797
+   }
+  },
+  {
+   "Map": "gunung_batu",
+   "X": 160,
+   "Y": 49,
+   "To": "gua_batu",
+   "AtX": 7,
+   "AtY": 1,
+   "Ax": 7,
+   "Ay": 1,
+   "Cost": {
+    "36": 1,
+    "37": 19.65685272216797
+   }
+  },
+  {
+   "Map": "gunung_batu",
+   "X": 161,
+   "Y": 49,
+   "To": "gua_batu",
+   "AtX": 7,
+   "AtY": 1,
+   "Ax": 7,
+   "Ay": 1,
+   "Cost": {
+    "36": 1,
+    "37": 19.65685272216797
+   }
+  },
+  {
+   "Map": "gua_batu",
+   "X": 7,
+   "Y": 0,
+   "To": "gunung_batu",
+   "AtX": 160,
+   "AtY": 48,
+   "Ax": 160,
+   "Ay": 48,
+   "Cost": {
+    "30": 174.8406524658203,
+    "31": 174.4264373779297,
+    "32": 174.01222229003906,
+    "33": 1.4142135381698608,
+    "34": 1,
+    "35": 1.4142135381698608
+   }
+  },
+  {
+   "Map": "gua_batu",
+   "X": 7,
+   "Y": 19,
+   "To": "istana_kegelapan",
+   "AtX": 15,
+   "AtY": 1,
+   "Ax": 15,
+   "Ay": 1,
+   "Cost": {
+    "38": 1.4142135381698608,
+    "39": 1,
+    "40": 1.4142135381698608,
+    "41": 24.414213180541992,
+    "42": 24,
+    "43": 24.414213180541992
+   }
+  },
+  {
+   "Map": "istana_kegelapan",
+   "X": 14,
+   "Y": 0,
+   "To": "gua_batu",
+   "AtX": 7,
+   "AtY": 18,
+   "Ax": 7,
+   "Ay": 18,
+   "Cost": {
+    "36": 19.65685272216797,
+    "37": 1
+   }
+  },
+  {
+   "Map": "istana_kegelapan",
+   "X": 15,
+   "Y": 0,
+   "To": "gua_batu",
+   "AtX": 7,
+   "AtY": 18,
+   "Ax": 7,
+   "Ay": 18,
+   "Cost": {
+    "36": 19.65685272216797,
+    "37": 1
+   }
+  },
+  {
+   "Map": "istana_kegelapan",
+   "X": 16,
+   "Y": 0,
+   "To": "gua_batu",
+   "AtX": 7,
+   "AtY": 18,
+   "Ax": 7,
+   "Ay": 18,
+   "Cost": {
+    "36": 19.65685272216797,
+    "37": 1
+   }
+  },
+  {
+   "Map": "istana_kegelapan",
+   "X": 14,
+   "Y": 25,
+   "To": "ruang_takhta",
+   "AtX": 10,
+   "AtY": 1,
+   "Ax": 10,
+   "Ay": 1,
+   "Cost": {
+    "44": 1.4142135381698608,
+    "45": 1,
+    "46": 1.4142135381698608
+   }
+  },
+  {
+   "Map": "istana_kegelapan",
+   "X": 15,
+   "Y": 25,
+   "To": "ruang_takhta",
+   "AtX": 10,
+   "AtY": 1,
+   "Ax": 10,
+   "Ay": 1,
+   "Cost": {
+    "44": 1.4142135381698608,
+    "45": 1,
+    "46": 1.4142135381698608
+   }
+  },
+  {
+   "Map": "istana_kegelapan",
+   "X": 16,
+   "Y": 25,
+   "To": "ruang_takhta",
+   "AtX": 10,
+   "AtY": 1,
+   "Ax": 10,
+   "Ay": 1,
+   "Cost": {
+    "44": 1.4142135381698608,
+    "45": 1,
+    "46": 1.4142135381698608
+   }
+  },
+  {
+   "Map": "ruang_takhta",
+   "X": 9,
+   "Y": 0,
+   "To": "istana_kegelapan",
+   "AtX": 15,
+   "AtY": 24,
+   "Ax": 15,
+   "Ay": 24,
+   "Cost": {
+    "38": 24.414213180541992,
+    "39": 24,
+    "40": 24.414213180541992,
+    "41": 1.4142135381698608,
+    "42": 1,
+    "43": 1.4142135381698608
+   }
+  },
+  {
+   "Map": "ruang_takhta",
+   "X": 10,
+   "Y": 0,
+   "To": "istana_kegelapan",
+   "AtX": 15,
+   "AtY": 24,
+   "Ax": 15,
+   "Ay": 24,
+   "Cost": {
+    "38": 24.414213180541992,
+    "39": 24,
+    "40": 24.414213180541992,
+    "41": 1.4142135381698608,
+    "42": 1,
+    "43": 1.4142135381698608
+   }
+  },
+  {
+   "Map": "ruang_takhta",
+   "X": 11,
+   "Y": 0,
+   "To": "istana_kegelapan",
+   "AtX": 15,
+   "AtY": 24,
+   "Ax": 15,
+   "Ay": 24,
+   "Cost": {
+    "38": 24.414213180541992,
+    "39": 24,
+    "40": 24.414213180541992,
+    "41": 1.4142135381698608,
+    "42": 1,
+    "43": 1.4142135381698608
+   }
+  }
+ ],
+ "rahasia": [
+  {
+   "id": "batu_bertulis",
+   "name": "Batu Bertulis Kuno",
+   "map": "perbatasan",
+   "x": 2,
+   "y": 47,
+   "gold": 60,
+   "item": "koin_kuno",
+   "hint": "Di sudut barat daya Perbatasan ada batu tua bertulis."
+  },
+  {
+   "id": "pohon_keramat",
+   "name": "Pohon Keramat",
+   "map": "hutan_lebat",
+   "x": 84,
+   "y": 2,
+   "gold": 120,
+   "item": "permata_merah",
+   "hint": "Di tepi utara Hutan Binatang, di tengah perjalanan, ada pohon tua bercahaya."
+  },
+  {
+   "id": "sarang_naga",
+   "name": "Sarang Naga Tua",
+   "map": "gunung_batu",
+   "x": 178,
+   "y": 9,
+   "gold": 200,
+   "item": "berlian",
+   "hint": "Pendaki bercerita tentang sarang naga kosong di ujung lorong buntu pojok timur laut lereng Gunung Berapi."
+  }
+ ],
+ "rambut": [
+  "#2a1c12",
+  "#1a1614",
+  "#5a3620",
+  "#8a5a30",
+  "#d9b45a",
+  "#eeeef4",
+  "#a8321e",
+  "#c86a24",
+  "#3a5ac8",
+  "#6a3a9a",
+  "#3a8a4a",
+  "#8a8a90"
+ ],
+ "resep": [
+  {
+   "id": "ramuan",
+   "needs": [
+    {
+     "id": "serat",
+     "qty": 5
+    }
+   ]
+  },
+  {
+   "id": "helm_kulit",
+   "needs": [
+    {
+     "id": "serat",
+     "qty": 6
+    },
+    {
+     "id": "kayu",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "id": "baju_kulit",
+   "needs": [
+    {
+     "id": "serat",
+     "qty": 8
+    },
+    {
+     "id": "kayu",
+     "qty": 2
+    }
+   ]
+  },
+  {
+   "id": "pedang_besi",
+   "needs": [
+    {
+     "id": "bongkah_batu",
+     "qty": 6
+    },
+    {
+     "id": "kayu",
+     "qty": 3
+    }
+   ]
+  },
+  {
+   "id": "helm_besi",
+   "needs": [
+    {
+     "id": "bongkah_batu",
+     "qty": 8
+    },
+    {
+     "id": "kayu",
+     "qty": 2
+    }
+   ]
+  },
+  {
+   "id": "zirah_besi",
+   "needs": [
+    {
+     "id": "bongkah_batu",
+     "qty": 12
+    },
+    {
+     "id": "kayu",
+     "qty": 4
+    },
+    {
+     "id": "taring_goblin",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "id": "pedang_baja",
+   "needs": [
+    {
+     "id": "bongkah_batu",
+     "qty": 15
+    },
+    {
+     "id": "kayu",
+     "qty": 5
+    },
+    {
+     "id": "taring_goblin",
+     "qty": 2
+    }
+   ]
+  }
+ ],
+ "skema": {
+  "Adapt": [
+   {
+    "g": "int",
+    "n": "factor",
+    "o": true,
+    "t": "int"
+   },
+   {
+    "g": "string",
+    "n": "recent",
+    "o": true,
+    "t": "str"
+   }
+  ],
+  "Battle": [
+   {
+    "g": "string",
+    "n": "enemy_id",
+    "t": "str"
+   },
+   {
+    "g": "string",
+    "n": "enemy_name",
+    "t": "str"
+   },
+   {
+    "g": "int",
+    "n": "enemy_hp",
+    "t": "int"
+   },
+   {
+    "g": "int",
+    "n": "enemy_max_hp",
+    "t": "int"
+   },
+   {
+    "g": "int",
+    "n": "round",
+    "t": "int"
+   },
+   {
+    "g": "int64",
+    "n": "next_enemy_ms",
+    "o": true,
+    "t": "int"
+   },
+   {
+    "g": "int64",
+    "n": "next_ally_ms",
+    "o": true,
+    "t": "int"
+   },
+   {
+    "e": {
+     "g": "int64",
+     "t": "int"
+    },
+    "g": "map[string]int64",
+    "n": "ready",
+    "o": true,
+    "t": "map"
+   },
+   {
+    "g": "int64",
+    "n": "guard_press",
+    "o": true,
+    "t": "int"
+   },
+   {
+    "g": "int64",
+    "n": "guard_until",
+    "o": true,
+    "t": "int"
+   },
+   {
+    "g": "int64",
+    "n": "shield_until",
+    "o": true,
+    "t": "int"
+   },
+   {
+    "g": "int64",
+    "n": "attack_ms",
+    "o": true,
+    "t": "int"
+   },
+   {
+    "g": "int",
+    "n": "combo_n",
+    "o": true,
+    "t": "int"
+   },
+   {
+    "g": "int64",
+    "n": "combo_until",
+    "o": true,
+    "t": "int"
+   },
+   {
+    "g": "int64",
+    "n": "dodge_press",
+    "o": true,
+    "t": "int"
+   },
+   {
+    "g": "bool",
+    "n": "night",
+    "o": true,
+    "t": "bool"
+   },
+   {
+    "e": {
+     "g": "int",
+     "t": "int"
+    },
+    "g": "[]int",
+    "n": "soldier_hp",
+    "o": true,
+    "t": "list"
+   },
+   {
+    "g": "int",
+    "n": "phase",
+    "o": true,
+    "t": "int"
+   },
+   {
+    "g": "int",
+    "n": "tahap",
+    "o": true,
+    "t": "int"
+   },
+   {
+    "g": "int",
+    "n": "atk_pct",
+    "o": true,
+    "t": "int"
+   },
+   {
+    "g": "int",
+    "n": "reward_pct",
+    "o": true,
+    "t": "int"
+   },
+   {
+    "g": "int",
+    "n": "adapt",
+    "o": true,
+    "t": "int"
+   },
+   {
+    "g": "string",
+    "n": "ai_state",
+    "o": true,
+    "t": "str"
+   },
+   {
+    "g": "string",
+    "n": "intent",
+    "o": true,
+    "t": "str"
+   },
+   {
+    "g": "bool",
+    "n": "retreated",
+    "o": true,
+    "t": "bool"
+   },
+   {
+    "g": "int64",
+    "n": "enemy_guard_until",
+    "o": true,
+    "t": "int"
+   },
+   {
+    "g": "int64",
+    "n": "pushed",
+    "o": true,
+    "t": "int"
+   },
+   {
+    "g": "bool",
+    "n": "charged",
+    "o": true,
+    "t": "bool"
+   }
+  ],
+  "BattleView": [
+   {
+    "g": "string",
+    "n": "enemy_id",
+    "t": "str"
+   },
+   {
+    "g": "string",
+    "n": "enemy_name",
+    "t": "str"
+   },
+   {
+    "g": "int",
+    "n": "enemy_hp",
+    "t": "int"
+   },
+   {
+    "g": "int",
+    "n": "enemy_max_hp",
+    "t": "int"
+   },
+   {
+    "g": "int",
+    "n": "round",
+    "t": "int"
+   },
+   {
+    "g": "int64",
+    "n": "enemy_next_ms",
+    "t": "int"
+   },
+   {
+    "g": "int64",
+    "n": "ally_next_ms",
+    "t": "int"
+   },
+   {
+    "g": "int64",
+    "n": "ally_interval_ms",
+    "t": "int"
+   },
+   {
+    "g": "int64",
+    "n": "enemy_interval_ms",
+    "t": "int"
+   },
+   {
+    "e": {
+     "g": "int64",
+     "t": "int"
+    },
+    "g": "map[string]int64",
+    "n": "cooldowns",
+    "t": "map"
+   },
+   {
+    "e": {
+     "g": "int64",
+     "t": "int"
+    },
+    "g": "map[string]int64",
+    "n": "cooldown_max",
+    "t": "map"
+   },
+   {
+    "g": "int64",
+    "n": "guard_ms",
+    "t": "int"
+   },
+   {
+    "g": "int64",
+    "n": "shield_ms",
+    "t": "int"
+   },
+   {
+    "g": "int",
+    "n": "combo",
+    "t": "int"
+   },
+   {
+    "g": "int64",
+    "n": "combo_ms",
+    "t": "int"
+   },
+   {
+    "e": {
+     "g": "int",
+     "t": "int"
+    },
+    "g": "[]int",
+    "n": "soldier_hp",
+    "o": true,
+    "t": "list"
+   },
+   {
+    "g": "int",
+    "n": "phase",
+    "o": true,
+    "t": "int"
+   },
+   {
+    "g": "int",
+    "n": "tahap",
+    "o": true,
+    "t": "int"
+   },
+   {
+    "g": "string",
+    "n": "ai_profile",
+    "o": true,
+    "t": "str"
+   },
+   {
+    "g": "string",
+    "n": "ai_state",
+    "o": true,
+    "t": "str"
+   },
+   {
+    "g": "string",
+    "n": "enemy_intent",
+    "o": true,
+    "t": "str"
+   },
+   {
+    "g": "int64",
+    "n": "enemy_guard_ms",
+    "o": true,
+    "t": "int"
+   },
+   {
+    "g": "int",
+    "n": "adapt",
+    "o": true,
+    "t": "int"
+   }
+  ],
+  "BreakTarget": [
+   {
+    "g": "string",
+    "n": "kind",
+    "t": "str"
+   },
+   {
+    "g": "int",
+    "n": "x",
+    "t": "int"
+   },
+   {
+    "g": "int",
+    "n": "z",
+    "t": "int"
+   }
+  ],
+  "Cosmetic": [
+   {
+    "g": "string",
+    "n": "id",
+    "t": "str"
+   },
+   {
+    "g": "string",
+    "n": "name",
+    "t": "str"
+   },
+   {
+    "g": "string",
+    "n": "desc",
+    "t": "str"
+   },
+   {
+    "g": "string",
+    "n": "category",
+    "t": "str"
+   },
+   {
+    "g": "string",
+    "n": "tier",
+    "t": "str"
+   },
+   {
+    "g": "int",
+    "n": "price",
+    "t": "int"
+   },
+   {
+    "g": "int",
+    "n": "level",
+    "o": true,
+    "t": "int"
+   },
+   {
+    "g": "string",
+    "n": "color",
+    "o": true,
+    "t": "str"
+   },
+   {
+    "g": "string",
+    "n": "glow",
+    "o": true,
+    "t": "str"
+   },
+   {
+    "g": "string",
+    "n": "shape",
+    "o": true,
+    "t": "str"
+   },
+   {
+    "g": "int",
+    "n": "outfit",
+    "o": true,
+    "t": "int"
+   }
+  ],
+  "Equipment": [
+   {
+    "g": "string",
+    "n": "weapon",
+    "t": "str"
+   },
+   {
+    "g": "string",
+    "n": "armor",
+    "t": "str"
+   },
+   {
+    "g": "string",
+    "n": "helmet",
+    "o": true,
+    "t": "str"
+   },
+   {
+    "g": "string",
+    "n": "boots",
+    "o": true,
+    "t": "str"
+   },
+   {
+    "g": "string",
+    "n": "offhand",
+    "o": true,
+    "t": "str"
+   }
+  ],
+  "Event": [
+   {
+    "g": "string",
+    "n": "who",
+    "t": "str"
+   },
+   {
+    "g": "string",
+    "n": "kind",
+    "t": "str"
+   },
+   {
+    "g": "int",
+    "n": "dmg",
+    "o": true,
+    "t": "int"
+   },
+   {
+    "g": "int",
+    "n": "heal",
+    "o": true,
+    "t": "int"
+   },
+   {
+    "g": "string",
+    "n": "hero",
+    "o": true,
+    "t": "str"
+   },
+   {
+    "g": "string",
+    "n": "skill",
+    "o": true,
+    "t": "str"
+   },
+   {
+    "g": "string",
+    "n": "tactic",
+    "o": true,
+    "t": "str"
+   }
+  ],
+  "HutanProgress": [
+   {
+    "g": "int",
+    "n": "wave",
+    "t": "int"
+   },
+   {
+    "g": "int",
+    "n": "kills",
+    "t": "int"
+   },
+   {
+    "g": "bool",
+    "n": "briefed",
+    "o": true,
+    "t": "bool"
+   }
+  ],
+  "Item": [
+   {
+    "g": "string",
+    "n": "id",
+    "t": "str"
+   },
+   {
+    "g": "int",
+    "n": "qty",
+    "t": "int"
+   }
+  ],
+  "ItemDef": [
+   {
+    "g": "string",
+    "n": "id",
+    "t": "str"
+   },
+   {
+    "g": "string",
+    "n": "name",
+    "t": "str"
+   },
+   {
+    "g": "string",
+    "n": "kind",
+    "t": "str"
+   },
+   {
+    "g": "int",
+    "n": "buy_price",
+    "t": "int"
+   },
+   {
+    "g": "int",
+    "n": "sell_price",
+    "t": "int"
+   },
+   {
+    "g": "string",
+    "n": "shop",
+    "o": true,
+    "t": "str"
+   },
+   {
+    "g": "int",
+    "n": "heal",
+    "o": true,
+    "t": "int"
+   },
+   {
+    "g": "string",
+    "n": "slot",
+    "o": true,
+    "t": "str"
+   },
+   {
+    "g": "int",
+    "n": "attack",
+    "o": true,
+    "t": "int"
+   },
+   {
+    "g": "int",
+    "n": "defense",
+    "o": true,
+    "t": "int"
+   },
+   {
+    "g": "string",
+    "n": "rarity",
+    "o": true,
+    "t": "str"
+   },
+   {
+    "g": "string",
+    "n": "tier",
+    "o": true,
+    "t": "str"
+   },
+   {
+    "g": "string",
+    "n": "style",
+    "o": true,
+    "t": "str"
+   },
+   {
+    "g": "int",
+    "n": "speed_pct",
+    "o": true,
+    "t": "int"
+   },
+   {
+    "g": "int",
+    "n": "crit",
+    "o": true,
+    "t": "int"
+   },
+   {
+    "g": "int",
+    "n": "level",
+    "o": true,
+    "t": "int"
+   },
+   {
+    "g": "string",
+    "n": "desc",
+    "o": true,
+    "t": "str"
+   }
+  ],
+  "LedgerEntry": [
+   {
+    "g": "int64",
+    "n": "at",
+    "t": "int"
+   },
+   {
+    "g": "string",
+    "n": "kind",
+    "t": "str"
+   },
+   {
+    "g": "string",
+    "n": "note",
+    "t": "str"
+   },
+   {
+    "g": "int",
+    "n": "gold",
+    "t": "int"
+   }
+  ],
+  "Look": [
+   {
+    "g": "bool",
+    "n": "made",
+    "o": true,
+    "t": "bool"
+   },
+   {
+    "g": "string",
+    "n": "gender",
+    "o": true,
+    "t": "str"
+   },
+   {
+    "g": "string",
+    "n": "skin",
+    "o": true,
+    "t": "str"
+   },
+   {
+    "g": "string",
+    "n": "hair",
+    "o": true,
+    "t": "str"
+   },
+   {
+    "g": "string",
+    "n": "hair_color",
+    "o": true,
+    "t": "str"
+   },
+   {
+    "g": "string",
+    "n": "skin_color",
+    "o": true,
+    "t": "str"
+   },
+   {
+    "g": "string",
+    "n": "face",
+    "o": true,
+    "t": "str"
+   },
+   {
+    "g": "string",
+    "n": "eyes",
+    "o": true,
+    "t": "str"
+   },
+   {
+    "g": "string",
+    "n": "eye_color",
+    "o": true,
+    "t": "str"
+   },
+   {
+    "g": "string",
+    "n": "nose",
+    "o": true,
+    "t": "str"
+   },
+   {
+    "g": "string",
+    "n": "mouth",
+    "o": true,
+    "t": "str"
+   },
+   {
+    "g": "string",
+    "n": "brow",
+    "o": true,
+    "t": "str"
+   },
+   {
+    "g": "string",
+    "n": "beard",
+    "o": true,
+    "t": "str"
+   },
+   {
+    "g": "string",
+    "n": "body",
+    "o": true,
+    "t": "str"
+   },
+   {
+    "g": "int",
+    "n": "height",
+    "o": true,
+    "t": "int"
+   },
+   {
+    "g": "int",
+    "n": "width",
+    "o": true,
+    "t": "int"
+   },
+   {
+    "g": "int",
+    "n": "muscle",
+    "o": true,
+    "t": "int"
+   },
+   {
+    "g": "int",
+    "n": "head",
+    "o": true,
+    "t": "int"
+   },
+   {
+    "g": "int",
+    "n": "torso",
+    "o": true,
+    "t": "int"
+   },
+   {
+    "g": "string",
+    "n": "clothes",
+    "o": true,
+    "t": "str"
+   },
+   {
+    "g": "string",
+    "n": "pants",
+    "o": true,
+    "t": "str"
+   },
+   {
+    "g": "string",
+    "n": "gloves",
+    "o": true,
+    "t": "str"
+   },
+   {
+    "g": "string",
+    "n": "hat",
+    "o": true,
+    "t": "str"
+   },
+   {
+    "g": "string",
+    "n": "cape",
+    "o": true,
+    "t": "str"
+   },
+   {
+    "e": {
+     "g": "string",
+     "t": "str"
+    },
+    "g": "[]string",
+    "n": "accessories",
+    "o": true,
+    "t": "list"
+   }
+  ],
+  "Loot": [
+   {
+    "g": "int",
+    "n": "gold",
+    "t": "int"
+   },
+   {
+    "e": {
+     "g": "game.Item",
+     "s": "Item",
+     "t": "struct"
+    },
+    "g": "[]game.Item",
+    "n": "items",
+    "t": "list"
+   },
+   {
+    "g": "int",
+    "n": "broken",
+    "t": "int"
+   }
+  ],
+  "QuestDef": [
+   {
+    "g": "string",
+    "n": "id",
+    "t": "str"
+   },
+   {
+    "g": "string",
+    "n": "title",
+    "t": "str"
+   },
+   {
+    "g": "string",
+    "n": "giver",
+    "t": "str"
+   },
+   {
+    "g": "string",
+    "n": "description",
+    "t": "str"
+   },
+   {
+    "e": {
+     "g": "string",
+     "t": "str"
+    },
+    "g": "[]string",
+    "n": "target_ids",
+    "t": "list"
+   },
+   {
+    "g": "int",
+    "n": "target_count",
+    "t": "int"
+   },
+   {
+    "g": "int",
+    "n": "reward_gold",
+    "t": "int"
+   },
+   {
+    "e": {
+     "g": "game.Item",
+     "s": "Item",
+     "t": "struct"
+    },
+    "g": "[]game.Item",
+    "n": "reward_items",
+    "o": true,
+    "t": "list"
+   },
+   {
+    "g": "string",
+    "n": "requires",
+    "o": true,
+    "t": "str"
+   },
+   {
+    "g": "string",
+    "n": "collect_id",
+    "o": true,
+    "t": "str"
+   },
+   {
+    "g": "int",
+    "n": "story_min",
+    "o": true,
+    "t": "int"
+   }
+  ],
+  "QuestProgress": [
+   {
+    "g": "string",
+    "n": "id",
+    "t": "str"
+   },
+   {
+    "g": "string",
+    "n": "status",
+    "t": "str"
+   },
+   {
+    "g": "int",
+    "n": "progress",
+    "t": "int"
+   }
+  ],
+  "RaidProgress": [
+   {
+    "g": "int64",
+    "n": "id",
+    "t": "int"
+   },
+   {
+    "g": "int",
+    "n": "kills",
+    "t": "int"
+   },
+   {
+    "g": "bool",
+    "n": "claimed",
+    "o": true,
+    "t": "bool"
+   }
+  ],
+  "Rep": [
+   {
+    "g": "int",
+    "n": "p",
+    "t": "int"
+   },
+   {
+    "g": "int",
+    "n": "t",
+    "t": "int"
+   },
+   {
+    "g": "int64",
+    "n": "l",
+    "t": "int"
+   }
+  ],
+  "Rewards": [
+   {
+    "g": "int",
+    "n": "xp",
+    "t": "int"
+   },
+   {
+    "g": "int",
+    "n": "gold",
+    "t": "int"
+   },
+   {
+    "g": "string",
+    "n": "drop",
+    "o": true,
+    "t": "str"
+   },
+   {
+    "g": "bool",
+    "n": "leveled_up",
+    "t": "bool"
+   },
+   {
+    "g": "int",
+    "n": "new_level",
+    "o": true,
+    "t": "int"
+   }
+  ],
+  "State": [
+   {
+    "g": "int",
+    "n": "level",
+    "t": "int"
+   },
+   {
+    "g": "int",
+    "n": "xp",
+    "t": "int"
+   },
+   {
+    "g": "int",
+    "n": "hp",
+    "t": "int"
+   },
+   {
+    "g": "int",
+    "n": "max_hp",
+    "t": "int"
+   },
+   {
+    "g": "int",
+    "n": "gold",
+    "t": "int"
+   },
+   {
+    "g": "string",
+    "n": "map",
+    "t": "str"
+   },
+   {
+    "g": "int",
+    "n": "x",
+    "t": "int"
+   },
+   {
+    "g": "int",
+    "n": "y",
+    "t": "int"
+   },
+   {
+    "g": "float64",
+    "n": "fx",
+    "t": "float"
+   },
+   {
+    "g": "float64",
+    "n": "fz",
+    "t": "float"
+   },
+   {
+    "g": "float64",
+    "n": "yaw",
+    "t": "float"
+   },
+   {
+    "e": {
+     "g": "game.Item",
+     "s": "Item",
+     "t": "struct"
+    },
+    "g": "[]game.Item",
+    "n": "inventory",
+    "t": "list"
+   },
+   {
+    "g": "string",
+    "n": "hero",
+    "o": true,
+    "t": "str"
+   },
+   {
+    "e": {
+     "g": "int",
+     "t": "int"
+    },
+    "g": "map[string]int",
+    "n": "talent",
+    "o": true,
+    "t": "map"
+   },
+   {
+    "e": {
+     "g": "string",
+     "t": "str"
+    },
+    "g": "[]string",
+    "n": "achievements",
+    "o": true,
+    "t": "list"
+   },
+   {
+    "e": {
+     "g": "string",
+     "t": "str"
+    },
+    "g": "[]string",
+    "n": "achievements_taken",
+    "o": true,
+    "t": "list"
+   },
+   {
+    "g": "int",
+    "n": "wins",
+    "o": true,
+    "t": "int"
+   },
+   {
+    "g": "int",
+    "n": "crafted",
+    "o": true,
+    "t": "int"
+   },
+   {
+    "g": "int",
+    "n": "bank",
+    "o": true,
+    "t": "int"
+   },
+   {
+    "g": "int64",
+    "n": "bank_day",
+    "o": true,
+    "t": "int"
+   },
+   {
+    "e": {
+     "g": "string",
+     "t": "str"
+    },
+    "g": "[]string",
+    "n": "friends",
+    "o": true,
+    "t": "list"
+   },
+   {
+    "e": {
+     "g": "game.Item",
+     "s": "Item",
+     "t": "struct"
+    },
+    "g": "[]game.Item",
+    "n": "storage",
+    "o": true,
+    "t": "list"
+   },
+   {
+    "e": {
+     "g": "game.LedgerEntry",
+     "s": "LedgerEntry",
+     "t": "struct"
+    },
+    "g": "[]game.LedgerEntry",
+    "n": "ledger",
+    "o": true,
+    "t": "list"
+   },
+   {
+    "e": {
+     "g": "string",
+     "t": "str"
+    },
+    "g": "[]string",
+    "n": "visited",
+    "o": true,
+    "t": "list"
+   },
+   {
+    "e": {
+     "g": "string",
+     "t": "str"
+    },
+    "g": "[]string",
+    "n": "secrets",
+    "o": true,
+    "t": "list"
+   },
+   {
+    "g": "game.RaidProgress",
+    "n": "raid",
+    "o": true,
+    "s": "RaidProgress",
+    "t": "struct"
+   },
+   {
+    "g": "int",
+    "n": "defended",
+    "o": true,
+    "t": "int"
+   },
+   {
+    "g": "bool",
+    "n": "house",
+    "o": true,
+    "t": "bool"
+   },
+   {
+    "e": {
+     "g": "game.Rep",
+     "s": "Rep",
+     "t": "struct"
+    },
+    "g": "map[string]game.Rep",
+    "n": "reputation",
+    "o": true,
+    "t": "map"
+   },
+   {
+    "g": "int",
+    "n": "outfit",
+    "o": true,
+    "t": "int"
+   },
+   {
+    "e": {
+     "g": "string",
+     "t": "str"
+    },
+    "g": "[]string",
+    "n": "allies",
+    "o": true,
+    "t": "list"
+   },
+   {
+    "e": {
+     "g": "string",
+     "t": "str"
+    },
+    "g": "[]string",
+    "n": "party",
+    "o": true,
+    "t": "list"
+   },
+   {
+    "e": {
+     "g": "int",
+     "t": "int"
+    },
+    "g": "game.HPMap",
+    "n": "ally_hp",
+    "o": true,
+    "t": "map"
+   },
+   {
+    "g": "int",
+    "n": "soldiers",
+    "o": true,
+    "t": "int"
+   },
+   {
+    "g": "int",
+    "n": "soldiers_rest",
+    "o": true,
+    "t": "int"
+   },
+   {
+    "g": "string",
+    "n": "formation",
+    "o": true,
+    "t": "str"
+   },
+   {
+    "e": {
+     "g": "game.Adapt",
+     "s": "Adapt",
+     "t": "struct"
+    },
+    "g": "*game.Adapt",
+    "n": "adapt",
+    "o": true,
+    "t": "ptr"
+   },
+   {
+    "e": {
+     "g": "int",
+     "t": "int"
+    },
+    "g": "map[string]int",
+    "n": "hero_levels",
+    "o": true,
+    "t": "map"
+   },
+   {
+    "g": "int",
+    "n": "soldier_level",
+    "o": true,
+    "t": "int"
+   },
+   {
+    "e": {
+     "g": "game.TrainJob",
+     "s": "TrainJob",
+     "t": "struct"
+    },
+    "g": "[]game.TrainJob",
+    "n": "training",
+    "o": true,
+    "t": "list"
+   },
+   {
+    "g": "game.HutanProgress",
+    "n": "hutan",
+    "s": "HutanProgress",
+    "t": "struct"
+   },
+   {
+    "e": {
+     "g": "game.HutanProgress",
+     "s": "HutanProgress",
+     "t": "struct"
+    },
+    "g": "map[string]game.HutanProgress",
+    "n": "trials",
+    "o": true,
+    "t": "map"
+   },
+   {
+    "g": "game.Equipment",
+    "n": "equipment",
+    "s": "Equipment",
+    "t": "struct"
+   },
+   {
+    "g": "game.Look",
+    "n": "look",
+    "s": "Look",
+    "t": "struct"
+   },
+   {
+    "e": {
+     "g": "string",
+     "t": "str"
+    },
+    "g": "[]string",
+    "n": "wardrobe",
+    "o": true,
+    "t": "list"
+   },
+   {
+    "e": {
+     "g": "string",
+     "t": "str"
+    },
+    "g": "[]string",
+    "n": "receipts",
+    "o": true,
+    "t": "list"
+   },
+   {
+    "e": {
+     "g": "game.QuestProgress",
+     "s": "QuestProgress",
+     "t": "struct"
+    },
+    "g": "[]game.QuestProgress",
+    "n": "quests",
+    "o": true,
+    "t": "list"
+   },
+   {
+    "g": "int",
+    "n": "story",
+    "o": true,
+    "t": "int"
+   },
+   {
+    "e": {
+     "g": "int64",
+     "t": "int"
+    },
+    "g": "map[string]int64",
+    "n": "broken",
+    "o": true,
+    "t": "map"
+   },
+   {
+    "e": {
+     "g": "int64",
+     "t": "int"
+    },
+    "g": "map[string]int64",
+    "n": "chests",
+    "o": true,
+    "t": "map"
+   },
+   {
+    "g": "int64",
+    "n": "last_world_ms",
+    "o": true,
+    "t": "int"
+   },
+   {
+    "g": "int64",
+    "n": "pose_ms",
+    "o": true,
+    "t": "int"
+   },
+   {
+    "g": "int",
+    "n": "power_left",
+    "o": true,
+    "t": "int"
+   },
+   {
+    "g": "int",
+    "n": "energy_used",
+    "o": true,
+    "t": "int"
+   },
+   {
+    "g": "string",
+    "n": "avatar",
+    "o": true,
+    "t": "str"
+   }
+  ],
+  "StoryStep": [
+   {
+    "g": "string",
+    "n": "id",
+    "t": "str"
+   },
+   {
+    "g": "string",
+    "n": "chapter",
+    "t": "str"
+   },
+   {
+    "g": "string",
+    "n": "goal",
+    "t": "str"
+   },
+   {
+    "g": "string",
+    "n": "kind",
+    "t": "str"
+   },
+   {
+    "g": "string",
+    "n": "npc",
+    "o": true,
+    "t": "str"
+   },
+   {
+    "g": "string",
+    "n": "map",
+    "o": true,
+    "t": "str"
+   },
+   {
+    "g": "int",
+    "n": "x",
+    "o": true,
+    "t": "int"
+   },
+   {
+    "g": "int",
+    "n": "y",
+    "o": true,
+    "t": "int"
+   },
+   {
+    "g": "int",
+    "n": "near",
+    "o": true,
+    "t": "int"
+   },
+   {
+    "g": "string",
+    "n": "trial",
+    "o": true,
+    "t": "str"
+   },
+   {
+    "g": "string",
+    "n": "enemy",
+    "o": true,
+    "t": "str"
+   },
+   {
+    "g": "int",
+    "n": "reward_gold",
+    "o": true,
+    "t": "int"
+   },
+   {
+    "e": {
+     "g": "game.Item",
+     "s": "Item",
+     "t": "struct"
+    },
+    "g": "[]game.Item",
+    "n": "reward_items",
+    "o": true,
+    "t": "list"
+   },
+   {
+    "g": "string",
+    "n": "done",
+    "t": "str"
+   }
+  ],
+  "TrainJob": [
+   {
+    "g": "string",
+    "n": "kind",
+    "t": "str"
+   },
+   {
+    "g": "string",
+    "n": "target",
+    "o": true,
+    "t": "str"
+   },
+   {
+    "g": "int",
+    "n": "to_level",
+    "t": "int"
+   },
+   {
+    "g": "int64",
+    "n": "ready_at",
+    "t": "int"
+   }
+  ]
+ },
+ "tahap": [
+  25,
+  75,
+  100
+ ],
+ "tahap_atk": [
+  115,
+  135,
+  160
+ ],
+ "tahap_hadiah": [
+  130,
+  165,
+  210
+ ],
+ "tahap_hp": [
+  160,
+  240,
+  320
+ ],
+ "tingkat": [
+  "common",
+  "uncommon",
+  "rare",
+  "epic",
+  "legendary",
+  "mythic"
+ ],
+ "toko": {
+  "makan": [
+   {
+    "id": "roti",
+    "name": "Roti Hangat",
+    "kind": "food",
+    "buy_price": 8,
+    "sell_price": 3,
+    "shop": "makan",
+    "heal": 10,
+    "rarity": "biasa",
+    "tier": "common"
+   },
+   {
+    "id": "sup_ayam",
+    "name": "Sup Ayam",
+    "kind": "food",
+    "buy_price": 20,
+    "sell_price": 8,
+    "shop": "makan",
+    "heal": 25,
+    "rarity": "biasa",
+    "tier": "common"
+   },
+   {
+    "id": "daging_bakar",
+    "name": "Daging Bakar",
+    "kind": "food",
+    "buy_price": 45,
+    "sell_price": 18,
+    "shop": "makan",
+    "heal": 50,
+    "rarity": "biasa",
+    "tier": "common"
+   }
+  ],
+  "peralatan": [
+   {
+    "id": "kartu_keahlian",
+    "name": "Kartu Keahlian",
+    "kind": "material",
+    "buy_price": 60,
+    "sell_price": 20,
+    "shop": "peralatan",
+    "rarity": "biasa",
+    "tier": "common"
+   },
+   {
+    "id": "pedang_besi",
+    "name": "Pedang Besi",
+    "kind": "equipment",
+    "buy_price": 120,
+    "sell_price": 40,
+    "shop": "peralatan",
+    "slot": "weapon",
+    "attack": 3,
+    "rarity": "biasa",
+    "tier": "common"
+   },
+   {
+    "id": "pedang_baja",
+    "name": "Pedang Baja",
+    "kind": "equipment",
+    "buy_price": 320,
+    "sell_price": 110,
+    "shop": "peralatan",
+    "slot": "weapon",
+    "attack": 6,
+    "rarity": "langka",
+    "tier": "rare"
+   },
+   {
+    "id": "baju_kulit",
+    "name": "Baju Kulit",
+    "kind": "equipment",
+    "buy_price": 80,
+    "sell_price": 25,
+    "shop": "peralatan",
+    "slot": "armor",
+    "defense": 2,
+    "rarity": "biasa",
+    "tier": "common"
+   },
+   {
+    "id": "zirah_besi",
+    "name": "Zirah Besi",
+    "kind": "equipment",
+    "buy_price": 240,
+    "sell_price": 80,
+    "shop": "peralatan",
+    "slot": "armor",
+    "defense": 4,
+    "rarity": "langka",
+    "tier": "rare"
+   },
+   {
+    "id": "helm_kulit",
+    "name": "Helm Kulit",
+    "kind": "equipment",
+    "buy_price": 60,
+    "sell_price": 20,
+    "shop": "peralatan",
+    "slot": "helmet",
+    "defense": 1,
+    "rarity": "biasa",
+    "tier": "common"
+   },
+   {
+    "id": "helm_besi",
+    "name": "Helm Besi",
+    "kind": "equipment",
+    "buy_price": 180,
+    "sell_price": 60,
+    "shop": "peralatan",
+    "slot": "helmet",
+    "defense": 3,
+    "rarity": "langka",
+    "tier": "rare"
+   },
+   {
+    "id": "belati",
+    "name": "Belati",
+    "kind": "equipment",
+    "buy_price": 90,
+    "sell_price": 30,
+    "shop": "peralatan",
+    "slot": "weapon",
+    "attack": 2,
+    "rarity": "biasa",
+    "tier": "common",
+    "style": "pedang",
+    "speed_pct": 80,
+    "crit": 6,
+    "level": 1,
+    "desc": "Ringan dan cepat, mudah menusuk titik lemah."
+   },
+   {
+    "id": "pedang_pendek",
+    "name": "Pedang Pendek",
+    "kind": "equipment",
+    "buy_price": 110,
+    "sell_price": 36,
+    "shop": "peralatan",
+    "slot": "weapon",
+    "attack": 3,
+    "rarity": "biasa",
+    "tier": "common",
+    "style": "pedang",
+    "speed_pct": 90,
+    "level": 1,
+    "desc": "Pedang satu tangan yang lincah."
+   },
+   {
+    "id": "pedang_panjang",
+    "name": "Pedang Panjang",
+    "kind": "equipment",
+    "buy_price": 420,
+    "sell_price": 140,
+    "shop": "peralatan",
+    "slot": "weapon",
+    "attack": 7,
+    "rarity": "biasa",
+    "tier": "uncommon",
+    "style": "pedang",
+    "speed_pct": 105,
+    "level": 8,
+    "desc": "Jangkauan tebasan lebih panjang."
+   },
+   {
+    "id": "pedang_dua_tangan",
+    "name": "Pedang Dua Tangan",
+    "kind": "equipment",
+    "buy_price": 900,
+    "sell_price": 300,
+    "shop": "peralatan",
+    "slot": "weapon",
+    "attack": 11,
+    "rarity": "langka",
+    "tier": "rare",
+    "style": "pedang",
+    "speed_pct": 125,
+    "crit": 2,
+    "level": 15,
+    "desc": "Berat dan lambat, tebasannya membelah."
+   },
+   {
+    "id": "pedang_legenda",
+    "name": "Pedang Legenda",
+    "kind": "equipment",
+    "buy_price": 6000,
+    "sell_price": 2000,
+    "shop": "peralatan",
+    "slot": "weapon",
+    "attack": 18,
+    "rarity": "epik",
+    "tier": "legendary",
+    "style": "pedang",
+    "speed_pct": 95,
+    "crit": 8,
+    "level": 30,
+    "desc": "Bilah bercahaya dari zaman para naga."
+   },
+   {
+    "id": "kapak_tangan",
+    "name": "Kapak Tangan",
+    "kind": "equipment",
+    "buy_price": 140,
+    "sell_price": 46,
+    "shop": "peralatan",
+    "slot": "weapon",
+    "attack": 4,
+    "rarity": "biasa",
+    "tier": "common",
+    "style": "kapak",
+    "speed_pct": 95,
+    "level": 1,
+    "desc": "Kapak kecil yang mudah diayun."
+   },
+   {
+    "id": "kapak_besar",
+    "name": "Kapak Besar",
+    "kind": "equipment",
+    "buy_price": 700,
+    "sell_price": 233,
+    "shop": "peralatan",
+    "slot": "weapon",
+    "attack": 10,
+    "rarity": "langka",
+    "tier": "rare",
+    "style": "kapak",
+    "speed_pct": 115,
+    "level": 10,
+    "desc": "Kapak dua mata untuk pendekar kuat."
+   },
+   {
+    "id": "palu_perang",
+    "name": "Palu Perang",
+    "kind": "equipment",
+    "buy_price": 1400,
+    "sell_price": 466,
+    "shop": "peralatan",
+    "slot": "weapon",
+    "attack": 14,
+    "rarity": "epik",
+    "tier": "epic",
+    "style": "kapak",
+    "speed_pct": 130,
+    "level": 18,
+    "desc": "Pukulannya menggetarkan tanah."
+   },
+   {
+    "id": "tombak_besi",
+    "name": "Tombak Besi",
+    "kind": "equipment",
+    "buy_price": 150,
+    "sell_price": 50,
+    "shop": "peralatan",
+    "slot": "weapon",
+    "attack": 4,
+    "rarity": "biasa",
+    "tier": "common",
+    "style": "tombak",
+    "speed_pct": 100,
+    "level": 1,
+    "desc": "Tombak baja dengan gagang kayu jati."
+   },
+   {
+    "id": "tombak_naga",
+    "name": "Tombak Naga",
+    "kind": "equipment",
+    "buy_price": 2200,
+    "sell_price": 733,
+    "shop": "peralatan",
+    "slot": "weapon",
+    "attack": 12,
+    "rarity": "epik",
+    "tier": "epic",
+    "style": "tombak",
+    "speed_pct": 95,
+    "crit": 4,
+    "level": 20,
+    "desc": "Mata tombak dari sisik naga."
+   },
+   {
+    "id": "tongkat_kayu",
+    "name": "Tongkat Sihir Kayu",
+    "kind": "equipment",
+    "buy_price": 130,
+    "sell_price": 43,
+    "shop": "peralatan",
+    "slot": "weapon",
+    "attack": 3,
+    "rarity": "biasa",
+    "tier": "common",
+    "style": "sihir",
+    "speed_pct": 100,
+    "level": 1,
+    "desc": "Tongkat penyihir pemula."
+   },
+   {
+    "id": "tongkat_kristal",
+    "name": "Tongkat Kristal",
+    "kind": "equipment",
+    "buy_price": 950,
+    "sell_price": 316,
+    "shop": "peralatan",
+    "slot": "weapon",
+    "attack": 9,
+    "rarity": "langka",
+    "tier": "rare",
+    "style": "sihir",
+    "speed_pct": 95,
+    "crit": 3,
+    "level": 12,
+    "desc": "Kristal birunya memperkuat mantra."
+   },
+   {
+    "id": "busur_pendek",
+    "name": "Busur Pendek",
+    "kind": "equipment",
+    "buy_price": 130,
+    "sell_price": 43,
+    "shop": "peralatan",
+    "slot": "weapon",
+    "attack": 3,
+    "rarity": "biasa",
+    "tier": "common",
+    "style": "busur",
+    "speed_pct": 90,
+    "level": 1,
+    "desc": "Busur ringan, tembakan cepat."
+   },
+   {
+    "id": "busur_panjang",
+    "name": "Busur Panjang",
+    "kind": "equipment",
+    "buy_price": 800,
+    "sell_price": 266,
+    "shop": "peralatan",
+    "slot": "weapon",
+    "attack": 8,
+    "rarity": "langka",
+    "tier": "rare",
+    "style": "busur",
+    "speed_pct": 105,
+    "crit": 5,
+    "level": 10,
+    "desc": "Busur besar untuk tembakan jauh dan tepat."
+   },
+   {
+    "id": "pedang_naga_purba",
+    "name": "Pedang Naga Purba",
+    "kind": "equipment",
+    "buy_price": 25000,
+    "sell_price": 8333,
+    "shop": "peralatan",
+    "slot": "weapon",
+    "attack": 22,
+    "rarity": "epik",
+    "tier": "mythic",
+    "speed_pct": 100,
+    "crit": 10,
+    "level": 45,
+    "desc": "Senjata mitos; menyesuaikan diri dengan pahlawan mana pun."
+   },
+   {
+    "id": "perisai_kayu",
+    "name": "Perisai Kayu",
+    "kind": "equipment",
+    "buy_price": 80,
+    "sell_price": 26,
+    "shop": "peralatan",
+    "slot": "offhand",
+    "defense": 1,
+    "rarity": "biasa",
+    "tier": "common",
+    "level": 1,
+    "desc": "Papan kayu berlapis kulit."
+   },
+   {
+    "id": "perisai_besi",
+    "name": "Perisai Besi",
+    "kind": "equipment",
+    "buy_price": 350,
+    "sell_price": 116,
+    "shop": "peralatan",
+    "slot": "offhand",
+    "defense": 3,
+    "rarity": "biasa",
+    "tier": "uncommon",
+    "level": 8,
+    "desc": "Perisai bundar berlapis besi."
+   },
+   {
+    "id": "perisai_legenda",
+    "name": "Perisai Legenda",
+    "kind": "equipment",
+    "buy_price": 3500,
+    "sell_price": 1166,
+    "shop": "peralatan",
+    "slot": "offhand",
+    "defense": 6,
+    "rarity": "epik",
+    "tier": "legendary",
+    "level": 25,
+    "desc": "Lambang singa emas, tak pernah retak."
+   },
+   {
+    "id": "zirah_berat",
+    "name": "Zirah Berat",
+    "kind": "equipment",
+    "buy_price": 900,
+    "sell_price": 300,
+    "shop": "peralatan",
+    "slot": "armor",
+    "defense": 7,
+    "rarity": "langka",
+    "tier": "rare",
+    "level": 15,
+    "desc": "Lempeng baja tebal; lambat tetapi kokoh."
+   },
+   {
+    "id": "zirah_legenda",
+    "name": "Zirah Legenda",
+    "kind": "equipment",
+    "buy_price": 5000,
+    "sell_price": 1666,
+    "shop": "peralatan",
+    "slot": "armor",
+    "defense": 11,
+    "rarity": "epik",
+    "tier": "legendary",
+    "level": 30,
+    "desc": "Zirah emas para pahlawan lama."
+   },
+   {
+    "id": "helm_baja",
+    "name": "Helm Baja",
+    "kind": "equipment",
+    "buy_price": 450,
+    "sell_price": 150,
+    "shop": "peralatan",
+    "slot": "helmet",
+    "defense": 4,
+    "rarity": "biasa",
+    "tier": "uncommon",
+    "level": 10,
+    "desc": "Helm baja dengan pelindung pipi."
+   },
+   {
+    "id": "helm_ksatria",
+    "name": "Helm Ksatria",
+    "kind": "equipment",
+    "buy_price": 1100,
+    "sell_price": 366,
+    "shop": "peralatan",
+    "slot": "helmet",
+    "defense": 6,
+    "rarity": "langka",
+    "tier": "rare",
+    "level": 18,
+    "desc": "Helm tertutup berjambul."
+   },
+   {
+    "id": "helm_legenda",
+    "name": "Helm Legenda",
+    "kind": "equipment",
+    "buy_price": 4500,
+    "sell_price": 1500,
+    "shop": "peralatan",
+    "slot": "helmet",
+    "defense": 9,
+    "rarity": "epik",
+    "tier": "legendary",
+    "level": 30,
+    "desc": "Helm bertanduk emas."
+   },
+   {
+    "id": "sepatu_biasa",
+    "name": "Sepatu Biasa",
+    "kind": "equipment",
+    "buy_price": 20,
+    "sell_price": 6,
+    "shop": "peralatan",
+    "slot": "boots",
+    "rarity": "biasa",
+    "tier": "common",
+    "level": 1,
+    "desc": "Sepatu kain sehari-hari."
+   },
+   {
+    "id": "sepatu_petualang",
+    "name": "Sepatu Petualang",
+    "kind": "equipment",
+    "buy_price": 60,
+    "sell_price": 20,
+    "shop": "peralatan",
+    "slot": "boots",
+    "defense": 1,
+    "rarity": "biasa",
+    "tier": "common",
+    "level": 1,
+    "desc": "Nyaman untuk perjalanan jauh."
+   },
+   {
+    "id": "sepatu_kulit",
+    "name": "Sepatu Kulit",
+    "kind": "equipment",
+    "buy_price": 90,
+    "sell_price": 30,
+    "shop": "peralatan",
+    "slot": "boots",
+    "defense": 1,
+    "rarity": "biasa",
+    "tier": "uncommon",
+    "level": 3,
+    "desc": "Kulit tebal tahan air."
+   },
+   {
+    "id": "sepatu_besi",
+    "name": "Sepatu Besi",
+    "kind": "equipment",
+    "buy_price": 260,
+    "sell_price": 86,
+    "shop": "peralatan",
+    "slot": "boots",
+    "defense": 2,
+    "rarity": "biasa",
+    "tier": "uncommon",
+    "level": 8,
+    "desc": "Ujung besi melindungi kaki."
+   },
+   {
+    "id": "sepatu_armor",
+    "name": "Sepatu Armor",
+    "kind": "equipment",
+    "buy_price": 600,
+    "sell_price": 200,
+    "shop": "peralatan",
+    "slot": "boots",
+    "defense": 3,
+    "rarity": "langka",
+    "tier": "rare",
+    "level": 15,
+    "desc": "Pelat baja sampai lutut."
+   },
+   {
+    "id": "sepatu_legenda",
+    "name": "Sepatu Legenda",
+    "kind": "equipment",
+    "buy_price": 3000,
+    "sell_price": 1000,
+    "shop": "peralatan",
+    "slot": "boots",
+    "defense": 5,
+    "rarity": "epik",
+    "tier": "legendary",
+    "level": 30,
+    "desc": "Ringan seperti bulu, keras seperti batu."
+   }
+  ],
+  "toko": [
+   {
+    "id": "ramuan",
+    "name": "Ramuan Penyembuh",
+    "kind": "consumable",
+    "buy_price": 15,
+    "sell_price": 6,
+    "shop": "toko",
+    "rarity": "biasa",
+    "tier": "common"
+   },
+   {
+    "id": "taring_goblin",
+    "name": "Taring Goblin",
+    "kind": "material",
+    "buy_price": 0,
+    "sell_price": 12,
+    "rarity": "langka",
+    "tier": "rare"
+   },
+   {
+    "id": "koin_kuno",
+    "name": "Koin Kuno",
+    "kind": "treasure",
+    "buy_price": 0,
+    "sell_price": 25,
+    "rarity": "langka",
+    "tier": "rare"
+   },
+   {
+    "id": "permata_merah",
+    "name": "Permata Merah",
+    "kind": "treasure",
+    "buy_price": 0,
+    "sell_price": 60,
+    "rarity": "langka",
+    "tier": "rare"
+   },
+   {
+    "id": "berlian",
+    "name": "Berlian",
+    "kind": "treasure",
+    "buy_price": 0,
+    "sell_price": 500,
+    "rarity": "langka",
+    "tier": "rare"
+   },
+   {
+    "id": "ramuan_kekuatan",
+    "name": "Ramuan Kekuatan",
+    "kind": "consumable",
+    "buy_price": 40,
+    "sell_price": 20,
+    "shop": "toko",
+    "rarity": "biasa",
+    "tier": "common"
+   },
+   {
+    "id": "kartu_keahlian",
+    "name": "Kartu Keahlian",
+    "kind": "material",
+    "buy_price": 60,
+    "sell_price": 20,
+    "shop": "peralatan",
+    "rarity": "biasa",
+    "tier": "common"
+   },
+   {
+    "id": "kayu",
+    "name": "Kayu",
+    "kind": "material",
+    "buy_price": 0,
+    "sell_price": 1,
+    "rarity": "biasa",
+    "tier": "common"
+   },
+   {
+    "id": "bongkah_batu",
+    "name": "Bongkah Batu",
+    "kind": "material",
+    "buy_price": 0,
+    "sell_price": 2,
+    "rarity": "biasa",
+    "tier": "common"
+   },
+   {
+    "id": "serat",
+    "name": "Serat Rumput",
+    "kind": "material",
+    "buy_price": 0,
+    "sell_price": 1,
+    "rarity": "biasa",
+    "tier": "common"
+   }
+  ]
+ },
+ "ujian": [
+  {
+   "Map": "hutan_lebat",
+   "BossPrefix": "goblin_hutan_",
+   "BossX": 142,
+   "BossY": 47,
+   "Next": "gua_goblin",
+   "Hunt": false,
+   "BossLevel": 0,
+   "Kills": [
+    15,
+    30,
+    45
+   ]
+  },
+  {
+   "Map": "gua_goblin",
+   "BossPrefix": "kepala_goblin_",
+   "BossX": 30,
+   "BossY": 61,
+   "Next": "gunung_batu",
+   "Hunt": true,
+   "BossLevel": 6,
+   "Kills": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "Map": "gunung_batu",
+   "BossPrefix": "ogre_gunung_",
+   "BossX": 160,
+   "BossY": 41,
+   "Next": "gua_batu",
+   "Hunt": true,
+   "BossLevel": 9,
+   "Kills": [
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "warga": [
+  "nenek_penjual",
+  "petani",
+  "bu_sari",
+  "mbak_dewi",
+  "pak_joko",
+  "pak_budi",
+  "rina",
+  "dika",
+  "kepala_suku",
+  "penjaga",
+  "ayam",
+  "mpu_karta",
+  "tuan_wira",
+  "prajurit_damar",
+  "laras",
+  "nyai_sekar",
+  "kapten_kem",
+  "pak_ujang",
+  "penjaga_toko",
+  "penjaga_makan",
+  "penjaga_alat",
+  "penjaga_rawat",
+  "rekrut_pahlawan",
+  "rekrut_prajurit",
+  "latih_pahlawan",
+  "latih_prajurit",
+  "penjaga_inap",
+  "pak_saleh",
+  "penjaga_hutan",
+  "orc_tua",
+  "elara"
+ ],
+ "wilayah": [
+  {
+   "map": "desa_awal",
+   "danger": "aman",
+   "level": 1
+  },
+  {
+   "map": "perbatasan",
+   "danger": "waspada",
+   "level": 1
+  },
+  {
+   "map": "hutan_lebat",
+   "danger": "berbahaya",
+   "level": 3
+  },
+  {
+   "map": "gunung_batu",
+   "danger": "berbahaya",
+   "level": 4
+  },
+  {
+   "map": "gua_goblin",
+   "danger": "berbahaya",
+   "level": 5
+  },
+  {
+   "map": "gua_batu",
+   "danger": "berbahaya",
+   "level": 6
+  },
+  {
+   "map": "istana_kegelapan",
+   "danger": "berbahaya",
+   "level": 10
+  },
+  {
+   "map": "ruang_takhta",
+   "danger": "berbahaya",
+   "level": 12
+  }
+ ]
+}

@@ -3,6 +3,7 @@ extends Node
 ## Saat bertarung mereka menghadap musuh dan menyerang otomatis (kejadian "ally" dari server,
 ## lihat internal/game/battle.go); layar dunia hanya menampilkan.
 
+const Sambung := preload("res://games/adventure/scripts/lokal/sambung.gd")
 const Models = preload("res://games/adventure/scripts/models.gd")
 const Movement = preload("res://games/adventure/scripts/movement.gd")
 const BACK := [1.5, 1.7, 1.7]       # jarak di belakang pemain per urutan
@@ -209,7 +210,7 @@ func _heal_first_down() -> void:
 	_heal_busy = true
 	_heal_button.disabled = true
 	var target := _heal_target
-	var res: Dictionary = await Api.heal_ally(target)
+	var res: Dictionary = await Sambung.api().heal_ally(target)
 	_heal_busy = false
 	if not is_inside_tree():
 		return

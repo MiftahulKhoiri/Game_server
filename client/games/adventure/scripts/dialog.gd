@@ -2,6 +2,7 @@ extends Control
 ## Layar bicara dengan NPC. Misi, kemajuan, dan hadiah semuanya diurus SERVER
 ## (docs/API.md); layar ini hanya menampilkan dan mengirim "terima" / "ambil hadiah".
 
+const Sambung := preload("res://games/adventure/scripts/lokal/sambung.gd")
 const WARGA_DIALOG = preload("res://games/adventure/scripts/warga_dialog.gd")
 const Maps = preload("res://games/adventure/scripts/maps.gd")
 const Models = preload("res://games/adventure/scripts/models.gd")
@@ -92,7 +93,7 @@ func _ready() -> void:
 func _remember() -> void:
 	if Session.offline:
 		return
-	var res: Dictionary = await Api.warga_talk(_who())
+	var res: Dictionary = await Sambung.api().warga_talk(_who())
 	if res.ok:
 		Session.merge_server_player(res.data)
 
@@ -130,7 +131,7 @@ func _story_talk() -> void:
 	var langkah := WARGA_DIALOG.story_step_for(_warga_id, Session.story())
 	if langkah < 0:
 		return
-	var res: Dictionary = await Api.story_talk(_warga_id)
+	var res: Dictionary = await Sambung.api().story_talk(_warga_id)
 	if res.ok:
 		Session.merge_server_player(res.data)
 		_story_text = str(WARGA_DIALOG.STORY_TALK[_warga_id][langkah])
@@ -143,7 +144,7 @@ func _story_talk() -> void:
 ## Memanggil server di tiap pertemuan juga memberi radar yang hilang; kalimatnya "baru" hanya bila belum pernah diarahkan.
 func _brief_kapten() -> void:
 	var was_started := Session.hutan_started()
-	var res: Dictionary = await Api.hutan_brief()
+	var res: Dictionary = await Sambung.api().hutan_brief()
 	if res.ok:
 		Session.merge_server_player(res.data)
 		if not was_started:
@@ -175,7 +176,7 @@ func _render_warga() -> void:
 
 
 func _load_quest() -> void:
-	var res: Dictionary = await Api.quests_get()
+	var res: Dictionary = await Sambung.api().quests_get()
 	_quest = {}
 	if not res.ok:
 		_text.text = str(res.error)
@@ -253,9 +254,9 @@ func _on_action(kind: String) -> void:
 	_action.disabled = true
 	var res: Dictionary
 	if kind == "accept":
-		res = await Api.quest_accept(str(_quest.id))
+		res = await Sambung.api().quest_accept(str(_quest.id))
 	else:
-		res = await Api.quest_claim(str(_quest.id))
+		res = await Sambung.api().quest_claim(str(_quest.id))
 	_busy = false
 	if not res.ok:
 		_text.text = str(res.error)

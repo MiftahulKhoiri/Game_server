@@ -5,6 +5,8 @@ extends CanvasLayer
 ##           dan tempat rahasia yang sudah ditemukan; daftar wilayah yang pernah dikunjungi.
 ##   Kabar : pemberitahuan terakhir (Session.notices): tawaran dagang, kejadian dunia, hadiah.
 
+const Sambung := preload("res://games/adventure/scripts/lokal/sambung.gd")
+
 signal closed
 
 const Maps = preload("res://games/adventure/scripts/maps.gd")
@@ -92,7 +94,7 @@ func open(p_tab := 0) -> void:
 	_show_tab(p_tab)
 	if p_tab == 0 and not Session.offline:
 		_status.text = "Memuat misi..."
-		var res: Dictionary = await Api.quests_get()
+		var res: Dictionary = await Sambung.api().quests_get()
 		_status.text = "" if res.ok else str(res.error)
 		if res.ok:
 			quests = res.data.get("quests", [])

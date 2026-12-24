@@ -3,6 +3,7 @@ extends Node3D
 ## untuk memutar). Peta, pintu, pertemuan musuh, NPC, dan penyimpanan memakai aturan
 ## yang sama dengan peta petak lama; posisi halus (fx, fz, yaw) ikut disimpan ke server.
 
+const Sambung := preload("res://games/adventure/scripts/lokal/sambung.gd")
 const Maps = preload("res://games/adventure/scripts/maps.gd")
 const CamClear = preload("res://games/adventure/scripts/cam_clear.gd")
 const Movement = preload("res://games/adventure/scripts/movement.gd")
@@ -343,10 +344,10 @@ func _ready() -> void:
 	if "_heal_button" in _companions and _companions._heal_button != null:
 		register_hud(_companions._heal_button, "bl")
 	get_viewport().size_changed.connect(_layout_hud)
-	if not Api.connection_changed.is_connected(_on_connection):
-		Api.connection_changed.connect(_on_connection)
-	if not Api.session_expired.is_connected(_on_session_expired):
-		Api.session_expired.connect(_on_session_expired)
+	if not Sambung.api().connection_changed.is_connected(_on_connection):
+		Sambung.api().connection_changed.connect(_on_connection)
+	if not Sambung.api().session_expired.is_connected(_on_session_expired):
+		Sambung.api().session_expired.connect(_on_session_expired)
 	if not Session.ui_changed.is_connected(_layout_hud):
 		Session.ui_changed.connect(_layout_hud)
 	_layout_hud()
@@ -441,7 +442,7 @@ func _load_map(map_id: String) -> void:
 
 ## Jam dunia bersama (roadmap no. 186): selisih jam server dan jam HP, sekali per jalannya aplikasi.
 func _sync_world_clock() -> void:
-	var t: Dictionary = await Api.server_time()
+	var t: Dictionary = await Sambung.api().server_time()
 	if t.ok and t.data.has("unix"):
 		Atmosphere.clock_offset = float(t.data.unix) - Time.get_unix_time_from_system()
 		Atmosphere.clock_locked = true
@@ -464,7 +465,7 @@ func _sync_world() -> void:
 	if Session.offline:
 		return
 	var mid := _map_id
-	var res: Dictionary = await Api.world_state(mid)
+	var res: Dictionary = await Sambung.api().world_state(mid)
 	if not res.ok or mid != _map_id or _breakables == null:
 		return
 	var items: Array = res.data.get("items", [])
@@ -1014,7 +1015,7 @@ func _on_connection(is_online: bool) -> void:
 	if is_online:
 		_set_status("Tersambung lagi ke server")
 		notify("Koneksi ke server tersambung lagi.", "info", "")
-		var me: Dictionary = await Api.get_me()
+		var me: Dictionary = await Sambung.api().get_me()
 		if me.ok and is_inside_tree():
 			Session.merge_server_player(me.data)
 			_refresh_hud()
@@ -1026,21 +1027,21 @@ func _on_connection(is_online: bool) -> void:
 
 
 func _tick_reconnect(delta: float) -> void:
-	if Api.online or Session.offline:
+	if Sambung.api().online or Session.offline:
 		return
 	_net_acc += delta
 	if _net_acc >= 5.0:
 		_net_acc = 0.0
-		Api.health()  # hasilnya memicu connection_changed bila sudah tersambung
+		Sambung.api().health()  # hasilnya memicu connection_changed bila sudah tersambung
 
 
 ## Token ditolak (sesi kedaluwarsa atau dicabut dari perangkat lain): kembali ke beranda, yang mengarahkan ke launcher.
 func _on_session_expired(message: String) -> void:
 	if not is_inside_tree() or Session.offline:
 		return
-	Api.session_expired.disconnect(_on_session_expired)
+	Sambung.api().session_expired.disconnect(_on_session_expired)
 	Session.login_notice = "%s. Silakan masuk lagi lewat launcher." % message.trim_suffix(".")
-	Api.token = ""
+	Sambung.api().token = ""
 	Session.save_config()
 	_locked = true
 	_show_toast("Sesi berakhir")
@@ -1051,13 +1052,13 @@ func _on_session_expired(message: String) -> void:
 
 ## Tawaran dagang masuk (roadmap no. 176, 216): diperiksa tiap 60 detik, pemberitahuan sekali per tawaran.
 func _poll_trades(delta: float) -> void:
-	if Session.offline:
+	if Session.offline or Sambung.lokal():
 		return
 	_trade_acc += delta
 	if _trade_acc < 60.0:
 		return
 	_trade_acc = 0.0
-	var res: Dictionary = await Api.trades_get()
+	var res: Dictionary = await Sambung.api().trades_get()
 	if not res.ok or not is_inside_tree():
 		return
 	var me := str(Session.player.get("name", "")).to_lower()
@@ -1776,7 +1777,7 @@ func _flush_breaks() -> void:
 	var batch: Array = _pending.slice(0, 12)
 	_pending = _pending.slice(batch.size())
 	_breaking = true
-	var res: Dictionary = await Api.world_break(_map_id, _pos, _yaw, batch)
+	var res: Dictionary = await Sambung.api().world_break(_map_id, _pos, _yaw, batch)
 	_breaking = false
 	if res.ok:
 		Session.merge_server_player(res.data.player)
@@ -1810,7 +1811,7 @@ func _open_chest(cid: String) -> void:
 	if _chest_busy or _locked:
 		return
 	_chest_busy = true
-	var res: Dictionary = await Api.world_chest(cid, _map_id, _pos, _yaw)
+	var res: Dictionary = await Sambung.api().world_chest(cid, _map_id, _pos, _yaw)
 	_chest_busy = false
 	var node := _chest_nodes.get(cid) as Chest
 	if res.ok:
@@ -1939,7 +1940,7 @@ func _start_encounter(boss := false, enemy := "") -> void:
 	if enemy == "":
 		_set_status("Sesuatu menyambutmu di singgasana..." if boss else "Sesuatu bergerak di sekitarmu...")
 	await _flush_save()  # posisi harus tersimpan dulu; server tidak ikut gerak kita
-	var res: Dictionary = await Api.battle_start(boss, enemy)
+	var res: Dictionary = await Sambung.api().battle_start(boss, enemy)
 	if res.ok:
 		_enter_battle(res.data)
 	elif res.status == 409:
@@ -1953,7 +1954,7 @@ func _start_encounter(boss := false, enemy := "") -> void:
 
 ## Mengembalikan true bila ada pertarungan berjalan dan layar pindah ke sana.
 func _resume_battle_if_any() -> bool:
-	var res: Dictionary = await Api.battle_get()
+	var res: Dictionary = await Sambung.api().battle_get()
 	if not res.ok:
 		return false
 	_locked = true
@@ -2167,7 +2168,7 @@ func _talk() -> void:
 		return
 	if _bed_near():
 		_set_status("Kamu berbaring di ranjangmu...")
-		var rb: Dictionary = await Api.rest()
+		var rb: Dictionary = await Sambung.api().rest()
 		if rb.ok:
 			Session.merge_server_player(rb.data)
 			_refresh_hud()
@@ -2281,7 +2282,7 @@ func _buy_house() -> void:
 	if Session.offline:
 		return
 	await _flush_save()  # posisi tersimpan dulu: server memeriksa pemain ada di Desa Awal
-	var res: Dictionary = await Api.house_buy()
+	var res: Dictionary = await Sambung.api().house_buy()
 	if res.ok:
 		Session.merge_server_player(res.data)
 		_refresh_hud()
@@ -2316,7 +2317,7 @@ func _visit_keeper(w: Warga) -> void:
 		return
 	if w.toko == "inap":  # penginapan (no. 115): menginap semalam, pulih penuh
 		_set_status("%s: Kamarmu sudah siap. Selamat beristirahat!" % w.nama)
-		var ri: Dictionary = await Api.rest()
+		var ri: Dictionary = await Sambung.api().rest()
 		if ri.ok:
 			Session.merge_server_player(ri.data)
 			_refresh_hud()
@@ -2326,7 +2327,7 @@ func _visit_keeper(w: Warga) -> void:
 		return
 	if w.toko == "rawat":
 		_set_status("%s: Duduklah, biar kurawat lukamu." % w.nama)
-		var res: Dictionary = await Api.rest()
+		var res: Dictionary = await Sambung.api().rest()
 		if res.ok:
 			Session.merge_server_player(res.data)
 			_refresh_hud()
@@ -2377,14 +2378,14 @@ func _save() -> void:
 	_unsaved = false
 	_set_status("Menyimpan...")
 
-	var res: Dictionary = await Api.save(Session.player.version, Session.player.state)
+	var res: Dictionary = await Sambung.api().save(Session.player.version, Session.player.state)
 	if not res.ok and res.status == 409:
 		# Versi di server berbeda (mis. main dari perangkat lain): ikuti versi server,
 		# lalu simpan ulang keadaan lokal.
-		var me: Dictionary = await Api.get_me()
+		var me: Dictionary = await Sambung.api().get_me()
 		if me.ok:
 			Session.player.version = int(me.data.version)
-			res = await Api.save(Session.player.version, Session.player.state)
+			res = await Sambung.api().save(Session.player.version, Session.player.state)
 
 	_saving = false
 	if res.ok:

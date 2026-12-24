@@ -3,6 +3,8 @@ extends CanvasLayer
 ## Semua aturan (emas, batas, titipan barang dagang) ada di server; layar ini hanya menampilkan state
 ## pemain (bank, storage, ledger) dan mengirim permintaan.
 
+const Sambung := preload("res://games/adventure/scripts/lokal/sambung.gd")
+
 signal closed
 
 const MODE_BANK := "bank"
@@ -92,14 +94,14 @@ func open(p_mode: String) -> void:
 	is_open = true
 	_status.text = {MODE_BANK: "%s: Emas di bank aman, tidak hilang walau kamu pingsan." % keeper,
 		MODE_PETI: "Peti simpan di rumahmu: barang di sini tidak memenuhi ransel.",
-		MODE_DAGANG: "Tawarkan barang ke pemain lain. Barang dititipkan sampai tawaran diterima, ditolak, atau dibatalkan."}.get(mode, "")
+		MODE_DAGANG: "" if Sambung.lokal() else "Tawarkan barang ke pemain lain. Barang dititipkan sampai tawaran diterima, ditolak, atau dibatalkan."}.get(mode, "")
 	_rebuild()
 	if _catalog.is_empty() and not Session.offline:
-		var res: Dictionary = await Api.item_catalog()
+		var res: Dictionary = await Sambung.api().item_catalog()
 		if res.ok:
 			for d: Dictionary in res.data.get("items", []):
 				_catalog[str(d.id)] = d
-	if mode == MODE_DAGANG and not Session.offline:
+	if mode == MODE_DAGANG and not Session.offline and not Sambung.lokal():
 		await _load_trades()
 	if mode == MODE_BANK and not Session.offline:
 		await _claim_interest()
@@ -195,7 +197,7 @@ const BANK_INTEREST_CAP := 20000
 ## Saat layar bank dibuka, bunga yang tertunda dikreditkan server lalu diberitahukan.
 func _claim_interest() -> void:
 	var before := int(_state().get("bank", 0))
-	var res: Dictionary = await Api.bank_interest()
+	var res: Dictionary = await Sambung.api().bank_interest()
 	if not res.ok:
 		return
 	var gain := int((res.data.get("state", {}) as Dictionary).get("bank", 0)) - before
@@ -209,7 +211,7 @@ func _on_bank(deposit: bool, amount: int) -> void:
 		return
 	_busy = true
 	_rebuild()
-	var res: Dictionary = await Api.bank(deposit, amount)
+	var res: Dictionary = await Sambung.api().bank(deposit, amount)
 	_busy = false
 	if res.ok:
 		Session.merge_server_player(res.data)
@@ -261,7 +263,7 @@ func _on_stack(put: bool, id: String, qty: int) -> void:
 		return
 	_busy = true
 	_rebuild()
-	var res: Dictionary = await Api.storage(put, id, qty)
+	var res: Dictionary = await Sambung.api().storage(put, id, qty)
 	_busy = false
 	if res.ok:
 		Session.merge_server_player(res.data)
@@ -274,17 +276,23 @@ func _on_stack(put: bool, id: String, qty: int) -> void:
 # --- dagang antarpemain ---
 
 func _load_trades() -> void:
-	var res: Dictionary = await Api.trades_get()
+	var res: Dictionary = await Sambung.api().trades_get()
 	if res.ok:
 		trades = res.data.get("trades", [])
 	else:
 		_status.text = str(res.error)
-	var rp: Dictionary = await Api.players_recent()
+	var rp: Dictionary = await Sambung.api().players_recent()
 	if rp.ok:
 		recent = rp.data.get("players", [])
 
 
 func _build_dagang() -> void:
+	if Sambung.lokal():
+		_list.add_child(_label("Tukar barang antarpemain", 28))
+		var info := _label("Petualanganmu sekarang tersimpan di HP ini, jadi bisa dimainkan tanpa internet. Karena itu tukar barang dan daftar teman belum tersedia.\n\nBarang tetap bisa dijual di toko desa, ditukar dengan Berlian, atau disimpan di peti rumahmu.", 24)
+		info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_list.add_child(info)
+		return
 	var me := str(Session.player.get("name", ""))
 	_list.add_child(_label("Tawarkan barang", 28))
 	_to = LineEdit.new()
@@ -402,7 +410,7 @@ func _on_friend_add() -> void:
 		_status.text = "Tulis nama pemain yang mau dijadikan teman."
 		return
 	_busy = true
-	var res: Dictionary = await Api.friend_add(name)
+	var res: Dictionary = await Sambung.api().friend_add(name)
 	_busy = false
 	if res.ok:
 		Session.merge_server_player(res.data)
@@ -416,7 +424,7 @@ func _on_friend_remove(name: String) -> void:
 	if _busy:
 		return
 	_busy = true
-	var res: Dictionary = await Api.friend_remove(name)
+	var res: Dictionary = await Sambung.api().friend_remove(name)
 	_busy = false
 	if res.ok:
 		Session.merge_server_player(res.data)
@@ -450,7 +458,7 @@ func _on_offer() -> void:
 		return
 	var id := _item_ids[clampi(_item.selected, 0, _item_ids.size() - 1)]
 	_busy = true
-	var res: Dictionary = await Api.trade_offer(to, id, int(_qty.value), int(_price.value))
+	var res: Dictionary = await Sambung.api().trade_offer(to, id, int(_qty.value), int(_price.value))
 	_busy = false
 	if res.ok:
 		Session.merge_server_player(res.data)
@@ -466,7 +474,7 @@ func _on_finish(id: int, accept: bool) -> void:
 		return
 	_busy = true
 	_rebuild()
-	var res: Dictionary = await Api.trade_finish(id, accept)
+	var res: Dictionary = await Sambung.api().trade_finish(id, accept)
 	_busy = false
 	if res.ok:
 		Session.merge_server_player(res.data)

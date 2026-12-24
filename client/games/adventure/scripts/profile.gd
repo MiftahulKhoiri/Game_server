@@ -1,7 +1,9 @@
 extends CanvasLayer
 ## Layar Profil pemain: data ringkas dan pilihan pahlawan (pratinjau 3D berputar).
-## Pilihan disimpan di server (POST /v1/players/me/hero); pemilik layar (world3d.gd)
+## Pilihan disimpan lewat Sambung.api() (POST /v1/players/me/hero); pemilik layar (world3d.gd)
 ## mengganti model di dunia lewat sinyal hero_changed.
+
+const Sambung := preload("res://games/adventure/scripts/lokal/sambung.gd")
 
 signal closed
 signal hero_changed
@@ -129,7 +131,7 @@ func _ready() -> void:
 
 	_use_btn = _button("Pakai pahlawan ini", _on_use)
 	box.add_child(_use_btn)
-	# Variasi pakaian (roadmap no. 14): gratis, langsung disimpan di server.
+	# Variasi pakaian (roadmap no. 14): gratis, langsung disimpan.
 	var orow := HBoxContainer.new()
 	orow.add_theme_constant_override("separation", 10)
 	box.add_child(orow)
@@ -182,7 +184,7 @@ func _on_use() -> void:
 	if Session.offline:
 		Session.player.state.hero = hero.id
 	else:
-		var res: Dictionary = await Api.set_hero(str(hero.id))
+		var res: Dictionary = await Sambung.api().set_hero(str(hero.id))
 		if not res.ok:
 			_busy = false
 			_status.text = str(res.error)
@@ -207,7 +209,7 @@ func _on_outfit(step: int) -> void:
 	if Session.offline:
 		Session.player.state.outfit = n
 	else:
-		var res: Dictionary = await Api.set_outfit(n)
+		var res: Dictionary = await Sambung.api().set_outfit(n)
 		if not res.ok:
 			_busy = false
 			_status.text = str(res.error)

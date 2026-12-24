@@ -6,6 +6,7 @@ extends Control
 ## kejadian (events) dari jawaban server.
 ## Arena 3D: ksatria dan musuh (model dari scripts/models.gd) saling berhadapan.
 
+const Sambung := preload("res://games/adventure/scripts/lokal/sambung.gd")
 const WORLD_SCENE := "res://games/adventure/scenes/world3d.tscn"
 const Models = preload("res://games/adventure/scripts/models.gd")
 const WorldBuild = preload("res://games/adventure/scripts/world_build.gd")
@@ -118,9 +119,9 @@ func _ask(action: String) -> void:
 	_next_ask = Time.get_ticks_msec() + 300
 	var res: Dictionary
 	if action == "":
-		res = await Api.battle_get()
+		res = await Sambung.api().battle_get()
 	else:
-		res = await Api.battle_action(action)
+		res = await Sambung.api().battle_action(action)
 	if not is_inside_tree():
 		return
 	_busy = false

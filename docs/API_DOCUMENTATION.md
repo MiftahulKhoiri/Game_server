@@ -40,7 +40,8 @@ Belum ada progres → `{"game_id":"education_sd","schema_version":0,"data":{},"r
 
 `POST /v1/games/{id}/progress` dengan badan `{"schema_version": 1, "data": {...}, "updated_at": "..."}`
 menyimpan (menimpa) progres dan menaikkan `revision`. Validasi: `schema_version` 1..1000, `data` harus objek
-JSON, badan ≤ 64 KiB, `updated_at` ≤ 40 karakter, kolom asing ditolak. `id` = `adventure` atau tidak sah → 400.
+JSON, badan ≤ 64 KiB, `updated_at` ≤ 40 karakter, kolom asing ditolak. `id` = `adventure` atau tidak sah → 400. Progres
+The Last Dragon 2.0.0 (dimainkan di HP) dicadangkan di id terpisah `the_last_dragon`; `players.state` tetap milik progres 1.x.
 Tanpa token → 401.
 
 Penyimpanan: tabel `game_progress (player_id, game_id)` (skema database v5), terhapus otomatis bila akun dihapus.

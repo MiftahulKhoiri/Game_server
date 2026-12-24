@@ -3,6 +3,7 @@ extends Control
 ## pendamping lalu pasang (maks 3) di belakang pemain; pendamping ikut menyerang saat bertarung.
 ## Semua aturan dijalankan SERVER (docs/API.md); layar ini hanya menampilkan dan mengirim permintaan.
 
+const Sambung := preload("res://games/adventure/scripts/lokal/sambung.gd")
 const WORLD_SCENE := "res://games/adventure/scenes/world3d.tscn"
 const ITEM_ART_DIR := "res://games/adventure/assets/items/"
 const Heroes = preload("res://games/adventure/scripts/heroes.gd")
@@ -53,7 +54,7 @@ var _achievements: Array = []
 func _ready() -> void:
 	_build_ui()
 	_show_page(0)
-	var res: Dictionary = await Api.shop_get()  # katalog semua barang
+	var res: Dictionary = await Sambung.api().shop_get()  # katalog semua barang
 	if not res.ok:
 		_message.text = str(res.error)
 		return
@@ -61,7 +62,7 @@ func _ready() -> void:
 		_catalog[str(def.id)] = def
 	_selected = maxi(0, Heroes.ids().find(str(Heroes.current().id)))
 	_refresh()
-	var pr: Dictionary = await Api.progress_get()  # daftar kemampuan dan pencapaian (halaman 3 dan 4)
+	var pr: Dictionary = await Sambung.api().progress_get()  # daftar kemampuan dan pencapaian (halaman 3 dan 4)
 	if pr.ok:
 		_talents = pr.data.get("talents", [])
 		_achievements = pr.data.get("achievements", [])
@@ -124,11 +125,11 @@ func _act(request: Callable, ok_text: String) -> void:
 
 
 func _on_equip(id: String) -> void:
-	await _act(Api.inventory_equip.bind(id), "%s dipakai." % _name_of(id))
+	await _act(Sambung.api().inventory_equip.bind(id), "%s dipakai." % _name_of(id))
 
 
 func _on_unequip(slot: String) -> void:
-	await _act(Api.inventory_unequip.bind(slot), "Perlengkapan dilepas.")
+	await _act(Sambung.api().inventory_unequip.bind(slot), "Perlengkapan dilepas.")
 
 
 func _on_ally_pressed() -> void:
@@ -142,11 +143,11 @@ func _on_ally_pressed() -> void:
 	elif party.has(id):
 		var rest := party.duplicate()
 		rest.erase(id)
-		await _act(Api.set_party.bind(rest), "%s dilepas dari barisan." % hero.name)
+		await _act(Sambung.api().set_party.bind(rest), "%s dilepas dari barisan." % hero.name)
 	else:
 		var next := party.duplicate()
 		next.append(id)
-		await _act(Api.set_party.bind(next), "%s berbaris di belakangmu." % hero.name)
+		await _act(Sambung.api().set_party.bind(next), "%s berbaris di belakangmu." % hero.name)
 
 
 ## Pilih jumlah prajurit yang dipasang (belum dikirim); tombol Pasang mengirimnya ke server.
@@ -158,14 +159,14 @@ func _on_sol_step(delta: int) -> void:
 
 func _on_sol_deploy() -> void:
 	var n := _sol_pick
-	await _act(Api.deploy_soldiers.bind(n), "%d prajurit dipasang di belakangmu." % n if n > 0 else "Semua prajurit menunggu di kem.")
+	await _act(Sambung.api().deploy_soldiers.bind(n), "%d prajurit dipasang di belakangmu." % n if n > 0 else "Semua prajurit menunggu di kem.")
 
 
 func _on_formation(i: int) -> void:
 	var f: Array = FORMATIONS[i]
 	if str(_state().get("formation", "")) == str(f[0]):
 		return
-	await _act(Api.set_formation.bind(str(f[0])), "Formasi prajurit: %s." % str(f[1]))
+	await _act(Sambung.api().set_formation.bind(str(f[0])), "Formasi prajurit: %s." % str(f[1]))
 
 
 func _on_back() -> void:
@@ -548,7 +549,7 @@ func _talent_name(id: String) -> String:
 
 
 func _on_learn(id: String) -> void:
-	await _act(Api.learn_talent.bind(id), "%s naik peringkat." % _talent_name(id))
+	await _act(Sambung.api().learn_talent.bind(id), "%s naik peringkat." % _talent_name(id))
 
 
 # --- Pencapaian (no. 150) ---
@@ -578,7 +579,7 @@ func _rebuild_achievements() -> void:
 
 
 func _on_claim(id: String) -> void:
-	await _act(Api.claim_achievement.bind(id), "Hadiah pencapaian diambil.")
+	await _act(Sambung.api().claim_achievement.bind(id), "Hadiah pencapaian diambil.")
 
 
 func _header(text: String) -> Label:

@@ -8,6 +8,8 @@ extends CanvasLayer
 ## dilepas lewat server (equip/unequip); pembelian lewat server dengan id permintaan (tidak ganda).
 ## Klien hanya mengirim id: harga, level, saldo, dan kepemilikan diperiksa server.
 
+const Sambung := preload("res://games/adventure/scripts/lokal/sambung.gd")
+
 signal closed
 signal look_changed
 
@@ -211,7 +213,7 @@ func open(tab := "Penampilan", welcome := false) -> void:
 	_make_rig()
 	_set_tab(tab)
 	if _items.is_empty() and not Session.offline:
-		var res: Dictionary = await Api.item_catalog()
+		var res: Dictionary = await Sambung.api().item_catalog()
 		if res.ok:
 			for d: Dictionary in res.data.get("items", []):
 				_items[str(d.id)] = d
@@ -234,7 +236,7 @@ func _offer_draft() -> void:
 		return
 	var note := ""
 	if not _same_look(pending.base, server_look):
-		note = "\nPenampilan di server sudah berubah sejak itu."
+		note = "\nPenampilanmu sudah berubah sejak itu."
 	_ask("Ada perubahan penampilan yang belum tersimpan.%s\nPulihkan perubahan itu?" % note, [
 		["Pulihkan", func() -> void:
 			_draft = pending.look
@@ -809,13 +811,13 @@ func _use_selected() -> void:
 		return
 	_busy = true
 	_refresh_all()
-	var res: Dictionary = {"ok": false, "error": "Butuh server"}
+	var res: Dictionary = {"ok": false, "error": "Tidak tersedia di mode uji"}
 	if Session.offline:
 		pass
 	elif _in_use(e):
-		res = await Api.inventory_unequip(str(e.slot))
+		res = await Sambung.api().inventory_unequip(str(e.slot))
 	else:
-		res = await Api.inventory_equip(str(e.id))
+		res = await Sambung.api().inventory_equip(str(e.id))
 	_busy = false
 	if res.ok:
 		Session.merge_server_player(res.data)
@@ -834,7 +836,7 @@ func _on_buy() -> void:
 	var gold := int(Session.player.state.get("gold", 0))
 	var price := int(e.get("price", 0))
 	if _confirm_req == "":
-		_confirm_req = Api.new_request_id()
+		_confirm_req = Sambung.api().new_request_id()
 	if int(e.get("level", 0)) > int(Session.player.state.get("level", 1)):
 		_ask("%s butuh level %d (levelmu %d)." % [e.name, int(e.level), int(Session.player.state.get("level", 1))], [["Tutup", func() -> void: pass]])
 		return
@@ -854,11 +856,11 @@ func _confirm_buy() -> void:
 	_refresh_all()
 	var res: Dictionary
 	if Session.offline:
-		res = {"ok": false, "error": "Pembelian butuh server"}
+		res = {"ok": false, "error": "Pembelian tidak tersedia di mode uji"}
 	elif e.kind == "cos":
-		res = await Api.wardrobe_buy(str(e.id), _confirm_req)
+		res = await Sambung.api().wardrobe_buy(str(e.id), _confirm_req)
 	else:
-		res = await Api.shop_buy(str(e.id), 1, str(Session.wardrobe_catalog.get("gear_shop", "peralatan")), _confirm_req)
+		res = await Sambung.api().shop_buy(str(e.id), 1, str(Session.wardrobe_catalog.get("gear_shop", "peralatan")), _confirm_req)
 	_busy = false
 	if res.ok:
 		_confirm_req = ""
@@ -889,7 +891,7 @@ func _save() -> bool:
 	var sent := Session.look_of(_draft)
 	var body := sent.duplicate(true)
 	body.erase("made")
-	var res: Dictionary = await Api.set_look(body)
+	var res: Dictionary = await Sambung.api().set_look(body)
 	_saving = false
 	_busy = false
 	if not res.ok:
@@ -907,7 +909,7 @@ func _save() -> bool:
 		_draft = server_look
 		_dirty = false
 		Session.clear_look_draft()
-	_status.text = "Penampilan tersimpan di server." if not changed_meanwhile else "Tersimpan; ada perubahan baru yang belum disimpan."
+	_status.text = "Penampilan tersimpan." if not changed_meanwhile else "Tersimpan; ada perubahan baru yang belum disimpan."
 	look_changed.emit()
 	_redress()
 	_refresh_all()

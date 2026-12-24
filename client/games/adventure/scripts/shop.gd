@@ -5,6 +5,7 @@ extends Control
 ## Ikon barang dimuat dari res://games/adventure/assets/items/<id>.png bila ada, kalau tidak
 ## dipakai kotak berwarna sesuai jenis barang.
 
+const Sambung := preload("res://games/adventure/scripts/lokal/sambung.gd")
 const WORLD_SCENE := "res://games/adventure/scenes/world3d.tscn"
 const ITEM_ART_DIR := "res://games/adventure/assets/items/"
 const KIND_COLORS := {
@@ -29,7 +30,7 @@ const DIAMOND_GOLD := 500  # nilai satu Berlian (sama dengan DiamondGold di serv
 func _ready() -> void:
 	_shop = Session.shop_id if TITLES.has(Session.shop_id) else "toko"
 	_build_ui()
-	var res: Dictionary = await Api.shop_get(_shop)
+	var res: Dictionary = await Sambung.api().shop_get(_shop)
 	if not res.ok:
 		_message.text = str(res.error)
 		return
@@ -71,11 +72,11 @@ func _on_trade(kind: String, id: String) -> void:
 	_busy = true
 	var res: Dictionary
 	if kind == "buy":
-		res = await Api.shop_buy(id, 1, _shop)
+		res = await Sambung.api().shop_buy(id, 1, _shop)
 	elif kind == "barter":
-		res = await Api.shop_barter(id, 1, _shop)
+		res = await Sambung.api().shop_barter(id, 1, _shop)
 	else:
-		res = await Api.shop_sell(id, 1, _shop)
+		res = await Sambung.api().shop_sell(id, 1, _shop)
 	_busy = false
 	if res.ok:
 		Session.merge_server_player(res.data)
@@ -89,7 +90,7 @@ func _on_eat(id: String) -> void:
 	if _busy:
 		return
 	_busy = true
-	var res: Dictionary = await Api.inventory_use(id)
+	var res: Dictionary = await Sambung.api().inventory_use(id)
 	_busy = false
 	if res.ok:
 		Session.merge_server_player(res.data)

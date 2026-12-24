@@ -2,6 +2,8 @@ extends VBoxContainer
 ## Pengaturan akun di Menu > Pengaturan (roadmap no. 221-222): lihat jumlah perangkat yang masuk,
 ## keluarkan akun dari perangkat lain, dan ganti kata sandi (sesi di perangkat lain ikut dicabut).
 
+const Sambung := preload("res://games/adventure/scripts/lokal/sambung.gd")
+
 var _devices: Label
 var _status: Label
 var _old: LineEdit
@@ -37,17 +39,19 @@ func _ready() -> void:
 func refresh() -> void:
 	if not is_visible_in_tree() or Session.offline or _devices == null:
 		return
-	var res: Dictionary = await Api.sessions_get()
+	var res: Dictionary = await Sambung.api().sessions_get()
 	if res.ok:
 		var n: int = (res.data.get("sessions", []) as Array).size()
 		_devices.text = "Masuk di %d perangkat (sesi berakhir bila %d hari tidak dipakai)" % [n, int(res.data.get("idle_days", 30))]
+	else:
+		_devices.text = str(res.error)  # tamu / tanpa internet: penjelasan, permainan tidak terganggu
 
 
 func _on_logout_others() -> void:
 	if _busy or Session.offline:
 		return
 	_busy = true
-	var res: Dictionary = await Api.logout_others()
+	var res: Dictionary = await Sambung.api().logout_others()
 	_busy = false
 	_status.text = ("Akun dikeluarkan dari %d perangkat lain." % int(res.data.get("revoked", 0))) if res.ok else str(res.error)
 	refresh()
@@ -60,7 +64,7 @@ func _on_change() -> void:
 		_status.text = "Kata sandi baru minimal 8 karakter."
 		return
 	_busy = true
-	var res: Dictionary = await Api.change_password(_old.text, _new.text)
+	var res: Dictionary = await Sambung.api().change_password(_old.text, _new.text)
 	_busy = false
 	if res.ok:
 		_status.text = "Kata sandi diganti. Perangkat lain harus masuk lagi."

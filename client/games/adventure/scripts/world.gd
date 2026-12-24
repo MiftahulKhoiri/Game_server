@@ -2,6 +2,7 @@ extends Node2D
 ## Layar peta: gerak per kotak (grid, tampak atas) dan simpan otomatis ke server.
 ## Gambar masih berupa bentuk sederhana (placeholder) sampai aset ilustrator masuk.
 
+const Sambung := preload("res://games/adventure/scripts/lokal/sambung.gd")
 const Maps = preload("res://games/adventure/scripts/maps.gd")
 
 const TILE := 48
@@ -152,7 +153,7 @@ func _start_encounter(boss := false) -> void:
 	_held = Vector2i.ZERO
 	_set_status("Sesuatu menyambutmu di singgasana..." if boss else "Sesuatu bergerak di sekitarmu...")
 	await _flush_save()  # posisi harus tersimpan dulu; server tidak ikut gerak kita
-	var res: Dictionary = await Api.battle_start(boss)
+	var res: Dictionary = await Sambung.api().battle_start(boss)
 	if res.ok:
 		_enter_battle(res.data)
 	elif res.status == 409:
@@ -166,7 +167,7 @@ func _start_encounter(boss := false) -> void:
 
 ## Mengembalikan true bila ada pertarungan berjalan dan layar pindah ke sana.
 func _resume_battle_if_any() -> bool:
-	var res: Dictionary = await Api.battle_get()
+	var res: Dictionary = await Sambung.api().battle_get()
 	if not res.ok:
 		return false
 	_encountering = true
@@ -235,14 +236,14 @@ func _save() -> void:
 	_unsaved = false
 	_set_status("Menyimpan...")
 
-	var res: Dictionary = await Api.save(Session.player.version, Session.player.state)
+	var res: Dictionary = await Sambung.api().save(Session.player.version, Session.player.state)
 	if not res.ok and res.status == 409:
 		# Versi di server berbeda (mis. main dari perangkat lain): ikuti versi server,
 		# lalu simpan ulang keadaan lokal.
-		var me: Dictionary = await Api.get_me()
+		var me: Dictionary = await Sambung.api().get_me()
 		if me.ok:
 			Session.player.version = int(me.data.version)
-			res = await Api.save(Session.player.version, Session.player.state)
+			res = await Sambung.api().save(Session.player.version, Session.player.state)
 
 	_saving = false
 	if res.ok:

@@ -1,6 +1,7 @@
 extends SceneTree
 ## Uji ujung-ke-ujung klien <-> server. Dijalankan lewat: make client-test
-## (butuh server Go yang hidup di GAME_URL, bawaan http://127.0.0.1:8099).
+## (butuh server Go yang hidup di GAME_URL, bawaan http://127.0.0.1:8099). Layar game berbicara ke server langsung (meta
+## tld_server); E2E_LOKAL=1: ke mesin lokal The Last Dragon 2.0.0. Main offline penuh: tests/tld_offline_test.gd.
 
 const Maps = preload("res://games/adventure/scripts/maps.gd")
 const Movement = preload("res://games/adventure/scripts/movement.gd")
@@ -188,8 +189,8 @@ func _run() -> void:
 	await create_timer(0.6).timeout
 	_check(login._page == "home" and login._pages.home.visible and login._pages.keys() == ["home", "settings"], "beranda: hanya halaman Beranda dan Pengaturan")
 	_check(login._server_ok and login._server_row.visible and not login._server_msg.visible, "server terjangkau: baris bercentang (alamat diatur di launcher)")
-	_check(_home_buttons(login) == ["Semua Game", "Masuk lewat launcher", "Pengaturan"], "tanpa sesi: satu tombol masuk lewat launcher, tanpa Masuk/Daftar (%s)" % [_home_buttons(login)])
-	_check(login._home_status.text.begins_with("Kamu belum masuk"), "tanpa sesi: pesan jelas (%s)" % login._home_status.text)
+	_check(_home_buttons(login) == ["Semua Game", "Main sebagai tamu", "Masuk lewat launcher", "Pengaturan"], "tanpa sesi: main sebagai tamu atau masuk lewat launcher, tanpa Masuk/Daftar (%s)" % [_home_buttons(login)])
+	_check(login._home_status.text.contains("tanpa internet") and login._home_status.text.contains("Masuk akun"), "tanpa sesi: pesan jelas (%s)" % login._home_status.text)
 	_check(login.find_children("*", "LineEdit", true, false).is_empty(), "tidak ada isian akun di dalam game")
 	login._show_page("settings")
 	_check(login._pages.settings.visible and not login._pages.home.visible, "tombol Pengaturan membuka halaman Pengaturan")
@@ -203,8 +204,7 @@ func _run() -> void:
 	await login._test_server()
 	_check(not login._server_ok and login._server_msg.text.begins_with("Server tidak terjangkau"), "server salah: pesan galat")
 	login._show_page("home")
-	await login._on_continue()
-	_check(login._home_status.text.begins_with("Server belum terhubung"), "tanpa server, Lanjutkan ditahan dengan pesan")
+	_check(login._home_status.text.contains("tanpa internet") and not login._home_status.text.contains("belum terhubung") and not login._btn_tamu.disabled, "tanpa server: tetap bisa main (%s)" % login._home_status.text)
 	Api.base_url = good_url
 	await login._test_server()
 	_check(login._server_ok, "tes server ulang berhasil setelah alamat dibetulkan")
@@ -236,7 +236,7 @@ func _run() -> void:
 	var good_token: String = Api.token
 	Api.token = "0".repeat(64)
 	await hm._on_continue()
-	_check(Api.token == "" and _home_buttons(hm) == ["Semua Game", "Masuk lewat launcher", "Pengaturan"] and hm._home_status.text.contains("Sesi sudah berakhir"),
+	_check(Api.token == "" and _home_buttons(hm) == ["Semua Game", "Main sebagai tamu", "Masuk lewat launcher", "Pengaturan"] and hm._home_status.text.contains("Sesi sudah berakhir"),
 		"sesi kedaluwarsa (401): pesan + tombol Masuk lewat launcher (%s)" % hm._home_status.text)
 	_check(Session.saved_name == name and Session.login_notice != "", "nama tetap diingat untuk layar Masuk launcher")
 	Api.token = good_token
@@ -273,6 +273,22 @@ func _run() -> void:
 	_check(not after_out.ok and after_out.status == 401, "token setelah logout ditolak 401")
 	Api.token = first_token
 	_check((await Api.get_me()).ok, "token HP lain tetap berlaku setelah logout di HP ini")
+
+	# Mulai di sini layar game dibuka langsung tanpa beranda.
+	if OS.get_environment("E2E_LOKAL") != "":
+		var lokal: Node = load("res://tests/e2e_api_lokal.gd").new()
+		root.add_child(lokal)
+		lokal.base_url = Api.base_url
+		lokal.url_baik = Api.base_url
+		lokal.token = Api.token
+		lokal.book = Api.book
+		lokal._verified_url = Api._verified_url
+		lokal.geser_jam = 2160000240.0 - Time.get_unix_time_from_system()  # sama dengan GAME_WORLD_START server uji
+		load("res://games/adventure/scripts/lokal/sambung.gd").pastikan().api_lokal = lokal
+		Api = lokal
+		print("  (panggilan permainan dijawab mesin lokal)")
+	else:
+		root.set_meta("tld_server", true)
 
 	print("== world: gerak lalu simpan otomatis")
 	Session.offline = false
@@ -1496,6 +1512,14 @@ func _run() -> void:
 	ek.open(ek.MODE_PETI)
 	await process_frame
 	_check(ek._title.text == "Peti Simpan" and ek._info.text.find("1/30") >= 0, "layar Peti Simpan: isi peti")
+	var ek_lokal: bool = not root.has_meta("tld_server")
+	if ek_lokal:
+		ek.mode = "dagang"
+		ek._rebuild()
+		await process_frame
+		await process_frame
+		_check(ek._list.find_children("*", "Button", true, false).is_empty() and ek._list.find_children("*", "Label", true, false).size() >= 2, "Dagang saat main di HP: hanya penjelasan, tanpa tombol yang gagal")
+	root.set_meta("tld_server", true)  # formulir dagang milik mode server
 	ek.trades = [{"id": 1, "from": "Ani", "to": str(Session.player.name), "item": "permata_merah", "qty": 2, "price": 120, "status": "pending"},
 		{"id": 2, "from": str(Session.player.name), "to": "Budi", "item": "roti", "qty": 1, "price": 5, "status": "pending"}]
 	ek.open(ek.MODE_DAGANG)
@@ -1526,6 +1550,8 @@ func _run() -> void:
 	_check(ek._info.text != "" and ek.BANK_INTEREST_PERMIL == 10, "bunga bank klien sama dengan server (1% sehari)")
 	Session.player.state.friends = []
 	ek.recent = []
+	if ek_lokal:
+		root.remove_meta("tld_server")
 	ek.closed.emit()
 	_check(not ek.visible and not wt._locked, "layar ekonomi tertutup dan gerak berlanjut")
 	_check(wt._menu._btn_dagang != null, "menu punya tombol Dagang dengan pemain")

@@ -8,6 +8,7 @@ extends Node
 ## HP, hadiah) dianimasikan di dunia. Serangan musuh dijadwalkan server; klien menanyakan keadaan tepat
 ## setelah jadwalnya lewat. Pertarungan bos tetap memakai layar pertarungan khusus.
 
+const Sambung := preload("res://games/adventure/scripts/lokal/sambung.gd")
 const Maps = preload("res://games/adventure/scripts/maps.gd")
 const Roamer = preload("res://games/adventure/scripts/roamer.gd")
 const HeroFx = preload("res://games/adventure/scripts/hero_fx.gd")
@@ -142,11 +143,11 @@ func engage(r: Roamer, first_action := "") -> void:
 	if r.wounds > 0:
 		# Penyerbu yang sudah dilukai penjaga desa (paket 1.2.0): server mengurangi HP awalnya (game.GuardWounds,
 		# dibatasi di server). Lewat _call langsung supaya tidak perlu mengubah api.gd di APK.
-		res = await Api._call(HTTPClient.METHOD_POST, "/v1/battle/start", {"enemy": r.id, "wounds": r.wounds}, true)
+		res = await Sambung.api()._call(HTTPClient.METHOD_POST, "/v1/battle/start", {"enemy": r.id, "wounds": r.wounds}, true)
 	else:
-		res = await Api.battle_start(false, r.id)
+		res = await Sambung.api().battle_start(false, r.id)
 	if not res.ok and res.status == 409:
-		res = await Api.battle_get()  # sudah ada pertarungan di server: lanjutkan
+		res = await Sambung.api().battle_get()  # sudah ada pertarungan di server: lanjutkan
 	_starting = false
 	if not is_inside_tree():
 		return
@@ -172,9 +173,9 @@ func engage_random() -> void:
 	_starting = true
 	world._set_status("Sesuatu bergerak di sekitarmu...")
 	await world._flush_save()
-	var res: Dictionary = await Api.battle_start(false, "")
+	var res: Dictionary = await Sambung.api().battle_start(false, "")
 	if not res.ok and res.status == 409:
-		res = await Api.battle_get()
+		res = await Sambung.api().battle_get()
 	_starting = false
 	if not is_inside_tree():
 		return
@@ -188,7 +189,7 @@ func engage_random() -> void:
 func resume() -> void:
 	if busy():
 		return
-	var res: Dictionary = await Api.battle_get()
+	var res: Dictionary = await Sambung.api().battle_get()
 	if not is_inside_tree() or not res.ok or not _has_battle(res.data):
 		return
 	_spawn_and_begin(res.data)
@@ -296,9 +297,9 @@ func _ask(action: String) -> void:
 	_next_ask = Time.get_ticks_msec() + 300
 	var res: Dictionary
 	if action == "":
-		res = await Api.battle_get()
+		res = await Sambung.api().battle_get()
 	else:
-		res = await Api.battle_action(action)
+		res = await Sambung.api().battle_action(action)
 	if not is_inside_tree():
 		return
 	_busy = false
