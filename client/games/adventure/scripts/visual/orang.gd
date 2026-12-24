@@ -15,7 +15,7 @@ const JAUH := 11.0
 
 ## Lapisan tekstur bawaan tiap potongan.
 const LAPIS := {
-	"kemeja": "k_linen", "celana": "c_kain", "celana_bawah": "c_kain", "tunik": "t_kain", "rok_panjang": "rp_kain", "jubah_badan": "j_kain", "sepatu_rendah": "sr_kulit", "sepatu_tinggi": "st_kulit",
+	"kemeja": "k_linen", "celana": "c_kain", "celana_bawah": "c_kain", "celana_luar": "c_kulit", "tunik": "t_kain", "rok_panjang": "rp_kain", "jubah_badan": "j_kain", "sepatu_rendah": "sr_kulit", "sepatu_tinggi": "st_kulit", "sabaton": "st_besi",
 	"sarung": "sg_kulit", "zirah_ksatria": "z_ksatria", "zirah_besi": "z_besi", "zirah_berat": "z_berat", "zirah_legenda": "z_legenda", "zirah_kulit": "z_kulit", "lamela": "z_lamela",
 	"rompi": "r_kulit", "rok_rompi": "rr_kulit", "mantel_bahu": "mt_kain", "mantel_panjang": "mp_kain", "dublet": "d_beludru", "tabir": "tb_kain", "selempang": "sl_kain", "bulu_bahu": "bb_bulu", "kilt": "kl_kulit",
 	"jubah": "jb_polos", "tudung": "td_kain", "tudung_turun": "tt_kain", "tabung_panah": "tp",
@@ -27,6 +27,7 @@ const LAPIS := {
 	"topi_petualang": "topi", "mahkota": "topi", "tiara": "topi", "topi_jerami": "topi", "kopiah": "topi", "topi_koki": "topi", "kerudung": "topi", "ikat_kepala": "topi",
 	"kalung": "aksesori", "cincin": "aksesori", "ornamen_bahu": "aksesori", "kacamata": "aksesori", "sayap_malaikat": "sayap", "sayap_naga": "sayap",
 	"sabuk": "kecil_a", "kantong": "kecil_a", "tali_silang": "kecil_a", "kerah": "kecil_a", "lipatan_sepatu": "kecil_b", "gelang_kulit": "kecil_b", "manset_besi": "kecil_b", "bulu_betis": "kecil_b",
+	"busana_ksatria": "bs_ksatria", "busana_penyihir": "bs_penyihir", "busana_pemanah": "bs_pemanah", "busana_tombak": "bs_tombak", "busana_kapak": "bs_kapak",
 	"celemek": "kecil_c", "kerah_tinggi": "kecil_c",
 }
 const TEK_JENGGOT := {"kumis": "kumis", "jenggot_tebal": "jenggot", "jenggot_kambing": "jenggot", "jenggot_penyihir": "jenggot"}

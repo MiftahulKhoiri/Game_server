@@ -8,6 +8,7 @@ const Maps = preload("res://games/adventure/scripts/maps.gd")
 const CamClear = preload("res://games/adventure/scripts/cam_clear.gd")
 const Movement = preload("res://games/adventure/scripts/movement.gd")
 const WorldBuild = preload("res://games/adventure/scripts/world_build.gd")
+const Luar = preload("res://games/adventure/scripts/visual/luar.gd")
 const Models = preload("res://games/adventure/scripts/models.gd")
 const Joystick = preload("res://games/adventure/scripts/joystick.gd")
 ## Tanpa class_name: kelas global dari paket unduhan tidak terdaftar di cache kelas APK.
@@ -135,6 +136,9 @@ var _cam_yaw := 0.0
 var _cam_target := Vector3.ZERO   # titik pandang kamera yang dihaluskan
 var _cam_ready := false
 var _cam_clear_d := 99.0          # jarak kamera bebas penghalang (cam_clear.gd), dihaluskan
+const CAM_DEKAT := 0.74           # jarak nyata = Session.cam_dist x ini (3.0.0)
+const CAM_RENDAH := 0.72          # sudut nyata = _cam_pitch x ini
+const CAM_TINGGI := 0.98          # titik pandang: sekitar kepala, supaya jalan di depan terlihat di atas bahu
 const CAM_FOLLOW := 9.0           # makin besar makin rapat mengikuti
 const CAM_SNAP := 3.0             # petak: lebih jauh dari ini kamera langsung pindah
 var _cam_pitch := 0.4  # disetel dari Session.cam_pitch saat dunia dibuka
@@ -983,6 +987,7 @@ func _update_world_life(delta: float) -> void:
 		Atmosphere.set_rain(_rain, _map_id)
 		WorldBuild.set_wind(Atmosphere.wind_strength())  # pohon dan rumput bergoyang lebih kencang saat hujan
 		_update_lamps()
+		_fokus()
 		_update_clock()
 	if _rain != null:
 		_rain.position = Vector3(_pos.x, 7.0, _pos.y)  # hujan mengikuti pemain
@@ -1191,9 +1196,11 @@ func _apply_transform() -> void:
 	_player.rotation.y = _yaw
 	if _shadow_disc != null:
 		_shadow_disc.position.y = 0.02 - jy / maxf(0.01, _player.scale.x)  # bayangan tetap di tanah
-	var target := Vector3(_pos.x, 0.8 + jy * 0.5, _pos.y)
 	var inside := Maps.is_interior(_map_id)
-	var dist := CAM_DIST * 0.95 if inside else Session.cam_dist
+	# 3.0.0: kamera lebih dekat ke punggung dan sedikit lebih rendah; pilihan jarak/sudut di Pengaturan tetap berlaku (dikalikan).
+	var target := Vector3(_pos.x, (0.8 if inside else CAM_TINGGI) + jy * 0.5, _pos.y)
+	var dist := CAM_DIST * 0.86 if inside else Session.cam_dist * CAM_DEKAT
+	var pitch := _cam_pitch if inside else _cam_pitch * CAM_RENDAH
 	if inside:
 		target.z -= 1.5  # pandangan condong ke dalam ruangan: meja kasir dan penjaga ikut terlihat
 	# Kamera mengikuti dengan halus (roadmap no. 19); lompatan jauh (pindah peta, dipulangkan) langsung.
@@ -1204,7 +1211,7 @@ func _apply_transform() -> void:
 		_cam_target = target
 		_cam_ready = true
 	target = _cam_target
-	var arah := Vector3(sin(_cam_yaw) * cos(_cam_pitch), sin(_cam_pitch), cos(_cam_yaw) * cos(_cam_pitch))
+	var arah := Vector3(sin(_cam_yaw) * cos(pitch), sin(pitch), cos(_cam_yaw) * cos(pitch))
 	# 1.3.0: kamera berhenti sebelum rumah/tembok (cam_clear.gd); maju cepat, mundur pelan supaya tidak berkedip.
 	var bebas := CamClear.jarak(_map_id, target, arah, dist)
 	if bebas < _cam_clear_d or dt <= 0.0:
@@ -1213,13 +1220,29 @@ func _apply_transform() -> void:
 		_cam_clear_d = minf(bebas, _cam_clear_d + dt * 4.0)
 	var offset := arah * minf(dist, _cam_clear_d)
 	_camera.position = target + offset
+	# Guncangan halus (gelombang, bukan lompatan acak): miring sedikit dan cepat reda.
+	var gun := Vector3.ZERO
 	if _shake > 0.0:
-		_camera.position += Vector3(randf() - 0.5, randf() - 0.5, randf() - 0.5) * _shake * 0.5
-	_camera.look_at(target, Vector3.UP)
+		var t := Time.get_ticks_msec() * 0.001
+		gun = Vector3(sin(t * 47.0) + 0.5 * sin(t * 83.0 + 1.0), sin(t * 59.0 + 2.0) + 0.5 * sin(t * 97.0), 0.0) * _shake * 0.11
+		_camera.position += _camera.basis * gun
+	var pandang := target if inside else target + Vector3(0.0, 0.10, 0.0)
+	_camera.look_at(pandang + gun * 0.4, Vector3.UP)
+	if gun != Vector3.ZERO:
+		_camera.rotate_object_local(Vector3.BACK, gun.x * 0.06)
+	var laju := float(_player.move_speed) if "move_speed" in _player else 0.0
+	_camera.fov = lerpf(_camera.fov, 52.0 + 4.0 * clampf((laju - SPEED) / SPEED, 0.0, 1.0) + (2.0 if _dash_t > 0.0 else 0.0), minf(1.0, dt * 4.0))
+	_fokus()
 	for a: MeshInstance3D in [_aura_guard, _aura_boost]:
 		if a != null:
 			a.position = Vector3(_pos.x, 0.55, _pos.y)
 	_update_talk_button()
+
+
+## Benda di antara kamera dan pahlawan memudar mengikuti jarak kamera yang sebenarnya (luar.gd, flora/padat.gdshader).
+func _fokus() -> void:
+	if _terrain != null and _terrain.has_meta("luar"):
+		Luar.fokus(_camera.position.distance_to(_cam_target))
 
 
 ## Menyalin posisi ke data pemain (yang dikirim ke server saat menyimpan).

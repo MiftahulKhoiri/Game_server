@@ -27,13 +27,13 @@ const KELAS := {
 }
 ## Wajah khas pahlawan selama pemain belum membuat penampilan sendiri (Character Creator).
 const WAJAH := {
-	"ksatria": {"rambut": "pendek", "warna": Color("3a2718"), "cukur": 0.45, "alis": "tegas", "mata": Color("4a6a8a"), "morf": {}},
+	"ksatria": {"rambut": "pendek3", "warna": Color("3a2718"), "cukur": 0.45, "alis": "tegas", "mata": Color("4a6a8a"), "morf": {}},
 	"pendekar_kapak": {"rambut": "kuncir", "warna": Color("7a3a1c"), "jenggot": ["jenggot_tebal", "kumis"], "cukur": 0.8, "alis": "tebal", "mata": Color("5a7a5a"), "morf": {"tubuh_otot": 0.6, "tubuh_lebar": 0.25, "muka_persegi": 0.5}, "umur": "paruh"},
 	"pemanah": {"jk": "f", "rambut": "kepang", "warna": Color("6a3a20"), "alis": "tegas", "mata": Color("4c7a4a"), "morf": {"muka_lancip": 0.25}},
 	"pendekar_tombak": {"rambut": "pendek2", "warna": Color("1e1612"), "jenggot": ["kumis"], "cukur": 0.4, "alis": "tegas", "mata": Color("4a3018"), "morf": {"mata_sipit": 0.6, "muka_persegi": 0.25}, "kulit": Color("d09a6c")},
 	"penyihir": {"rambut": "panjang", "warna": Color("cfcfd6"), "jenggot": ["jenggot_penyihir", "kumis"], "alis": "tebal", "mata": Color("5a86b8"), "morf": {"hidung_mancung": 0.4}},
 }
-const RAMBUT := {"pendek": "pendek", "lurus": "lurus", "panjang": "panjang", "botak": "", "gelombang": "gelombang", "ikal": "ikal", "kepang": "kepang", "kuncir": "kuncir", "jambul": "pendek2"}
+const RAMBUT := {"pendek": "pendek3", "lurus": "lurus", "panjang": "panjang", "botak": "", "gelombang": "gelombang", "ikal": "ikal", "kepang": "kepang", "kuncir": "kuncir", "jambul": "pendek2"}
 const JENGGOT := {"kumis": ["kumis"], "tebal": ["jenggot_tebal"], "kambing": ["jenggot_kambing"], "lengkap": ["jenggot_tebal", "kumis"], "penyihir": ["jenggot_penyihir", "kumis"]}
 const ZIRAH := {
 	"baju_kulit": [["zirah_kulit", "", Color("7a5434")]],
@@ -52,6 +52,23 @@ const W_SENJATA := {"belati": Color("c4cad2"), "pedang_pendek": Color("c8ced6"),
 const PENDAR_SENJATA := {"pedang_legenda": 0.35, "pedang_naga_purba": 0.5, "tombak_naga": 0.45, "tongkat_kayu": 0.7, "tongkat_kristal": 0.8, "tongkat_malzareth": 0.9}
 ## Pedang tingkat lama mewarnai senjata bawaan pahlawan.
 const TINGKAT := {"pedang_besi": [Color("ccd2da"), 0.0], "pedang_baja": [Color("9cb0dc"), 0.0], "pedang_rune": [Color("7cc4ff"), 0.45]}
+
+
+## Busana utama hasil gambar konsep (tools/tld_aset/karakter/proyeksi.py); dipakai begitu potongannya ada di data.
+const BUSANA := {
+	"ksatria": [["busana_ksatria", "", "kain"], ["sabaton", "st_besi", "logam"], ["sarung", "sg_besi", "logam"]],
+	"penyihir": [["busana_penyihir", "", "kain"], ["sabaton", "st_kulit", "gelap"]],
+	"pemanah": [["busana_pemanah", "", "kain"], ["sabaton", "st_kulit", "kulit"]],
+	"pendekar_tombak": [["busana_tombak", "", "kain"], ["sabaton", "st_kulit", "gelap"], ["sarung", "sg_kulit", "kulit"]],
+	"pendekar_kapak": [["busana_kapak", "", "kain"], ["sabaton", "st_kulit", "kulit"]],
+}
+## Pelindung di atas busana: seluruh zirah berganti tingkat [potongan, lapisan].
+const BUSANA_ZIRAH := {"zirah_besi": ["busana_ksatria", "bs_ksatria2", "st_besi", Color("98a1ae")], "zirah_berat": ["busana_ksatria", "bs_ksatria3", "st_besi", Color("5a616d")], "zirah_legenda": ["busana_ksatria", "bs_x", "st_besi", Color("c8a04c")],
+	"baju_kulit": ["busana_pemanah", "", "st_kulit", Color("5a3e28")]}
+
+
+static func ada_busana(n: String) -> bool:
+	return (load("res://games/adventure/scripts/visual/orang.gd").data("m").pot as Dictionary).has(n)
 
 
 static func redup(c: Color, k := 0.62, jenuh := 1.0) -> Color:
@@ -95,7 +112,24 @@ static func pahlawan(id: String, outfit: int, eq: Dictionary, look: Dictionary) 
 	var ada_mantel := true
 	var badan_kelas := false
 	var lengan := false
-	match bentuk:
+	var bz: Array = BUSANA_ZIRAH.get(str(eq.get("armor", "")), [])
+	var baru := false   # busana konsep menggantikan seluruh lapis badan
+	if bentuk in ["", "biasa"]:
+		if not bz.is_empty() and ada_busana(bz[0]):
+			baru = true
+			var wk: Color = W.kain if str(eq.armor) != "baju_kulit" else Color("6a4a30")
+			isi.call([[bz[0], bz[1], wk, 0.0], ["sabaton", bz[2], bz[3]]] + ([["sarung", "sg_besi", bz[3]]] if bz[2] == "st_besi" else []))
+			ada_mantel = id in ["ksatria", "penyihir"]
+		elif zr.is_empty() and BUSANA.has(id) and ada_busana(BUSANA[id][0][0]):
+			baru = true
+			isi.call(BUSANA[id])
+			ada_mantel = id in ["ksatria", "pemanah"]
+	if baru:
+		zr = []
+		badan_kelas = true
+	match "-" if baru else bentuk:
+		"-":
+			pass
 		"petualang":
 			isi.call([["kemeja", "k_linen", "linen"], ["celana", "c_kulit", "gelap"]])
 			if zr.is_empty():
@@ -125,7 +159,10 @@ static func pahlawan(id: String, outfit: int, eq: Dictionary, look: Dictionary) 
 		isi.call(zr)
 	# --- celana ---
 	var cp := str(look.get("pants", ""))
-	if cp != "" and cp != "celana_kain":
+	if cp != "" and cp != "celana_kain" and baru:       # celana pilihan menutup kaki busana
+		var wcb := LB.col(LB.cosm(cp).get("color", ""), Color("808080"))
+		b.append(["celana_luar", "c_kulit" if cp == "celana_kulit" else "c_tempur", redup(wcb, 0.80)])
+	elif cp != "" and cp != "celana_kain":
 		var wc := LB.col(LB.cosm(cp).get("color", ""), Color("808080"))
 		for x: Array in b:
 			if x[0] == "celana":
@@ -134,7 +171,13 @@ static func pahlawan(id: String, outfit: int, eq: Dictionary, look: Dictionary) 
 		if not b.any(func(x: Array) -> bool: return x[0] == "celana"):
 			b.append(["celana", "c_kulit" if cp == "celana_kulit" else "c_tempur", redup(wc, 0.80)])
 	# --- sepatu ---
-	isi.call(SEPATU.get(str(eq.get("boots", "")), k.sepatu))
+	if baru:
+		var sp: Array = SEPATU.get(str(eq.get("boots", "")), [])
+		if not sp.is_empty():
+			b = b.filter(func(x: Array) -> bool: return x[0] != "sabaton")
+			isi.call(sp)
+	else:
+		isi.call(SEPATU.get(str(eq.get("boots", "")), k.sepatu))
 	# --- sarung tangan ---
 	var cg := str(look.get("gloves", ""))
 	if cg != "":
@@ -179,7 +222,7 @@ static func pahlawan(id: String, outfit: int, eq: Dictionary, look: Dictionary) 
 		if badan_kelas and ada_mantel:
 			isi.call((k.jubah as Array).filter(func(x: Array) -> bool: return x[0] != "jubah" and not (tudung_ada and x[0] == "tudung_turun")))
 	elif badan_kelas and ada_mantel:
-		isi.call((k.jubah as Array).filter(func(x: Array) -> bool: return not (tudung_ada and x[0] == "tudung_turun")))
+		isi.call((k.jubah as Array).filter(func(x: Array) -> bool: return not (tudung_ada and x[0] == "tudung_turun") and not (baru and x[0] in ["tudung_turun", "mantel_bahu", "bulu_bahu"])))
 	if id == "pemanah" and not badan_kelas:
 		b.append(["tabung_panah", "", W.kulit])
 	# --- aksesori ---
@@ -237,7 +280,7 @@ static func _wajah(r: Dictionary, look: Dictionary, w: Dictionary, dibuat: bool)
 		r["morf"] = (w.get("morf", {}) as Dictionary).duplicate()
 		return
 	var sh := LB.shape_of(LB.cosm(str(look.get("hair", ""))))
-	r["rambut"] = RAMBUT.get(sh, "panjang" if wanita else "pendek3")
+	r["rambut"] = RAMBUT.get(sh, "panjang" if wanita else "pendek")
 	r["rambut_warna"] = LB.hair_color(look)
 	var al := str(look.get("brow", ""))
 	r["alis"] = al if al in ["tipis", "tebal", "melengkung"] else "tegas"
@@ -315,10 +358,36 @@ static func _daftar(baju: Color) -> Dictionary:
 
 
 static func _prajurit(c: Color, helm := "") -> Array:
+	if ada_busana("busana_ksatria"):
+		var bb := [["busana_ksatria", "bs_ksatria2", c], ["sabaton", "st_kulit", Color("3e2c1e")], ["sarung", "sg_kulit", Color("4a3424")], ["tombak_besi", "", Color("b4bcc8")]]
+		if helm != "":
+			bb.append([helm, "", Color("8e96a4")])
+		return bb
 	var b := [["kemeja", "k_rantai", BAJA], ["tunik", "", c], ["celana", "c_kain", Color("40382e")], ["zirah_besi", "", Color("8a92a0")], ["sabuk", "", COKLAT], ["sarung", "sg_kulit", Color("4a3424")], ["sepatu_tinggi", "st_kulit", Color("3e2c1e")], ["tombak_besi", "", Color("b4bcc8")]]
 	if helm != "":
 		b.append([helm, "", Color("8e96a4")])
 	return b
+
+
+## Tokoh yang memakai busana konsep: [potongan, lapisan, warna kain, sepatu], potongan lama yang dipertahankan ditulis setelahnya.
+const NAIK := {
+	"rekrut_pahlawan": [["busana_ksatria", "", Color("6e1a1a")], ["sabaton", "st_besi", Color("868e9b")], ["sarung", "sg_besi", Color("868e9b")]],
+	"laras": [["busana_pemanah", "", Color("55683c")], ["sabaton", "st_kulit", Color("4a3424")]], "penjaga_hutan": [["busana_pemanah", "", Color("3c5236")], ["sabaton", "st_kulit", Color("4a3424")]],
+	"nyai_sekar": [["busana_penyihir", "", Color("4c3270")], ["sabaton", "st_kulit", Color("3a2a22")]], "malzareth": [["busana_penyihir", "", Color("1c1428")], ["sabaton", "st_kulit", Color("1c161c")]],
+	"kapten_kem": [["busana_kapak", "", Color("4a3a2c")], ["sabaton", "st_kulit", Color("3e2c1e")]], "latih_prajurit": [["busana_tombak", "", Color("6a4a24")], ["sabaton", "st_kulit", Color("3a2c22")]],
+}
+const NAIK_SIMPAN := ["jubah", "pedang_panjang", "tabung_panah", "busur_panjang", "kapak_besar", "tombak_besi", "tongkat_malzareth", "ornamen_bahu", "kalung", "kerah_tinggi", "ikat_kepala", "sarung", "kacamata"]
+
+
+static func _naik(id: String, model: String, r: Dictionary) -> void:
+	var k := id if NAIK.has(id) else model
+	if not NAIK.has(k) or not ada_busana(NAIK[k][0][0]):
+		return
+	var b: Array = NAIK[k].duplicate(true)
+	for x: Array in r.busana:
+		if x[0] in NAIK_SIMPAN and not b.any(func(y: Array) -> bool: return y[0] == x[0]):
+			b.append(x)
+	r["busana"] = b
 
 
 ## Warna dasar bila warga tanpa resep khusus.
@@ -347,7 +416,7 @@ static func warga(id: String, model: String, baju := Color(1, 1, 1), nama := "")
 		var n := _nomor % 8
 		var helm: String = ["helm_besi", "helm_baja", "", "helm_kulit", "helm_besi", "", "helm_baja", "helm_kulit"][n]
 		var pr := n in [2, 5]
-		r = {"jk": "f" if pr else "m", "umur": "paruh" if n in [3, 6] else "", "rambut": ["pendek3", "pendek", "kuncir", "pendek2", "", "kepang", "ikal", "pendek"][n], "warna": [Color("241810"), Color("5a3a20"), Color("3a2416"), Color("8a8680"), Color("1a1410"), Color("8a5a30"), Color("1a1410"), Color("7a3a1c")][n],
+		r = {"jk": "f" if pr else "m", "umur": "paruh" if n in [3, 6] else "", "rambut": ["pendek3", "pendek3", "kuncir", "pendek2", "", "kepang", "ikal", "pendek2"][n], "warna": [Color("241810"), Color("5a3a20"), Color("3a2416"), Color("8a8680"), Color("1a1410"), Color("8a5a30"), Color("1a1410"), Color("7a3a1c")][n],
 			"jenggot": [] if pr else [["kumis"], [], [], ["jenggot_tebal", "kumis"], ["jenggot_kambing"], [], [], ["jenggot_tebal"]][n], "cukur": 0.0 if pr else 0.5, "kulit": [Color("d09c72"), Color("e0b088"), Color("dca47c"), Color("c08a60"), Color("96643e"), Color("e8bc94"), Color("7a4a2c"), Color("d8a880")][n],
 			"tutup": helm != "", "busana": _prajurit(Color("44573c"), helm)}
 		nama = "prajurit%d" % n
@@ -367,6 +436,7 @@ static func warga(id: String, model: String, baju := Color(1, 1, 1), nama := "")
 				r["busana"] = [["kemeja", "k_linen", LINEN], ["tunik", "", c], ["celana", "c_kain", Color("4a3e30")], ["sabuk", "", COKLAT], ["sepatu_rendah", "", COKLAT]]
 	else:
 		return {}
+	_naik(id, model, r)
 	r["rambut_warna"] = r.get("warna", Color("2a1c12"))
 	r.erase("warna")
 	if not r.has("lipstik"):

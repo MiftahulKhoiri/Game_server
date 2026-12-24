@@ -24,7 +24,7 @@ const JARAK_DEKAT := [8.0, 12.5, 22.0]       # pohon mesh penuh; lebih jauh = pa
 const JARAK_BATU := [22.0, 34.0, 50.0]
 const JARAK_KECIL := [13.0, 20.0, 28.0]
 const JARAK_BANGUNAN := [40.0, 60.0, 90.0]
-const LOD := [0.3, 0.45, 1.0]               # ketelitian LOD bangunan & benda diam
+const LOD := [0.05, 0.12, 0.6]               # ketelitian LOD bangunan & benda diam
 const JARAK_STATIK := [30.0, 46.0, 64.0]
 ## Papan pohon jauh: sel atlas & ukuran papan (jauh.gd).
 const JAUH := {"ek_tua": [0, 7.93], "ek_tua_b": [1, 8.28], "ek_sedang": [2, 6.41], "rimbun": [3, 7.61], "birch": [4, 6.48], "birch_b": [5, 5.72],
@@ -666,7 +666,7 @@ static func _kecil_kecil(root: Node3D, map_id: String, rows: Array[String], asap
 		_pasang(root, "api_unggun", _xf(c))
 		nyala(root, c + Vector3(0, 0.02, 0), 0.62, 0.86, "ApiUnggun")
 		asap.append(c + Vector3(0, 0.75, 0))
-		WB._lampu_cahaya(root, c + Vector3(0, 0.8, 0), 7.5, 2.0)
+		WB._lampu_cahaya(root, c + Vector3(0, 0.8, 0), 7.0, 1.15)
 		glow.append(_xf(c + Vector3(0, 0.05, 0), Vector3.ONE * 5.0))
 	for t: Vector2i in u.Q:
 		_pasang(root, "dummy", _xf(Vector3(t.x + 0.5, 0, t.y + 0.5), Vector3.ONE, 0.3), "", 40.0)
@@ -717,8 +717,8 @@ static func _gapura(root: Node3D, map_id: String, ubin: Array, glow: Array) -> v
 	_pasang(root, "papan_nama", Transform3D(Basis(Vector3.UP, putar) * Basis.from_scale(Vector3(celah * 0.56, 0.86, 1.0)), c + Vector3(0, 2.28, 0) + dp * 0.55), "PapanGapura")
 	tulisan(root, "GUA GOBLIN" if hutan else "DESA AWAL", Transform3D(Basis(Vector3.UP, putar), c + Vector3(0, 3.16, 0) + dp * 0.595), 54, 0.0040 if not hutan else 0.0032, 30.0)
 	var bola := SphereMesh.new()
-	bola.radius = 0.10
-	bola.height = 0.22
+	bola.radius = 0.065
+	bola.height = 0.15
 	bola.radial_segments = 8
 	bola.rings = 4
 	for lx: float in ([-0.36, 0.36] if celah < 1.5 else [-celah * 0.36, 0.0, celah * 0.36]):
@@ -916,6 +916,8 @@ static func set_angin(v: float) -> void:
 ## Dipanggil WorldBuild.set_night: `n` = kekuatan malam 0..1. Hujan & warna langit dibaca dari Atmosphere dan Environment aktif.
 static func suasana(root: Node3D, n: float) -> void:
 	Bahan.set_malam(n)
+	Bahan.padat().set_shader_parameter("pijar_bawah", Vector3(0.95, 0.24, 0.05) if str(root.get_meta("luar")) == Maps.GUNUNG else Vector3.ZERO)
+	fokus(0.0 if root.has_meta("arena") else float(Session.cam_dist))
 	var Atmo: GDScript = load("res://games/adventure/scripts/atmosphere.gd")
 	var hujan: float = Atmo.rain
 	Bahan.set_basah(hujan)

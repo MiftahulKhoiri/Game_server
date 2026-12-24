@@ -17,7 +17,7 @@ const RONA := {
 	"desa_awal": [Vector3(1.0, 1.0, 1.0), Vector3(1.0, 0.97, 0.92)],
 	"perbatasan": [Vector3(1.08, 1.0, 0.86), Vector3(0.98, 0.94, 0.88)],
 	"hutan_lebat": [Vector3(0.74, 0.80, 0.70), Vector3(0.80, 0.78, 0.74)],
-	"gunung_batu": [Vector3(1.15, 1.10, 1.10), Vector3(0.80, 0.66, 0.60)],
+	"gunung_batu": [Vector3(1.15, 1.10, 1.10), Vector3(0.58, 0.64, 0.68)],
 }
 
 static var _mats: Dictionary = {}      # peta -> bahan tanah
@@ -61,7 +61,7 @@ static func bahan(map_id: String) -> ShaderMaterial:
 		var gn := map_id == "gunung_batu"
 		m.set_shader_parameter("bara", 1.0 if gn else 0.0)
 		if gn:
-			m.set_shader_parameter("rona_a", Vector3(0.62, 0.58, 0.58))
+			m.set_shader_parameter("rona_a", Vector3(0.62, 0.62, 0.64))
 		m.set_shader_parameter("cadas", 1.0 if gn else 0.0)
 		_mats[map_id] = m
 	return _mats[map_id]

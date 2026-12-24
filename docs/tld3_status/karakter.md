@@ -43,3 +43,10 @@ MULAI ULANG: bash /home/claude/kerja/bahan/karakter/siapkan.sh (memulihkan /tmp/
 - KRITIK AMETIS: goresan abu di dahi (kepala lebih banyak segitiga+panggang ulang), bahu kanan robek (haluskan bobot), serpih warna kulit di bawah rok, putih terlalu terang, foto berurutan jalan & serang, tongkat menembus rok
 - Ametis dipanggang ulang (UV baru; kepala 7,9 rb, badan 13,5 rb), pegangan tongkat tegak (klip pegang_tongkat/pegang_pundak di gerak.py)
 - ARAHAN: busana = PROYEKSI konsep ke badan baku (proyeksi.py) sebanyak mungkin; 3D penuh hanya bagian menonjol; satu konsep per pahlawan cukup bila potongan sama. Bintik putih jubah = retak jahitan tengah (disatukan di busana.py)
+- 25 Des 00.35: antrean tunggal gen3d/gen/urut.sh dinyalakan (jalan.sh/tiga.sh lama tidak dipakai lagi)
+- 00.55 Ametis: gerak DITERIMA; normal muka dihaluskan + tekstur kepala 2048. Jahitan jubah sudah di data (00.33). Sisa kecil: tangan kiri mantra di rapal_tongkat
+- SEKARANG proyeksi.py: konsep depan+belakang -> cangkang per anggota badan (siluet konsep menentukan jari-jari) atau jala TRELLIS bila ada
+- Ametis SELESAI (wajah halus; bukti ametis_*.png). Menulis proyeksi.py (lembar depan+belakang dari siluet konsep, wanita lewat pemetaan titik badan)
+- proyeksi.py BERHASIL (ksatria mirip konsep). Perintah: bash uji/pr.sh ksatria
+- 00.56: 3D penuh dibatalkan (proyeksi cukup). Antrean hanya gambar depan+belakang (urut.sh, coba ulang otomatis). AWAS memori: jangan impor tekstur 8192 bersamaan bila bisa; impor lewat flock /tmp/impor.lock
+- resep.gd: BUSANA/BUSANA_ZIRAH/NAIK memakai busana proyeksi otomatis bila ada; varian lapisan bs_ksatria2/3/x

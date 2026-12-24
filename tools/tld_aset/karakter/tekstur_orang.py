@@ -74,7 +74,9 @@ def rambut(n, f, uk=1024, O="/home/claude/kerja/bahan/karakter/hasil/rambut"):
     L = a[..., :3] @ [.3, .59, .11]
     k = al > .5
     med = np.median(L[k])
-    L = np.clip((L / med) ** .85 * .46, 0, 1)          # ditampilkan x2 di shader
+    L = L / med; kk = k.astype(float); lo = blur(L * kk, 34) / (blur(kk, 34) + 1e-3); L = L / np.clip(lo, .25, 4) * np.clip(lo, .25, 4) ** .30          # belang besar diratakan, helai dipertahankan
+    hl = L - blur(L * kk, 3) / (blur(kk, 3) + 1e-3); L = np.clip(L + hl * .8, .05, 4)
+    L = np.clip(L ** .95 * .46, 0, 1)          # ditampilkan x2 di shader
     r = 12                                          # warna merembes ke luar alfa
     w = blur(k.astype(float), r) + 1e-4; isi = blur(L * k, r) / w
     L = np.where(k, L, isi)

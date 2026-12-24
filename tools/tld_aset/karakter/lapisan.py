@@ -247,7 +247,7 @@ def _(K_, pt, U):
     for (n, X, Y, w, h, W, H, mt, info) in pt:
         r = (xx >= X) & (xx < X + w) & (yy >= Y) & (yy < Y + h); a, b_ = (xx - X - w / 2) / (w / 2), (yy - Y - h / 2) / (h / 2); px = w / W
         if n == "perisai_besi/muka":        # bidang cat bersilang dengan lambang
-            k = np.clip((np.abs(a) - .10) * 40, 0, 1) * np.clip((np.abs(b_ + .25) - .07) * 40, 0, 1) * np.clip((K_.tepi - .020) / .002, 0, 1) * r; us = np.clip(bising(K_.pos, 22, 4, 131) * 1.6 + .75, 0, 1); q = ((a > 0) ^ (b_ > -.25)); K_.tempel(k * us, np.where(q[..., None], np.array([.46, .10, .09]), np.array([.80, .76, .66])) * (1 + .1 * bising(K_.pos, 60, 3, 133))[..., None], .62)
+            k = np.clip((np.abs(a) - .10) * 40, 0, 1) * np.clip((np.abs(b_ + .25) - .07) * 40, 0, 1) * np.clip((K_.tepi - .020) / .002, 0, 1) * r; us = np.clip(bising(K_.pos, 22, 4, 131) * 1.1 + 1.12, .35, 1) * np.clip((K_.tepi - .014) / .02, .3, 1); q = ((a > 0) ^ (b_ > -.25)); K_.tempel(k * us, np.where(q[..., None], np.array([.46, .10, .09]), np.array([.80, .76, .66])) * (1 + .1 * bising(K_.pos, 60, 3, 133))[..., None], .62)
             K_.paku([(X + w * (.5 + x), Y + h * y) for x, y in ((0, .10), (0, .375), (0, .62), (.30, .375), (-.30, .375), (0, .86))], .009, EMAS)
         if n == "perisai_legenda/muka":
             K_.pita(r & K_.isi, .0, .022, (.98, .82, .46), 1, .28); f = np.zeros_like(a)

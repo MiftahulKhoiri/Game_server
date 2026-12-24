@@ -14,3 +14,7 @@ Python butuh: pip pyoidn scikit-image opencv-python-headless bpy.
 [17:55] takhta cepat v2 terpasang & bagus; perbaikan: sapu() terbalik sudah betul, 'halang' = penghalang cahaya saja, desa beratap halang. Antre cepat: istana benteng gua arena desa -> lalu jadi.sh + foto tiap peta
 [17:58] peti.py + chest.gd baru; gua cepat <1 GB berjalan (gua.log); berikut: jadi.sh MESH_PETI, foto peti, arena+desa cepat, uji
 [18:23] gua cepat jadi+terpasang; desa+arena cepat berjalan
+[25 Des 00:32] lanjut: antre desa,arena,benteng cepat lewat flock; gua cepat sudah terpasang + batas jarak (82-89 draw, 142-185 rb)
+[00:37] genangan & sungai gua bagus; foto di /tmp/bukti_tld3/dalam; menunggu desa cepat
+[00:44] koreksi koordinator diterapkan di skrip/shader (karpet, kristal, tengkorak pindaian, genangan, pudar, tungku, peti). Atlas barang BERUBAH -> SEMUA peta & bongkah.py/MESH harus dipanggang ulang
+[00:59] arena 4 buah terpasang & bagus

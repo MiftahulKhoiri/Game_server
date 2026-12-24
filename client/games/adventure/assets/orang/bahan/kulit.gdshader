@@ -14,7 +14,7 @@ uniform float kasar = 0.52;
 uniform float relief = 0.8;
 void fragment() {
 	vec3 t = texture(tex, UV).rgb * 2.0;
-	vec3 c = kulit * t * 0.93;
+	vec3 c = kulit * t * 0.82;
 	c = mix(c, bibir * (0.55 + 0.45 * t), COLOR.r * bibir_kuat);
 	c = mix(c, jenggot * (0.6 + 0.4 * t.g), COLOR.b * jenggot_kuat);
 	c = mix(c, rambut * (0.55 + 0.45 * t.g), COLOR.a * kulit_kepala);

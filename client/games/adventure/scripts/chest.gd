@@ -100,7 +100,7 @@ static func _bahan_peti(tier: int) -> StandardMaterial3D:
 	if not _mats.has(tier):
 		var m := StandardMaterial3D.new()
 		m.albedo_texture = load(DIR + "bahan/peti_a.webp")
-		m.albedo_color = Color.WHITE.lerp(BAND_COLORS[tier - 1], 0.22).lightened(0.15)
+		m.albedo_color = Color(0.74, 0.80, 0.86).lerp(BAND_COLORS[tier - 1], 0.16)  # rona dingin: kayu aslinya terlalu jingga
 		m.normal_enabled = true
 		m.normal_texture = load(DIR + "bahan/peti_n.webp")
 		m.roughness_texture = load(DIR + "bahan/peti_r.webp")

@@ -124,6 +124,15 @@ def main():
             sel.append(dict(n=n,m=u,c=int(c) if u==un[0] or int(c)<=256 else max(256,int(c)//2),a=tx(p['baseColorTexture']),nr=tx(q['normalTexture']) if 'normalTexture' in q else None,r=tx(p['metallicRoughnessTexture']) if 'metallicRoughnessTexture' in p else None,al=q.get('alphaMode','OPAQUE')))
             if (span[1]-span[0]).max()>1: print('  uv ulang',n,u,span)
         out[n]=(V,F,U,N,MM); print(n,len(F),'dim',np.round((hi-lo)/1.75,2),len(un),[mats.get(u,{}).get('alphaMode') for u in un])
+    # tengkorak pindaian museum CC0 (Objaverse, diolah tools/tld_aset/monster/pindai.py): dipakai gua & benteng
+    TKR='/home/claude/kerja/bahan/monster/olah/tengkorak_'
+    for n in('serigala','beruang'):
+        z=np.load(TKR+n+'.npz');bpy.ops.wm.read_factory_settings(use_empty=True);me=bpy.data.meshes.new('t');me.from_pydata(z['v'].tolist(),[],z['f'].tolist());me.uv_layers.new(name='u').data.foreach_set('uv',z['uv'].reshape(-1).astype(np.float32));o=bpy.data.objects.new('t',me);bpy.context.scene.collection.objects.link(o);m=o.modifiers.new('d','DECIMATE');m.ratio=.30
+        q=o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh();q.calc_loop_triangles();nt=len(q.loop_triangles);V=np.empty(len(q.vertices)*3,np.float32);q.vertices.foreach_get('co',V);V=V.reshape(-1,3);F=np.empty(nt*3,np.int32);q.loop_triangles.foreach_get('vertices',F);F=F.reshape(-1,3);L=np.empty(nt*3,np.int32);q.loop_triangles.foreach_get('loops',L);u=np.empty(len(q.loops)*2,np.float32);q.uv_layers[0].data.foreach_get('uv',u);U=u.reshape(-1,2)[L].reshape(-1,3,2)
+        from dasar import normal_sudut
+        V=np.stack([V[:,0],V[:,2],-V[:,1]],1).astype(float)*.30;V-=np.array([0,V[:,1].min(),0]);N=normal_sudut(V,F,70);k='tengkorak_'+n
+        a=np.asarray(Image.open(TKR+n+'_a.png').convert('RGB').resize((512,512)),np.float32)/255*(.35+.65*np.asarray(Image.open(TKR+n+'_o.png').convert('L').resize((512,512)),np.float32)[...,None]/255);g_=lin(a);g_=g_/np.median(g_.mean(2));g_=np.clip(g_,.05,2.2)*np.array([.46,.37,.24]);f='/home/claude/kerja/bahan/dalam/'+k+'.png';Image.fromarray((srgb(g_)*255).astype(np.uint8)).save(f)
+        sel.append(dict(n=k,m=k,c=512,a=f,nr=TKR+n+'_n.png',r=None,al='OPAQUE'));out[k]=(V,F,U,N,np.array([k]*len(F)));print(k,len(F),V.min(0).round(2),V.max(0).round(2))
     # susun atlas: besar dulu
     sel.sort(key=lambda s:-s['c']); at=np.zeros((A,A,4),np.float32)+np.array([.2,.18,.15,1]);an=np.zeros((A,A,3),np.float32)+np.array([.5,.5,.7]);
     occ=np.zeros((16,16),bool); pos={}

@@ -120,6 +120,7 @@ def karpet():
     f=noise(1024,(6,10),11); f=cv2.resize(f,(W,H)); weave=.86+.28*f
     weave*= .93+.07*np.sin(y*math.pi*.5); c*=weave[...,None]; c*=(.75+.5*cv2.resize(noise(512,(2,5),12),(W,H)))[...,None]
     hh=f*.5+.5*np.sin(y*math.pi*.5)*.5+ (c.sum(2)>.4)*.8
+    c=c*.60*np.array([1.,1.1,1.1]) if True else c*.75 #gelap
     simpan('karpet_a',srgb(c),q=95); simpan('karpet_n',np.dstack([nrm(hh,.5),np.full((H,W),.95,np.float32)]),q=93)
 
 def kaca():

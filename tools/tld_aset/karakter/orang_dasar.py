@@ -16,6 +16,7 @@ WAJAH_F = {"head/head-oval": .45, "chin/chin-width-decr": .30, "chin/chin-triang
 if os.path.isdir(TGT + "/neck") and not os.path.exists(TGT + "/neck/neck-scale-horiz-incr.target.gz"):
     WAJAH_M.pop("neck/neck-scale-horiz-incr"); WAJAH_F.pop("neck/neck-scale-horiz-decr")
 X = "expression/units/caucasian/"
+WAJAH_M[X + "mouth-compression"] = .45; WAJAH_F[X + "mouth-compression"] = .40          # bibir terkatup saat diam
 EKSPRESI = {"kedip": {X + "eye-left-closure": 1.0, X + "eye-right-closure": 1.0}, "bicara": {X + "mouth-open": .42, X + "mouth-part-later": .15}}
 MORF = {
     "muka_bulat": {"head/head-round": .75, "head/head-fat-incr": .35, "cheek/l-cheek-volume-incr": .5},

@@ -15,3 +15,6 @@ SEDANG: luar.gd + panggang.gd (gabung bin/peta + benda statis -> assets/alam/pet
 SEDANG: poles desa (rumput helai, genangan, segitiga <=250rb Seimbang) -> kirim lembar ke main -> hutan -> perbatasan -> gunung (butuh mesh gunung_api di benda.py) -> luar_arena.gd (masih kosong) -> sesuaikan e2e -> ASSETS.md -> laporan
 [18:00] hutan tampil; koreksi koordinator: pohon penghalang hilang utuh, malam hutan (kunang-kunang/obor), birch, rumput datar hutan, tepi alun-alun organik, tanaman ladang, segitiga desa<=250rb
 [18:40] perbatasan OK, bayangan pohon pakai mesh *_bayang; sedang gunung, lalu arena, lalu e2e
+[25 Des 00:35] SELESAI: kabut jarak (bening s/d 7 m), batu *_ringan utk jauh (gunung 265->157 rb segitiga), shader smoothstep terbalik dibenahi (kotak api). SEDANG: foto bukti kemah/obor/kabut -> gunung -> luar_arena.gd (masih kosong) -> e2e -> ASSETS.md -> laporan
+[25 Des 00:50] arena SELESAI (luar_arena.gd, arena_selaras.gd; foto lewat alat/arena.gd). SEDANG: koreksi cahaya siang +40%, tenda kanvas, basal abu, lava jauh -> angka/e2e/ASSETS/laporan
+[25 Des 01:20] SELESAI: desa/hutan/perbatasan/gunung/arena tampil & dikoreksi. Segitiga dunia-saja desa: Hemat 106rb, Seimbang 153rb, Tinggi 335rb (warga menambah s/d 209rb = KARAKTER). BERIKUTNYA: uji e2e (scripts/client-test.sh, scripts/tld-offline-test.sh), ASSETS.md, tabel angka, laporan

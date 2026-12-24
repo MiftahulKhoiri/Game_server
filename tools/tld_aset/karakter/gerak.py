@@ -316,7 +316,12 @@ if __name__ == "__main__":
     biasa("hantam", "k", "2H_Melee_Attack_Chop", pegang="rl", dua=.34, tapak=True, laju=1.45, tetap=True)
     biasa("tebang", "2", "TreeChopping_Loop", pegang="rl")
     biasa("rapal", "1", "Spell_Simple_Shoot", pegang=""); biasa("rapal_tahan", "1", "Spell_Simple_Idle_Loop"); biasa("rapal_angkat", "k", "Spellcast_Raise", tapak=True, laju=1.5, pegang="r")
-    biasa("rapal_tongkat", "k", "Spellcast_Shoot", tapak=True, pegang="r", laju=1.2)
+    fr, hp = A("k", "Spellcast_Shoot", laju=1.2); g.genggam(fr, "r"); g.tapak(fr, hp)          # tangan kiri ikut merapal: ditarik ke dada lalu mendorong ke depan
+    for i, (G, h) in enumerate(zip(fr, hp)):
+        t = i / FPS; k1 = smooth(t / .10) * (1 - smooth((t - .48) / .26)); dorong = smooth((t - .10) / .12); P = g.letak(G, h); yw = G["chest"][:, 2] * [1, 0, 1]; yw = u(yw); sm = np.cross([0, 1., 0], yw)
+        T = P["chest"] + np.array([0, .10 + .06 * dorong, 0]) + yw * (.20 + .26 * dorong) + sm * (.10 + .05 * dorong); hh = bingkai(u([0, 1, .15]) , yw) @ bingkai(g.B["hand.l"][:, 1], g.b.telapak("l")).T @ g.B["hand.l"]; hh = rq(slerp(kuat(G["hand.l"]), kuat(hh), k1))
+        g.ik(G, h, "l", P["handslot.l"] * (1 - k1) + T * k1, tangan=hh, siku=np.array([.6, -.7, -.2]))
+    g.simpan("rapal_tongkat", fr, hp)
     s = sambung(g, A("1", "Punch_Jab", t1=.55), A("1", "Punch_Cross", t0=.05), n=3); g.genggam(s[0], "rl", .95); g.simpan("tinju", *s, tetap=True)
     biasa("tendang", "k", "Unarmed_Melee_Attack_Kick", tapak=False, laju=1.3, tetap=True)
     biasa("tangkis", "2", "Sword_Block", pegang="r"); biasa("tangkis_perisai", "2", "Idle_Shield_Loop", t1=1.4, pegang="rl"); biasa("hantam_perisai", "2", "Shield_OneShot", pegang="rl")

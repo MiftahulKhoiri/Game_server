@@ -121,7 +121,16 @@ L0 = dec(21400, True); L1 = dec(5200, True); print("segitiga", L0.nsegi(), L1.ns
 
 # ---- UV baru + panggang warna, normal, ORM dari model asli ----
 im4 = Image.open(io.BytesIO(g.gambar(j["textures"][j["materials"][0]["pbrMetallicRoughness"]["baseColorTexture"]["index"]]["source"]))).convert("RGB"); C4 = np.asarray(im4).astype("f4") / 255; H4 = C4.shape[0]
-UVf = UV[F]; Nh = normal(Vl, Fl); bvh = BVHTree.FromPolygons([tuple(q) for q in Vl], [tuple(int(i) for i in f) for f in Fl])
+UVf = UV[F]; Nh = normal(Vl, Fl)
+
+
+def oval(P, N):      # muka: arah permukaan dari oval halus (lipatan kasar model asli di dahi & pipi tidak terlihat saat kena cahaya)
+    c = np.array([0, 1.655, .045]); e = (P - c) / np.array([.085, .125, .105]) ** 2 * .01; el = u(e); mk = np.clip((.074 * S - np.abs(P[:, 0])) / .014, 0, 1) * np.clip((P[:, 2] - .085 * S) / .02, 0, 1) * np.clip((P[:, 1] - 1.735 * S) / .02, 0, 1) * np.clip((1.93 * S - P[:, 1]) / .02, 0, 1)
+    hd = np.clip(1 - np.hypot(P[:, 0] / .020, (P[:, 1] - 1.615) / .022), 0, 1); mk = mk * (1 - .55 * hd); return u(N * (1 - mk[:, None]) + el * mk[:, None])
+
+
+Nh = oval(Vl, Nh)
+bvh = BVHTree.FromPolygons([tuple(q) for q in Vl], [tuple(int(i) for i in f) for f in Fl])
 sv = lambda A, nm_, q=93: Image.fromarray((np.clip(A, 0, 1) * 255 + .5).astype("u1")).save(f"{OUT}/tek/ametis_{nm_}.webp", quality=q, method=5)
 
 
@@ -133,7 +142,7 @@ def uv_baru(L):
 
 
 def panggang(L, uk, nama):
-    s0 = sudut(dict(v=L.v, f=L.f, uv=L.uv, w=L.w, c=None, morf={})); Pn = s0["U"] * uk - .5; TT = s0["T"].reshape(-1, 4); pos = np.zeros((uk, uk, 3)); nl = np.zeros((uk, uk, 3)); tl_ = np.zeros((uk, uk, 4)); ada_ = np.zeros((uk, uk), bool)
+    L.nrm = oval(L.v, normal(L.v, segitiga(L.f)[0])); s0 = sudut(dict(v=L.v, f=L.f, uv=L.uv, w=L.w, c=None, morf={}, n=L.nrm)); Pn = s0["U"] * uk - .5; TT = s0["T"].reshape(-1, 4); pos = np.zeros((uk, uk, 3)); nl = np.zeros((uk, uk, 3)); tl_ = np.zeros((uk, uk, 4)); ada_ = np.zeros((uk, uk), bool)
     for t in s0["I"].reshape(-1, 3):
         q = Pn[t]; x0, y0 = np.maximum(np.floor(q.min(0)).astype(int) - 1, 0); x1, y1 = np.minimum(np.ceil(q.max(0)).astype(int) + 1, uk - 1); dt = (q[1, 1] - q[2, 1]) * (q[0, 0] - q[2, 0]) + (q[2, 0] - q[1, 0]) * (q[0, 1] - q[2, 1])
         if abs(dt) < 1e-9 or x1 < x0 or y1 < y0: continue
@@ -142,7 +151,7 @@ def panggang(L, uk, nama):
         Bc = np.stack([a_[mm], b_[mm], c_[mm]], 1); yy, xx = Y[mm], X[mm]; pos[yy, xx] = Bc @ s0["P"][t]; nl[yy, xx] = Bc @ s0["N"][t]; tl_[yy, xx] = Bc @ TT[t]; ada_[yy, xx] = True
     yy, xx = np.nonzero(ada_); hn = np.zeros((len(yy), 3)); hc = np.zeros((len(yy), 3), "f4"); arah_ = u(nl[yy, xx]); Pz = pos[yy, xx]
     for a0 in range(len(yy)):
-        q, d = Vector(Pz[a0]), Vector(arah_[a0]); r = bvh.ray_cast(q + d * .006, -d, .014)          # searah normal dulu supaya tidak mengambil permukaan sebelah
+        q, d = Vector(Pz[a0]), Vector(arah_[a0]); dk = Pz[a0][1] > 1.60 and Pz[a0][2] > .10 and abs(Pz[a0][0]) < .06; r = bvh.ray_cast(q + d * (.0012 if dk else .006), -d, .006 if dk else .014)          # searah normal dulu supaya tidak mengambil permukaan sebelah
         if r[0] is None or r[1].dot(d) < .2: r = bvh.find_nearest(q, .03)
         if r[0] is None: continue
         k = r[2]; f_ = Fl[k]; A3 = Vl[f_]; e0, e1, e2 = A3[1] - A3[0], A3[2] - A3[0], np.array(r[0]) - A3[0]; d00, d01, d11, d20, d21 = e0 @ e0, e0 @ e1, e1 @ e1, e2 @ e0, e2 @ e1; dn = d00 * d11 - d01 * d01
@@ -165,7 +174,7 @@ def bentuk(L):
 L0.morf = {"bicara": bentuk(L0)}; kf = [L0.v[list(f)][:, 1].min() > 1.625 * S and L0.w[list(f)][:, IDX["head"]].mean() > .5 for f in L0.f]
 def bagi(L, pilih): return Bagian(L.v, [f for f, q in zip(L.f, pilih) if q], [t for t, q in zip(L.uv, pilih) if q], L.w)
 kep, bdn = bagi(L0, kf), bagi(L0, [not q for q in kf]); kep.morf = L0.morf
-for L_, uk_, nm_ in ((kep, 1024, "k"), (bdn, 2048, ""), (L1, 1024, "j")): panggang(uv_baru(L_), uk_, nm_)
+for L_, uk_, nm_ in ((kep, 2048, "k"), (bdn, 2048, ""), (L1, 1024, "j")): panggang(uv_baru(L_), uk_, nm_)
 print("kepala", kep.nsegi(), "badan", bdn.nsegi())
 klp = []
 for i in (1, 2):
@@ -193,6 +202,6 @@ for nm_, l in (("kepala", [kep, None]), ("badan", [bdn, None]), ("jauh", [L1, No
     e = []
     for q in l:
         if q is None: e.append(None); continue
-        s = sudut(dict(v=q.v, f=q.f, uv=q.uv, w=q.w, c=None, morf=q.morf)); r = {k: tulis(s[k], "f4") for k in "PNTUW"}; r["B"] = tulis(s["B"], "i4"); r["I"] = tulis(s["I"], "i4"); r["M"] = {m: tulis(d, "f4") for m, d in s["M"].items()}; e.append(r)
+        s = sudut(dict(v=q.v, f=q.f, uv=q.uv, w=q.w, c=None, morf=q.morf, n=getattr(q, "nrm", None))); r = {k: tulis(s[k], "f4") for k in "PNTUW"}; r["B"] = tulis(s["B"], "i4"); r["I"] = tulis(s["I"], "i4"); r["M"] = {m: tulis(d, "f4") for m, d in s["M"].items()}; e.append(r)
     ix_["pot"][nm_] = e
 open(K + "/antara/ametis.bin", "wb").write(blob); json.dump(ix_, open(K + "/antara/ametis.json", "w")); print("selesai", len(blob) // 1024, "KB")

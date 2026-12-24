@@ -92,6 +92,6 @@ void fragment() {
 	}
 	if (!FRONT_FACING) { NORMAL = -NORMAL; }
 	ALBEDO = c.rgb * rona * mix(1.0, 0.72, basah);
-	BACKLIGHT = c.rgb * 0.35;
+	BACKLIGHT = c.rgb * 0.18;
 	ROUGHNESS = 1.0;
 }

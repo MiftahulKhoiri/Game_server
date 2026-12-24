@@ -2192,7 +2192,7 @@ static func _env_luar(env: Environment, map_id: String) -> void:
 	var sm := env.sky.sky_material as ProceduralSkyMaterial
 	var top := Color("3f6ea6")
 	var hor := Color("c4d2d8")
-	var amb := 0.72
+	var amb := 1.45
 	var fog := 0.0075
 	match map_id:
 		Maps.PERBATASAN:
@@ -2202,18 +2202,18 @@ static func _env_luar(env: Environment, map_id: String) -> void:
 		Maps.HUTAN:
 			top = Color("49708c")
 			hor = Color("a9bcae")
-			amb = 0.60
+			amb = 1.55
 			fog = 0.0115
 		Maps.GUNUNG:
 			top = Color("2e2830")
-			hor = Color("8c5c4a")
-			amb = 0.85
+			hor = Color("7d6156")
+			amb = 1.75
 			fog = 0.012
 	sm.sky_top_color = top
 	sm.sky_horizon_color = hor
 	sm.ground_horizon_color = hor
 	sm.ground_bottom_color = hor.darkened(0.4)
-	env.ambient_light_color = hor.lerp(top, 0.25).lerp(Color.WHITE, 0.2) if map_id != Maps.GUNUNG else Color("9a8c92")
+	env.ambient_light_color = hor.lerp(top, 0.25).lerp(Color.WHITE, 0.2) if map_id != Maps.GUNUNG else Color("9c989c")
 	env.ambient_light_energy = amb
 	env.fog_light_color = hor
 	# Kabut jarak: bening sampai ±12 m supaya pahlawan tidak pucat, lalu menebal ke cakrawala (atmosphere.gd mengalikan density).
@@ -2234,7 +2234,7 @@ static func light_energy_for(map_id: String) -> float:
 	if dlm != null:
 		return dlm.light_energy_for(map_id)
 	if Luar.ada(map_id):
-		return 1.0 if map_id == Maps.GUNUNG else 1.3
+		return 1.0 if map_id == Maps.GUNUNG else 1.25
 	if Maps.is_interior(map_id):
 		return 0.3
 	if map_id == Maps.ISTANA or map_id == Maps.TAKHTA:
@@ -2251,7 +2251,7 @@ static func light_color_for(map_id: String) -> Color:
 	if map_id == Maps.ISTANA or map_id == Maps.TAKHTA:
 		return Color("c8b4ff")
 	if map_id == Maps.GUNUNG:
-		return Color("ffc9a0")
+		return Color("ffdcc2")
 	if Luar.ada(map_id):
 		return Color("ffe9c8")
 	return Color("ffa86a") if map_id == Maps.GUA or map_id == Maps.GUA_GOBLIN else Color("fff0d2")

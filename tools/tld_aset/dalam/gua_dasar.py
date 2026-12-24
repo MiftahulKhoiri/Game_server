@@ -37,7 +37,7 @@ def uv_batu(V,F,s):
     """proyeksi kotak dengan sumbu dihaluskan antar tetangga supaya sambungan sedikit"""
     A=V[F];n=np.cross(A[:,1]-A[:,0],A[:,2]-A[:,0]);n/=np.linalg.norm(n,axis=1,keepdims=True)+1e-9;m=len(F)
     C=sparse.csr_matrix((np.ones(3*m),(np.repeat(np.arange(m),3),F.ravel())),shape=(m,len(V)));w=np.abs(n)**3
-    for _ in range(5): w=C@((C.T@w)/np.maximum(1,np.asarray(C.sum(0)).ravel())[:,None])/3
+    for _ in range(2): w=C@((C.T@w)/np.maximum(1,np.asarray(C.sum(0)).ravel())[:,None])/3
     w[:,1]*=.8;d=w.argmax(1);U=np.empty((m,3,2))
     for a,(i,j,q) in enumerate(((2,1,-1),(0,2,1),(0,1,-1))): k=d==a;U[k,:,0]=A[k][:,:,i]/s;U[k,:,1]=A[k][:,:,j]/s*q
     return U
@@ -131,29 +131,22 @@ def campur(a,R,kotak,rapat=8,basah=.5,jalan='=',seed=5,genang=()):
     J=np.clip(ndi.gaussian_filter(m(jalan),rapat*.35)+(n1-.5)*.8,0,1);G=np.clip(ndi.gaussian_filter(m('GX'),rapat*.4)+(k[1]-.5)*.9,0,1)
     B=np.clip((k[0]-(1-basah*.62))*7,0,1)*(1-.65*ndi.gaussian_filter(m(jalan),rapat*.3))
     Y,X=np.mgrid[0:Hd,0:Wd];X=X/rapat+x0;Y=Y/rapat+z0
-    for gx,gz,gr in genang: B=np.maximum(B,np.clip((1-np.hypot(X-gx,Y-gz)/gr+(k[2]-.5)*1.9)*2.2,0,1))
+    for i_,(gx,gz,gr) in enumerate(genang):
+        t=i_*1.3;u=(X-gx)*math.cos(t)+(Y-gz)*math.sin(t);w_=-(X-gx)*math.sin(t)+(Y-gz)*math.cos(t);B=np.maximum(B,np.clip((1-np.hypot(u/1.5,w_/.75)/gr+(k[2]-.5)*2.2+(n1-.5)*1.2)*1.6,0,1))
     simpan('terang_campur_'+a.nama,np.dstack([ndi.gaussian_filter(B,.8),J,G]),mode=0,mip=False,q=94);a.meta['campur']=1
 # ---------- perlengkapan ----------
 _tk=None
 def tengkorak(a,p,yaw=0.,s=1.,lap='tulang',R=None,tanduk=False,rona=(1,1,1)):
-    """tengkorak dari medan jarak (sekali), ±260 segitiga; menghadap +z; tinggi ±0.2"""
-    global _tk
-    if _tk is None:
-        n=40;q=np.linspace(-1.1,1.1,n);X,Y,Z=np.meshgrid(q,q,q,indexing='ij');el=lambda c,r:np.sqrt(((X-c[0])/r[0])**2+((Y-c[1])/r[1])**2+((Z-c[2])/r[2])**2)-1
-        f=el((0,.25,-.15),(.62,.60,.78))*.6;sm=lambda a_,b_,k=.12:-k*np.log(np.exp(-a_/k)+np.exp(-b_/k));f=sm(f,el((0,-.25,.35),(.40,.42,.38))*.4);f=sm(f,el((0,-.62,.38),(.30,.16,.30))*.3)
-        for x in(-1,1): f=sm(f,el((x*.42,-.02,.35),(.16,.10,.28))*.2);f=np.maximum(f,-el((x*.25,.03,.72),(.20,.19,.50))*.5)
-        f=np.maximum(f,-el((0,-.24,.80),(.11,.17,.34))*.4);f=np.maximum(f,-el((0,-.50,.72),(.34,.05,.34))*.4)
-        V,F,_,_=measure.marching_cubes(f,0,spacing=(q[1]-q[0],)*3);V-=1.1;A=V[F];nn=np.cross(A[:,1]-A[:,0],A[:,2]-A[:,0])
-        if (nn*A.mean(1)).sum()<0: F=F[:,::-1]
-        V,F=ringankan(V,F,460/len(F));V[:,1]-=V[:,1].min();_tk=(V*.12,F)
-    M=T(p,yaw,s,R=R);warna(a,_tk,lap,M,ang=50,rona=rona)
+    """tengkorak binatang pindaian CC0; menghadap +z; panjang 0.30, alas di y=0"""
+    n='tengkorak_beruang' if lap=='tulang' else 'tengkorak_serigala';R_=(R if R is not None else roty(yaw));a.barang(n,p,0,1.,R=R_*s,rona=rona)
     if tanduk:
-        for x in(-1,1): warna(a,tabung([(x*.05,.15,.0),(x*.13,.19,-.01),(x*.18,.27,.02),(x*.17,.35,.06)],.026,6,[1,.85,.55,.1]),lap,M,ang=60,rona=rona)
+        M=T(p,s=s,R=R_)
+        for x in(-1,1): warna(a,tabung([(x*.045,.10,-.05),(x*.12,.135,-.06),(x*.185,.21,-.03),(x*.185,.31,.02)],.026,7,[1,.85,.55,.1]),'tulang_tua',M,ang=60)
 def tulang(a,p,yaw,l=.3,r=.018,rona=(1,1,1),kemiringan=0.):
     M=T(p,R=roty(yaw)@rotz(kemiringan));warna(a,tabung([(-l/2,r,0),(-l*.38,r,0),(0,r*1.3,.01),(l*.38,r,0),(l/2,r,0)],r,5,[1.9,1,.8,1,1.9]),'tulang',M,ang=60,rona=rona)
 def tumpuk_tulang(a,c,n=4,s=1.):
     r=a.rng
-    for i in range(n): t=r.uniform(0,6.28);d=r.uniform(.05,.33);tengkorak(a,(c[0]+math.sin(t)*d,0 if i else .0,c[1]+math.cos(t)*d),r.uniform(0,6.28),s*r.uniform(.85,1.15),R=roty(r.uniform(0,6.28))@rotx(r.uniform(-.75,-.1)),lap='tulang' if r.random()<.6 else 'tulang_tua')
+    for i in range(n): t=i*2.4+r.uniform(-.4,.4);d=.10+.22*(i%3)/2;tengkorak(a,(c[0]+math.sin(t)*d,0 if i else .0,c[1]+math.cos(t)*d),r.uniform(0,6.28),s*r.uniform(.85,1.15),R=roty(r.uniform(0,6.28))@rotx(r.uniform(-.25,.05)),lap='tulang' if r.random()<.6 else 'tulang_tua')
     for i in range(n+3): t=r.uniform(0,6.28);d=r.uniform(0,.42);tulang(a,(c[0]+math.sin(t)*d,.0,c[1]+math.cos(t)*d),r.uniform(0,6),r.uniform(.18,.34)*s)
 def rangka(a,p,yaw,s=1.):
     """kerangka binatang besar rebah: tulang punggung, rusuk melengkung, tengkorak bertanduk"""

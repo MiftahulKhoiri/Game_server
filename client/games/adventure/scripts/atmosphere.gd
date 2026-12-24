@@ -189,75 +189,161 @@ static func gust() -> float:
 	return clampf(g, 0.0, 1.0)
 
 
-## Garis angin (v0.76.0): goresan tipis putih yang melesat searah angin (+x) di sekitar pemain. Kecepatan dan
-## kerapatannya mengikuti embusan (lihat tick_wind).
+## Kotak jala berisi `n` lembar kecil untuk satu partikel hujan/riak (satu partikel = banyak garis: hemat CPU).
+static func _jala_garis(n: int, sebar: Vector3, benih: int) -> ArrayMesh:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = benih
+	var v := PackedVector3Array()
+	var uv := PackedVector2Array()
+	var uv2 := PackedVector2Array()
+	var ix := PackedInt32Array()
+	for i in n:
+		var c := Vector3(rng.randf_range(-1, 1), rng.randf_range(-1, 1), rng.randf_range(-1, 1)) * sebar
+		var a := rng.randf()
+		for u: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]:
+			v.append(c)
+			uv.append(u)
+			uv2.append(Vector2(a, 0))
+		for k: int in [0, 1, 2, 0, 2, 3]:
+			ix.append(i * 4 + k)
+	return _jala(v, uv, uv2, ix)
+
+
+static func _jala_riak(n: int, sebar: float) -> ArrayMesh:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 77
+	var v := PackedVector3Array()
+	var uv := PackedVector2Array()
+	var uv2 := PackedVector2Array()
+	var ix := PackedInt32Array()
+	for i in n:
+		var c := Vector3(rng.randf_range(-sebar, sebar), 0.0, rng.randf_range(-sebar, sebar))
+		var fase := rng.randf()
+		var r := rng.randf_range(0.05, 0.11)
+		for t in 2:  # 0 = cincin rebah, 1 = percikan tegak
+			var b := v.size()
+			for u: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]:
+				var d := Vector2(u.x * 2.0 - 1.0, u.y * 2.0 - 1.0) * r
+				v.append(c + (Vector3(d.x, 0.0, d.y) if t == 0 else Vector3(d.x * 0.7, r * 0.7 - d.y * 0.7, 0.0)))
+				uv.append(u)
+				uv2.append(Vector2(fase, t))
+			for k: int in [0, 1, 2, 0, 2, 3]:
+				ix.append(b + k)
+	return _jala(v, uv, uv2, ix)
+
+
+static func _jala(v: PackedVector3Array, uv: PackedVector2Array, uv2: PackedVector2Array, ix: PackedInt32Array) -> ArrayMesh:
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = v
+	arr[Mesh.ARRAY_TEX_UV] = uv
+	arr[Mesh.ARRAY_TEX_UV2] = uv2
+	arr[Mesh.ARRAY_INDEX] = ix
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	return m
+
+
+static func _bahan_efek(nama: String, param := {}) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://games/adventure/scripts/visual/%s.gdshader" % nama)
+	for k: String in param:
+		m.set_shader_parameter(k, param[k])
+	return m
+
+
+static func _ramp(titik: Array, warna: Array) -> Gradient:
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array(titik)
+	g.colors = PackedColorArray(warna)
+	return g
+
+
+## Terang benda kecil tak berbayang (tetes, daun, debu) mengikuti siang-malam supaya tidak menyala di kegelapan.
+static func _terang_efek() -> float:
+	return lerpf(1.0, 0.34, night()) * (1.0 - 0.2 * rain)
+
+
+## Angin (3.0.0): beberapa daun kecil berputar terbawa angin ditambah debu halus yang melayang (anak "Debu").
+## Tidak ada lagi garis putih. Kecepatannya mengikuti embusan (lihat tick_wind).
 static func make_wind(extents: Vector3, amount: int) -> CPUParticles3D:
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.vertex_color_use_as_albedo = true
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	var mesh := BoxMesh.new()
-	mesh.size = Vector3(1.1, 0.014, 0.014)
-	mesh.material = mat
-	var p := CPUParticles3D.new()
-	p.mesh = mesh
-	p.amount = amount
-	p.lifetime = 0.9
-	p.preprocess = 0.9
-	p.local_coords = false
-	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	p.emission_box_extents = extents
-	p.direction = Vector3(1, 0.04, 0.12)
-	p.spread = 4.0
-	p.gravity = Vector3.ZERO
-	p.initial_velocity_min = 10.0
-	p.initial_velocity_max = 14.0
-	var ramp := Gradient.new()
-	ramp.offsets = PackedFloat32Array([0.0, 0.25, 0.7, 1.0])
-	ramp.colors = PackedColorArray([Color(1, 1, 1, 0.0), Color(1, 1, 1, 0.32), Color(1, 1, 1, 0.22), Color(1, 1, 1, 0.0)])
-	p.color_ramp = ramp
-	p.emitting = false
-	return p
-
-
-## Bara api dan abu yang terbawa angin di Gunung Berapi (v0.76.0): titik jingga menyala melayang naik dan ke timur.
-static func make_embers(extents: Vector3, amount: int) -> CPUParticles3D:
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	mat.vertex_color_use_as_albedo = true
-	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	var mesh := QuadMesh.new()
-	mesh.size = Vector2(0.07, 0.07)
-	mesh.material = mat
+	mesh.size = Vector2(0.045, 0.075)
+	mesh.material = _bahan_efek("daun_angin")
 	var p := CPUParticles3D.new()
 	p.mesh = mesh
-	p.amount = amount
-	p.lifetime = 3.2
-	p.preprocess = 3.2
+	p.amount = maxi(4, amount / 2)
+	p.lifetime = 5.0
+	p.preprocess = 5.0
 	p.local_coords = false
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
 	p.emission_box_extents = extents
-	p.direction = Vector3(1, 0.5, 0.15)
-	p.spread = 25.0
-	p.gravity = Vector3(0, 0.25, 0)
-	p.initial_velocity_min = 1.5
-	p.initial_velocity_max = 3.2
+	p.direction = Vector3(1, 0.02, 0.18)
+	p.spread = 16.0
+	p.gravity = Vector3(0.1, -0.22, 0.0)
+	p.initial_velocity_min = 0.9
+	p.initial_velocity_max = 2.2
 	p.scale_amount_min = 0.6
-	p.scale_amount_max = 1.6
-	var ramp := Gradient.new()
-	ramp.offsets = PackedFloat32Array([0.0, 0.15, 0.6, 1.0])
-	ramp.colors = PackedColorArray([Color(1.0, 0.85, 0.3, 0.0), Color(1.0, 0.7, 0.2, 1.0), Color(1.0, 0.35, 0.08, 0.8), Color(0.3, 0.25, 0.22, 0.0)])
-	p.color_ramp = ramp
+	p.scale_amount_max = 1.25
+	p.color_initial_ramp = _ramp([0.0, 0.35, 0.7, 1.0], [Color("4a5a22"), Color("7a6a26"), Color("8a5420"), Color("5c3a1c")])
+	p.color_ramp = _ramp([0.0, 0.12, 0.8, 1.0], [Color(1, 1, 1, 0.0), Color(1, 1, 1, 1.0), Color(1, 1, 1, 1.0), Color(1, 1, 1, 0.0)])
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	p.emitting = false
+	var debu := _titik(Vector2(0.022, 0.022), extents + Vector3(0, 0.4, 0), amount * 2, 0.0)
+	debu.name = "Debu"
+	debu.lifetime = 7.0
+	debu.preprocess = 7.0
+	debu.direction = Vector3(1, 0.05, 0.2)
+	debu.spread = 60.0
+	debu.initial_velocity_min = 0.1
+	debu.initial_velocity_max = 0.5
+	debu.color_ramp = _ramp([0.0, 0.3, 0.7, 1.0], [Color(1.0, 0.92, 0.72, 0.0), Color(1.0, 0.92, 0.72, 0.30), Color(1.0, 0.92, 0.72, 0.24), Color(1.0, 0.92, 0.72, 0.0)])
+	p.add_child(debu)
+	return p
+
+
+static func _titik(ukuran: Vector2, extents: Vector3, amount: int, pijar: float) -> CPUParticles3D:
+	var mesh := QuadMesh.new()
+	mesh.size = ukuran
+	mesh.material = _bahan_efek("titik_lembut", {"pijar": pijar})
+	var p := CPUParticles3D.new()
+	p.mesh = mesh
+	p.amount = maxi(4, amount)
+	p.local_coords = false
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	p.emission_box_extents = extents
+	p.gravity = Vector3.ZERO
+	p.scale_amount_min = 0.5
+	p.scale_amount_max = 1.5
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return p
+
+
+## Bara api yang terbawa angin (3.0.0): titik bulat kecil berpijar dan berkedip, naik berkelok, meredup jadi abu.
+static func make_embers(extents: Vector3, amount: int) -> CPUParticles3D:
+	var p := _titik(Vector2(0.055, 0.055), extents, amount, 1.0)
+	p.lifetime = 4.2
+	p.preprocess = 4.2
+	p.direction = Vector3(1, 0.7, 0.15)
+	p.spread = 38.0
+	p.gravity = Vector3(0.05, 0.22, 0)
+	p.initial_velocity_min = 0.5
+	p.initial_velocity_max = 1.7
+	p.scale_amount_min = 0.35
+	p.scale_amount_max = 1.3
+	p.color_ramp = _ramp([0.0, 0.12, 0.55, 1.0], [Color(1.0, 0.62, 0.20, 0.0), Color(1.0, 0.56, 0.16, 0.95), Color(1.0, 0.27, 0.05, 0.7), Color(0.55, 0.08, 0.02, 0.0)])
 	p.emitting = false
 	return p
 
 
-## Peta yang berangin kencang (garis angin tampil): semua peta luar ruangan.
+## Langit terbuka: hanya di sini hujan, daun, dan debu angin boleh tampil (bukan di gua, ruangan, istana, takhta).
+static func langit_terbuka(map_id: String) -> bool:
+	return outdoors(map_id) and map_id != Maps.ISTANA
+
+
+## Peta yang berangin (daun dan debu melayang tampil).
 static func windy(map_id: String) -> bool:
-	return outdoors(map_id)
+	return langit_terbuka(map_id)
 
 
 ## Peta dengan bara api terbawa angin.
@@ -271,6 +357,13 @@ static func tick_wind(p: CPUParticles3D, base_speed := 1.0) -> void:
 		return
 	var w := wind_strength()
 	p.speed_scale = base_speed * clampf(0.55 + 0.35 * w, 0.5, 2.2)
+	var m := (p.mesh as PrimitiveMesh).material as ShaderMaterial
+	if m != null and float(m.get_shader_parameter("pijar") if m.get_shader_parameter("pijar") != null else 0.0) < 0.5:
+		m.set_shader_parameter("terang", _terang_efek())
+	var debu := p.get_node_or_null("Debu") as CPUParticles3D
+	if debu != null:
+		debu.emitting = rain < 0.3
+		((debu.mesh as PrimitiveMesh).material as ShaderMaterial).set_shader_parameter("terang", _terang_efek() * (1.0 - night()))
 
 
 ## Terapkan waktu dan cuaca sekarang ke lingkungan dan matahari. `base` dari capture().
@@ -324,29 +417,45 @@ static func apply(env: Environment, sun: DirectionalLight3D, base: Dictionary, m
 	sun.rotation = Vector3(deg_to_rad(pitch), deg_to_rad(yaw), 0.0)
 
 
-## Pemancar hujan. Taruh di atas pemain/arena (dunia, bukan lokal) dan nyalakan lewat set_rain().
+## Pemancar hujan (3.0.0): garis tipis tembus pandang yang memudar di dekat kamera, ditambah riak dan percikan di tanah
+## (anak "Riak"). Taruh di atas pemain/arena (dunia, bukan lokal) dan nyalakan lewat set_rain().
 static func make_rain(extents: Vector3, amount: int) -> CPUParticles3D:
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.albedo_color = Color(0.8, 0.9, 1.0, 0.6)
-	var mesh := BoxMesh.new()
-	mesh.size = Vector3(0.022, 0.5, 0.022)
-	mesh.material = mat
+	var mesh := _jala_garis(7, Vector3(1.6, 0.9, 1.6), 41)
+	mesh.surface_set_material(0, _bahan_efek("hujan"))
 	var p := CPUParticles3D.new()
 	p.mesh = mesh
-	p.amount = amount
-	p.lifetime = 0.65
-	p.preprocess = 0.65
+	p.amount = maxi(20, amount / 2)
+	p.lifetime = 0.72
+	p.preprocess = 0.72
 	p.local_coords = false
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	p.emission_box_extents = extents
-	p.direction = Vector3.DOWN
-	p.spread = 3.0
+	p.emission_box_extents = extents + Vector3(2.0, 0.6, 2.0)
+	p.direction = Vector3(0.1, -1.0, 0.03)
+	p.spread = 1.0
 	p.gravity = Vector3(0, -6.0, 0)
-	p.initial_velocity_min = 11.0
-	p.initial_velocity_max = 13.0
+	p.initial_velocity_min = 9.5
+	p.initial_velocity_max = 11.5
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	p.emitting = false
+	var jr := _jala_riak(6, 1.3)
+	jr.surface_set_material(0, _bahan_efek("riak"))
+	var r := CPUParticles3D.new()
+	r.name = "Riak"
+	r.mesh = jr
+	r.amount = maxi(12, amount / 6)
+	r.lifetime = 0.6
+	r.preprocess = 0.6
+	r.local_coords = false
+	r.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	r.emission_box_extents = Vector3(extents.x + 1.0, 0.0, extents.z + 1.0)
+	r.gravity = Vector3.ZERO
+	r.spread = 0.0
+	r.initial_velocity_min = 0.0
+	r.initial_velocity_max = 0.0
+	r.color_ramp = _ramp([0.0, 1.0], [Color(0, 0, 0, 1), Color(1, 0, 0, 1)])
+	r.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	r.emitting = false
+	p.add_child(r)
 	return p
 
 
@@ -407,5 +516,14 @@ static func rain_amount(quality: int) -> int:
 
 ## Nyalakan/matikan hujan sesuai kekuatan hujan sekarang.
 static func set_rain(p: CPUParticles3D, map_id: String) -> void:
-	if p != null and is_instance_valid(p):
-		p.emitting = outdoors(map_id) and rain > 0.3
+	if p == null or not is_instance_valid(p):
+		return
+	p.emitting = langit_terbuka(map_id) and rain > 0.3
+	var t := _terang_efek()
+	(p.mesh.surface_get_material(0) as ShaderMaterial).set_shader_parameter("terang", t)
+	var r := p.get_node_or_null("Riak") as CPUParticles3D
+	if r != null:
+		r.emitting = p.emitting
+		if r.is_inside_tree():
+			r.global_position.y = 0.035  # di permukaan tanah, walau pemancarnya di atas
+		(r.mesh.surface_get_material(0) as ShaderMaterial).set_shader_parameter("terang", t)

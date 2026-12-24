@@ -34,6 +34,26 @@ def muat(k):
     for q,v in m.named_parameters():
         if q in sd and sd[q].dtype==torch.float16: v.data=v.data.to(BF); n+=1
     m.dtype=BF; m.use_fp16=True; print(k,"bf16:",n,flush=True); return m.eval()
+def jala_hemat():
+    """ekstraksi jala hanya di kubus aktif (asli memakai kisi padat 256^3 = >4 GB RAM)"""
+    from trellis.representations.mesh import cube2mesh as cm; from trellis.representations.mesh.flexicubes.flexicubes import FlexiCubes as FC
+    def init(s,device="cpu",res=64,use_color=True):
+        s.device="cpu"; s.res=res; s.mesh_extractor=FC(device="cpu"); s.sdf_bias=-1.0/res; s.use_color=use_color; s._calc_layout()
+    K=lambda c:(c[:,0].long()*1024+c[:,1])*1024+c[:,2]
+    def cari(ks,o,q): p=torch.searchsorted(ks,q).clamp(max=len(ks)-1); return torch.where(ks[p]==q,o[p],torch.full_like(p,-1))
+    def panggil(s,x,training=False):
+        co=x.coords[:,1:].long(); f=x.feats; sdf,de,col,w=[s.get_layout(f,n) for n in ("sdf","deform","color","weights")]; sdf=sdf+s.sdf_bias
+        vp,va,_=cm.sparse_cube2verts(co,torch.cat([sdf,de,col],-1),training=False); neg=vp[va[:,0]<0]
+        off=torch.stack(torch.meshgrid(*[torch.arange(-1,1)]*3,indexing="ij"),-1).reshape(-1,3); nb=(neg[:,None]+off[None]).reshape(-1,3); nb=nb[((nb>=0)&(nb<s.res)).all(1)]
+        al=torch.unique(torch.cat([co,nb]),dim=0); V,cu=cm.construct_voxel_grid(al); k=K(vp); ks,o=k.sort(); j=cari(ks,o,K(V)); A=torch.zeros(len(V),va.shape[1]); A[:,0]=1; A[j>=0]=va[j[j>=0]]
+        k=K(co); ks,o=k.sort(); j=cari(ks,o,K(al)); W=torch.zeros(len(al),w.shape[1]); W[j>=0]=w[j[j>=0]]; s.mesh_extractor.koord=al
+        v,f_,L,c=s.mesh_extractor(voxelgrid_vertices=cm.get_defomed_verts(V,A[:,1:4],s.res),scalar_field=A[:,0],cube_idx=cu,resolution=s.res,beta=W[:,:12],alpha=W[:,12:20],gamma_f=W[:,20],voxelgrid_colors=A[:,4:],training=False)
+        return cm.MeshExtractResult(vertices=v,faces=f_,vertex_attrs=c,res=s.res)
+    def kasus(s,occ,surf,res):
+        ci=(occ[surf]*s.cube_corners_idx[None]).sum(-1); pc=s.check_table[ci]; tc=pc[:,0]==1; ix=torch.arange(len(ci))[tc]; pc=pc[tc]
+        if len(ix)==0: return ci
+        c=s.koord[surf][tc]; k=K(c); ks,o=k.sort(); a=c+pc[:,1:4]; ok=((a>=0)&(a<res)).all(1); j=cari(ks,o,K(a.clamp(min=0))); iv=ok&(j>=0); ci[ix[iv]]=pc[iv][:,-1]; return ci
+    cm.SparseFeatures2Mesh.__init__=init; cm.SparseFeatures2Mesh.__call__=panggil; FC._get_case_id=torch.no_grad()(kasus)
 def siapkan(f):
     im=Image.open(f).convert("RGBA"); a=np.array(im)
     if a[...,3].min()>250:
@@ -90,5 +110,5 @@ with torch.no_grad():
             if os.path.exists(O+NM+".npz"): continue
             t=time.time(); ft,c=torch.load(O+NM+"_z.pt"); x=sp.SparseTensor(feats=ft.float(),coords=c); dg=muat("slat_decoder_gs"); g=dg(x)[0]; del dg
             G=dict(gx=g.get_xyz.float().numpy(),gc=g._features_dc.float().numpy()[:,0]*0.28209479+0.5,gs=g.get_scaling.float().numpy(),gr=g.get_rotation.float().numpy(),go=g.get_opacity.float().numpy()[:,0]); del g
-            x=sp.SparseTensor(feats=ft.float(),coords=c); dm=muat("slat_decoder_mesh"); mh=dm(x)[0]; del dm
+            x=sp.SparseTensor(feats=ft.float(),coords=c); jala_hemat(); dm=muat("slat_decoder_mesh"); mh=dm(x)[0]; del dm
             np.savez(O+NM+".npz",v=mh.vertices.float().numpy(),f=mh.faces.numpy().astype(np.int32),a=mh.vertex_attrs.float().numpy(),**G); print(NM,"segitiga",len(mh.faces),"dekode %.0f dtk"%(time.time()-t),flush=True)

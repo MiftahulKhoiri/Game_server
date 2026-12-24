@@ -198,6 +198,12 @@ def celana_bawah(U):
     bg.saring(lambda c, f: c[1] < y); return rapikan_pot(bg)
 
 
+@potong("celana_luar", 1100, 420)
+def celana_luar(U):
+    """Celana longgar di luar busana proyeksi (paha tengah sampai betis)."""
+    bg = celana(U); k = U.b.kepala; T, _ = segitiga(bg.f); bg.v = bg.v + normal(bg.v, T) * .030; bg.saring(lambda c, f: c[1] < k["upperleg.l"][1] - .16 * U.s and c[1] > k["foot.l"][1] + .11 * U.s); return rapikan_pot(bg)
+
+
 @potong("tunik", 1900, 700)
 def tunik(U):
     """Rok tunik selutut + badan (di bawah sabuk mengembang)."""
@@ -274,6 +280,12 @@ def sepatu_rendah(U): return sepatu_dasar(U, "toigo_ankle_boots_male")
 
 @potong("sepatu_tinggi", 1300, 460)
 def sepatu_tinggi(U): return sepatu_dasar(U, "rehmanpolanski_viking_boots", U.b.kepala["lowerleg.l"][1] - .085 * U.s)
+
+
+@potong("sabaton", 900, 340)
+def sabaton(U):
+    """Bagian bawah sepatu saja (di bawah busana proyeksi)."""
+    bg = sepatu_tinggi(U); y = U.b.kepala["foot.l"][1] + .098 * U.s; bg.saring(lambda c, f: c[1] < y); return rapikan(bg)
 
 
 @potong("lipatan_sepatu", 420, 160)

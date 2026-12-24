@@ -16,8 +16,14 @@ import json,os as _os
 _B=_os.environ.get("BAHAN","/home/claude/kerja/bahan/monster/")
 for _n,_gy in (("serigala",dict(berat=.2,tebal=.2)),("rubah",dict(berat=.1,tebal=.18)),("babi",dict(berat=.45,tebal=.27)),("beruang",dict(berat=.7,tebal=.28))):
     if _os.path.exists(_B+"olah/%s_tulang.json"%_n): _d=json.load(open(_B+"olah/%s_tulang.json"%_n)); SENDI[_n+"_tulang"]=dict(jenis="kaki4",bobot="jarak",gaya=_gy,L=_d)
+BUANG={"goblin":[((.03,.0,-.60),(.145,.3,-.445)),((.14,.135,-.6),(.3,.3,-.42))]}
+_G=lambda z,**k:{n:(tuple(np.array(q)+[0,0,z])) for n,q in k.items()}
+SENDI["goblin"]=dict(jenis="biped",geser=(0,0,.488),gaya=dict(bungkuk=10,berat=.25,turun=22,tebal=.12),L=_G(.488,panggul=(0,.03,.0),dada=(0,.05,.17),leher=(0,.03,.32),kepala=(0,-.02,.375),puncak=(0,-.02,.47),rahang=(0,-.03,.345),dagu=(0,-.15,.31),
+  bahu=(.155,.06,.29),siku=(.235,.11,.15),tangan=(.345,.02,.045),jari=(.41,-.04,-.05),paha=(.075,.02,-.04),lutut=(.135,-.01,-.24),mata_kaki=(.165,.085,-.43),ujung_kaki=(.22,-.07,-.475)))
 # ================= KULIT (cat.py): nama -> resep warna =================
 KULIT={}
 def _bel(P,a,e,ks,mt,ao,g,sat,nl,f):
     fbm,sm,hx,rt=f; b=sm(.045,.03,np.abs(P[:,0]))*sm(-.02,.03,P[:,2]); fm=sm(.10,.02,np.abs(P[:,1]-.12))*sm(.03,.05,np.abs(P[:,0])); hj=hx("5c6a2a")*(.30+1.8*g[:,None]); k=(.72*np.maximum(b,.5*fm))[:,None]; a=np.clip(a*1.15,0,1)*(1-k)+hj*k; return a,e,ks*.8,mt
 KULIT["belalang"]=dict(jala="belalang",terang=.0,jenuh=1.0,mata=[((.030,-.262,.140),.024,"5a1a10",.12)],ubah=_bel)
+
+KULIT["goblin"]=dict(jala="goblin",kasar=.62,tajam=.8)

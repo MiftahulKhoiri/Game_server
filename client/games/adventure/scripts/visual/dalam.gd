@@ -13,7 +13,7 @@ const LAPIS_DUNIA := 2   # lapis gambar bangunan: lampu titik (cull_mask 1) hany
 const SUASANA := {
 	"ruang_takhta": {"latar": "05070c", "amb": "b8c4e6", "amb_e": 0.68, "kabut": "141a2a", "kabut_d": 0.016, "mat": 0.6, "mat_w": "f2ecff", "dasar": "080a10"},
 	"istana_kegelapan": {"latar": "12152a", "amb": "aebbe0", "amb_e": 0.66, "kabut": "1e2440", "kabut_d": 0.014, "mat": 0.62, "mat_w": "dfe8ff", "dasar": "080a10"},
-	"gua_goblin": {"latar": "0a0f14", "amb": "a8b4c8", "amb_e": 0.72, "kabut": "1a242c", "kabut_d": 0.026, "mat": 0.6, "mat_w": "ffe0b8", "dasar": "13171d", "terang": 1.35, "jarak": 34.0},
+	"gua_goblin": {"latar": "0a0f14", "amb": "a8b4c8", "amb_e": 0.72, "kabut": "1a242c", "kabut_d": 0.026, "mat": 0.6, "mat_w": "ffe0b8", "dasar": "13171d", "terang": 1.35, "pantul": 3.0, "jarak": 34.0},
 	"gua_batu": {"latar": "0c0a0a", "amb": "bcaea4", "amb_e": 0.68, "kabut": "241c1a", "kabut_d": 0.022, "mat": 0.6, "mat_w": "ffe0c0", "dasar": "11100f", "terang": 1.1},
 	"ruangan": {"latar": "0b0807", "amb": "e8cfae", "amb_e": 0.55, "kabut": "0b0807", "kabut_d": 0.0, "mat": 0.45, "mat_w": "ffe2b8", "dasar": "120e0a"},
 }
@@ -32,6 +32,11 @@ static func ada(map_id: String) -> bool:
 
 
 static func _sua(map_id: String) -> Dictionary:
+	if map_id.begins_with("arena_"):  # arena: suasana petanya, cahaya panggang diredupkan supaya petarung menonjol
+		var a: Dictionary = (SUASANA.get(map_id.trim_prefix("arena_"), SUASANA["ruangan"]) as Dictionary).duplicate()
+		a.terang = 0.8 if map_id.contains("gua") else 0.62
+		a.jarak = 0.0
+		return a
 	return SUASANA.get(map_id, SUASANA["ruangan"])
 
 
@@ -85,6 +90,7 @@ static func _mat(nama: String, peta := "", meta: Dictionary = {}) -> ShaderMater
 			m.set_shader_parameter("gambar", load(DIR + "bahan/lingkar_a.webp"))
 	if nama in ["larik", "lantai", "barang", "air"]:
 		m.set_shader_parameter("dasar", Color(str(_sua(peta).dasar)))
+		m.set_shader_parameter("pantul", float(_sua(peta).get("pantul", 1.0)))
 		m.set_shader_parameter("terang", float(_sua(peta).get("terang", 1.0)))
 		if meta.has("pano"):
 			m.set_shader_parameter("pano", load(DIR + "bahan/pano_%s.webp" % peta))
@@ -122,7 +128,8 @@ static func muat(peta: String) -> Node3D:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # bayangan bangunan sudah dipanggang
 		if bag[0] == "sinar" and _mutu() == 0:
 			mi.visible = false
-		_batas_jarak(mi, float(_sua(peta).get("jarak", 0.0)), bag[0] in ["larik", "lantai", "air", "lava", "sinar"])
+		if bag[0] != "air":  # sungai membentang sepanjang peta
+			_batas_jarak(mi, float(_sua(peta).get("jarak", 0.0)), bag[0] in ["larik", "lantai", "air", "lava", "sinar"])
 	_kelompok_sebutan(root)
 	_papan(root, root.get_meta("api", []), "api", Vector2(0.72, 1.25), float(_sua(peta).get("jarak", 0.0)))
 	if _mutu() > 0:

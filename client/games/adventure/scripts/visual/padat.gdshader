@@ -11,11 +11,14 @@ uniform vec3 nyala : source_color = vec3(1.0, 0.62, 0.25);
 uniform float jarak_pahlawan = 0.0;   // > 0: bagian antara kamera dan pahlawan memudar (pola titik)
 varying float lapis;
 varying float api;
+uniform vec3 pijar_bawah = vec3(0.0);   // gunung berapi: cahaya lava dari bawah
 varying float atas;
+varying float ty;
 
 void vertex() {
 	lapis = UV2.x;
 	api = UV2.y;
+	ty = (MODEL_MATRIX * vec4(VERTEX, 1.0)).y;
 	atas = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz).y;
 }
 
@@ -45,5 +48,7 @@ void fragment() {
 	NORMAL_MAP_DEPTH = 1.0;
 	ROUGHNESS = mix(mix(q.b, 1.0, lm), 0.35, basah * max(atas, 0.25));
 	SPECULAR = 0.35;
-	EMISSION = (api > 1.5 ? nyala * COLOR.rgb * 3.2 : nyala * (0.55 + 0.6 * q.g) * 1.5) * nyl;
+	float urat = l == 22.0 ? 1.0 : 0.12 + 1.7 * smoothstep(0.10, 0.34, c.g / max(rona.g * 1.0, 0.05));
+	EMISSION = (api > 1.5 ? nyala * COLOR.rgb * 3.2 * urat : nyala * (0.55 + 0.6 * q.g) * 1.5) * nyl;
+	EMISSION += c * pijar_bawah * (1.0 - smoothstep(-0.35, 0.45, atas)) * exp(-max(ty, 0.0) * 1.1) * 1.1;
 }

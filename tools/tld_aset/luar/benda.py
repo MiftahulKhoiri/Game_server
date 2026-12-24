@@ -94,14 +94,16 @@ def kandang_ayam(b): # 3x2, muka +z, di atas kaki
     for x in (-.82, .82): b.jendela((x, .76, d/2 + .01), (0, 0, 1), .28, .26, False)
     for i in range(3): b.kotak((.26, .16, .24), (.75 + i * .16, .07, d/2 + .22 + (i % 2) * .1), "jerami", ry(i), (1.1, 1, .78), bagi=0, bev=.03)
 def tenda(b, r):     # 2x2, muka +z: tenda kanvas berpilar dengan tepi lekuk
-    h, w, d = 1.72, .98, .96; r = np.array(r); n = 8
+    h, w, d = 1.72, .98, .96; r = np.array(r); n = 14
     for sx in (-1, 1):
         P = np.zeros((7, n + 1, 3)); U = np.zeros((7, n + 1, 2)); 
         for i in range(7):
             t = i / 6
-            for j in range(n + 1): u = j / n; sag = .07 * math.sin(math.pi * t) * (1 + .5 * math.sin(u * 9)); P[i, j] = (sx * (t * w - sag * .7), h * (1 - t) - sag - .07 * math.sin(math.pi * u) * (1 - t) + .0, (u - .5) * 2 * d); U[i, j] = (u * 2.2, t * 2.2)
-        C = np.ones((7, n + 1, 3)) * r * np.linspace(1.08, .72, 7)[:, None, None]; b.kisi(P, U, "kain", C, balik=sx > 0); b.kisi(P * (.985, 1, 1) - (0, .012, 0), U, "kain", C * .45, balik=sx < 0)
+            for j in range(n + 1): u = j / n; sag = .085 * math.sin(math.pi * t) * (1 + .7 * math.sin(u * 13 + t * 3)) + .018 * math.sin(u * 31 + sx) * t; P[i, j] = (sx * (t * w - sag * .7), h * (1 - t) - sag - .07 * math.sin(math.pi * u) * (1 - t) + .0, (u - .5) * 2 * d); U[i, j] = (u * 2.2, t * 2.2)
+        ug = np.linspace(0, 1, n + 1)[None, :]; tg = np.linspace(0, 1, 7)[:, None]; C = np.ones((7, n + 1, 3)) * r * (np.linspace(1.12, .66, 7)[:, None] * (1 + .30 * np.sin(ug * 13 + tg * 3 + 1.3) * np.sin(math.pi * tg + .3) + .13 * np.sin(ug * 31)))[..., None] * (1 + b.rg.normal(size=(7, n + 1)) * .07)[..., None]; C[-1] *= .7; b.kisi(P, U, "kain", C, balik=sx > 0); b.kisi(P * (.985, 1, 1) - (0, .012, 0), U, "kain", C * .45, balik=sx < 0)
     b.segi3((w, 0, -d), (-w, 0, -d), (0, h - .03, -d), "kain", r * .85)
+    for sx in (-1, 1):   # tambalan & jahitan bubungan
+        for u, t in ((-.45, .45), (.35, .62)): c0 = V(sx * t * w + sx * .03, h * (1 - t) - .075, u); dd = sat(V(sx * w, -h, 0)); b.empat(*([c0 + dd * .13 + V(0, 0, .12 * sx), c0 + dd * .13 - V(0, 0, .12 * sx), c0 - dd * .12 - V(0, 0, .12 * sx), c0 - dd * .12 + V(0, 0, .12 * sx)]), "kain", None, r * .72)
     for sx in (-1, 1): # daun pintu tersibak
         a, c, e = V(sx * w, 0, d), V(sx * .30, 0, d + .03), V(0, h - .05, d); m = V(sx * .20, .75, d + .05)
         q = (a, m, e) if sx < 0 else (m, a, e); b.segi3(*q, "kain", r * .92); q = (a, c, m) if sx < 0 else (c, a, m); b.segi3(*q, "kain", r * .85)
@@ -111,11 +113,11 @@ def tenda(b, r):     # 2x2, muka +z: tenda kanvas berpilar dengan tepi lekuk
         for z in (-.7, 0, .7): b.pipa([(sx * w, .10, z * d), (sx * (w + .22), 0, z * 1.05)], .008, 4, "kain", rona=(.7, .6, .45)); b.pipa([(sx * (w + .20), .08, z * 1.05), (sx * (w + .24), -.05, z * 1.05)], .02, 5, KG, rona=COK)
     b.kotak((.5, .1, .8), (.45, .05, .2), "kulit_hewan", None, (.9, .8, .7), bagi=0, bev=.03); b.peti((-.62, 0, d + .22), (.34, .26, .26), .3)
 @daftar
-def tenda_merah(b): tenda(b, (.46, .12, .09))
+def tenda_merah(b): tenda(b, (.36, .17, .12))
 @daftar
-def tenda_hijau(b): tenda(b, (.20, .30, .13))
+def tenda_hijau(b): tenda(b, (.25, .28, .17))
 @daftar
-def tenda_kuning(b): tenda(b, (.55, .42, .20))
+def tenda_kuning(b): tenda(b, (.46, .38, .24))
 @daftar
 def api_unggun(b):
     b.tabung(.44, .40, .05, (0, .0, 0), 12, "basal", rona=(.55, .5, .5))
@@ -231,11 +233,11 @@ def pindai(model, node, n, lapis, uk, bagi_uv=None, rona=(1, 1, 1), lumut=0., ba
 for i, nd in enumerate(("rock01", "rock02", "rock05", "rock06")): D[f"batu_lumut_{i}"] = pindai("rock_moss_set_01", nd, 260, "m_batu_lumut", 1.35, rona=(1.35, 1.35, 1.3), lumut=.4)
 for i, nd in enumerate(("rock08", "rock10", "rock12")): D[f"batu_abu_{i}"] = pindai("rock_moss_set_02", nd, 260, "m_batu_abu", 1.3, rona=(1.3, 1.3, 1.3), lumut=.25)
 D["bongkah"] = pindai("boulder_01", None, 420, "m_bongkah", 1.25, rona=(1.15, 1.15, 1.15), lumut=.35); D["bongkah_kecil"] = pindai("boulder_01", None, 260, "m_bongkah", .8, rona=(1.15, 1.15, 1.15), lumut=.35)
-D["basal_a"] = pindai("boulder_01", None, 240, "m_bongkah", 1.35, rona=(.50, .44, .43), tanam=.08); D["basal_b"] = pindai("rock_moss_set_02", "rock08", 180, "m_batu_abu", 1.6, rona=(.52, .45, .44), tanam=.1); D["basal_c"] = pindai("rock_moss_set_02", "rock12", 180, "m_batu_abu", 1.45, rona=(.5, .43, .42), tanam=.1); D["basal_d"] = pindai("rock_moss_set_01", "rock02", 180, "m_batu_lumut", 1.7, rona=(.62, .56, .60), tanam=.1); D["tebing_basal"] = pindai("namaqualand_cliff_01", None, 900, "m_tebing", 3.2, rona=(.62, .54, .52), tanam=.05)
+D["basal_a"] = pindai("boulder_01", None, 240, "m_bongkah", 1.35, rona=(.44, .46, .50), tanam=.08); D["basal_b"] = pindai("rock_moss_set_02", "rock08", 180, "m_batu_abu", 1.6, rona=(.46, .48, .55), tanam=.1); D["basal_c"] = pindai("rock_moss_set_02", "rock12", 180, "m_batu_abu", 1.45, rona=(.44, .46, .53), tanam=.1); D["basal_d"] = pindai("rock_moss_set_02", "rock10", 240, "m_batu_abu", 1.75, rona=(.42, .44, .51), tanam=.1); D["tebing_basal"] = pindai("namaqualand_cliff_01", None, 900, "m_tebing", 3.2, rona=(.62, .54, .52), tanam=.05)
 D["tunggul"] = pindai("tree_stump_01", None, 600, "m_tunggul", 1.15, rona=(1.25, 1.2, 1.15), lumut=.35, tanam=.03); D["batang_tumbang"] = pindai("dead_tree_trunk", None, 700, "m_batang", 2.9, rona=(1.4, 1.35, 1.3), lumut=.55, tanam=.12); D["akar"] = pindai("root_cluster_01", None, 900, "m_akar", 2.0, rona=(1.2, 1.1, 1), lumut=.5, tanam=.05)
 for nm_, a_ in {"bongkah": ("boulder_01", None, 60, "m_bongkah", 1.25, (1.15,) * 3, .35, .12), "batu_lumut_0": ("rock_moss_set_01", "rock01", 56, "m_batu_lumut", 1.35, (1.35, 1.35, 1.3), .4, .12), "batu_lumut_2": ("rock_moss_set_01", "rock05", 56, "m_batu_lumut", 1.35, (1.35, 1.35, 1.3), .4, .12),
-    "batu_abu_0": ("rock_moss_set_02", "rock08", 56, "m_batu_abu", 1.3, (1.3,) * 3, .25, .12), "basal_a": ("boulder_01", None, 60, "m_bongkah", 1.35, (.50, .44, .43), 0, .08), "basal_b": ("rock_moss_set_02", "rock08", 56, "m_batu_abu", 1.6, (.52, .45, .44), 0, .1),
-    "basal_c": ("rock_moss_set_02", "rock12", 56, "m_batu_abu", 1.45, (.5, .43, .42), 0, .1), "basal_d": ("rock_moss_set_01", "rock02", 56, "m_batu_lumut", 1.7, (.62, .56, .60), 0, .1)}.items(): D[nm_ + "_ringan"] = pindai(a_[0], a_[1], a_[2], a_[3], a_[4], rona=a_[5], lumut=a_[6], tanam=a_[7])
+    "batu_abu_0": ("rock_moss_set_02", "rock08", 56, "m_batu_abu", 1.3, (1.3,) * 3, .25, .12), "basal_a": ("boulder_01", None, 60, "m_bongkah", 1.35, (.44, .46, .50), 0, .08), "basal_b": ("rock_moss_set_02", "rock08", 56, "m_batu_abu", 1.6, (.46, .48, .55), 0, .1),
+    "basal_c": ("rock_moss_set_02", "rock12", 56, "m_batu_abu", 1.45, (.44, .46, .53), 0, .1), "basal_d": ("rock_moss_set_02", "rock10", 60, "m_batu_abu", 1.75, (.42, .44, .51), 0, .1)}.items(): D[nm_ + "_ringan"] = pindai(a_[0], a_[1], a_[2], a_[3], a_[4], rona=a_[5], lumut=a_[6], tanam=a_[7])
 @daftar
 def gunung_api(b):    # kerucut berkawah tinggi 21 petak, alur lava menyala
     ns, nr = 40, 12; rg = b.rg; al = rg.normal(size=(ns, 4)); P = np.zeros((nr + 1, ns + 1, 3)); U = np.zeros((nr + 1, ns + 1, 2)); C = np.zeros((nr + 1, ns + 1, 3))
@@ -248,9 +250,9 @@ def gunung_api(b):    # kerucut berkawah tinggi 21 petak, alur lava menyala
     for k, w0 in enumerate((.4, 1.75, 2.9, 4.1, 5.3)):
         L = []
         for i in range(15):
-            t = (i / 14) ** 1.1 * (.62 + .3 * (k % 2)); w = w0 + .22 * math.sin(t * 9 + k) + .1 * math.sin(t * 21); q = w / (2 * math.pi) * ns; r = 3.6 + 22 * t ** 1.65; kk = 1 + .10 * math.sin(3 * w + 1) + .07 * math.sin(7 * w + 2.4 * t) + .05 * math.sin(13 * w + 1.3) * t; h = 21 * (1 - t) ** 1.12 + (.9 * math.sin(4 * w) + .5 * math.sin(9 * w)) * (1 - t) ** 3 + .5 * math.sin(11 * w + 5 * t) * t * (1 - t) * 3; L.append((V(math.cos(w) * r * kk, h - .72, math.sin(w) * r * kk), w, .55 + .75 * t * (1 - t) * 2 + .15 * math.sin(t * 30)))
-        for (p, w, l), (p2, w2, l2) in zip(L, L[1:]):
-            s1, s2 = V(-math.sin(w), 0, math.cos(w)) * l, V(-math.sin(w2), 0, math.cos(w2)) * l2; o = V(math.cos(w), .8, math.sin(w)) * .25; b.empat(p2 + s2 + o, p2 - s2 + o, p - s1 + o, p + s1 + o, "polos", None, (1.0, .26, .035), 0, 2)
+            t = (i / 14) ** 1.1 * (.62 + .3 * (k % 2)); w = w0 + .22 * math.sin(t * 9 + k) + .1 * math.sin(t * 21); q = w / (2 * math.pi) * ns; r = 3.6 + 22 * t ** 1.65; kk = 1 + .10 * math.sin(3 * w + 1) + .07 * math.sin(7 * w + 2.4 * t) + .05 * math.sin(13 * w + 1.3) * t; h = 21 * (1 - t) ** 1.12 + (.9 * math.sin(4 * w) + .5 * math.sin(9 * w)) * (1 - t) ** 3 + .5 * math.sin(11 * w + 5 * t) * t * (1 - t) * 3; L.append((V(math.cos(w) * r * kk, h - .72, math.sin(w) * r * kk), w, .30 + .5 * t * (1 - t) * 2 + .15 * math.sin(t * 30)))
+        for i2, ((p, w, l), (p2, w2, l2)) in enumerate(zip(L, L[1:])):
+            s1, s2 = V(-math.sin(w), 0, math.cos(w)) * l, V(-math.sin(w2), 0, math.cos(w2)) * l2; o = V(math.cos(w), .8, math.sin(w)) * .25; b.empat(p2 + s2 + o, p2 - s2 + o, p - s1 + o, p + s1 + o, "tebing", [(0, k + i2 * .5 + .5), (.35, k + i2 * .5 + .5), (.35, k + i2 * .5), (0, k + i2 * .5)], (.62, .085, .012), 0, 2)
 @daftar
 def puing_batu(b): [b.bola(.13 * b.rg.uniform(.6, 1.2), (b.rg.uniform(-.35, .35), .05, b.rg.uniform(-.35, .35)), "tebing", 6, 4, (1.1, .8, 1), .2, i, rona=(.9, .88, .86)) for i in range(9)]
 @daftar

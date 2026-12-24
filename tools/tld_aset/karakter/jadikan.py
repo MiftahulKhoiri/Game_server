@@ -4,14 +4,14 @@ import pickle
 from PIL import Image
 KERJA = "/home/claude/kerja/bahan/karakter/hasil"
 URUT = ["k_linen", "k_gambeson", "k_rantai", "c_kain", "c_kulit", "c_tempur", "t_kain", "rp_kain", "j_kain", "j_bintang", "sr_kulit", "st_kulit", "st_besi", "sg_kulit", "sg_besi", "sg_naga", "z_ksatria", "z_besi", "z_berat", "z_legenda", "z_kulit", "z_lamela",
-        "r_kulit", "rr_kulit", "mt_kain", "mp_kain", "d_beludru", "tb_kain", "sl_kain", "bb_bulu", "kl_kulit", "jb_polos", "jb_bangsawan", "jb_bintang", "td_kain", "tt_kain", "tp", "senjata_a", "senjata_b", "senjata_c", "perisai", "helm", "topi", "aksesori", "sayap", "kecil_a", "kecil_b", "kecil_c"]
+        "r_kulit", "rr_kulit", "mt_kain", "mp_kain", "d_beludru", "tb_kain", "sl_kain", "bb_bulu", "kl_kulit", "jb_polos", "jb_bangsawan", "jb_bintang", "td_kain", "tt_kain", "tp", "senjata_a", "senjata_b", "senjata_c", "perisai", "helm", "topi", "aksesori", "sayap", "kecil_a", "kecil_b", "kecil_c", "bs_ksatria", "bs_penyihir", "bs_pemanah", "bs_tombak", "bs_kapak", "bs_ksatria2", "bs_ksatria3", "bs_x"]
 RAMBUT = ["r_pendek", "r_pendek2", "r_pendek3", "r_lurus", "r_gelombang", "r_panjang", "r_ikal", "r_kepang", "r_kuncir", "jenggot", "kumis", "bulu"]
 
 
 def sudut(q):
     """Muka poligon -> titik unik per (posisi, uv, warna) + normal, garis singgung, 4 bobot."""
     v = q["v"]; T, Ut = segitiga(q["f"], q["uv"]); Ct = segitiga(q["f"], q["c"])[1] if q.get("c") is not None else None
-    N = normal(v, T); e1, e2 = v[T[:, 1]] - v[T[:, 0]], v[T[:, 2]] - v[T[:, 0]]; U_ = Ut * [1, -1] + [0, 1]; d1, d2 = U_[:, 1] - U_[:, 0], U_[:, 2] - U_[:, 0]
+    N = q["n"] if q.get("n") is not None else normal(v, T); e1, e2 = v[T[:, 1]] - v[T[:, 0]], v[T[:, 2]] - v[T[:, 0]]; U_ = Ut * [1, -1] + [0, 1]; d1, d2 = U_[:, 1] - U_[:, 0], U_[:, 2] - U_[:, 0]
     dt = d1[:, 0] * d2[:, 1] - d2[:, 0] * d1[:, 1]; bk = dt < 0; r = 1 / np.where(np.abs(dt) < 1e-14, 1e-14, dt)
     tg = (e1 * d2[:, 1:2] - e2 * d1[:, 1:2]) * np.sign(r)[:, None]; bt = (e2 * d1[:, :1] - e1 * d2[:, :1]) * np.sign(r)[:, None]
     k = np.concatenate([T.reshape(-1, 1), np.round(Ut.reshape(-1, 2), 5), np.repeat(bk, 3)[:, None]] + ([np.round(Ct.reshape(-1, 4), 3)] if Ct is not None else []), 1)
@@ -72,7 +72,10 @@ def kisi(nama, fs, kol, uk, mode, kosong, q):
     for i, f in enumerate(fs):
         if f and os.path.exists(f): im.paste(Image.open(f).convert(mode).resize((uk, uk), Image.LANCZOS), (i % kol * uk, i // kol * uk))
     p = f"{OUT}/tek/{nama}.webp"; im.save(p, quality=q, method=4, exact=True)
-    if not os.path.exists(p + ".import"): open(p + ".import", "w").write(IMP % (nama + ".webp", 0, kol, br))
+    if os.path.exists(p + ".import"):
+        import re
+        t = open(p + ".import").read(); t = re.sub(r"slices/horizontal=\d+", f"slices/horizontal={kol}", t); t = re.sub(r"slices/vertical=\d+", f"slices/vertical={br}", t); open(p + ".import", "w").write(t)
+    else: open(p + ".import", "w").write(IMP % (nama + ".webp", 0, kol, br))
     print(nama, im.size, os.path.getsize(p) // 1024, "KB")
 
 
