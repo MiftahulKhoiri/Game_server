@@ -507,7 +507,21 @@ static func ground_color(tile: String) -> Color:
 	return Color("62b84c")  # rumput (juga di bawah pohon, pagar, bunga)
 
 
+## Pembangun peta dalam (gua, istana, ruangan): scripts/visual/dalam.gd milik DUNIA-DALAM.
+const DALAM := "res://games/adventure/scripts/visual/dalam.gd"
+
+
+static func _dalam(map_id: String) -> GDScript:
+	if not ResourceLoader.exists(DALAM):
+		return null
+	var d := load(DALAM) as GDScript
+	return d if d != null and d.can_instantiate() and bool(d.ada(map_id)) else null
+
+
 static func build(map_id: String) -> Node3D:
+	var dlm := _dalam(map_id)
+	if dlm != null:
+		return dlm.build(map_id)
 	if Maps.is_interior(map_id):
 		var room := Interior.build(map_id)  # ruangan dalam bangunan (toko, rumah makan, rumah sehat)
 		MeshMerge.merge(room)
@@ -1086,6 +1100,9 @@ static func _arena_pos(i: int, n: int, r_min: float, r_max: float, salt: int) ->
 ## Arena pertarungan sesuai peta tempat pemain berada: tanah, pepohonan / gunung / batu sebagai
 ## latar (pakai model KayKit yang sama dengan dunia), rumput atau kerikil, dan obor di gua.
 static func build_arena(map_id: String) -> Node3D:
+	var dlm := _dalam(map_id)
+	if dlm != null and bool(dlm.ada_arena(map_id)):
+		return dlm.build_arena(map_id)
 	var root := Node3D.new()
 	root.name = "Arena"
 	var tile := "."
@@ -2064,6 +2081,9 @@ static func _add_torches_at(root: Node3D, spots: Array[Vector3], flame_col: Colo
 ## Suasana per peta: langit, kabut, dan cahaya. Langit prosedural + tonemap filmik + sedikit
 ## saturasi supaya warna lebih hidup dan segar.
 static func environment_for(map_id: String) -> Environment:
+	var dlm := _dalam(map_id)
+	if dlm != null:
+		return dlm.environment_for(map_id)
 	var env := Environment.new()
 	var top := Color("2f7fd6")
 	var horizon := Color("bfe3f7")
@@ -2148,6 +2168,9 @@ static func environment_for(map_id: String) -> Environment:
 
 ## Cahaya matahari: hangat di luar ruangan, redup di gua.
 static func light_energy_for(map_id: String) -> float:
+	var dlm := _dalam(map_id)
+	if dlm != null:
+		return dlm.light_energy_for(map_id)
 	if Maps.is_interior(map_id):
 		return 0.3
 	if map_id == Maps.ISTANA or map_id == Maps.TAKHTA:
@@ -2158,6 +2181,9 @@ static func light_energy_for(map_id: String) -> float:
 
 
 static func light_color_for(map_id: String) -> Color:
+	var dlm := _dalam(map_id)
+	if dlm != null:
+		return dlm.light_color_for(map_id)
 	if map_id == Maps.ISTANA or map_id == Maps.TAKHTA:
 		return Color("c8b4ff")
 	if map_id == Maps.GUNUNG:

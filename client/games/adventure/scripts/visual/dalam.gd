@@ -96,7 +96,7 @@ static func muat(peta: String) -> Node3D:
 	var meta: Dictionary = root.get_meta("meta", {})
 	for n in root.get_children():
 		var mi := n as MeshInstance3D
-		var bag := str(mi.name).split("__")[0].split("@")
+		var bag := str(mi.name).split("__")[0].split("_AT_")
 		mi.layers = LAPIS_DUNIA
 		mi.set_meta("no_merge", true)
 		mi.material_override = _mat(bag[0], peta, meta)
@@ -111,7 +111,7 @@ static func muat(peta: String) -> Node3D:
 		var o := OmniLight3D.new()
 		o.position = _v3(l.p, 0)
 		o.light_color = Color(l.c[0], l.c[1], l.c[2]).linear_to_srgb()
-		o.light_energy = clampf(sqrt(float(l.e)) * 0.28, 0.4, 2.6)
+		o.light_energy = clampf(sqrt(float(l.e)) * 0.17, 0.35, 1.5)
 		o.omni_range = clampf(2.6 + sqrt(float(l.e)) * 0.55, 3.0, 8.0)
 		o.light_cull_mask = 1
 		o.light_specular = 0.4
@@ -119,13 +119,13 @@ static func muat(peta: String) -> Node3D:
 	return root
 
 
-## Nama "larik@SangkarElara__3" -> dikumpulkan di bawah node "SangkarElara".
+## Nama "larik_AT_SangkarElara__3" -> dikumpulkan di bawah node "SangkarElara".
 static func _kelompok_sebutan(root: Node3D) -> void:
 	for n in root.get_children():
 		var s := str(n.name)
-		if not s.contains("@") and not s.contains("_AT_"):
+		if not s.contains("_AT_"):
 			continue
-		var g := s.split("__")[0].split("@")[1]
+		var g := s.split("__")[0].split("_AT_")[1]
 		var w := root.get_node_or_null(g)
 		if w == null:
 			w = Node3D.new()

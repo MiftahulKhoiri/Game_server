@@ -1,5 +1,5 @@
 """Perakit + pemanggang cahaya dunia-dalam The Last Dragon.
-Koordinat permainan (x, y ke atas, z), 1 satuan = 1 petak. Hasil: /tmp/dalam/keluar/<peta>.json + .bin -> jadikan.gd -> assets/dalam/peta/<peta>.scn
+Koordinat permainan (x, y ke atas, z), 1 satuan = 1 petak. Hasil: /home/claude/kerja/bahan/dalam/keluar/<peta>.json + .bin -> jadikan.gd -> assets/dalam/peta/<peta>.scn
  - mesh "larik"  : bahan Texture2DArray (COLOR.a = lapis/32), cahaya panggang di COLOR.rgb, arah cahaya di UV2 (oktahedron)
  - mesh "lantai" : sama, tetapi cahaya dari tekstur terang_<peta> (planar xz)
  - "barang" atlas, "lava", "kaca*", "pendar" (menyala), "kristal" """
@@ -115,7 +115,7 @@ class Adegan:
         rona=np.broadcast_to(np.asarray(rona,float),(3,)) if np.ndim(rona)<2 else np.asarray(rona,float)
         s.b.append(dict(P=V[F],U=np.asarray(uv,float),N=N,mat=mat+s.grup,lap=LAPIS.index(lap) if lap in LAPIS else 0,rona=rona if rona.ndim==1 else rona[F],emit=emit,baur=baur)); return s
     def barang(s,n,p=(0,0,0),yaw=0.,sk=1.,rona=(1,1,1),R=None,pilih=None):
-        if s._br is None: s._br=dict(np.load('/tmp/dalam/barang.npz'))
+        if s._br is None: s._br=dict(np.load('/home/claude/kerja/bahan/dalam/barang.npz'))
         V,F,U,N=(s._br[n+'|'+k] for k in 'VFUN')
         if pilih is not None: k=pilih(V[F].mean(1));F,U,N=F[k],U[k],N[k]
         s.m((V,F),M=T(p,yaw,sk,R=None if R is None else R),uv=U,N=N,mat='barang',rona=rona);return s
@@ -194,14 +194,14 @@ class Adegan:
         ob,me,m=s._sasaran(V);ul=me.uv_layers.new(name='uv');u=np.array([[0,0],[0,1],[1,1],[0,0],[1,1],[1,0]],np.float32);ul.data.foreach_set('uv',u.ravel())
         im=s.bpy.data.images.new('lm',W,H,alpha=False,float_buffer=True);im.colorspace_settings.name='Non-Color';nd=m.node_tree.nodes.new('ShaderNodeTexImage');nd.image=im;m.node_tree.nodes.active=nd
         s.bpy.ops.object.bake(type='DIFFUSE',pass_filter={'DIRECT','INDIRECT'},target='IMAGE_TEXTURES',margin=0)
-        a=np.empty(W*H*4,np.float32);im.pixels.foreach_get(a);s.bpy.data.objects.remove(ob);a=np.ascontiguousarray(a.reshape(H,W,4)[:,:,:3]);np.save('/tmp/dalam/lm_%s.npy'%s.nama,a);return haluskan(a)
+        a=np.empty(W*H*4,np.float32);im.pixels.foreach_get(a);s.bpy.data.objects.remove(ob);a=np.ascontiguousarray(a.reshape(H,W,4)[:,:,:3]);np.save('/home/claude/kerja/bahan/dalam/lm_%s.npy'%s.nama,a);return haluskan(a)
     def pano(s,p,W=512,smp=48):
         bpy=s.bpy;c=bpy.data.cameras.new('c');c.type='PANO'
         c.panorama_type='EQUIRECTANGULAR'
         o=bpy.data.objects.new('c',c);s.sc.collection.objects.link(o);o.location=(p[0],-p[2],p[1]);o.rotation_euler=(math.pi/2,0,0);s.sc.camera=o  # tengah gambar = arah -z permainan
         s.sc.render.resolution_x=W;s.sc.render.resolution_y=W//2;s.sc.render.resolution_percentage=100;s.sc.cycles.samples=smp;s.sc.view_settings.view_transform='Raw'
-        s.sc.render.image_settings.file_format='OPEN_EXR';s.sc.render.filepath='/tmp/dalam/pano.exr';bpy.ops.render.render(write_still=True)
-        im=bpy.data.images.load('/tmp/dalam/pano.exr');im.colorspace_settings.name='Non-Color';a=np.empty(W*(W//2)*4,np.float32);im.pixels.foreach_get(a);bpy.data.images.remove(im)
+        s.sc.render.image_settings.file_format='OPEN_EXR';s.sc.render.filepath='/home/claude/kerja/bahan/dalam/pano.exr';bpy.ops.render.render(write_still=True)
+        im=bpy.data.images.load('/home/claude/kerja/bahan/dalam/pano.exr');im.colorspace_settings.name='Non-Color';a=np.empty(W*(W//2)*4,np.float32);im.pixels.foreach_get(a);bpy.data.images.remove(im)
         a=haluskan(np.ascontiguousarray(a.reshape(W//2,W,4)[::-1,:,:3]),False);simpan('pano_'+s.nama,srgb(a/2.),mode=0,mip=True,q=92);return a
     def arah(s,P,N):
         """arah cahaya dominan (tanpa halangan) dan kekuatannya 0..1"""
@@ -249,7 +249,7 @@ class Adegan:
         if pano_p: s.pano(pano_p);s.meta['pano']=list(map(float,pano_p))
         s.ekspor(out,petak);print('  selesai %.0f dt'%(time.time()-t0),flush=True);return out
     def ekspor(s,out,petak):
-        os.makedirs('/tmp/dalam/keluar',exist_ok=True);buf=bytearray();J=[]
+        os.makedirs('/home/claude/kerja/bahan/dalam/keluar',exist_ok=True);buf=bytearray();J=[]
         def put(a): o=len(buf);buf.extend(a.tobytes());return [o,a.size]
         for mat,o in out.items():
             K,F=o['K'],o['F'];cen=K[F,:3].mean(1);ck=np.floor(cen[:,[0,2]]/petak).astype(int)
@@ -261,7 +261,7 @@ class Adegan:
                 f32=np.float32
                 J.append(dict(mat=mat,n=len(u),v=put(k[:,:3].astype(f32)),nr=put(k[:,3:6].astype(f32)),t=put(np.concatenate([k[:,8:11],k[:,11:12]],1).astype(f32)),uv=put(k[:,6:8].astype(f32)),uv2=put(e.astype(f32)),c=put(col.astype(f32)),i=put(inv.reshape(-1,3)[:,::-1].astype(np.int32))))
         s.meta.pop('_lampu_arah',None);tri=sum(j['i'][1]//3 for j in J);print('  total',tri,'segitiga',len(J),'potong')
-        json.dump(dict(nama=s.nama,mesh=J,api=s.api,halo=s.halo,lampu=[l for l in s.lampu if l['k']=='titik' and l['nyata']],meta=s.meta),open('/tmp/dalam/keluar/'+s.nama+'.json','w'));open('/tmp/dalam/keluar/'+s.nama+'.bin','wb').write(buf)
+        json.dump(dict(nama=s.nama,mesh=J,api=s.api,halo=s.halo,lampu=[l for l in s.lampu if l['k']=='titik' and l['nyata']],meta=s.meta),open('/home/claude/kerja/bahan/dalam/keluar/'+s.nama+'.json','w'));open('/home/claude/kerja/bahan/dalam/keluar/'+s.nama+'.bin','wb').write(buf)
 def haluskan(a,lm=True):
     import pyoidn
     return np.array(pyoidn.denoise(np.maximum(np.nan_to_num(a),0),hdr=not lm,filter_type='RTLightmap' if lm else 'RT'))

@@ -6,7 +6,7 @@ def get(u):
         except Exception as e: err=e
     raise err
 def model(id,res='1k'):
-    d='/tmp/dalam/ph/'+id
+    d='/home/claude/kerja/bahan/dalam/ph/'+id
     if os.path.exists(d+'/ok'): return id
     f=json.loads(get('https://api.polyhaven.com/files/'+id))
     g=f['gltf'][res]['gltf'];os.makedirs(d,exist_ok=True)
@@ -16,7 +16,7 @@ def model(id,res='1k'):
         os.makedirs(os.path.dirname(q),exist_ok=True);open(q,'wb').write(get(v['url']))
     open(d+'/ok','w').close();return id
 def tex(id,res='1k'):
-    d='/tmp/dalam/tex/'+id
+    d='/home/claude/kerja/bahan/dalam/tex/'+id
     if os.path.exists(d+'/ok'): return id
     f=json.loads(get('https://api.polyhaven.com/files/'+id));os.makedirs(d,exist_ok=True)
     for k,o in [('Diffuse','d'),('nor_gl','n'),('Rough','r'),('AO','a'),('Displacement','h')]:

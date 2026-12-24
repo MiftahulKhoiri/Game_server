@@ -584,11 +584,13 @@ func (k *rekam) pasukan() {
 	k.do("POST", "/v1/players/me/hero", M{"hero": "ametis"})
 	pasang("ametis")
 	k.ke("hutan_lebat", 26, 5, 120)
-	k.menang(M{"enemy": "serigala_hutan"})
-	k.do("POST", "/v1/battle/start", M{"enemy": "babi_hutan"})
-	for i := 0; i < 12; i++ {
+	k.ubah(kuat)
+	k.do("POST", "/v1/battle/start", nil)
+	for i := 0; i < 12 && k.bt != nil; i++ {
+		k.ms += 1900
 		k.aksi([]string{"serang", "tangkis", "skill1"}[i%3])
 	}
+	k.set(k.st, nil)
 	k.ubah(func(s *game.State) { s.AllyHP = game.HPMap{"ametis": 3} })
 	sembuh("ametis")
 	pasang("ksatria", "ksatria")

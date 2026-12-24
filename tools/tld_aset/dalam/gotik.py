@@ -1,6 +1,6 @@
 """Perlengkapan gotik Istana Kegelapan & Ruang Takhta."""
 from dasar import *
-UNGU=(.55,.22,1.);MERAH=(1.,.32,.07);LILIN=(1.,.62,.26);EMASW=(1,1,1)
+UNGU=(.60,.34,1.);MERAH=(1.,.32,.07);LILIN=(1.,.62,.26);EMASW=(1,1,1)
 def lengkung_y(x,w,spr,k=1.15):
     R=w*k;c=w/2-R;return spr+np.sqrt(np.maximum(0,R*R-(np.abs(x)-c)**2))
 def dinding_lubang(w,H,lub,seg=.6,y0=0.):

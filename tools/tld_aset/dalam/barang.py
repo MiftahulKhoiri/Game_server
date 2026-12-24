@@ -1,10 +1,10 @@
-"""Barang nyata Poly Haven (CC0) -> mesh ringan + satu atlas 4096 (barang_a/barang_n) dan /tmp/dalam/barang.npz.
+"""Barang nyata Poly Haven (CC0) -> mesh ringan + satu atlas 4096 (barang_a/barang_n) dan /home/claude/kerja/bahan/dalam/barang.npz.
 Ukuran nyata (meter) / 1.75 = satuan dunia; alas di y=0, tengah di x=z=0; y ke atas."""
 import bpy, json, numpy as np, os, sys, cv2
 from PIL import Image
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from tekstur import simpan, lin, srgb
-PH='/tmp/dalam/ph/'
+PH='/home/claude/kerja/bahan/dalam/ph/'
 B='''gothic_statue 2600 1024
 lion_head 1500 512
 bull_head 1200 512
@@ -153,5 +153,5 @@ def main():
             if (n,u) not in pos: keep[w]=False;continue
             x,y,c=pos[(n,u)]; uu=U[w]; uu=uu-np.floor(uu.mean(1,keepdims=True)); uu=np.clip(uu,0,1)*(c-6)/A+(np.array([x,y])+3)/A; U[w]=uu
         sv[n+'|V']=V;sv[n+'|F']=F[keep];sv[n+'|U']=U[keep];sv[n+'|N']=N[keep]
-    np.savez('/tmp/dalam/barang.npz',**sv)
+    np.savez('/home/claude/kerja/bahan/dalam/barang.npz',**sv)
 main()

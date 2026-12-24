@@ -2,7 +2,7 @@
 Sumber: Poly Haven CC0 yang sudah diunduh (unduh.py t ...) + lukisan prosedural sendiri."""
 import numpy as np, cv2, os, sys, math
 from PIL import Image, ImageDraw, ImageFilter
-SRC='/tmp/dalam/tex/'
+SRC='/home/claude/kerja/bahan/dalam/tex/'
 OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../../client/games/adventure/assets/dalam/bahan/')
 rng=np.random.default_rng(7)
 
@@ -37,7 +37,7 @@ detect_3d/compress_to=0
 LUAR=('barang','kaca','mawar','terang','pano','langit','lingkar')
 def simpan(n,arr,mode=2,mip=True,q=93):
     if not n.startswith(LUAR):
-        os.makedirs('/tmp/dalam/bahan',exist_ok=True); Image.fromarray((np.clip(arr,0,1)*255+.5).astype(np.uint8)).save('/tmp/dalam/bahan/'+n+'.png'); return
+        os.makedirs('/home/claude/kerja/bahan/dalam/bahan',exist_ok=True); Image.fromarray((np.clip(arr,0,1)*255+.5).astype(np.uint8)).save('/home/claude/kerja/bahan/dalam/bahan/'+n+'.png'); return
     os.makedirs(OUT,exist_ok=True)
     a=(np.clip(arr,0,1)*255+.5).astype(np.uint8)
     Image.fromarray(a).save(OUT+n+'.webp',quality=q,method=4,lossless=(q>=100))
@@ -242,7 +242,7 @@ def larik():
         for i,n in enumerate(LAPIS):
             f=None
             for e in('.png','.webp'):
-                if os.path.exists('/tmp/dalam/bahan/'+n+'_'+s+e): f='/tmp/dalam/bahan/'+n+'_'+s+e;break
+                if os.path.exists('/home/claude/kerja/bahan/dalam/bahan/'+n+'_'+s+e): f='/home/claude/kerja/bahan/dalam/bahan/'+n+'_'+s+e;break
             if f: im.paste(Image.open(f).convert('RGB').resize((1024,1024),Image.LANCZOS),(i%6*1024,i//6*1024))
             else: print('kosong',n)
         im.save(OUT+'larik_'+s+'.webp',quality=93,method=4)

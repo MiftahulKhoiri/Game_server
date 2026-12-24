@@ -1,11 +1,11 @@
 extends SceneTree
-## /tmp/dalam/keluar/<peta>.json + .bin (dasar.py) -> assets/dalam/peta/<peta>.scn. Pakai: PETA="ruang_takhta gua_goblin" godot --headless --path client -s <berkas ini>
+## /home/claude/kerja/bahan/dalam/keluar/<peta>.json + .bin (dasar.py) -> assets/dalam/peta/<peta>.scn. Pakai: PETA="ruang_takhta gua_goblin" godot --headless --path client -s <berkas ini>
 const KE := "res://games/adventure/assets/dalam/peta/"
 
 func _initialize() -> void:
 	for nama in OS.get_environment("PETA").split(" ", false):
-		var j: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("/tmp/dalam/keluar/%s.json" % nama))
-		var buf := FileAccess.get_file_as_bytes("/tmp/dalam/keluar/%s.bin" % nama)
+		var j: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("/home/claude/kerja/bahan/dalam/keluar/%s.json" % nama))
+		var buf := FileAccess.get_file_as_bytes("/home/claude/kerja/bahan/dalam/keluar/%s.bin" % nama)
 		var root := Node3D.new()
 		root.name = nama
 		var f := func(p: Array, w := 4) -> PackedByteArray: return buf.slice(int(p[0]), int(p[0]) + int(p[1]) * w)
@@ -40,7 +40,7 @@ func _initialize() -> void:
 			var am := ArrayMesh.new()
 			am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
 			var mi := MeshInstance3D.new()
-			mi.name = "%s__%d" % [m.mat, no]
+			mi.name = "%s__%d" % [str(m.mat).replace("@", "_AT_"), no]
 			no += 1
 			mi.mesh = am
 			root.add_child(mi)
