@@ -35,7 +35,7 @@ func _rebuild() -> void:
 		for hero: Dictionary in Heroes.LIST:
 			var owned := allies.has(str(hero.id))
 			var info := "%s\nSkill: %s, %s" % [hero.weapon, hero.skill1, hero.skill2]
-			var btn := "Dibeli" if owned else "Beli %d" % int(hero.price)
+			var btn := "Dibeli" if owned else ("Beli %d" % int(hero.price) if int(hero.price) > 0 else "Ajak (gratis)")
 			_add_row(str(hero.id), str(hero.name), info, btn, owned or int(st.gold) < int(hero.price) or _busy, _on_buy_hero.bind(str(hero.id)))
 		_list.add_child(_note("Pahlawan yang dibeli dipasang di barisan lewat Menu > Atribut (maks %d sekaligus)." % Heroes.MAX_PARTY))
 	else:

@@ -21,7 +21,7 @@ const (
 
 // HeroRole: peran pahlawan pendamping menurut id (id pahlawan tidak diubah).
 var HeroRole = map[string]string{
-	"ksatria": RoleTank, "pendekar_kapak": RoleHeavy, "pemanah": RoleRanged, "pendekar_tombak": RoleQuick, "penyihir": RoleMagic,
+	"ksatria": RoleTank, "pendekar_kapak": RoleHeavy, "pemanah": RoleRanged, "pendekar_tombak": RoleQuick, "penyihir": RoleMagic, "ametis": RoleMagic,
 }
 
 // Angka peran.

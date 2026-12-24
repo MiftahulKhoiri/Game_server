@@ -4503,6 +4503,16 @@
    "skill2": "Perisai Mantra",
    "price": 400,
    "style": "sihir"
+  },
+  {
+   "id": "ametis",
+   "name": "Ametis",
+   "weapon": "Tongkat kristal ungu",
+   "skill1": "Badai Kristal",
+   "skill2": "Tirai Ungu",
+   "price": 0,
+   "ally_only": true,
+   "style": "sihir"
   }
  ],
  "pencapaian": [
@@ -4583,6 +4593,7 @@
   "toko": "penjaga_toko"
  },
  "peran": {
+  "ametis": "magic",
   "ksatria": "tank",
   "pemanah": "ranged",
   "pendekar_kapak": "heavy",

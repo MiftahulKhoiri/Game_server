@@ -274,7 +274,7 @@ func _refresh_ally() -> void:
 	var hero: Dictionary = Heroes.LIST[_selected]
 	var hid := str(hero.id)
 	_hero_name.text = str(hero.name)
-	var status := "Belum direkrut: %d emas di Basecamp (tenda merah)" % int(hero.price)
+	var status := ("Belum direkrut: %d emas di Basecamp (tenda merah)" % int(hero.price)) if int(hero.price) > 0 else "Mau ikut denganmu tanpa bayaran. Temui di Basecamp (tenda merah)"
 	if party.has(hid):
 		status = "Berbaris di belakangmu (Lv %d)" % Session.hero_level(hid)
 	elif allies.has(hid):
@@ -306,7 +306,7 @@ func _refresh_ally() -> void:
 	_form_pick.disabled = _busy
 	_form_desc.text = str(FORMATIONS[fi][2])
 	if not allies.has(hid):
-		_ally_btn.text = "Rekrut di Basecamp (%d emas)" % int(hero.price)
+		_ally_btn.text = ("Rekrut di Basecamp (%d emas)" % int(hero.price)) if int(hero.price) > 0 else "Rekrut gratis di Basecamp"
 		_ally_btn.disabled = true
 	elif party.has(hid):
 		_ally_btn.text = "Lepas dari barisan"

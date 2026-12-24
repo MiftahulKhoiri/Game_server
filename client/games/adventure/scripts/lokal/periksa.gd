@@ -74,7 +74,7 @@ static func state(s: Dictionary) -> String:
 		return err
 	if not _dunia(s):
 		return "data penjelajahan tidak sah"
-	if Dasar.hero_by_id(s.hero).is_empty():
+	if Dasar.hero_by_id(s.hero).is_empty() or Dasar.hero_by_id(s.hero).get("ally_only", false):
 		return K.ErrUnknownHero
 	err = _pendamping(s)
 	if err != "":

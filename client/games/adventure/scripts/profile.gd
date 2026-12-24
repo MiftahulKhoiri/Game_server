@@ -76,6 +76,7 @@ func _ready() -> void:
 	for i in Heroes.LIST.size():
 		var b := Button.new()
 		b.text = str(Heroes.LIST[i].short)
+		b.visible = not Heroes.LIST[i].get("ally_only", false)  # pendamping saja
 		b.toggle_mode = true
 		b.button_group = group
 		b.focus_mode = Control.FOCUS_NONE

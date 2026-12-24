@@ -23,6 +23,9 @@ const LIST := [
 	{"id": "penyihir", "price": 400, "name": "Penyihir", "short": "Penyihir", "weapon": "Tongkat sihir",
 		"story": "Pertapa muda dari menara timur; bola sihirnya menembus kulit batu.",
 		"skill1": "Bola Api", "skill2": "Perisai Mantra", "style": "sihir"},
+	{"id": "ametis", "price": 0, "name": "Ametis", "short": "Ametis", "weapon": "Tongkat kristal ungu", "ally_only": true,
+		"story": "Penjaga kristal ungu yang memilih berjalan di sisimu, tanpa meminta bayaran.",
+		"skill1": "Badai Kristal", "skill2": "Tirai Ungu", "style": "sihir"},
 ]
 
 ## Gaya senjata (sama dengan WeaponStyles di internal/game/combat_style.go): ciri serangan biasa.

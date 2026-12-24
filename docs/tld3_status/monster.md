@@ -1,3 +1,7 @@
-# MONSTER (24 Des)
-- HF anonim habis kuota; ditemukan: CPU punya AMX-BF16 (~0,9 TFLOPS) -> jalankan sendiri FLUX.2-klein-4B (Apache-2.0) + TRELLIS-image-large (MIT) + DINOv2 (Apache-2.0) di /tmp/monster (venv /tmp/venv, model /tmp/monster/hf)
-- Cadangan: pindaian museum CC0 Objaverse (/tmp/monster/obj/cc0.json: tengkorak serigala/beruang, belalang, kelelawar)
+# MONSTER — status (diperbarui 24 Des 12:16)
+Bahan antara: /home/claude/kerja/bahan/monster (= tautan /tmp/monster). Model AI (bisa diunduh ulang, gen/../dl.py): /tmp/monster_hf. venv: /tmp/venv
+Cara: gambar konsep FLUX.2-klein-4B (Apache-2.0) + gambar→3D TRELLIS-image-large (MIT) + DINOv2-reg (Apache-2.0), semua DIJALANKAN SENDIRI di CPU (AMX-BF16), tanpa layanan luar.
+ 1. `bash gen/antre.sh` : konsep/<nama>_<benih>.png dari gen/semua.txt (lanjut sendiri dari yang belum ada; tiap gambar lewat flock)
+ 2. `gen/tri.py nama=gambar.png` : tri/<nama>.npz (jala + warna + gaussian)
+ 3. (berikutnya) olah.py bpy: rapikan, UV, panggang, rangka, gerak -> client/games/adventure/assets/monster/<nama>.glb ; scripts/visual/monster.gd
+Selesai: konsep naga, goblin. Sedang: konsep lain. 

@@ -1,5 +1,19 @@
-# KARAKTER
-Unduhan di /tmp/k/dl (mh=aset MakeHuman CC0, mp=mpfb, p_*.zip = paket CC0, ual_* = klip Quaternius UAL1/2 CC0 dari OpenGameArt, kk = KayKit CC0).
-Rencana: rangka MPFB game_engine diberi nama tulang gaya lama (hips, spine, chest, head, upperarm.r, handslot.r ...); bagian GLB modular per jenis kelamin; klip UAL di-retarget.
-Skrip di client/../tools/tld_aset/karakter/
-CATATAN PENTING: renderer Compatibility menghitung cahaya di ruang sRGB (tidak ada konversi linear). Tekstur "x2" dinormalkan di sRGB (rata-rata 0,5).
+# KARAKTER (diperbarui tiap tahap)
+MULAI ULANG: bash /home/claude/kerja/bahan/karakter/siapkan.sh (memulihkan /tmp/k), lalu BLENDER_USER_RESOURCES=/tmp/k/bl python3 <skrip> di Game_server/tools/tld_aset/karakter/
+## Selesai
+- inti.py (rangka bersama 50 tulang, pose baku, .mhclo, morf, penulis GLB); orang_dasar.py (badan pria/wanita, target wajah); tekstur_orang.py (kulit/mata/rambut)
+- kepala.py -> assets/orang/{m,f}/{kepala,tangan,rambut}.glb + tek/ ; bahan/*.gdshader (kulit, mata, rambut, alis). Wajah sudah bagus.
+- gerak.py -> assets/gerak/gerak.glb (±45 klip CC0 di-retarget)
+## Sedang
+- memeriksa klip gerak lewat /tmp/k/kl.sh <klip,klip> (hasil /tmp/k/v.png)
+## Berikutnya
+1. dagu wanita berlubang (penyederhanaan simetris di kepala.py), kilap rambut pirang dikurangi
+2. pakaian/zirah/senjata/helm (pakaian.py, zirah.py, senjata.py) + panggang tekstur
+3. scripts/visual/orang.gd (perakit), models.gd/look_build.gd/hero_actions.gd/model_rig.gd, visual/monster.gd (kait)
+4. warga & tokoh; kreator.gd; ASSETS.md; sesuaikan e2e; foto bukti
+5. AMETIS (permintaan pemilik): /home/claude/kerja/bahan_pemilik/karakter_favorit.glb, id `ametis`, pendamping gaya sihir; wajah/rambut/busana tetap; <=22 rb segitiga+LOD, normal panggang, 2048, kaki+rangka bersama, tulang rambut/rok/pita, kedip; tongkat kristal ungu; bukti ametis_*
+## Catatan
+- Renderer Compatibility menghitung cahaya di ruang sRGB: tekstur "x2" dinormalkan di sRGB.
+- MEMORI 8 GB bersama: Blender panggang lewat `flock /tmp/berat.lock` atau di Pi 5.
+- idle,jalan,lari,tebas,tangkis_perisai,duduk sudah diperiksa: baik
+- semua klip gerak utama diperiksa: baik. Lanjut pakaian (aset CC0 di /tmp/k/dl/pk/clothes)

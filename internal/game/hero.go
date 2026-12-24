@@ -17,7 +17,9 @@ type HeroDef struct {
 	Skill1 string `json:"skill1"`
 	Skill2 string `json:"skill2"`
 	Price  int    `json:"price"` // harga membeli pahlawan ini sebagai pendamping
-	Style  string `json:"style"` // gaya senjata (combat_style.go): pedang, kapak, busur, tombak, sihir
+	// AllyOnly: hanya pendamping, tidak bisa dipakai sebagai pahlawan utama (v3.0.0).
+	AllyOnly bool   `json:"ally_only,omitempty"`
+	Style    string `json:"style"` // gaya senjata (combat_style.go): pedang, kapak, busur, tombak, sihir
 }
 
 // Heroes adalah daftar pahlawan; urutannya dipakai di layar profil.
@@ -27,6 +29,7 @@ var Heroes = []HeroDef{
 	{ID: "pemanah", Name: "Pemanah", Weapon: "Busur silang", Skill1: "Panah Tembus", Skill2: "Kabut Pelindung", Price: 300, Style: StyleBusur},
 	{ID: "pendekar_tombak", Name: "Pendekar Tombak", Weapon: "Tombak", Skill1: "Tusukan Kilat", Skill2: "Putaran Tombak", Price: 300, Style: StyleTombak},
 	{ID: "penyihir", Name: "Penyihir", Weapon: "Tongkat sihir", Skill1: "Bola Api", Skill2: "Perisai Mantra", Price: 400, Style: StyleSihir},
+	{ID: "ametis", Name: "Ametis", Weapon: "Tongkat kristal ungu", Skill1: "Badai Kristal", Skill2: "Tirai Ungu", Price: 0, Style: StyleSihir, AllyOnly: true},
 }
 
 // HeroByID mencari pahlawan; "" berarti pahlawan bawaan (akun lama).
@@ -67,7 +70,7 @@ func (s *State) SetOutfit(n int) error {
 // SetHero mengganti pahlawan yang dipakai.
 func (s *State) SetHero(id string) error {
 	h, ok := HeroByID(id)
-	if !ok || id == "" {
+	if !ok || id == "" || h.AllyOnly {
 		return ErrUnknownHero
 	}
 	s.Hero = h.ID

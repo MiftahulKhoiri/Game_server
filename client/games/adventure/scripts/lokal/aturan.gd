@@ -348,7 +348,7 @@ static func claim_achievement(s: Dictionary, id: String) -> String:
 # --- pahlawan, rumah, warga ---
 
 static func set_hero(s: Dictionary, id: String) -> String:
-	if id == "" or not D.pahlawan.has(id):
+	if id == "" or not D.pahlawan.has(id) or D.pahlawan[id].get("ally_only", false):
 		return K.ErrUnknownHero
 	s.hero = id
 	var st := Dasar.style_id(s)
