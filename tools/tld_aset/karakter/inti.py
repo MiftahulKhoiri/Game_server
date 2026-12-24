@@ -3,6 +3,7 @@ Ruang: meter, Y ke atas, +Z ke depan. Semua badan (pria, wanita, anak, tua) dise
 identik: satu pustaka gerak berlaku untuk semuanya (Skeleton3D.motion_scale menyamakan tinggi pinggul).
 Pakai: K=/tmp/k BLENDER_USER_RESOURCES=/tmp/k/bl python3 <skrip>.py"""
 import glob, gzip, json, math, os, struct, sys
+import bpy  # noqa: F401  (harus lebih dulu supaya mathutils tersedia)
 import numpy as np
 
 K = os.environ.get("K", "/tmp/k")

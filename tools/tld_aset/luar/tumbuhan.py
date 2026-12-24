@@ -1,0 +1,103 @@
+"""Pohon, semak, pakis, rumput -> .bin (larik flora). Pakai: python3 tumbuhan.py <keluar>"""
+import sys, math, os
+import numpy as np
+from bentuk import *
+OUT = sys.argv[1]; os.makedirs(OUT, exist_ok=True)
+
+
+def dahan(m, a, b, r0, r1, kulit, rg, seg=5, ruas=4, lengkung=.25, gelap=(1, 1, 1)):
+    a, b = np.asarray(a, float), np.asarray(b, float); L = np.linalg.norm(b - a); T = []
+    j = rg.normal(size=3) * lengkung * L * .35 + V(0, lengkung * L * .4, 0)
+    for i in range(ruas + 1): t = i / ruas; T.append(a + (b - a) * t + j * math.sin(math.pi * t))
+    m.pipa(T, np.linspace(r0, r1, ruas + 1), seg, kulit, gelap); return T
+
+
+def batang(m, h, r, kulit, rg, akar=5, miring=.12, seg=11, r1=.55, rona=(1, 1, 1), tebar=1.75):
+    ys = np.array([-.25, 0, .10, .28, .6, 1.1] + list(np.linspace(1.1, h, 5)[1:])); q = ys / h; ph = rg.uniform(0, 6); dx, dz = rg.normal(size=2) * miring
+    T = np.stack([dx * q * h * .5 + .05 * np.sin(q * 7 + ph), ys, dz * q * h * .5 + .05 * np.cos(q * 6 + ph)], 1); T[:2, [0, 2]] = 0
+    R = r * (1 + (r1 - 1) * np.clip(q, 0, 1)) * (1 + (tebar - 1) * np.exp(-np.clip(ys, 0, 9) / .20)); a0 = rg.uniform(0, 6)
+    def g(i, w): k = math.exp(-max(ys[i], 0) / .30); return 1 + .30 * k * max(0, math.cos(akar * w + a0)) ** 2 * tebar / 1.75 + .05 * math.sin(3 * w + i) + .04 * math.sin(7 * w)
+    c = np.clip(.62 + .5 * np.clip(ys, 0, 1), .6, 1)[:, None] * np.array(rona); m.pipa(T, R, seg, kulit, c, gelombang=g); return T, R
+
+
+def rumpun(m, c, R, n, uk, lapis, rg, pusat, lo, hi, tint=(1, 1, 1), var=.12, skala=(1, .8, 1), bawah=-.75):
+    for i in range(n):
+        y = 1 - (1 - bawah) * (i + .5) / n; a = i * 2.39996 + rg.uniform(-.4, .4); q = math.sqrt(max(0, 1 - y * y)); d = V(math.cos(a) * q, y, math.sin(a) * q); dl = rg.uniform(.6, 1.0)
+        p = c + d * R * np.array(skala) * dl; hd = sat(d + rg.uniform(-.55, .55, 3) + V(0, .35, 0)); kn = np.cross(V(0, 1, 0), hd); kn = V(1, 0, 0) if np.linalg.norm(kn) < .2 else sat(kn); at = np.cross(hd, kn)
+        Q = putar(hd, rg.uniform(-3.1, 3.1)); ao = np.clip(.50 + .42 * (p[1] - lo) / (hi - lo) + .30 * (dl - .6) / .4 * .8, .42, 1.12); w = uk * rg.uniform(.82, 1.18)
+        t = np.array(tint) * ao * (1 + rg.normal() * var * np.array([1.2, .7, .5])); L = lapis[rg.integers(len(lapis))] if isinstance(lapis, (list, tuple)) else lapis
+        m.kartu(p, Q @ kn, Q @ at, w, w, L, pusat, t, .55 + .3 * dl)
+
+
+def berdaun(nama, h, r, kulit, cabang, tajuk, uk, lapis, benih, cb=2.6, tint=(1, 1, 1), akar=5, jatah=9, miring=.12, tinggi=.8, kr=(1, 1, 1), pipih=.8):
+    """cabang: jumlah dahan utama; tajuk: (jari mendatar, tengah y, jari rumpun)"""
+    rg = np.random.default_rng(benih); m = M(True); T, R = batang(m, h, r, kulit, rg, akar, miring, rona=kr); jr, yc, rr = tajuk; pusat = V(T[-1][0], yc - .6, T[-1][2]); gum = []
+    for i in range(cabang):
+        a = i * 2 * math.pi / cabang + rg.uniform(-.35, .35); y0 = rg.uniform(cb, h * .9); t = np.interp(y0, T[:, 1], range(len(T))); k = int(t); p0 = T[k] + (T[min(k + 1, len(T) - 1)] - T[k]) * (t - k)
+        d = jr * rg.uniform(.72, 1.0); p1 = V(math.cos(a) * d, yc + rg.uniform(-.35, .5) * tinggi, math.sin(a) * d) + V(T[-1][0], 0, T[-1][2])
+        q = dahan(m, p0, p1, R[-1] * rg.uniform(.55, .75), .05, kulit, rg, 6, 4, .28, np.array(kr) * .85); gum.append((p1, rr * rg.uniform(.85, 1.1)))
+        if rg.random() < .7: e = q[2] + V(rg.uniform(-.8, .8), rg.uniform(.5, 1.1), rg.uniform(-.8, .8)); dahan(m, q[2], e, .06, .025, kulit, rg, 4, 2, .2, np.array(kr) * .8); gum.append((e, rr * .8))
+    at = V(T[-1][0], yc + tinggi, T[-1][2]); dahan(m, T[-1], at, R[-1], .05, kulit, rg, 6, 3, .1, np.array(kr) * .85); gum.append((at, rr * 1.1)); gum.append((V(at[0], yc + .1, at[2]), rr * 1.15))
+    lo = min(g[0][1] - g[1] for g in gum); hi = max(g[0][1] + g[1] for g in gum)
+    for c, q in gum: rumpun(m, c, q, jatah, uk, lapis, rg, pusat, lo, hi, tint, skala=(1, pipih, 1))
+    m.simpan(f"{OUT}/{nama}.bin")
+
+
+def cemara(nama, h, r, y0, lebar, benih, tingkat, per, kulit="kulit_pinus", kartu=("cemara", "cemara_b"), tint=(1, 1, 1), turun=.35, nib=.8, tajam=1.0, miring=.05, mati=0):
+    rg = np.random.default_rng(benih); m = M(True); T, R = batang(m, h, r, kulit, rg, 5, miring, 9, .06, (.9, .85, .8), 1.5)
+    for i in range(tingkat):
+        t = i / (tingkat - 1); y = y0 + (h - y0) * (t ** .92) * .97; L = lebar * (1 - t) ** tajam * rg.uniform(.88, 1.12) + .28; n = max(3, int(round(per * (1 - .45 * t)))); k = np.interp(y, T[:, 1], range(len(T))); k0 = min(int(k), len(T) - 2); p = T[k0] + (T[k0 + 1] - T[k0]) * (k - k0)
+        for j in range(n):
+            a = 2 * math.pi * (j + rg.uniform(-.2, .2)) / n + i * 1.3; d = V(math.cos(a), 0, math.sin(a)); s = V(-d[2], 0, d[0]); tu = turun * (1 - t * 1.4) + rg.uniform(-.08, .08)
+            ar = sat(d - V(0, tu, 0)); q = sat(np.cross(s, ar)); s2 = sat(s * math.cos(.0) + q * rg.uniform(-.35, .35)); w = L * nib; ao = .55 + .45 * t; c = np.array(tint) * (1 + rg.normal() * .08); lp = kartu[rg.integers(len(kartu))]
+            # dahan melengkung: dua ruas, ujung terkulai lalu naik
+            P = [p + ar * L * .0, p + ar * L * .55 + V(0, .05 * L, 0), p + ar * L - V(0, .10 * L, 0)]; e = .006; B = []; N = []; U = []; A = []; C = []
+            for z, pp in enumerate(P):
+                for sx in (-.5, .5): B.append(pp + s2 * w * sx - V(0, abs(sx) * .28 * w * (.3 + z * .35), 0)); N.append(sat(q * (1 if q[1] > 0 else -1) + d * .55 + V(0, .35, 0) + s * sx)); U.append((e + (sx + .5) * (1 - 2 * e), 1 - e - z / 2 * (1 - 2 * e))); A.append(.6 * z / 2); C.append(c * ao * (.62 + .24 * z))
+            m.tambah(B, N, U, lp, np.array(C), np.array(A), 0, [0, 3, 1, 0, 2, 3, 2, 5, 3, 2, 4, 5], [s2] * 6)
+    for j in range(mati):   # ranting kering di bawah tajuk
+        y = rg.uniform(.9, y0); a = rg.uniform(0, 6.3); p = V(np.interp(y, T[:, 1], T[:, 0]), y, np.interp(y, T[:, 1], T[:, 2])); dahan(m, p, p + V(math.cos(a), -.1, math.sin(a)) * rg.uniform(.35, .8), .03, .008, kulit, rg, 3, 2, .15, (.7, .7, .7))
+    for j in range(2): a = j * math.pi / 2 + .4; m.kartu(V(T[-1][0], h - .55, T[-1][2]), V(math.cos(a), 0, math.sin(a)), V(0, 1, 0), .8, 1.1, kartu[0], None, np.array(tint) * 1.02, .5, berdiri=True)
+    m.simpan(f"{OUT}/{nama}.bin")
+
+
+def semak(nama, benih, n, R, uk, lapis, tint, tinggi=.8, ranting=3, sk=(1, .85, 1)):
+    rg = np.random.default_rng(benih); m = M(True); c = V(0, tinggi * .55, 0)
+    for i in range(ranting): a = rg.uniform(0, 6.3); dahan(m, (0, -.05, 0), V(math.cos(a) * R * .6, tinggi * .8, math.sin(a) * R * .6), .05, .02, "kulit_ek", rg, 4, 2, .2, (.7, .7, .7))
+    rumpun(m, c, R, n, uk, lapis, rg, c - V(0, .3, 0), 0, tinggi * 1.2, tint, skala=sk, bawah=-.35); m.simpan(f"{OUT}/{nama}.bin")
+
+
+def silang(nama, daftar, benih=1):
+    """daftar: (lapis, uv, n kartu, lebar, tinggi, jari sebar, condong, rona)"""
+    rg = np.random.default_rng(benih); m = M(True)
+    for lp, uv, n, w, h, sb, cd, ro in daftar:
+        for i in range(n):
+            a = math.pi * i / n + rg.uniform(-.25, .25); o = V(math.cos(a + 1.5), 0, math.sin(a + 1.5)) * sb * (rg.uniform(.3, 1) if n > 2 else (i - .5)); kn = V(math.cos(a), 0, math.sin(a)); at = sat(V(0, 1, 0) + np.cross(kn, V(0, 1, 0)) * rg.uniform(-cd, cd)); s = rg.uniform(.85, 1.15)
+            m.kartu(o - V(0, .02, 0), kn, at, w * s, h * s, lp, None, np.array([np.array(ro) * .62, np.array(ro) * .62, np.array(ro) * 1.05, np.array(ro) * 1.05]), .8, uv, berdiri=True)
+    m.simpan(f"{OUT}/{nama}.bin")
+
+
+D = ("ek", "ek2")
+berdaun("ek_tua", 3.6, .36, "kulit_ek", 7, (2.35, 4.9, 1.25), 1.75, D, 11, cb=2.3, jatah=9, tinggi=1.3)
+berdaun("ek_tua_b", 3.4, .42, "kulit_ek", 6, (2.6, 4.6, 1.3), 1.8, D, 23, cb=2.0, jatah=10, miring=.3, tinggi=1.1, tint=(1.04, .98, .9))
+berdaun("ek_sedang", 3.2, .20, "kulit_ek", 5, (1.35, 4.2, .95), 1.4, D, 31, cb=2.2, jatah=8, tinggi=1.0, tint=(.98, 1.03, 1))
+berdaun("rimbun", 3.9, .24, "kulit_ek", 6, (1.6, 5.3, 1.1), 1.7, "rimbun", 41, cb=2.8, jatah=8, tinggi=1.2, tint=(1, 1, .95))
+berdaun("birch", 4.6, .13, "kulit_birch", 6, (.95, 4.8, .75), 1.25, "birch", 51, cb=2.4, jatah=6, tinggi=1.3, miring=.18, akar=3, kr=(1, 1, 1))
+berdaun("birch_b", 4.0, .11, "kulit_birch", 5, (.8, 4.3, .7), 1.15, "birch", 57, cb=2.1, jatah=6, tinggi=1.2, miring=.3, akar=3, tint=(1.1, 1.02, .8))
+berdaun("ek_muda", 1.5, .07, "kulit_ek", 4, (.5, 1.75, .5), .85, D, 61, cb=.8, jatah=5, tinggi=.5, akar=3, tint=(1.08, 1.08, .95))
+cemara("cemara", 8.2, .27, 1.5, 1.75, 71, 11, 6, mati=5)
+cemara("cemara_b", 6.8, .22, 1.1, 1.6, 73, 10, 6, tint=(.95, 1, 1.05), mati=4)
+cemara("cemara_muda", 3.0, .09, .18, 1.0, 77, 7, 5, tint=(1.1, 1.12, 1), nib=.9)
+cemara("pinus", 7.6, .24, 4.0, 1.5, 81, 7, 6, kartu=("pinus",), turun=-.15, tajam=.55, nib=1.0, miring=.12, mati=7, tint=(1.1, 1.08, 1))
+semak("semak", 91, 13, .55, .85, ("semak", "ek"), (1, 1, 1))
+semak("semak_b", 93, 11, .5, .9, ("semak", "rimbun"), (.95, 1.02, .95), 1.0)
+silang("pakis", [("pakis", (0, .42, 1, 1), 2, 1.05, .62, .05, .25, (1, 1, 1)), ("pakis_b", (0, .42, 1, 1), 1, 1.0, .58, .1, .3, (1.05, 1, .9))])
+silang("rumput", [("rumput", (0, .547, 1, 1), 2, .85, .34, .14, .25, (1, 1, 1))])
+silang("rumput_tebal", [("rumput", (0, .547, 1, 1), 2, .9, .34, .2, .2, (1, 1, 1)), ("rumput", (0, 0, 1, .547), 1, .95, .52, .1, .15, (1, 1, .95))])
+silang("rumput_tinggi", [("rumput", (0, 0, 1, .547), 3, .95, .62, .2, .2, (1, .98, .85))])
+silang("bunga_kuning", [("bunga", (0, 0, .5, .5), 2, .36, .30, .05, .15, (1.05, 1.05, 1.05))])
+silang("bunga_ungu", [("bunga", (.5, 0, 1, .5), 2, .48, .50, .05, .15, (1.1, 1.1, 1.1))])
+silang("semanggi", [("bunga", (0, .5, .5, 1), 2, .55, .34, .1, .4, (1.05, 1.05, 1.05))])
+silang("jelatang", [("bunga", (.5, .5, 1, 1), 2, .6, .62, .1, .15, (1, 1, 1))])
+silang("gandum", [("gandum", (0, 0, 1, 1), 3, .95, .80, .24, .12, (1, 1, 1))])
+silang("ilalang", [("rumput", (0, 0, 1, .547), 3, .6, .85, .15, .15, (1.05, .95, .7))])

@@ -158,7 +158,7 @@ class Panel:
         self.isi.append((q, None, None, nama, i, None))
         return q
 
-    def susun(self, uk=1024, pinggir=3, putar=True):
+    def susun(self, uk=1024, pinggir=3, tata=None, kunci=None):
         """Rak petak: semua panel ke satu lapisan persegi. -> daftar petak piksel (nama, x, y, w, h, W, H, mat, info)."""
         it = [(k, x[1], x[2]) for k, x in enumerate(self.isi) if x[1] is not None]
         lo, hi = 50, 6000
@@ -176,6 +176,9 @@ class Panel:
             if coba(m): lo = m
             else: hi = m
         ht = coba(lo); self.skala = lo
+        if tata is not None:            # tata letak pria dipakai lagi untuk wanita: satu lapisan tekstur untuk keduanya
+            if tata.get(kunci): ht = tata[kunci]
+            else: tata[kunci] = ht
         out = []
         for k, x in enumerate(self.isi):
             bg = x[0]

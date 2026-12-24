@@ -252,7 +252,7 @@ class Adegan:
         os.makedirs('/home/claude/kerja/bahan/dalam/keluar',exist_ok=True);buf=bytearray();J=[]
         def put(a): o=len(buf);buf.extend(a.tobytes());return [o,a.size]
         for mat,o in out.items():
-            K,F=o['K'],o['F'];cen=K[F,:3].mean(1);ck=np.floor(cen[:,[0,2]]/petak).astype(int)
+            K,F=o['K'],o['F'];cen=K[F,:3].mean(1);pk=1e4 if '@' in mat or mat in('langit','lingkar') else (petak if mat=='larik' else petak*2);ck=np.floor((cen[:,[0,2]]+(5e3 if pk>1e3 else 0))/pk).astype(int)
             for c in np.unique(ck,axis=0):
                 f=F[(ck==c).all(1)];u,inv=np.unique(f.ravel(),return_inverse=True);k=K[u]
                 col=np.concatenate([np.sqrt(np.clip(o['c'][u]/R_CAHAYA,0,1)),(k[:,12:13]*8+4)/255],1) if mat.split('@')[0] in('larik','barang') else np.concatenate([np.clip(o['c'][u],0,1),(k[:,12:13]*8+4)/255],1)

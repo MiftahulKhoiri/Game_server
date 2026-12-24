@@ -113,6 +113,8 @@ func _break(e: Dictionary, left: float, effects: bool) -> void:
 	var xf: Transform3D = e.xf
 	var mm: MultiMesh = e.mm
 	mm.set_instance_transform(int(e.idx), Transform3D(Basis().scaled(Vector3.ZERO), xf.origin))
+	for l: Array in e.get("lod", []):  # versi jauh benda yang sama (3.0.0)
+		(l[0] as MultiMesh).set_instance_transform(int(l[1]), Transform3D(Basis().scaled(Vector3.ZERO), xf.origin))
 	_flash.erase(e)
 	_gone.append(e)
 	if e.kind != "rumput":
@@ -122,7 +124,17 @@ func _break(e: Dictionary, left: float, effects: bool) -> void:
 
 
 ## Pohon menjadi tunggul, batu menjadi puing (keduanya tetap menghalangi seperti sebelumnya).
+## Entri boleh membawa `sisa` (mesh tunggul/puing sendiri, dipasang di xf benda) dan `sisa_mat` (3.0.0).
 func _leave_rubble(e: Dictionary) -> void:
+	if e.get("sisa") is Mesh:
+		var sm := MeshInstance3D.new()
+		sm.mesh = e.sisa
+		if e.get("sisa_mat") is Material:
+			sm.material_override = e.sisa_mat
+		sm.transform = e.xf
+		_fx_root.add_child(sm)
+		e.rubble = sm
+		return
 	var id: String = WorldBuild.STUMPS[0] if e.kind == "pohon" else WorldBuild.ROCKS[1]
 	var mesh: Mesh = WorldBuild._dekor_mesh(id)
 	if mesh == null:
@@ -145,6 +157,8 @@ func _restore(e: Dictionary) -> void:
 	e.hp = float(HP.get(e.kind, 1.0))
 	var mm: MultiMesh = e.mm
 	mm.set_instance_transform(int(e.idx), e.xf)
+	for l: Array in e.get("lod", []):
+		(l[0] as MultiMesh).set_instance_transform(int(l[1]), l[2] if l.size() > 2 else e.xf)
 	if e.rubble != null and is_instance_valid(e.rubble):
 		(e.rubble as Node).queue_free()
 	e.rubble = null

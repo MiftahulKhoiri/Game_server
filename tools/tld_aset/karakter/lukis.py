@@ -39,7 +39,7 @@ class Kanvas:
             if not m.any(): continue
             yy, xx = Y[m], X[m]; B = np.stack([a[m], b[m], c[m]], 1)
             self.pos[yy, xx] = B @ bg.v[T[k]]; self.n[yy, xx] = B @ N[T[k]]; self.ao[yy, xx] = B @ ao[T[k]]; self.id[yy, xx] = tm[k]
-            v = bg.v[T[k]]; A3 = np.linalg.norm(np.cross(v[1] - v[0], v[2] - v[0])); self.mpt[yy, xx] = np.sqrt(A3 / abs(d))
+            v = bg.v[T[k]]; A3 = np.linalg.norm(np.cross(v[1] - v[0], v[2] - v[0])); self.mpt[yy, xx] = min(max(np.sqrt(A3 / abs(d)), 2.5e-4), 5e-3)
         self.isi = self.id >= 0
         self.h = np.zeros((uk, uk), "f4"); self.rgb = np.full((uk, uk, 3), .5, "f4"); self.kasar = np.full((uk, uk), .8, "f4"); self.logam = np.zeros((uk, uk), "f4"); self.topeng = np.zeros((uk, uk), "f4"); self.pd = np.zeros((uk, uk), "f4")
         self.tepi = np.zeros((uk, uk), "f4")

@@ -50,8 +50,8 @@ def zirah(U, gaya="ksatria"):
     ket = lambda v: bwh + (top - bwh) * v
     ya = yb - .115 * s            # tinggi ketiak
     def lebar_d(v):
-        y = ket(v); return 96 - 60 * smooth_((y - ya) / (top - ya)) ** .8
-    lunas = .010 if not w else .003
+        y = ket(v); return 96 - 44 * smooth_((y - ya) / (top - ya)) ** .8
+    lunas = .014 if not w else .004
     def btk_d(u_, v, a):
         y = ket(v)
         x = lunas * g_(math.degrees(a), 9) * smooth_((y - yp) / .10) + (.006 if not w else .0) * g_(y - (yp + .20 * s), .09)
@@ -84,7 +84,7 @@ def zirah(U, gaya="ksatria"):
     luar = np.array([.70, .72, .0])
     nb = 4 if berat else 3
     P0 = A - ax * .062 * s
-    besar = {"besi": 0, "ksatria": .008, "berat": .016, "legenda": .014}[gaya]
+    besar = {"besi": 0, "ksatria": .010, "berat": .020, "legenda": .016}[gaya]
     kub = lambda t: .066 * s + besar + .020 * s * math.sin(min(1, max(0, t)) * math.pi * .5)
     # kubah utama + lame bertumpuk
     def titik_bahu(t, a, r):
@@ -100,7 +100,7 @@ def zirah(U, gaya="ksatria"):
             v = iv / (nv - 1); t = a0 + (a1 - a0) * v
             for j in range(nu):
                 ph = math.radians((-104 + 8 * i) + (208 - 16 * i) * j / (nu - 1))
-                r = (.080 + besar) * s * (1 - .10 * i) + .006 * v * s
+                r = (.094 + besar) * s * (1 - .085 * i) + .006 * v * s
                 if i == 0:
                     r *= math.sin(max(.22, .30 + v * 1.27)) ** .75         # kubah menutup ke arah leher
                 r *= 1 + .05 * math.cos(ph) - .06 * abs(math.sin(ph))

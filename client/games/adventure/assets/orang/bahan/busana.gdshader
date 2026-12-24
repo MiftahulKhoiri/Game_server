@@ -1,0 +1,36 @@
+shader_type spatial;
+// Semua busana, zirah, dan senjata: satu bahan untuk semua orang. Lapisan tekstur = UV2.x, warna = COLOR.rgb (hanya bagian bertopeng),
+// pendar = COLOR.a. Kilau logam memakai pantulan langit tiruan + lampu sungguhan supaya baja tetap terbaca di renderer Compatibility.
+render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
+uniform sampler2DArray tex_a : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2DArray tex_n : filter_linear_mipmap, repeat_enable;
+uniform sampler2DArray tex_o : filter_linear_mipmap, repeat_enable;
+uniform vec3 pendar : source_color = vec3(1.0, 0.75, 0.3);
+uniform float pendar_kuat = 1.0;
+varying flat float lapis;
+void vertex() { lapis = UV2.x; }
+void fragment() {
+	vec3 uv = vec3(UV, floor(lapis + 0.5));
+	vec4 a = texture(tex_a, uv);
+	vec3 o = texture(tex_o, uv).rgb;
+	vec3 c = mix(a.rgb, a.rgb * 2.0 * COLOR.rgb, a.a);
+	vec3 n = texture(tex_n, uv).xyz;
+	NORMAL_MAP = n;
+	NORMAL_MAP_DEPTH = 1.0;
+	float m = o.b;
+	vec3 nn = normalize(mat3(TANGENT, BINORMAL, NORMAL) * vec3((n.xy * 2.0 - 1.0) * vec2(1.0, 1.0), 1.0));
+	vec3 r = reflect(-VIEW, nn);
+	vec3 rw = (INV_VIEW_MATRIX * vec4(r, 0.0)).xyz;
+	// pantulan langit tiruan: cakrawala terang, tanah gelap; dikali AMBIENT lewat ALBEDO (bukan EMISSION) supaya malam tetap gelap
+	float ck = smoothstep(-0.25, 0.10, rw.y) * (1.0 - 0.45 * smoothstep(0.15, 0.9, rw.y));
+	float pita = exp(-pow((rw.y - 0.12) * 4.5, 2.0));
+	float env = mix(0.42, 1.30, ck) + pita * 0.55 * (1.0 - o.g);
+	c *= mix(1.0, env, m);
+	ALBEDO = c;
+	METALLIC = m * 0.35;
+	ROUGHNESS = o.g;
+	SPECULAR = mix(0.35, 0.75, m);
+	AO = o.r;
+	AO_LIGHT_AFFECT = 0.35;
+	EMISSION = COLOR.rgb * a.a * COLOR.a * (0.35 + 0.65 * a.g) * pendar_kuat;
+}

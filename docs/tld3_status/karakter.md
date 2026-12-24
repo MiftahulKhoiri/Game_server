@@ -21,3 +21,6 @@ MULAI ULANG: bash /home/claude/kerja/bahan/karakter/siapkan.sh (memulihkan /tmp/
 - Potongan (pakaian/zirah/kepala/rambut/senjata) disimpan biner buatan sendiri (assets/orang/potongan_{m,f}.bin, zlib), semua urutan tulang sama -> dirakit saat jalan (scripts/visual/orang.gd) jadi 1 mesh per bahan: kulit, mata, alis, rambut, busana = 5 draw per orang, morf dipanggang, LOD jauh terpisah.
 - Semua tekstur busana 1 Texture2DArray bersama (lapisan 1024: albedo+alfa=topeng warna, normal, ORM), rambut 1 array. Warna lewat COLOR titik, lapisan lewat UV2.x.
 - Zirah = panel kisi hasil sinar ke badan (panel.py), dilukis numpy (lukis.py), tanpa panggang Blender.
+- panel.py, lukis.py, zirah.py jadi (zirah pelat terlihat bagus, /tmp/k/k2.sh). SEDANG: busana.py = semua potongan + lapisan tekstur, lalu bangun.py -> .res
+- busana.py ditulis; berikutnya perlengkapan.py (senjata/helm/aksesori/NPC), lapisan.py (lukisan), bangun.py
+- perlengkapan.py ditulis (belum dijalankan)
