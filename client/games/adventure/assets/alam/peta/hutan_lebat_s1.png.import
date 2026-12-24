@@ -1,0 +1,17 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+
+[deps]
+
+source_file="res://games/adventure/assets/alam/peta/hutan_lebat_s1.png"
+
+[params]
+
+compress/mode=0
+compress/normal_map=2
+mipmaps/generate=false
+process/fix_alpha_border=false
+process/premult_alpha=false
+detect_3d/compress_to=0

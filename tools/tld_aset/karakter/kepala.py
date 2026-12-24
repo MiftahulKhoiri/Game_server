@@ -19,8 +19,8 @@ def ringan(q, tris):
 
 
 ALIS = {"m": {"tegas": "eyebrow003", "tipis": "eyebrow001", "tebal": "eyebrow009", "melengkung": "eyebrow012"}, "f": {"tegas": "eyebrow006", "tipis": "eyebrow010", "tebal": "eyebrow002", "melengkung": "eyebrow004"}}
-RAMBUT = {"pendek": ("mh/hair/short02", 3300), "pendek2": ("mh/hair/short04", 2600), "pendek3": ("mh/hair/short01", 2600), "lurus": ("mh/hair/bob02", 1922), "gelombang": ("mh/hair/bob01", 3200), "panjang": ("mh/hair/long01", 3000),
-          "ikal": ("mh/hair/afro01", 3400), "kepang": ("mh/hair/braid01", 2192), "kuncir": ("mh/hair/ponytail01", 3000)}
+RAMBUT = {"pendek": ("mh/hair/short02", 2500), "pendek2": ("mh/hair/short04", 2600), "pendek3": ("mh/hair/short01", 2200), "lurus": ("mh/hair/bob02", 1922), "gelombang": ("mh/hair/bob01", 2400), "panjang": ("mh/hair/long01", 2400),
+          "ikal": ("mh/hair/afro01", 3400), "kepang": ("mh/hair/braid01", 2192), "kuncir": ("mh/hair/ponytail01", 2400)}
 
 
 def alfa_kotak(im, uv):
@@ -68,10 +68,10 @@ def jenggot(b, kp):
         for f in (bg,): bg.w = np.zeros_like(bg.w); bg.w[:, IDX["head"]] = 1
         q = kurangi(bg, tr, False); warnai(q, None, np.clip(ao(q, [kp], jauh=.04, n=16) * 1.4, 0, 1)); return q
     P_ = K + "/dl/pk/clothes/"
-    out["kumis"] = siap(b.pakai(P_ + "rehmanpolanski_moustache_viking"), 700)
-    out["jenggot_tebal"] = siap(b.pakai(P_ + "rehmanpolanski_beard_viking"), 2000)
+    out["kumis"] = siap(b.pakai(P_ + "rehmanpolanski_moustache_viking"), 420)
+    out["jenggot_tebal"] = siap(b.pakai(P_ + "rehmanpolanski_beard_viking"), 1300)
     g = b.pakai(P_ + "rehmanpolanski_beard_viking"); g.saring(lambda c, f: abs(c[0]) < .024 * s); out["jenggot_kambing"] = siap(g, 600)
-    g = b.pakai(P_ + "rehmanpolanski_beard_viking"); q = siap(g, 2000); y0 = my - .035 * s
+    g = b.pakai(P_ + "rehmanpolanski_beard_viking"); q = siap(g, 1300); y0 = my - .035 * s
     t = np.clip((y0 - q.v[:, 1]) / (.05 * s), 0, None); q.v[:, 1] -= t * .105 * s; q.v[:, 0] *= 1 - .22 * np.clip(t, 0, 2) * .8; q.v[:, 2] += np.where(t > 0, .012 * np.sin(np.clip(t, 0, 2)) * s, 0)
     q.w[:, IDX["head"]] = 1; out["jenggot_penyihir"] = q
     return out
@@ -104,7 +104,7 @@ def buat(jk):
     jauh = np.clip((np.abs(c[:, 0]) / s - .045) / .03, 0, 1) + np.clip((h[2] + .06 * s - c[:, 2]) / (.03 * s), 0, 1) + np.clip((b.mulut - .05 * s - c[:, 1]) / (.02 * s), 0, 1) + np.clip((c[:, 1] - b.mulut - .115 * s) / (.02 * s), 0, 1)
     for i, x in enumerate(np.clip(jauh, .15, .62)):
         vg.add([i], float(x), 'REPLACE')
-    d = ob.modifiers.new("d", 'DECIMATE'); d.ratio = 5600 / T0; d.vertex_group = "k"; d.vertex_group_factor = 1.5; d.use_collapse_triangulate = True
+    d = ob.modifiers.new("d", 'DECIMATE'); d.ratio = 4300 / T0; d.vertex_group = "k"; d.vertex_group_factor = 1.5; d.use_collapse_triangulate = True
     q = dari_blender(ob, kp); bpy.data.objects.remove(ob)
     warnai(q, bibir(b, q, jk), np.clip(ao(q, jauh=.12) * 1.25, 0, 1), jenggot_topeng(b, q), kulit_kepala(b, q))
     isi["kepala"] = q
@@ -146,7 +146,7 @@ def buat(jk):
     for n_, x in isi.items(): simpan(jk, n_, x, ringan(x, 1700) if n_ == "kepala" else None)
     print(jk, {k: v.nsegi() for k, v in isi.items()}, "asal", T0)
     # tangan & lengan
-    for nama, pilih, tr in (("tangan", lambda s_: ["hand." + s_, "thumb1." + s_, "thumb2." + s_, "index1." + s_, "index2." + s_, "mid1." + s_, "mid2." + s_], 1500),):
+    for nama, pilih, tr in (("tangan", lambda s_: ["hand." + s_, "thumb1." + s_, "thumb2." + s_, "index1." + s_, "index2." + s_, "mid1." + s_, "mid2." + s_], 1100),):
         ti = []
         for s_ in "lr":
             ix = [IDX[x] for x in pilih(s_)] ; ld = IDX["lowerarm." + s_]
@@ -157,7 +157,7 @@ def buat(jk):
         warnai(g, None, np.clip(ao(g, jauh=.05, n=24) * 1.2, 0, 1))
         isi2 = {nama: g}
     ix = [[IDX[f"{t}.{s_}"] for t in ("upperarm", "lowerarm")] for s_ in "lr"]
-    g = gabung(*[b.kulit(lambda c, f, ix=i: b.W[list(f)][:, ix].sum(1).mean() > .35) for i in ix]); morf_badan(b, g); g = kurangi(g, 1500)
+    g = gabung(*[b.kulit(lambda c, f, ix=i: b.W[list(f)][:, ix].sum(1).mean() > .35) for i in ix]); morf_badan(b, g); g = kurangi(g, 1000)
     warnai(g, None, np.clip(ao(g, jauh=.1, n=24) * 1.2, 0, 1)); isi2["lengan"] = g
     for n_, x in isi2.items(): simpan(jk, n_, x, ringan(x, 420))
     rm = {}

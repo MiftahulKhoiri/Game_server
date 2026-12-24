@@ -101,6 +101,6 @@ def ao(bg, lain=(), n=40, jauh=.35, seed=1):
 def warnai(bg, r=None, g=None, b=None, a=None):
     """Isi warna titik (R G B A) per titik."""
     n = len(bg.v)
-    C = np.stack([np.zeros(n) if r is None else r, np.ones(n) if g is None else g, np.zeros(n) if b is None else b, np.ones(n) if a is None else a], 1)
+    C = np.stack([np.zeros(n) if r is None else r, np.ones(n) if g is None else g, np.zeros(n) if b is None else b, np.zeros(n) if a is None else a], 1)
     bg.c = [[tuple(C[i]) for i in f] for f in bg.f]
     return bg

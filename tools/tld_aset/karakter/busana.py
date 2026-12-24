@@ -159,7 +159,7 @@ KAKI = ["upperleg.l", "upperleg.r", "lowerleg.l", "lowerleg.r"]
 
 
 # ============ LAPIS DALAM ============
-@potong("kemeja", 2300, 900)
+@potong("kemeja", 1700, 700)
 def kemeja(U):
     b, s, k = U.b, U.s, U.b.kepala
     pg = k["hand.l"]; el = k["lowerarm.l"]; ax = u(pg - el)
@@ -226,7 +226,7 @@ def rok_panjang(U):
     return jadi(P, "rok_panjang")
 
 
-@potong("jubah_badan", 3600, 1200)
+@potong("jubah_badan", 3000, 1000)
 def jubah_badan(U):
     """Jubah panjang penyihir/pendeta (jubah biarawan CC0) berlengan lebar."""
     bg = kain_mh(U, "donitz_monk_robe", lepas=.003)
@@ -239,26 +239,30 @@ def jubah_badan(U):
 
 
 # ============ KAKI & TANGAN ============
-def sepatu_dasar(U, y_atas, tebal=.007, lipat=0.0):
-    b, s, k = U.b, U.s, U.b.kepala
-    def pilih(c, f):
-        return W_(b, "foot.l", "foot.r", "toes.l", "toes.r", "lowerleg.l", "lowerleg.r")(f) > .5 and c[1] < y_atas
-    def tb(p, w):
-        t = w[[IDX[a] for a in ("toes.l", "toes.r")]].sum(); f = w[[IDX[a] for a in ("foot.l", "foot.r")]].sum()
-        return tebal + .003 * t + .012 * max(0, (p[1] - k["foot.l"][1] - .05) / (y_atas - k["foot.l"][1])) + .004 * f
-    bg = selubung(U, pilih, tb, 26)
-    # sol rata
-    low = bg.v[:, 1] < .030 * s
-    bg.v[low, 1] = np.minimum(bg.v[low, 1], bg.v[low, 1] * .15 - .012)
-    return bg
+def sepatu_dasar(U, aset, tinggi=None, lepas=.0035):
+    """Sepatu dari aset CC0; kaki & jari sudah tertutup rapi. tinggi: batang sepatu dinaikkan sampai y itu."""
+    b, k = U.b, U.b.kepala
+    bg = rapikan(kain_mh(U, aset, lepas=lepas)); an = k["foot.l"][1]; v = bg.v; y1 = v[:, 1].max()
+    if tinggi:
+        lama = v.copy(); t = np.clip((v[:, 1] - an) / (y1 - an), 0, 1); v[:, 1] = np.where(v[:, 1] > an, an + (tinggi - an) * t, v[:, 1])
+        for sx in "lr":        # batang mengikuti betis pada ketinggian barunya
+            m = (v[:, 0] > 0) == (sx == "l"); m &= v[:, 1] > an + .02; F, Kn = k["foot." + sx], k["lowerleg." + sx]
+            for i in np.nonzero(m)[0]:
+                q = np.clip((v[i, 1] - F[1]) / (Kn[1] - F[1]), 0, 1); q0 = np.clip((lama[i, 1] - F[1]) / (Kn[1] - F[1]), 0, 1); c = F + (Kn - F) * q; c0 = F + (Kn - F) * q0
+                d = lama[i] - c0; d[1] = 0; r0 = np.linalg.norm(d); d = d / max(r0, 1e-6); dd = d * ([1, 1, 1] if sx == "l" else [-1, 1, 1]); cc = c * ([1, 1, 1] if sx == "l" else [-1, 1, 1]); h = U.kaki.luar(cc, dd, .2)
+                r = max((h if h == h else 0) + .013, min(r0, .075)) if q > .12 else max(r0, (h if h == h else 0) + .010); v[i, [0, 2]] = (c + d * r)[[0, 2]]
+        q = Bagian(v, bg.f, bg.uv, None); ikat(q, U.badan); m = v[:, 1] > an + .04; bg.w[m] = q.w[m]
+        for n in bg.morf: bg.morf[n][m] = q.morf[n][m]
+    low = v[:, 1] < .004; v[low, 1] = np.minimum(v[low, 1], -.004)
+    return uv_penuh(bg)
 
 
-@potong("sepatu_rendah", 1200, 420)
-def sepatu_rendah(U): return sepatu_dasar(U, U.b.kepala["foot.l"][1] + .075 * U.s)
+@potong("sepatu_rendah", 1000, 360)
+def sepatu_rendah(U): return sepatu_dasar(U, "toigo_ankle_boots_male")
 
 
-@potong("sepatu_tinggi", 1500, 500)
-def sepatu_tinggi(U): return sepatu_dasar(U, U.b.kepala["lowerleg.l"][1] - .085 * U.s, .008)
+@potong("sepatu_tinggi", 1300, 460)
+def sepatu_tinggi(U): return sepatu_dasar(U, "rehmanpolanski_viking_boots", U.b.kepala["lowerleg.l"][1] - .085 * U.s)
 
 
 @potong("lipatan_sepatu", 420, 160)
@@ -271,7 +275,7 @@ def lipatan_sepatu(U):
     return jadi(P, "lipatan_sepatu")
 
 
-@potong("sarung", 1500, 500)
+@potong("sarung", 1000, 400)
 def sarung(U):
     b, s, k = U.b, U.s, U.b.kepala; pg, el = k["hand.l"], k["lowerarm.l"]; ax = u(pg - el)
     def pilih(c, f):
@@ -304,7 +308,7 @@ def gelang_kulit(U):
 
 # ============ ZIRAH ============
 for _g in ("ksatria", "besi", "berat", "legenda"):
-    potong("zirah_" + _g, {"ksatria": 5200, "besi": 2600, "berat": 5400, "legenda": 5400}[_g], 1500)(lambda U, g=_g: jadi(zirah(U, g), "zirah_" + g))
+    potong("zirah_" + _g, {"ksatria": 4200, "besi": 2100, "berat": 4400, "legenda": 4400}[_g], 1500)(lambda U, g=_g: jadi(zirah(U, g), "zirah_" + g))
 
 
 @potong("zirah_kulit", 2300, 800)
@@ -338,7 +342,7 @@ def bahu_lapis(U, P, n, mat, besar=0.0, turun=.05, nama="bahu", lebar=100):
         c = P.kisi(G, .005, mat, f"{nama}{i}", bobot={"upperarm.l": .45 + .13 * i, "clavicle.l": .55 - .13 * i}); P.cerminkan(c, f"{nama}{i}_r")
 
 
-@potong("lamela", 3200, 1100)
+@potong("lamela", 2700, 950)
 def lamela(U):
     """Zirah lamela Pendekar Tombak: badan, bahu lebar, rok kepingan berlapis, pelindung betis."""
     b, s, k = U.b, U.s, U.b.kepala; P = Panel(b, U.badan)

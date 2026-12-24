@@ -24,3 +24,26 @@ mipmaps/limit=-1
 slices/horizontal={h}
 slices/vertical={v}
 ''')
+import glob
+A = "/home/claude/kerja/Game_server/client/games/adventure/assets/"
+for f in glob.glob(A + "alam/peta/*.png") + [A + "alam/derau.png"]:     # data, bukan gambar: tanpa susut & tanpa ubah warna di bawah alfa
+    r = "res://games/adventure/assets/" + f[len(A):]
+    mip = "true" if "derau" in f else "false"
+    open(f + ".import", "w").write(f'''[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+
+[deps]
+
+source_file="{r}"
+
+[params]
+
+compress/mode=0
+compress/normal_map=2
+mipmaps/generate={mip}
+process/fix_alpha_border=false
+process/premult_alpha=false
+detect_3d/compress_to=0
+''')

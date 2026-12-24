@@ -27,3 +27,4 @@ MULAI ULANG: bash /home/claude/kerja/bahan/karakter/siapkan.sh (memulihkan /tmp/
 - SELESAI: lapisan.py + bangun.py; semua potongan pria jadi (bash /tmp/k/bgn.sh jk=m), wanita jk=f. Hasil: /home/claude/kerja/bahan/karakter/hasil/{pot,lapis}
 - SEDANG: jadikan.py (pkl -> data .res) dan scripts/visual/orang.gd (perakit saat jalan)
 - SELESAI: potongan m,f,a(anak lk),b(anak pr); jadikan.py -> /tmp/k/antara + assets/orang/tek/{busana_a,busana_n,busana_o,rambut}.webp (kisi lapisan). Berikut: jadikan.gd -> assets/orang/data_*.res; scripts/visual/orang.gd perakit
+- PERAKIT JALAN: 5 pahlawan pria+wanita tampil bagus di pentas uji (bahan/karakter/uji/pentas.sh, p1.py). Memperbaiki: sepatu berjari, tangan gelap, jumlah segitiga

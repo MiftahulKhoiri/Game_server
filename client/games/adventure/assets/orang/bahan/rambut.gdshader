@@ -11,7 +11,7 @@ void fragment() {
 	helai = normalize(BINORMAL);
 	vec4 t = texture(tex, vec3(UV, floor(lapis + 0.5)));
 	float g = t.g * 2.0;
-	ALBEDO = COLOR.rgb * mix(0.45, 1.0, g) * g * mix(0.45, 1.0, COLOR.a);
+	ALBEDO = COLOR.rgb * mix(0.45, 1.0, g) * g * 0.82 * mix(0.45, 1.0, COLOR.a);
 	ALPHA = t.a;
 	ALPHA_SCISSOR_THRESHOLD = potong;
 	ROUGHNESS = 0.55;
@@ -20,9 +20,9 @@ void fragment() {
 }
 void light() {
 	float nl = dot(NORMAL, LIGHT);
-	DIFFUSE_LIGHT += clamp(nl * 0.7 + 0.3, 0.0, 1.0) * ATTENUATION * LIGHT_COLOR / PI;
+	DIFFUSE_LIGHT += clamp(nl * 0.8 + 0.2, 0.0, 1.0) * ATTENUATION * LIGHT_COLOR / PI;
 	vec3 h = normalize(VIEW + LIGHT);
 	float th = dot(helai, h);
 	float s = sqrt(max(0.0, 1.0 - th * th));
-	SPECULAR_LIGHT += (pow(s, 110.0) * 0.022 + pow(s, 24.0) * 0.035 * ALBEDO / max(0.05, max(ALBEDO.r, max(ALBEDO.g, ALBEDO.b)))) * kilap * clamp(nl + 0.25, 0.0, 1.0) * ATTENUATION * LIGHT_COLOR;
+	SPECULAR_LIGHT += (pow(s, 110.0) * 0.014 + pow(s, 24.0) * 0.020 * ALBEDO / max(0.05, max(ALBEDO.r, max(ALBEDO.g, ALBEDO.b)))) * kilap * clamp(nl + 0.25, 0.0, 1.0) * ATTENUATION * LIGHT_COLOR;
 }
