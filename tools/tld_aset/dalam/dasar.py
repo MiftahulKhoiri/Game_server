@@ -233,7 +233,7 @@ class Adegan:
         s.cycles(dunia)
         for mat,o in out.items():
             md=mat.split('@')[0]
-            if md in('lava','kaca','kaca2','mawar','pendar','kristal','lingkar','sinar','langit'): o['c']=o['K'][:,13:16];continue
+            if md in('lava','kaca','kaca2','mawar','pendar','kristal','lingkar','sinar','langit','air','jaring','kacajendela'): o['c']=o['K'][:,13:16];continue
             K=o['K'];P,N=K[:,:3],K[:,3:6];g=o['C']-P;l=np.linalg.norm(g,axis=1,keepdims=True);Q=P+N*.035+g*np.minimum(.25,.07/(l+1e-6))
             if md=='lantai': o['c']=K[:,13:16];o['d'],_=s.arah(P,N);continue
             c=s.panggang_titik(Q,N,smp);np.nan_to_num(c,copy=False);c=np.clip(c,0,12)
@@ -243,6 +243,7 @@ class Adegan:
             for _ in range(1):
                 nb=np.stack([np.bincount(E[:,0],cc[E[:,1],d],nk) for d in range(3)],1)/np.maximum(1,np.bincount(E[:,0],minlength=nk))[:,None]; cc=cc*.6+nb*.4
             o['c']=cc[k]*K[:,13:16];o['d'],_=s.arah(P,N);print(' ',mat,len(F),'segitiga',len(P),'titik %.0f dt'%(time.time()-t0),'cahaya rata %.3f'%o['c'].mean(),flush=True)
+        if getattr(s,'siap',None): s.siap(s)
         if lantai_kotak:
             a=s.panggang_lantai(lantai_kotak,rapat,smp_l);print('  lantai',a.shape,'rata %.3f maks %.2f %.0f dt'%(a.mean(),a.max(),time.time()-t0),flush=True);s.lm=a
             simpan('terang_'+s.nama,np.sqrt(np.clip(a/R_CAHAYA,0,1)),mode=0,mip=False,q=96);s.meta['lantai']=list(map(float,lantai_kotak))

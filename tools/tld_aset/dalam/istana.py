@@ -58,15 +58,15 @@ def buat():
     def polos(A,B,h=H): M,w=dinding(A,B);a.m(bidang((0,0,0),(w,0,0),(0,h,0),max(1,int(w/.7)),7),'batu_gotik',M,acak=False,ang=0);plint(a,M,w);cornis(a,M,w,h)
     polos((13,4),(13,0));polos((18,0),(18,4));polos((13,26),(13,23));polos((18,23),(18,26))
     for z in(1.0,2.6): panji(a,T((13.12,3.6,z),math.pi/2),.8,2.0);panji(a,T((17.88,3.6,z),-math.pi/2),.8,2.0)
-    M,w=dinding((13,0),(18,0));gerbang(a,M,w,H+.6,3.2,2.3);a.m(bidang((.6,0,-1.),(3.8,0,0),(0,4.6,0),1,1),M=M,mat='pendar',rona=(.02,.014,.02),ang=0)
-    M,w=dinding((18,26),(13,26));gerbang(a,M,w,H+2.2,3.4,2.5);a.m(bidang((.5,0,-1.),(4.,0,0),(0,4.8,0),1,1),M=M,mat='pendar',rona=(.20,.09,.36),emit=dict(c=[.55,.28,1.],e=2.2),ang=0)
+    M,w=dinding((13,0),(18,0));gerbang(a,M,w,H+.6,3.2,2.3);ambang(a,M,.6,3.8,4.6,-1.,(.42,.20,.07),(.02,.012,.012),1.2);a.titik((15.5,1.4,-.3),LILIN,26,.2)
+    M,w=dinding((18,26),(13,26));gerbang(a,M,w,H+2.2,3.4,2.5);ambang(a,M,.5,4.,4.8,-1.,(.75,.52,1.),(.05,.02,.12),3.);a.titik((15.5,1.6,26.3),(.7,.45,1.),50,.3)
     penjaga(a,(12.35,0,22.5),math.pi,1.45,.75);penjaga(a,(18.65,0,22.5),math.pi,1.45,.75);penjaga(a,(12.4,0,4.55),0,1.2,.6);penjaga(a,(18.6,0,4.55),0,1.2,.6)
     S=[(x+.5,z+.5) for z in range(4,23) for x in range(1,30) if R[z][x]=='S']
     for x,z in S:
         pilar(a,x,z,3.3,.30);kristal(a,(x,4.35,z),1,.95,(.62,.32,1.),condong=0,lebar=.30,cahaya=10);a.cahaya_halo((x,4.7,z),1.3,(.20,.10,.36))
         for dx,dz in((.4,.4),(-.4,-.4),(.4,-.4)):
             if a.rng.random()<.6: lilin(a,(x+dx*.95,.24,z+dz*.95),3,.07)
-        a.titik((x+(.8 if x<15 else -.8),.6,z),LILIN,14,.06)
+        a.titik((x+(.8 if x<15 else -.8),.6,z),LILIN,24,.06)
     for x,z0,z1 in((3.5,9.5,13.5),(27.5,9.5,13.5),(3.5,15.5,19.5),(27.5,15.5,19.5)): rusuk(a,(x,z0),(x,z1),3.86,.8,.17,11,y_puncak=5.6)
     for x0,z0,x1,z1 in((7.5,11.5,3.5,13.5),(7.5,17.5,3.5,15.5),(23.5,11.5,27.5,13.5),(23.5,17.5,27.5,15.5)): rusuk(a,(x0,z0),(x1,z1),3.86,.8,.14,10,y_puncak=5.4)
     c=(15.5,14.5);cakram(a,c,3.4,.012,'marmer');cincin(a,c,3.4,.06,.016);cincin(a,c,2.95,.05,.016)
@@ -75,9 +75,9 @@ def buat():
     for i in range(4):
         q=math.pi/4+i*math.pi/2;p=(c[0]+math.cos(q)*3.9,0,c[1]+math.sin(q)*3.9);a.m(kotak(.5,.35,.5,.05),'batu_halus',T(p,q));kristal(a,(p[0],.33,p[2]),6,.95,cahaya=14);a.cahaya_halo((p[0],.8,p[2]),1.3,(.18,.09,.32))
     karpet(a,14.2,16.8,0,10.9);karpet(a,14.2,16.8,18.1,26)
-    for x,z,w_ in((13.3,7.0,0),(17.7,7.0,0),(13.3,20.4,1),(17.7,20.4,1),(9.6,14.5,0),(21.4,14.5,0),(5.6,14.5,1),(25.4,14.5,1)):
-        if w_: tungku_api(a,(x,0,z),1.05,LILIN,60,(1,.55,.2))
-        else: tungku_api(a,(x,0,z),1.05,UNGU,40)
+    for x,z,w_ in((13.3,7.0,1),(17.7,7.0,1),(13.3,20.4,1),(17.7,20.4,1),(9.6,14.5,0),(21.4,14.5,0),(5.6,14.5,1),(25.4,14.5,1)):
+        if w_: tungku_api(a,(x,0,z),1.05,LILIN,95,(1,.55,.2))
+        else: tungku_api(a,(x,0,z),1.05,UNGU,30)
     r=a.rng
     for x,z,u in((2.4,4.6,.7),(28.6,4.6,.7),(4.9,5.2,.6),(25.9,6.7,.6),(1.5,12,.8),(29.5,17.4,.8),(2.6,22.5,.9),(28.4,22.4,.9),(4.7,20.4,.7),(26.2,21.7,.7),(1.5,17.4,.7),(29.5,11.6,.7)): kristal(a,(x,-.02,z),7,u,cahaya=8)
     for i in range(26):
@@ -90,8 +90,8 @@ def buat():
         for q in L: vf,uv=kaca_lanset(*q,-.05,0,.5);a.m(vf,M=M,uv=uv,mat='kaca2',emit=dict(tex='kaca2_a',e=1.5),ang=0);g=garis_lubang(*q);a.m(sapu(bundar(.12,5),np.c_[g,np.full(len(g),.05)],up=(0,0,1)),'batu_halus',M,ang=60)
         V=np.array([[0,h,0],[w,h,0],[w,h+w*.42,-w*.35],[0,h+w*.42,-w*.35]]);a.m(arahkan((V,np.array([[0,1,2],[0,2,3]])),(0,0,1)),'besi',M,rona=(.45,.38,.7),ang=0)
     a.grup='';kubah_langit(a,(15.5,13))
-    a.surya((.55,-.62,.56),(.66,.72,1.),1.5,.03)
-    a.meta['_lampu_arah']=[((8,14,-2),900.)]+[((x,0,z),14.) for x,z in((3.5,6),(27.5,6),(3.5,21),(27.5,21))]
+    a.surya((.60,-.62,.50),(.60,.74,1.),2.6,.025)
+    a.meta['_lampu_arah']=[((6,14,4),900.)]+[((x,0,z),14.) for x,z in((3.5,6),(27.5,6),(3.5,21),(27.5,21))]
     a.meta.update(kotak=[1,0,1,30,9,26]);return a
 if __name__=='__main__':
-    c=len(sys.argv)>1 and sys.argv[1]=='cepat';a=buat();a.selesai([1,0,29,26],16 if c else 40,(.085,.070,.135),24 if c else 128,24 if c else 192,11.,(15.5,1.2,12.))
+    c=len(sys.argv)>1 and sys.argv[1]=='cepat';a=buat();a.selesai([1,0,29,26],16 if c else 40,(.075,.078,.125),24 if c else 128,24 if c else 192,11.,(15.5,1.2,12.))

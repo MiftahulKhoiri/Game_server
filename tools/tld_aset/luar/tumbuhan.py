@@ -46,10 +46,10 @@ def berdaun(nama, h, r, kulit, cabang, tajuk, uk, lapis, benih, cb=2.6, tint=(1,
 def cemara(nama, h, r, y0, lebar, benih, tingkat, per, kulit="kulit_pinus", kartu=("cemara", "cemara_b"), tint=(1, 1, 1), turun=.35, nib=.8, tajam=1.0, miring=.05, mati=0):
     rg = np.random.default_rng(benih); m = M(True); T, R = batang(m, h, r, kulit, rg, 5, miring, 9, .06, (.9, .85, .8), 1.5)
     for i in range(tingkat):
-        t = i / (tingkat - 1); y = y0 + (h - y0) * (t ** .92) * .97; L = lebar * (1 - t) ** tajam * rg.uniform(.88, 1.12) + .28; n = max(3, int(round(per * (1 - .45 * t)))); k = np.interp(y, T[:, 1], range(len(T))); k0 = min(int(k), len(T) - 2); p = T[k0] + (T[k0 + 1] - T[k0]) * (k - k0)
+        t = i / (tingkat - 1); y = y0 + (h - y0) * (t ** .92) * .97; L = lebar * (1 - t) ** tajam * rg.uniform(.85, 1.12) + .34; n = max(3, int(round(per * (1 - .45 * t)))); k = np.interp(y, T[:, 1], range(len(T))); k0 = min(int(k), len(T) - 2); p = T[k0] + (T[k0 + 1] - T[k0]) * (k - k0)
         for j in range(n):
             a = 2 * math.pi * (j + rg.uniform(-.2, .2)) / n + i * 1.3; d = V(math.cos(a), 0, math.sin(a)); s = V(-d[2], 0, d[0]); tu = turun * (1 - t * 1.4) + rg.uniform(-.08, .08)
-            ar = sat(d - V(0, tu, 0)); q = sat(np.cross(s, ar)); s2 = sat(s * math.cos(.0) + q * rg.uniform(-.35, .35)); w = L * nib; ao = .55 + .45 * t; c = np.array(tint) * (1 + rg.normal() * .08); lp = kartu[rg.integers(len(kartu))]
+            ar = sat(d - V(0, tu, 0)); q = sat(np.cross(s, ar)); s2 = sat(s + q * (.75 if (i + j) % 2 else -.75) * rg.uniform(.3, 1)); w = L * nib; ao = .55 + .45 * t; c = np.array(tint) * (1 + rg.normal() * .08); lp = kartu[rg.integers(len(kartu))]
             # dahan melengkung: dua ruas, ujung terkulai lalu naik
             P = [p + ar * L * .0, p + ar * L * .55 + V(0, .05 * L, 0), p + ar * L - V(0, .10 * L, 0)]; e = .006; B = []; N = []; U = []; A = []; C = []
             for z, pp in enumerate(P):
@@ -78,19 +78,19 @@ def silang(nama, daftar, benih=1):
 
 
 D = ("ek", "ek2")
-berdaun("ek_tua", 3.6, .36, "kulit_ek", 7, (2.35, 4.9, 1.25), 1.75, D, 11, cb=2.3, jatah=9, tinggi=1.3)
-berdaun("ek_tua_b", 3.4, .42, "kulit_ek", 6, (2.6, 4.6, 1.3), 1.8, D, 23, cb=2.0, jatah=10, miring=.3, tinggi=1.1, tint=(1.04, .98, .9))
-berdaun("ek_sedang", 3.2, .20, "kulit_ek", 5, (1.35, 4.2, .95), 1.4, D, 31, cb=2.2, jatah=8, tinggi=1.0, tint=(.98, 1.03, 1))
-berdaun("rimbun", 3.9, .24, "kulit_ek", 6, (1.6, 5.3, 1.1), 1.7, "rimbun", 41, cb=2.8, jatah=8, tinggi=1.2, tint=(1, 1, .95))
-berdaun("birch", 4.6, .13, "kulit_birch", 6, (.95, 4.8, .75), 1.25, "birch", 51, cb=2.4, jatah=6, tinggi=1.3, miring=.18, akar=3, kr=(1, 1, 1))
-berdaun("birch_b", 4.0, .11, "kulit_birch", 5, (.8, 4.3, .7), 1.15, "birch", 57, cb=2.1, jatah=6, tinggi=1.2, miring=.3, akar=3, tint=(1.1, 1.02, .8))
-berdaun("ek_muda", 1.5, .07, "kulit_ek", 4, (.5, 1.75, .5), .85, D, 61, cb=.8, jatah=5, tinggi=.5, akar=3, tint=(1.08, 1.08, .95))
-cemara("cemara", 8.2, .27, 1.5, 1.75, 71, 11, 6, mati=5)
-cemara("cemara_b", 6.8, .22, 1.1, 1.6, 73, 10, 6, tint=(.95, 1, 1.05), mati=4)
-cemara("cemara_muda", 3.0, .09, .18, 1.0, 77, 7, 5, tint=(1.1, 1.12, 1), nib=.9)
+berdaun("ek_tua", 3.6, .36, "kulit_ek", 7, (2.35, 4.9, 1.3), 1.4, D, 11, cb=2.3, jatah=15, tinggi=1.3)
+berdaun("ek_tua_b", 3.4, .42, "kulit_ek", 6, (2.6, 4.6, 1.35), 1.45, D, 23, cb=2.0, jatah=16, miring=.3, tinggi=1.1, tint=(1.04, .98, .9))
+berdaun("ek_sedang", 3.2, .20, "kulit_ek", 5, (1.35, 4.2, 1.0), 1.15, D, 31, cb=2.2, jatah=13, tinggi=1.0, tint=(.98, 1.03, 1))
+berdaun("rimbun", 3.9, .24, "kulit_ek", 6, (1.6, 5.3, 1.15), 1.35, "rimbun", 41, cb=2.8, jatah=14, tinggi=1.2, tint=(1, 1, .95))
+berdaun("birch", 4.6, .13, "kulit_birch", 6, (.95, 4.8, .85), 1.0, "birch", 51, cb=2.4, jatah=11, tinggi=1.3, miring=.18, akar=3, kr=(1, 1, 1))
+berdaun("birch_b", 4.0, .11, "kulit_birch", 5, (.8, 4.3, .8), .95, "birch", 57, cb=2.1, jatah=11, tinggi=1.2, miring=.3, akar=3, tint=(1.1, 1.02, .8))
+berdaun("ek_muda", 1.5, .07, "kulit_ek", 4, (.5, 1.75, .55), .7, D, 61, cb=.8, jatah=9, tinggi=.5, akar=3, tint=(1.08, 1.08, .95))
+cemara("cemara", 8.2, .25, 1.4, 1.75, 71, 16, 7, mati=4, tajam=.85, nib=.95, turun=.5)
+cemara("cemara_b", 6.8, .20, 1.0, 1.6, 73, 14, 7, tajam=.85, nib=.95, turun=.5, tint=(.95, 1, 1.05), mati=4)
+cemara("cemara_muda", 3.0, .07, .2, 1.0, 77, 9, 6, tint=(1.1, 1.12, 1), nib=.95, tajam=.85, turun=.45)
 cemara("pinus", 7.6, .24, 4.0, 1.5, 81, 7, 6, kartu=("pinus",), turun=-.15, tajam=.55, nib=1.0, miring=.12, mati=7, tint=(1.1, 1.08, 1))
-semak("semak", 91, 13, .55, .85, ("semak", "ek"), (1, 1, 1))
-semak("semak_b", 93, 11, .5, .9, ("semak", "rimbun"), (.95, 1.02, .95), 1.0)
+semak("semak", 91, 20, .55, .7, ("semak", "ek"), (1, 1, 1))
+semak("semak_b", 93, 18, .5, .72, ("semak", "rimbun"), (.95, 1.02, .95), 1.0)
 silang("pakis", [("pakis", (0, .42, 1, 1), 2, 1.05, .62, .05, .25, (1, 1, 1)), ("pakis_b", (0, .42, 1, 1), 1, 1.0, .58, .1, .3, (1.05, 1, .9))])
 silang("rumput", [("rumput", (0, .547, 1, 1), 2, .85, .34, .14, .25, (1, 1, 1))])
 silang("rumput_tebal", [("rumput", (0, .547, 1, 1), 2, .9, .34, .2, .2, (1, 1, 1)), ("rumput", (0, 0, 1, .547), 1, .95, .52, .1, .15, (1, 1, .95))])

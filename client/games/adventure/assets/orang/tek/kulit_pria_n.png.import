@@ -3,27 +3,29 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bke5qdoqud7ag"
-path="res://.godot/imported/kulit_pria_n.png-6fbc72ad8617326dcf73bfc75d284ba1.ctex"
+path.s3tc="res://.godot/imported/kulit_pria_n.png-6fbc72ad8617326dcf73bfc75d284ba1.s3tc.ctex"
+path.etc2="res://.godot/imported/kulit_pria_n.png-6fbc72ad8617326dcf73bfc75d284ba1.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://games/adventure/assets/orang/tek/kulit_pria_n.png"
-dest_files=["res://.godot/imported/kulit_pria_n.png-6fbc72ad8617326dcf73bfc75d284ba1.ctex"]
+dest_files=["res://.godot/imported/kulit_pria_n.png-6fbc72ad8617326dcf73bfc75d284ba1.s3tc.ctex", "res://.godot/imported/kulit_pria_n.png-6fbc72ad8617326dcf73bfc75d284ba1.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=1
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

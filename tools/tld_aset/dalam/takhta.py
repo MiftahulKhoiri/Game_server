@@ -52,7 +52,7 @@ def buat():
     # gerbang masuk: dinding di z=0 dengan lengkung (dilihat dari dalam, tetap terbuka)
     a.m(dinding_lubang(5,H,[(2.5,3.,0,2.3,1.05)]),'batu_gotik',M,ang=5,acak=False);p=garis_lubang(2.5,3.,0,2.3,1.05,9)
     for r_,z_ in((.13,.0),(.08,.17)): a.m(sapu(bundar(r_,8),np.c_[(p-[2.5,0])*(1+z_*.6)+[2.5,0],np.full(len(p),z_*.3)],up=(0,0,1)),'batu_halus',M,ang=60)
-    a.m(bidang((1,0,-.9),(3,0,0),(0,4.8,0),1,1),M=M,mat='pendar',rona=(.05,.035,.08),emit=dict(c=[.35,.25,.6],e=.7),ang=0)
+    ambang(a,M,.6,3.8,4.8,-.9,(.40,.36,.62),(.03,.025,.06),1.)
     for x in(1.,3.): a.barang('large_castle_door',(9.6 if x<2 else 11.4,0,.12),0 if x<2 else 0,1.0) if False else None
     # apsis: dinding miring + dinding takhta bermawar
     for A,B in(((5.6,19.0),(1,15.4)),((20,15.4),(15.4,19.0))):

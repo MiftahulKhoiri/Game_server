@@ -67,7 +67,7 @@ def mata():
     simpan(np.concatenate([srgb(a), al[..., None]], -1), "mata", "RGBA")
 
 
-def rambut(n, f, uk=1024):
+def rambut(n, f, uk=1024, O="/home/claude/kerja/bahan/karakter/hasil/rambut"):
     im = buka(f, "RGBA")
     a = np.asarray(im).astype(float) / 255
     al = a[..., 3]
@@ -79,11 +79,11 @@ def rambut(n, f, uk=1024):
     w = blur(k.astype(float), r) + 1e-4; isi = blur(L * k, r) / w
     L = np.where(k, L, isi)
     t = np.repeat(L[..., None], 3, -1)
-    simpan(np.asarray(Image.fromarray((np.concatenate([t, al[..., None]], -1) * 255).astype("u1")).resize((uk, uk), Image.LANCZOS)) / 255, n, "RGBA")
+    simpan(np.asarray(Image.fromarray((np.concatenate([t, al[..., None]], -1) * 255).astype("u1")).resize((uk, uk), Image.LANCZOS)) / 255, "../../../../../../../bahan/karakter/hasil/rambut/" + n, "RGBA")
 
 
 RAMBUT = {"r_pendek": "mh/hair/short02/short02_diffuse.png", "r_pendek2": "mh/hair/short04/short04_diffuse.png", "r_pendek3": "mh/hair/short01/short01_diffuse.png", "r_lurus": "mh/hair/bob02/bob02_diffuse.png", "r_gelombang": "mh/hair/bob01/bob01_diffuse.png",
-          "r_panjang": "mh/hair/long01/long01_diffuse.png", "r_ikal": "mh/hair/afro01/afro_diffuse.png", "r_kepang": "mh/hair/braid01/braid01_diffuse.png", "r_kuncir": "mh/hair/ponytail01/ponytail01_diffuse.png"}
+          "r_panjang": "mh/hair/long01/long01_diffuse.png", "r_ikal": "mh/hair/afro01/afro_diffuse.png", "r_kepang": "mh/hair/braid01/braid01_diffuse.png", "r_kuncir": "mh/hair/ponytail01/ponytail01_diffuse.png", "jenggot": "pk/clothes/rehmanpolanski_beard_viking/BeardViking.png", "kumis": "pk/clothes/rehmanpolanski_moustache_viking/MoustacheViking.png"}
 
 
 def rambut_semua():

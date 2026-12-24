@@ -24,3 +24,6 @@ MULAI ULANG: bash /home/claude/kerja/bahan/karakter/siapkan.sh (memulihkan /tmp/
 - panel.py, lukis.py, zirah.py jadi (zirah pelat terlihat bagus, /tmp/k/k2.sh). SEDANG: busana.py = semua potongan + lapisan tekstur, lalu bangun.py -> .res
 - busana.py ditulis; berikutnya perlengkapan.py (senjata/helm/aksesori/NPC), lapisan.py (lukisan), bangun.py
 - perlengkapan.py ditulis (belum dijalankan)
+- SELESAI: lapisan.py + bangun.py; semua potongan pria jadi (bash /tmp/k/bgn.sh jk=m), wanita jk=f. Hasil: /home/claude/kerja/bahan/karakter/hasil/{pot,lapis}
+- SEDANG: jadikan.py (pkl -> data .res) dan scripts/visual/orang.gd (perakit saat jalan)
+- SELESAI: potongan m,f,a(anak lk),b(anak pr); jadikan.py -> /tmp/k/antara + assets/orang/tek/{busana_a,busana_n,busana_o,rambut}.webp (kisi lapisan). Berikut: jadikan.gd -> assets/orang/data_*.res; scripts/visual/orang.gd perakit

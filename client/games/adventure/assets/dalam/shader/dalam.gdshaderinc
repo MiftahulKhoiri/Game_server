@@ -27,6 +27,19 @@ float goyang_api(vec3 p, float t) {
 	return 1.0 + 0.055 * sin(t * 7.3 + f) + 0.04 * sin(t * 11.9 + f * 2.3) + 0.03 * sin(t * 3.1 + f * 0.7);
 }
 
+// Dinding di antara kamera dan pahlawan memudar (titik-titik halus). Pahlawan selalu di tengah pandangan.
+uniform float pudar_aktif = 0.0;
+bool pudar(vec3 p, vec3 cam, vec3 maju, vec2 frag) {
+	float jauh = (0.8 - cam.y) / min(maju.y, -0.05);
+	vec3 q = p - cam;
+	float s = dot(q, maju);
+	float r = length(q - maju * s);
+	float lubang = mix(0.25, 1.15, clamp(s / jauh, 0.0, 1.0));
+	float k = (1.0 - smoothstep(lubang, lubang + 0.45, r)) * (1.0 - smoothstep(jauh - 1.1, jauh - 0.55, s)) * step(0.35, p.y);
+	float b = fract(52.9829189 * fract(dot(frag, vec2(0.06711056, 0.00583715))));
+	return k > b + 0.02;
+}
+
 vec3 baca_pano(vec3 p, vec3 r, float lod) {
 	// pantulan dikoreksi terhadap kotak ruangan
 	vec3 ir = 1.0 / (abs(r) + 1e-4) * sign(r + 1e-5);
@@ -53,7 +66,7 @@ vec3 cahayai(vec3 alb, vec2 nxy, float rough, vec3 cah, vec3 arah, vec3 view_w, 
 	float halus = 1.0 - rough;
 	float sp = pow(max(dot(N, h), 0.0), mix(6.0, 90.0, halus * halus)) * halus * halus * 2.2 * kilap;
 	c += cah * sp * mix(vec3(0.35), alb * 2.0 + 0.1, 0.5);
-#ifdef PANTUL
+#if defined(PANTUL) && !defined(HEMAT)
 	vec3 r = reflect(-view_w, N);
 	float fr = 0.05 + 0.75 * pow(1.0 - max(dot(N, view_w), 0.0), 4.0);
 	c += baca_pano(wpos, r, rough * 6.0) * mix(vec3(1.0), alb * 3.0, 0.35) * fr * halus * halus * pantul * 1.6;

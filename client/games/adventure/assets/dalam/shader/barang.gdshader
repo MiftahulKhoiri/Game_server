@@ -18,6 +18,9 @@ void vertex() {
 }
 
 void fragment() {
+#ifdef PUDAR
+	if (pudar(wpos, CAMERA_POSITION_WORLD, CAMERA_DIRECTION_WORLD, FRAGCOORD.xy)) discard;
+#endif
 	vec4 t = texture(warna_l, UV);
 	vec3 alb = t.rgb;
 	ALPHA = t.a;

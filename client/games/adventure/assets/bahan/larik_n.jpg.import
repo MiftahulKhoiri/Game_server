@@ -2,10 +2,18 @@
 
 importer="2d_array_texture"
 type="CompressedTexture2DArray"
+uid="uid://8um2b0b2cqt0"
+path.s3tc="res://.godot/imported/larik_n.jpg-4443b52336e99bd36f1d7ce06e0dcfbc.s3tc.ctexarray"
+path.etc2="res://.godot/imported/larik_n.jpg-4443b52336e99bd36f1d7ce06e0dcfbc.etc2.ctexarray"
+metadata={
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
+}
 
 [deps]
 
 source_file="res://games/adventure/assets/bahan/larik_n.jpg"
+dest_files=["res://.godot/imported/larik_n.jpg-4443b52336e99bd36f1d7ce06e0dcfbc.s3tc.ctexarray", "res://.godot/imported/larik_n.jpg-4443b52336e99bd36f1d7ce06e0dcfbc.etc2.ctexarray"]
 
 [params]
 

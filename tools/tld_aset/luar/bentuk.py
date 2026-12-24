@@ -42,7 +42,7 @@ class M:
         return s.tambah(P.reshape(-1, 3), N.reshape(-1, 3), np.asarray(U, float).reshape(-1, 2), lapis, r, aa, nyala, f, T.reshape(-1, 3))
     def empat(s, a, b, c, d, lapis, uv=None, rona=(1, 1, 1), am=0.0, nyala=0.0, bagi=0, uv0=(0, 0)):
         """a kiri-bawah, b kanan-bawah, c kanan-atas, d kiri-atas dilihat dari depan"""
-        a, b, c, d = [np.asarray(q, float) for q in (a, b, c, d)]; n = sat(np.cross(b - a, d - a)); t = sat(b - a); bt = np.cross(n, t); k = s.uk(lapis)
+        a, b, c, d = [np.asarray(q, float) for q in (a, b, c, d)]; n = sat(np.cross(b - a, d - a) if np.linalg.norm(np.cross(b - a, d - a)) > 1e-9 else np.cross(c - b, d - c)); t = sat(b - a); bt = np.cross(n, t); k = s.uk(lapis)
         if uv is None: uv = [(np.dot(q - a, t) / k + uv0[0], -np.dot(q - a, bt) / k + uv0[1]) for q in (a, b, c, d)]
         uv = [np.asarray(q, float) for q in uv]
         nu = max(1, int(math.ceil(np.linalg.norm(b - a) / bagi))) if bagi else 1; nv = max(1, int(math.ceil(np.linalg.norm(d - a) / bagi))) if bagi else 1
@@ -128,6 +128,7 @@ class M:
     def larik(s): return [np.concatenate([b[i] for b in s.b]) for i in range(6)], np.concatenate(s.idx).astype("int32")
     def ao(s, jarak=.9, kuat=.75, n=28, tanah=True, lewati=()):
         """gelapkan titik yang terhalang (BVH Blender)"""
+        import bpy  # noqa: F401 (mathutils ikut paket bpy)
         from mathutils.bvhtree import BVHTree
         A, I = s.larik(); P = A[0]; F = I.reshape(-1, 3); v = P.tolist(); f = F.tolist()
         if tanah: o = len(v); v += [[-50, 0, -50], [50, 0, -50], [50, 0, 50], [-50, 0, 50]]; f += [[o, o + 1, o + 2], [o, o + 2, o + 3]]
@@ -142,7 +143,7 @@ class M:
                 if c < 0: d = -d; c = -c
                 tot += c; h = T.ray_cast((P[k] + nn * .012).tolist(), d.tolist(), jarak)
                 if h[0] is not None: kena += c * (1 - .6 * h[3] / jarak)
-            ob[key] = out[k] = 1 - kuat * kena / tot
+            ob[key] = out[k] = 1 - kuat * kena / max(tot, 1e-6)
         i = 0
         for b in s.b: m = len(b[0]); b[5][:, :3] *= out[i:i + m, None]; i += m
     def simpan(s, f, segi=True):

@@ -7,6 +7,9 @@ uniform sampler2DArray rinci_l : filter_linear_mipmap, repeat_enable;
 varying flat float lapis;
 uniform sampler2D terang_l : filter_linear, repeat_disable;
 uniform vec4 bidang = vec4(0.0, 0.0, 20.0, 20.0);
+uniform sampler2D campur_l : filter_linear, repeat_disable;  // R basah, G jalan tanah, B kerikil
+uniform float lapis_jalan = 10.0;
+uniform float lapis_kerikil = 9.0;
 varying vec3 rona;
 
 void vertex() {
@@ -24,6 +27,21 @@ void fragment() {
 	vec3 cah = texture(terang_l, (wpos.xz - bidang.xy) / bidang.zw).rgb;
 	cah = cah * cah * 4.0;
 	vec3 r = texture(rinci_l, vec3(UV, lapis)).rgb;
+#ifdef CAMPUR
+	vec3 m = texture(campur_l, (wpos.xz - bidang.xy) / bidang.zw).rgb;
+	float hh = dot(alb, vec3(2.2));
+	vec3 alb2 = texture(warna_l, vec3(UV * 0.62 + 0.3, lapis_kerikil)).rgb;
+	float kb = smoothstep(0.35, 0.65, (1.0 - m.b) * 1.1 + (0.35 - hh) * 0.5 - m.g * 0.7);
+	alb = mix(alb, alb2 * 0.92, kb);
+	r = mix(r, texture(rinci_l, vec3(UV * 0.62 + 0.3, lapis_kerikil)).rgb, kb);
+	alb = mix(alb, alb * vec3(1.22, 1.05, 0.86) + 0.012, m.g);
+	float basah = smoothstep(0.12, 0.55, m.r);
+	float genang = smoothstep(0.62, 0.86, m.r + (0.3 - hh) * 0.25);
+	alb *= mix(1.0, 0.50, basah);
+	r.z = mix(mix(r.z, 0.26, basah), 0.04, genang);
+	vec2 riak = vec2(sin(wpos.x * 9.0 + TIME * 1.3 + wpos.z * 4.0), cos(wpos.z * 8.0 - TIME * 1.1 + wpos.x * 3.0)) * 0.012 + 0.5;
+	r.xy = mix(r.xy, riak, genang * 0.94);
+#endif
 	vec3 vw = normalize(CAMERA_POSITION_WORLD - wpos);
 	ALBEDO = alb;
 	EMISSION = cahayai(alb, r.xy, r.z, cah, normalize(larah), vw, TIME);

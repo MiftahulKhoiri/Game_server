@@ -1,0 +1,30 @@
+[remap]
+
+importer="2d_array_texture"
+type="CompressedTexture2DArray"
+uid="uid://c1w51n2d6kgyk"
+path.s3tc="res://.godot/imported/busana_o.webp-6584d5e738e2dfe84af774ee2093efa0.s3tc.ctexarray"
+path.etc2="res://.godot/imported/busana_o.webp-6584d5e738e2dfe84af774ee2093efa0.etc2.ctexarray"
+metadata={
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
+}
+
+[deps]
+
+source_file="res://games/adventure/assets/orang/tek/busana_o.webp"
+dest_files=["res://.godot/imported/busana_o.webp-6584d5e738e2dfe84af774ee2093efa0.s3tc.ctexarray", "res://.godot/imported/busana_o.webp-6584d5e738e2dfe84af774ee2093efa0.etc2.ctexarray"]
+
+[params]
+
+compress/mode=2
+compress/high_quality=false
+compress/lossy_quality=0.8
+compress/uastc_level=0
+compress/rdo_quality_loss=0.0
+compress/hdr_compression=1
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+slices/horizontal=8
+slices/vertical=6

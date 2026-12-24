@@ -17,6 +17,9 @@ void vertex() {
 }
 
 void fragment() {
+#ifdef PUDAR
+	if (pudar(wpos, CAMERA_POSITION_WORLD, CAMERA_DIRECTION_WORLD, FRAGCOORD.xy)) discard;
+#endif
 	vec3 alb = texture(warna_l, vec3(UV, lapis)).rgb;
 	vec3 r = texture(rinci_l, vec3(UV, lapis)).rgb;
 	vec3 vw = normalize(CAMERA_POSITION_WORLD - wpos);

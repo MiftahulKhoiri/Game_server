@@ -18,6 +18,11 @@ const SUASANA := {
 	"ruangan": {"latar": "0b0807", "amb": "e8cfae", "amb_e": 0.55, "kabut": "0b0807", "kabut_d": 0.0, "mat": 0.45, "mat_w": "ffe2b8", "dasar": "120e0a"},
 }
 
+## Peta yang dinding batunya memudar bila berada di antara kamera dan pahlawan.
+const PUDAR := {"gua_goblin": true, "gua_batu": true}
+## Model batu yang bisa dihancurkan (urutannya sama dengan meta "bongkah" dari gua_dasar.py) dan puingnya.
+const BONGKAH := ["bongkah_0", "bongkah_1", "bongkah_2", "bongkah_3"]
+
 static var _bahan: Dictionary = {}
 static var _sh: Dictionary = {}
 
@@ -35,14 +40,19 @@ static func _mutu() -> int:
 	return clampi(int(Session.quality), 0, 2)
 
 
-static func _shader(nama: String) -> Shader:
-	var hemat := _mutu() == 0 and nama in ["larik", "lantai", "barang"]
-	var k := nama + ("_h" if hemat else "")
+static func _shader(nama: String, tambah := "") -> Shader:
+	var def := ""
+	if nama in ["larik", "lantai", "barang", "air"]:
+		if _mutu() == 0:
+			def += "#define HEMAT\n"
+		if tambah != "" and not (nama == "lantai" and tambah == "PUDAR") and not (nama != "lantai" and tambah == "CAMPUR"):
+			def += "#define %s\n" % tambah
+	var k := nama + def
 	if not _sh.has(k):
 		var s: Shader = load(DIR + "shader/%s.gdshader" % nama)
-		if hemat:
+		if def != "":
 			var h := Shader.new()
-			h.code = s.code.replace("shader_type spatial;", "shader_type spatial;\n#define HEMAT")
+			h.code = s.code.replace("shader_type spatial;", "shader_type spatial;\n" + def)
 			s = h
 		_sh[k] = s
 	return _sh[k]
@@ -56,19 +66,24 @@ static func _mat(nama: String, peta := "", meta: Dictionary = {}) -> ShaderMater
 	var sh := nama
 	if nama in ["kaca", "kaca2", "mawar"]:
 		sh = "kaca"
-	m.shader = _shader(sh)
+	var tambah := ""
+	if nama == "lantai" and meta.has("campur"):
+		tambah = "CAMPUR"
+	elif nama != "lantai" and PUDAR.has(peta):
+		tambah = "PUDAR"
+	m.shader = _shader(sh, tambah)
 	match nama:
 		"larik", "lantai":
 			m.set_shader_parameter("warna_l", load(DIR + "bahan/larik_a.webp"))
 			m.set_shader_parameter("rinci_l", load(DIR + "bahan/larik_n.webp"))
-		"barang":
+		"barang", "bongkah":
 			m.set_shader_parameter("warna_l", load(DIR + "bahan/barang_a.webp"))
 			m.set_shader_parameter("rinci_l", load(DIR + "bahan/barang_n.webp"))
 		"kaca", "kaca2", "mawar":
 			m.set_shader_parameter("gambar", load(DIR + "bahan/%s_a.webp" % nama))
 		"lingkar":
 			m.set_shader_parameter("gambar", load(DIR + "bahan/lingkar_a.webp"))
-	if nama in ["larik", "lantai", "barang"]:
+	if nama in ["larik", "lantai", "barang", "air"]:
 		m.set_shader_parameter("dasar", Color(str(_sua(peta).dasar)))
 		if meta.has("pano"):
 			m.set_shader_parameter("pano", load(DIR + "bahan/pano_%s.webp" % peta))
@@ -81,6 +96,9 @@ static func _mat(nama: String, peta := "", meta: Dictionary = {}) -> ShaderMater
 		if nama == "lantai" and meta.has("lantai"):
 			m.set_shader_parameter("terang_l", load(DIR + "bahan/terang_%s.webp" % peta))
 			var b: Array = meta.lantai
+			if meta.has("campur"):
+				m.set_shader_parameter("campur_l", load(DIR + "bahan/terang_campur_%s.webp" % peta))
+				m.set_shader_parameter("lapis_kerikil", float(meta.get("lapis2", 9)))
 			m.set_shader_parameter("bidang", Vector4(b[0], b[1], b[2], b[3]))
 	_bahan[kunci] = m
 	return m
@@ -172,13 +190,98 @@ static func build(map_id: String) -> Node3D:
 	root.name = "Medan"
 	if not root.has_meta("breakables"):
 		root.set_meta("breakables", [])
+	if root.has_meta("meta") and (root.get_meta("meta") as Dictionary).has("bongkah"):
+		_pasang_bongkah(root, (root.get_meta("meta") as Dictionary).bongkah, map_id)
 	var sk := root.get_node_or_null("SangkarElara")
 	if sk != null and Session.story() != int(Maps.STORY_BOSS_STEP.get(Maps.TAKHTA, 10)):
 		root.remove_child(sk)
 		sk.free()
+	if Maps.is_interior(map_id):
+		_tulisan_ruangan(root, map_id)
 	if Maps.TRIALS.has(map_id):
 		load(WB)._add_kunci_gerbang(root, map_id)
 	return root
+
+
+const NAMA_RUANG := {"toko_ramuan": "TOKO RAMUAN", "rumah_makan": "RUMAH MAKAN", "rumah_sehat": "RUMAH SEHAT", "toko_peralatan": "TOKO PERALATAN",
+	"aula_pelatihan": "AULA PELATIHAN", "penginapan": "PENGINAPAN", "rumah_pemain": "RUMAHKU"}
+
+
+## Papan nama di dinding belakang dan tulisan "Keluar" di ambang pintu.
+static func _tulisan_ruangan(root: Node3D, map_id: String) -> void:
+	var rows := Maps.rows(map_id)
+	var huruf: Font = load("res://games/adventure/assets/fonts/LilitaOne-Regular.ttf")
+	var t := Label3D.new()
+	t.name = "PapanNama"
+	t.text = str(NAMA_RUANG.get(map_id, ""))
+	t.font = huruf
+	t.font_size = 44
+	t.pixel_size = 0.0050
+	t.outline_size = 8
+	t.modulate = Color("f2cf86")
+	t.outline_modulate = Color("2a1608")
+	t.position = Vector3(rows[0].length() / 2.0, 2.14, 1.17)
+	root.add_child(t)
+	for x in rows[rows.size() - 1].length():
+		if rows[rows.size() - 1][x] != "D":
+			continue
+		var k := Label3D.new()
+		k.name = "TulisanKeluar"
+		k.text = "Keluar"
+		k.font = huruf
+		k.font_size = 40
+		k.pixel_size = 0.0045
+		k.outline_size = 6
+		k.modulate = Color("ffe9b8")
+		k.outline_modulate = Color("3a2412")
+		k.rotation_degrees = Vector3(-90, 0, 0)  # tertulis di ambang, terbaca dari kamera
+		k.position = Vector3(x + 0.5, 0.03, rows.size() - 0.45)
+		root.add_child(k)
+
+
+## Batu di kaki dinding gua: satu per petak R yang menempel lantai, bisa dipukul (breakables.gd) seperti batu lama.
+static func _pasang_bongkah(root: Node3D, daftar: Array, peta: String) -> void:
+	var reg: Array = root.get_meta("breakables", [])
+	var sel := {}
+	for b: Array in daftar:
+		var k := Vector3i(int(b[0]), floori(float(b[1]) / 14.0), floori(float(b[3]) / 14.0))
+		if not sel.has(k):
+			sel[k] = []
+		sel[k].append(b)
+	var puing: Mesh = load(DIR + "peta/puing.res")
+	for k: Vector3i in sel:
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = true
+		mm.use_custom_data = true
+		mm.mesh = load(DIR + "peta/%s.res" % BONGKAH[k.x])
+		mm.instance_count = sel[k].size()
+		for i in mm.instance_count:
+			var b: Array = sel[k][i]
+			var xf := Transform3D(Basis(Vector3.UP, float(b[4])).scaled(Vector3.ONE * float(b[5])), _v3(b, 1))
+			mm.set_instance_transform(i, xf)
+			mm.set_instance_color(i, Color(sqrt(float(b[6]) / 4.0), sqrt(float(b[7]) / 4.0), sqrt(float(b[8]) / 4.0)))
+			mm.set_instance_custom_data(i, Color(float(b[9]) * 0.5 + 0.5, float(b[10]) * 0.5 + 0.5, float(b[11]) * 0.5 + 0.5))
+			reg.append({"kind": "batu", "model": BONGKAH[k.x], "mm": mm, "idx": i, "xf": xf, "sisa": puing, "sisa_mat": _mat_puing(peta)})
+		var mi := MultiMeshInstance3D.new()
+		mi.name = "Bongkah_%d_%d_%d" % [k.x, k.y, k.z]
+		mi.multimesh = mm
+		mi.material_override = _mat("bongkah", peta)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.layers = LAPIS_DUNIA
+		root.add_child(mi)
+	root.set_meta("breakables", reg)
+
+
+static func _mat_puing(peta: String) -> Material:
+	var k := "puing|" + peta
+	if not _bahan.has(k):
+		var m := StandardMaterial3D.new()
+		m.albedo_texture = load(DIR + "bahan/barang_a.webp")
+		m.albedo_color = Color(0.75, 0.75, 0.78)
+		m.roughness = 1.0
+		_bahan[k] = m
+	return _bahan[k]
 
 
 static func ada_arena(map_id: String) -> bool:

@@ -22,7 +22,14 @@ func _initialize() -> void:
 		a.resize(Mesh.ARRAY_MAX)
 		a[Mesh.ARRAY_VERTEX] = v; a[Mesh.ARRAY_NORMAL] = nr; a[Mesh.ARRAY_TANGENT] = t; a[Mesh.ARRAY_TEX_UV] = u; a[Mesh.ARRAY_TEX_UV2] = u2; a[Mesh.ARRAY_COLOR] = c; a[Mesh.ARRAY_INDEX] = idx
 		var m := ArrayMesh.new()
-		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES)
+		if OS.get_environment("LOD") != "" and ni > 900:
+			var im := ImporterMesh.new()
+			im.add_surface(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, null, "", Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES)
+			im.generate_lods(60.0, 25.0, [])
+			m = im.get_mesh()
+			print(f, " ", ni / 3, " lod ", range(im.get_surface_lod_count(0)).map(func(k): return im.get_surface_lod_indices(0, k).size() / 3))
+		else:
+			m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES)
 		ResourceSaver.save(m, ke.path_join(f.get_basename() + ".res"), ResourceSaver.FLAG_COMPRESS)
 	print("impor selesai ", ke)
 	quit()

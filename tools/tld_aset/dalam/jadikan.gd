@@ -3,6 +3,10 @@ extends SceneTree
 const KE := "res://games/adventure/assets/dalam/peta/"
 
 func _initialize() -> void:
+	if OS.get_environment("PETA") == "MESH":
+		_mesh()
+		quit()
+		return
 	for nama in OS.get_environment("PETA").split(" ", false):
 		var j: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("/home/claude/kerja/bahan/dalam/keluar/%s.json" % nama))
 		var buf := FileAccess.get_file_as_bytes("/home/claude/kerja/bahan/dalam/keluar/%s.bin" % nama)
@@ -53,3 +57,30 @@ func _initialize() -> void:
 		print(nama, " simpan ", ResourceSaver.save(ps, KE + nama + ".scn", ResourceSaver.FLAG_COMPRESS), " potong ", no)
 		root.free()
 	quit()
+
+
+## Mesh lepas (bongkah.py) -> assets/dalam/peta/<nama>.res
+func _mesh() -> void:
+	var d := "/home/claude/kerja/bahan/dalam/keluar/bongkah_mesh"
+	var buf := FileAccess.get_file_as_bytes(d + ".bin")
+	for m: Dictionary in JSON.parse_string(FileAccess.get_file_as_string(d + ".json")):
+		var a := []
+		a.resize(Mesh.ARRAY_MAX)
+		var g := func(p: Array) -> PackedByteArray: return buf.slice(int(p[0]), int(p[0]) + int(p[1]) * 4)
+		var v: PackedFloat32Array = (g.call(m.v) as PackedByteArray).to_float32_array()
+		var nr: PackedFloat32Array = (g.call(m.nr) as PackedByteArray).to_float32_array()
+		var uv: PackedFloat32Array = (g.call(m.uv) as PackedByteArray).to_float32_array()
+		var pv := PackedVector3Array()
+		var pn := PackedVector3Array()
+		var pu := PackedVector2Array()
+		for i in int(m.n):
+			pv.append(Vector3(v[i * 3], v[i * 3 + 1], v[i * 3 + 2]))
+			pn.append(Vector3(nr[i * 3], nr[i * 3 + 1], nr[i * 3 + 2]))
+			pu.append(Vector2(uv[i * 2], uv[i * 2 + 1]))
+		a[Mesh.ARRAY_VERTEX] = pv
+		a[Mesh.ARRAY_NORMAL] = pn
+		a[Mesh.ARRAY_TEX_UV] = pu
+		a[Mesh.ARRAY_INDEX] = (g.call(m.i) as PackedByteArray).to_int32_array()
+		var am := ArrayMesh.new()
+		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+		print(m.nama, " simpan ", ResourceSaver.save(am, KE + str(m.nama) + ".res", ResourceSaver.FLAG_COMPRESS))

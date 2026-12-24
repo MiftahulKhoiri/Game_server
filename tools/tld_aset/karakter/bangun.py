@@ -26,7 +26,7 @@ if __name__ == "__main__":
     jks = [a[3:] for a in sys.argv[1:] if a.startswith("jk=")] or ["mf"]; mau = [a for a in sys.argv[1:] if "=" not in a]
     M = badan("m")
     for jk in jks[0]:
-        b = M if jk == "m" else badan("f"); U = Ukur(b)
+        b = M if jk == "m" else badan(jk); U = Ukur(b)
         sumber = {}
         for n, (f, tris, lod, j_) in POT.items():
             lp = [q for q, v in LAPIS.items() if v[1] == n]

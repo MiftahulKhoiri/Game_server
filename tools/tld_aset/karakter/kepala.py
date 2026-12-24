@@ -1,6 +1,22 @@
 """Kepala (kulit, mata, alis, bulu mata), tangan, lengan, rambut, dan jenggot untuk pria & wanita. python3 kepala.py [m f]"""
 from orang_dasar import *
 from PIL import Image
+import pickle
+KERJA = "/home/claude/kerja/bahan/karakter/hasil"
+
+
+def simpan(jk, nama, q0, q1=None):
+    os.makedirs(f"{KERJA}/pot/{jk}", exist_ok=True)
+    isi = lambda q: dict(v=q.v, f=q.f, uv=q.uv, w=q.w, morf=q.morf, c=q.c)
+    pickle.dump([isi(q0), isi(q1) if q1 else None], open(f"{KERJA}/pot/{jk}/{nama}.pkl", "wb"))
+
+
+def ringan(q, tris):
+    r = kurangi(q, tris, False)
+    if r.c is not None and r is not q and len(r.c[0]) != len(r.f[0]): r.c = None
+    r.morf = {}
+    return r
+
 
 ALIS = {"m": {"tegas": "eyebrow003", "tipis": "eyebrow001", "tebal": "eyebrow009", "melengkung": "eyebrow012"}, "f": {"tegas": "eyebrow006", "tipis": "eyebrow010", "tebal": "eyebrow002", "melengkung": "eyebrow004"}}
 RAMBUT = {"pendek": ("mh/hair/short02", 3300), "pendek2": ("mh/hair/short04", 2600), "pendek3": ("mh/hair/short01", 2600), "lurus": ("mh/hair/bob02", 1922), "gelombang": ("mh/hair/bob01", 3200), "panjang": ("mh/hair/long01", 3000),
@@ -13,7 +29,7 @@ def alfa_kotak(im, uv):
 
 
 def bibir(b, bg, jk):
-    im = np.asarray(Image.open(f"{OUT}/tek/kulit_{'pria' if jk == 'm' else 'wanita'}.png").convert("RGB")).astype(float)
+    im = np.asarray(Image.open(f"{OUT}/tek/kulit_{'pria' if jk in 'ma' else 'wanita'}.png").convert("RGB")).astype(float)
     S = im.shape[0]
     r = np.zeros(len(bg.v)); n = np.zeros(len(bg.v))
     for f, q in zip(bg.f, bg.uv):
@@ -44,8 +60,25 @@ def kulit_kepala(b, bg):
     return np.clip((y - batas) / .012, 0, 1) ** 1.2
 
 
+def jenggot(b, kp):
+    """Kumis & jenggot (kartu rambut CC0), beberapa potongan."""
+    s, my, h = b.ukur, b.mulut, b.kepala["head"]; out = {}
+    def siap(bg, tr):
+        for m1 in ("muka_bulat", "muka_persegi", "muka_lancip", "muka_tua", "bicara", "mulut_senyum", "mulut_lebar"): bg.morf[m1] = b.morf(bg, {**MORF, **EKSPRESI}[m1]) if m1 != "muka_tua" else b.morf_V(bg, b.VTUA)
+        for f in (bg,): bg.w = np.zeros_like(bg.w); bg.w[:, IDX["head"]] = 1
+        q = kurangi(bg, tr, False); warnai(q, None, np.clip(ao(q, [kp], jauh=.04, n=16) * 1.4, 0, 1)); return q
+    P_ = K + "/dl/pk/clothes/"
+    out["kumis"] = siap(b.pakai(P_ + "rehmanpolanski_moustache_viking"), 700)
+    out["jenggot_tebal"] = siap(b.pakai(P_ + "rehmanpolanski_beard_viking"), 2000)
+    g = b.pakai(P_ + "rehmanpolanski_beard_viking"); g.saring(lambda c, f: abs(c[0]) < .024 * s); out["jenggot_kambing"] = siap(g, 600)
+    g = b.pakai(P_ + "rehmanpolanski_beard_viking"); q = siap(g, 2000); y0 = my - .035 * s
+    t = np.clip((y0 - q.v[:, 1]) / (.05 * s), 0, None); q.v[:, 1] -= t * .105 * s; q.v[:, 0] *= 1 - .22 * np.clip(t, 0, 2) * .8; q.v[:, 2] += np.where(t > 0, .012 * np.sin(np.clip(t, 0, 2)) * s, 0)
+    q.w[:, IDX["head"]] = 1; out["jenggot_penyihir"] = q
+    return out
+
+
 def buat(jk):
-    b = badan(jk)
+    b = badan(jk); sj = {"a": "m", "b": "f"}.get(jk, jk)
     s = b.ukur
     h = b.kepala["head"]
     lh = b.kepala["neck"]
@@ -57,6 +90,7 @@ def buat(jk):
     for n, d in semua.items():
         kp.morf[n] = b.morf(kp, d)
     morf_badan(b, kp)
+    if jk in "mf": kp.morf["muka_tua"] = b.morf_V(kp, b.VTUA)
     m = [i for i, r in enumerate(bibir(b, kp, jk)) if r > .5]
     b.mulut = kp.v[m][:, 1].mean()
     # muka tetap rapat; belakang kepala & leher dikurangi
@@ -70,7 +104,7 @@ def buat(jk):
     jauh = np.clip((np.abs(c[:, 0]) / s - .045) / .03, 0, 1) + np.clip((h[2] + .06 * s - c[:, 2]) / (.03 * s), 0, 1) + np.clip((b.mulut - .05 * s - c[:, 1]) / (.02 * s), 0, 1) + np.clip((c[:, 1] - b.mulut - .115 * s) / (.02 * s), 0, 1)
     for i, x in enumerate(np.clip(jauh, .15, .62)):
         vg.add([i], float(x), 'REPLACE')
-    d = ob.modifiers.new("d", 'DECIMATE'); d.ratio = 5600 / T0; d.vertex_group = "k"; d.vertex_group_factor = 1.5; d.use_symmetry = True; d.symmetry_axis = 'X'; d.use_collapse_triangulate = True
+    d = ob.modifiers.new("d", 'DECIMATE'); d.ratio = 5600 / T0; d.vertex_group = "k"; d.vertex_group_factor = 1.5; d.use_collapse_triangulate = True
     q = dari_blender(ob, kp); bpy.data.objects.remove(ob)
     warnai(q, bibir(b, q, jk), np.clip(ao(q, jauh=.12) * 1.25, 0, 1), jenggot_topeng(b, q), kulit_kepala(b, q))
     isi["kepala"] = q
@@ -78,6 +112,7 @@ def buat(jk):
     e = b.pakai(MH + "/eyes/low-poly")
     for n, d_ in semua.items():
         e.morf[n] = b.morf(e, d_)
+    if jk in "mf": e.morf["muka_tua"] = b.morf_V(e, b.VTUA)
     ey = h[1] + .0
     A = np.clip(ao(e, [q], jauh=.03, n=24) * 1.3, .35, 1)
     warnai(e, None, A); isi["mata"] = e
@@ -96,18 +131,19 @@ def buat(jk):
         bg.uv = [[((ox + np.clip((x - lo[0]) / (hi[0] - lo[0]), 0, 1) * 508) / 1024, 1 - (oy + (1 - np.clip((y - lo[1]) / (hi[1] - lo[1]), 0, 1)) * 124) / 512) for x, y in p] for p in bg.uv]
         for n, d_ in semua.items():
             bg.morf[n] = b.morf(bg, d_)
+        if jk in "mf": bg.morf["muka_tua"] = b.morf_V(bg, b.VTUA)
         return bg
-    L = kurangi(kartu(MH + ("/eyelashes/eyelashes02" if jk == "f" else "/eyelashes/eyelashes01"), 0), 260, False)
+    L = kurangi(kartu(MH + ("/eyelashes/eyelashes02" if sj == "f" else "/eyelashes/eyelashes01"), 0), 260, False)
     warnai(L); isi["bulu_mata"] = L
-    for i, (n, a) in enumerate(ALIS[jk].items()):
+    for i, (n, a) in enumerate(ALIS[sj].items()):
         g = kurangi(kartu(f"{MH}/eyebrows/{a}", 2 + i), 200, False)
         T, _ = segitiga(g.f); g.v = g.v + normal(g.v, T) * .0006
         warnai(g); isi["alis_" + n] = g
     a = np.asarray(at).astype(float) / 255
     g = a[..., :3].mean(-1); m_ = a[..., 3] > .3
     g = np.clip(g / max(g[m_].mean(), .02) * .5, .25, .85)
-    Image.fromarray((np.stack([g, g, g, a[..., 3]], -1) * 255).astype("u1")).save(f"{OUT}/tek/alis_{jk}.png")
-    tulis_glb(f"{OUT}/{jk}/kepala.glb", b, isi)
+    if jk in "mf": Image.fromarray((np.stack([g, g, g, a[..., 3]], -1) * 255).astype("u1")).save(f"{OUT}/tek/alis_{jk}.png")
+    for n_, x in isi.items(): simpan(jk, n_, x, ringan(x, 1700) if n_ == "kepala" else None)
     print(jk, {k: v.nsegi() for k, v in isi.items()}, "asal", T0)
     # tangan & lengan
     for nama, pilih, tr in (("tangan", lambda s_: ["hand." + s_, "thumb1." + s_, "thumb2." + s_, "index1." + s_, "index2." + s_, "mid1." + s_, "mid2." + s_], 1500),):
@@ -123,7 +159,7 @@ def buat(jk):
     ix = [[IDX[f"{t}.{s_}"] for t in ("upperarm", "lowerarm")] for s_ in "lr"]
     g = gabung(*[b.kulit(lambda c, f, ix=i: b.W[list(f)][:, ix].sum(1).mean() > .35) for i in ix]); morf_badan(b, g); g = kurangi(g, 1500)
     warnai(g, None, np.clip(ao(g, jauh=.1, n=24) * 1.2, 0, 1)); isi2["lengan"] = g
-    tulis_glb(f"{OUT}/{jk}/tangan.glb", b, isi2)
+    for n_, x in isi2.items(): simpan(jk, n_, x, ringan(x, 420))
     rm = {}
     for n, (p, tr) in RAMBUT.items():
         r = b.pakai(K + "/dl/" + p)
@@ -140,13 +176,16 @@ def buat(jk):
         else:
             r.w = np.zeros_like(r.w); r.w[:, IDX["head"]] = 1
         warnai(r, None, np.clip(ao(r, [q], jauh=.06, n=20) * 1.35, 0, 1)); rm[n] = r
-    tulis_glb(f"{OUT}/{jk}/rambut.glb", b, rm)
+    if jk == "m": rm.update(jenggot(b, q))
+    for n_, x in rm.items(): simpan(jk, "r_" + n_ if n_ in RAMBUT else n_, x, ringan(x, max(420, x.nsegi() // 4)))
+    json.dump({"tulang": TULANG, "induk": [TULANG.index(INDUK[t]) if INDUK[t] else -1 for t in TULANG], "basis": [b.tulang_diam()[t].tolist() for t in TULANG], "letak": [np.asarray(b.kepala.get(t, [0, 0, 0]), float).tolist() for t in TULANG], "tinggi": TINGGI[jk]}, open(f"{KERJA}/rangka_{jk}.json", "w"))
     print({k: v.nsegi() for k, v in rm.items()})
     return b
 
 
 if __name__ == "__main__":
-    for j in [x for x in sys.argv[1:] if x in "mf"] or ["m", "f"]:
-        if j == "f" and BAKU is None:
+    siap_baku = False
+    for j in [x for x in sys.argv[1:] if x in "mfab"] or ["m", "f", "a", "b"]:
+        if j != "m" and not siap_baku:
             badan("m")
-        buat(j)
+        siap_baku = True; buat(j)

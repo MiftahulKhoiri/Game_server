@@ -7,3 +7,5 @@ Python butuh: pip pyoidn scikit-image opencv-python-headless bpy.
 [selesai] bahan, atlas, perakit, shader, dalam.gd, takhta.py versi pertama terpanggang (cepat).
 [sedang] menilai & memoles ruang_takhta.
 [berikut] istana_kegelapan -> foto ke main -> gua_goblin -> gua_batu -> 7 ruangan -> peti/benda -> arena -> uji & ASSETS.md.
+[selesai] dasar istana.py & gua.py (SDF gua, gua_dasar.py), bongkah.py. [sedang] panggang penuh istana+takhta (antre.sh), nilai gua
+[selesai ditulis, belum dinilai] benteng.py (gua_batu), desa.py (7 ruangan). Panggang: panggang.sh benteng.py|gua.py|istana.py|takhta.py|"desa.py cepat toko_ramuan"

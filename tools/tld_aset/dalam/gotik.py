@@ -168,3 +168,8 @@ def bibir(a,rows,lap='batu_halus',h=.17,t=.2,jalan='O'):
                 if g(x+dx,z+dz) in jalan:
                     c=(x+.5+dx*(.5-t/2),-.25,z+.5+dz*(.5-t/2));s=(t,1.0+t) if dx else (1.0+t,t);j=1+.12*(a.rng.random()-.5)
                     a.m(kotak(s[0]*.995,h+.25+.02*(j-1),s[1]*.995,.035),lap,T(c),rona=(j*.9,)*3)
+
+def ambang(a,M,x0,w,h,z,inti,tepi,e=1.5):
+    """isi portal: gradasi cahaya dari dalam (terang di tengah bawah, gelap di tepi)"""
+    V,F=bidang((x0,0,z),(w,0,0),(0,h,0),10,12);u=(V[:,0]-x0)/w-.5;v=V[:,1]/h;d=np.sqrt((u*2.1)**2+((v-.22)*1.35)**2);k=np.clip(1-d,0,1)[:,None]**1.5
+    a.m((V,F),M=M,mat='pendar',rona=np.array(tepi)*(1-k)+np.array(inti)*k,emit=dict(c=list(np.array(inti)*.6+np.array(tepi)*.4),e=e),ang=0,uv=np.zeros((len(F),3,2)))

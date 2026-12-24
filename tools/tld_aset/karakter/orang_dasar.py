@@ -3,6 +3,9 @@ from inti import *
 
 TG = {"m": dict(gender=1, age=.5, muscle=.70, weight=.48, proportions=.88, height=.62, cupsize=.5, firmness=.5),
       "f": dict(gender=0, age=.47, muscle=.56, weight=.44, proportions=.95, height=.56, cupsize=.45, firmness=.7)}
+TG["a"] = dict(gender=1, age=.235, muscle=.5, weight=.5, proportions=.6, height=.5, cupsize=.5, firmness=.5)      # anak laki-laki
+TG["b"] = dict(gender=0, age=.235, muscle=.5, weight=.48, proportions=.6, height=.5, cupsize=.3, firmness=.5)     # anak perempuan
+TINGGI = {"m": 1.80, "f": 1.71, "a": 1.24, "b": 1.20}
 WAJAH_M = {"head/head-oval": .25, "head/head-rectangular": .15, "chin/chin-width-incr": .18, "chin/chin-prominent-incr": .25, "chin/chin-jaw-drop-incr": .12, "chin/chin-bones-incr": .35,
            "cheek/l-cheek-bones-incr": .35, "cheek/l-cheek-inner-decr": .2, "nose/nose-scale-horiz-decr": .22, "nose/nose-point-width-decr": .2, "nose/nose-hump-incr": .06,
            "eyes/l-eye-scale-incr": .16, "eyes/l-eye-height2-incr": .08, "eyebrows/eyebrows-trans-down": .22, "mouth/mouth-scale-horiz-incr": .10, "mouth/mouth-lowerlip-volume-incr": .12, "neck/neck-scale-horiz-incr": .15}
@@ -43,16 +46,24 @@ for d in [WAJAH_M, WAJAH_F, *MORF.values(), *EKSPRESI.values()]:
     ada(d)
 
 
+WAJAH_A = {"eyes/l-eye-scale-incr": .30, "nose/nose-scale-vert-decr": .15, "head/head-round": .25, "cheek/l-cheek-volume-incr": .25}
+WAJAH = {"m": WAJAH_M, "f": WAJAH_F, "a": WAJAH_A, "b": dict(WAJAH_A, **{"mouth/mouth-upperlip-volume-incr": .2, "eyes/l-eye-scale-incr": .42})}
+
+
 def badan(jk, **k):
-    tg = 1.80 if jk == "m" else 1.71
-    b = Badan(TG[jk], WAJAH_M if jk == "m" else WAJAH_F, tinggi=tg, **k)
+    tg = TINGGI[jk]
+    b = Badan(TG[jk], WAJAH[jk], tinggi=tg, **k)
     b.jk = jk
     mk = dict(TG[jk])
     b.VB = {}
     for n, g in (("tubuh_lebar", dict(weight=.92)), ("tubuh_kurus", dict(weight=.12)), ("tubuh_otot", dict(muscle=1.0 if jk == "m" else .92))):
-        q = Badan(dict(mk, **g), WAJAH_M if jk == "m" else WAJAH_F, tinggi=tg)
-        V = q.V0.copy()          # tinggi bagian tubuh disamakan: hanya keliling yang berubah
-        b.VB[n] = V
+        if jk in "ab" and n == "tubuh_otot": continue
+        b.VB[n] = Badan(dict(mk, **g), WAJAH[jk], tinggi=tg).V0
+    if jk in "mf":        # wajah tua: hanya kepala & leher
+        T = Badan(dict(mk, age=.93, muscle=.45), WAJAH[jk], tinggi=tg).V0; hw = b.W[:, [IDX["head"], IDX["neck"]]].sum(1, keepdims=True)
+        # dipasang di sekitar kepala sendiri supaya letaknya tidak bergeser
+        m = b.W[:, IDX["head"]] > .9; g = T[m].mean(0) - b.V0[m].mean(0)
+        b.VTUA = b.V0 + (T - g - b.V0) * hw
     return b
 
 

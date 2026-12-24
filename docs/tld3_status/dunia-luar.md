@@ -5,3 +5,7 @@ tanah satu shader splat; bangunan & benda python->biner->.res; dipanggang per pe
 SELESAI: assets/bahan + bahan.gd + rakit_bahan.gd + padat.gdshader; larik tanah assets/alam/tanah_{d,n}.jpg; penyalur ke dalam.gd di world_build.gd
 SEDANG: kartu daun (kartu.py) -> larik flora -> tumbuhan
 BERIKUTNYA: bangunan desa, tanah, penempatan (luar.gd), langit, desa_awal, foto; lalu hutan, perbatasan, gunung, arena
+[12:55] SELESAI: larik flora (flora_larik.py), pohon & rumput (tumbuhan.py -> assets/alam/flora/*.res), 16 bangunan (bangunan.py -> assets/bangunan/*.res). Alur: python3 X.py /home/claude/kerja/bahan/luar/bin/<flora|bangunan|benda>; /home/claude/kerja/bahan/luar/alat/luar/impor.sh <bin> res://...
+SEDANG: benda.py (palisade, gapura, tenda, batu, dst), lalu luar.gd (penempatan), tanah.gd, langit
+[13:10] SELESAI: benda.py -> assets/bangunan/benda/*.res (pagar, gapura, tenda, batu, dst.; benda.json berisi titik asap/lampu).
+SEDANG: scripts/visual/tanah.gd (tanah+air+lava), luar.gd (penempatan pohon/batu/bangunan), langit.gd; panggang ke assets/alam/peta/<peta>.res (MeshLibrary)

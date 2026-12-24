@@ -44,5 +44,5 @@ void fragment() {
 	NORMAL_MAP_DEPTH = 1.0;
 	ROUGHNESS = mix(mix(q.b, 1.0, lm), 0.35, basah * max(atas, 0.25));
 	SPECULAR = 0.35;
-	EMISSION = nyala * (0.25 + 2.2 * c) * nyl * COLOR.rgb * 2.6;
+	EMISSION = (api > 1.5 ? nyala * COLOR.rgb * 3.2 : nyala * (0.55 + 0.6 * q.g) * 1.5) * nyl;
 }

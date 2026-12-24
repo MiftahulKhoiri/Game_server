@@ -6,6 +6,7 @@ uniform sampler2DArray rinci_l : filter_linear_mipmap, repeat_enable;
 uniform float angin = 1.0;
 uniform float basah = 0.0;
 uniform float tembus = 0.35;
+uniform float lembar = 1.0;             // 0 untuk rumput (kartu berdiri)
 uniform float batas = 0.0;              // > 0: mengecil lalu hilang di jarak ini (rumput, pakis)
 uniform float jarak_pahlawan = 0.0;     // > 0: bagian antara kamera dan pahlawan memudar
 varying float lapis;
@@ -44,9 +45,12 @@ void fragment() {
 		}
 	}
 	float l = floor(lapis + 0.5);
-	vec4 c = texture(gambar, vec3(UV, l));
+	vec4 c = texture(gambar, vec3(UV, l), l > 2.5 ? -0.8 : -0.3);
 	if (l > 2.5) {
-		if (c.a < mix(0.42, 0.20, clamp(jauh * 0.035, 0.0, 1.0))) {
+		// kartu yang dilihat hampir dari sisinya dihilangkan supaya tidak tampak sebagai lembaran
+		float miring = abs(dot(normalize(cross(dFdx(VERTEX), dFdy(VERTEX))), normalize(VERTEX)));
+		float ambang = mix(0.42, 0.22, clamp(jauh * 0.035, 0.0, 1.0)) + (1.0 - smoothstep(0.10, 0.34, miring)) * lembar;
+		if (c.a < ambang) {
 			discard;
 		}
 		vec3 n = NORMAL;
