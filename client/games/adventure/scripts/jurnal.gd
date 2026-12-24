@@ -5,6 +5,7 @@ extends CanvasLayer
 ##           dan tempat rahasia yang sudah ditemukan; daftar wilayah yang pernah dikunjungi.
 ##   Kabar : pemberitahuan terakhir (Session.notices): tawaran dagang, kejadian dunia, hadiah.
 
+const Tema := preload("res://games/adventure/scripts/visual/tema.gd")
 const Sambung := preload("res://games/adventure/scripts/lokal/sambung.gd")
 
 signal closed
@@ -13,15 +14,15 @@ const Maps = preload("res://games/adventure/scripts/maps.gd")
 const StoryMod = preload("res://games/adventure/scripts/story.gd")
 const TABS := ["Misi", "Peta", "Kabar"]
 const STATUS_TEXT := {"locked": "Terkunci", "available": "Bisa diterima", "active": "Sedang dikerjakan", "done": "Selesai — ambil hadiah", "claimed": "Tuntas"}
-const STATUS_COLOR := {"locked": Color("8a8a8a"), "available": Color("9fd8ff"), "active": Color("ffd27a"), "done": Color("9fe6a0"), "claimed": Color("b9b9b0")}
+const STATUS_COLOR := {"locked": Color("8a8a8a"), "available": Color("9fd8ff"), "active": Color("f0d28c"), "done": Color("b5d99a"), "claimed": Color("b9b9b0")}
 const GIVERS := {"nenek_penjual": "Nenek (Penjual Sayur)", "petani": "Petani", "kapten_kem": "Kapten Rimba"}
 const MAP_W := 660.0
 ## Warna petak pada peta.
 const TILE_COLOR := {
-	".": Color("5fae4a"), "f": Color("6dbb55"), "=": Color("d9b97c"), "~": Color("3d7fc4"), "#": Color("2f5e2a"),
-	"P": Color("6b4a2a"), "H": Color("a0523d"), "D": Color("e0a050"), "F": Color("8a6a3a"), "T": Color("86603a"),
-	"R": Color("6f6a62"), "M": Color("a59a8a"), "G": Color("8d8170"), "S": Color("9a9aa3"), "B": Color("b08850"),
-	"N": Color("e0a050"), "W": Color("6fa0c0"), "O": Color("4b4553"), "L": Color("e0602a"), "K": Color("8a2a2a"),
+	".": Color("a99c62"), "f": Color("b3a668"), "=": Color("e6cf9a"), "~": Color("6f8f98"), "#": Color("6e7446"),
+	"P": Color("5e4226"), "H": Color("8c4a30"), "D": Color("c98a3a"), "F": Color("7c5e36"), "T": Color("8f7040"),
+	"R": Color("77695a"), "M": Color("b7a585"), "G": Color("a08c6c"), "S": Color("85796a"), "B": Color("9a7440"),
+	"N": Color("c98a3a"), "W": Color("7d9aa2"), "O": Color("4a3c3c"), "L": Color("c2521e"), "K": Color("7a2418"),
 }
 
 var is_open := false
@@ -52,13 +53,7 @@ func _ready() -> void:
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	preload("res://games/adventure/scripts/layar.gd").kolom(margin, 1080.0)  # layar mendatar: isi di kolom tengah
 	var panel := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color("1c2430")
-	sb.border_color = Color("8fb4d8")
-	sb.set_border_width_all(3)
-	sb.set_corner_radius_all(22)
-	sb.set_content_margin_all(20)
-	panel.add_theme_stylebox_override("panel", sb)
+	panel.add_theme_stylebox_override("panel", Tema.kotak("panel"))
 	margin.add_child(panel)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 12)
@@ -83,9 +78,10 @@ func _ready() -> void:
 	_body.add_theme_constant_override("separation", 10)
 	scroll.add_child(_body)
 	_status = _label("", 22)
-	_status.add_theme_color_override("font_color", Color("ffd27a"))
+	_status.add_theme_color_override("font_color", Color("f0d28c"))
 	box.add_child(_status)
 	box.add_child(_button("Tutup", func() -> void: closed.emit(), 84))
+	Tema.pasang(self)
 
 
 func open(p_tab := 0) -> void:
@@ -128,13 +124,7 @@ func _build_story_card() -> void:
 	if Session.offline:
 		return
 	var card := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color("2e2438")
-	sb.border_color = Color("e8c070")
-	sb.set_border_width_all(3)
-	sb.set_corner_radius_all(14)
-	sb.set_content_margin_all(14)
-	card.add_theme_stylebox_override("panel", sb)
+	card.add_theme_stylebox_override("panel", Tema.kotak("baris"))
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 4)
 	card.add_child(v)
@@ -157,13 +147,7 @@ func _build_quests() -> void:
 	for q: Dictionary in sorted:
 		var st := str(q.get("status", ""))
 		var card := PanelContainer.new()
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color("26303e")
-		sb.border_color = STATUS_COLOR.get(st, Color.WHITE)
-		sb.set_border_width_all(2)
-		sb.set_corner_radius_all(14)
-		sb.set_content_margin_all(14)
-		card.add_theme_stylebox_override("panel", sb)
+		card.add_theme_stylebox_override("panel", Tema.kotak("baris"))
 		var v := VBoxContainer.new()
 		v.add_theme_constant_override("separation", 4)
 		card.add_child(v)
@@ -202,7 +186,7 @@ func make_map_image(map_id: String, player: Vector2) -> Image:
 	var img := Image.create(maxi(1, w), maxi(1, h), false, Image.FORMAT_RGBA8)
 	for y in h:
 		for x in rows[y].length():
-			img.set_pixel(x, y, TILE_COLOR.get(rows[y][x], Color("5fae4a")))
+			img.set_pixel(x, y, TILE_COLOR.get(rows[y][x], Color("a99c62")))
 	for ex: Dictionary in Maps.EXITS.get(map_id, []):
 		var p: Vector2i = ex.pos
 		if p.x >= 0 and p.y >= 0 and p.x < w and p.y < h:
@@ -229,7 +213,7 @@ func _build_map() -> void:
 	if pos == Vector2.ZERO:
 		pos = Vector2(int(st.get("x", 0)), int(st.get("y", 0)))
 	var head := _label(str(Maps.NAMES.get(map_id, map_id)), 32)
-	head.add_theme_color_override("font_color", Color("ffe08a"))
+	head.add_theme_color_override("font_color", Color("f0d28c"))
 	_body.add_child(head)
 	if Maps.ZONA.has(map_id):
 		var z: Array = Maps.ZONA[map_id]
@@ -239,8 +223,14 @@ func _build_map() -> void:
 	var tex := TextureRect.new()
 	tex.texture = map_texture
 	tex.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var sm := ShaderMaterial.new()
+	sm.shader = load("res://games/adventure/scripts/visual/peta_perkamen.gdshader")
+	sm.set_shader_parameter("derau", load("res://games/adventure/assets/alam/derau.png"))
+	sm.set_shader_parameter("petak", Vector2(img.get_size()))
+	tex.material = sm
 	tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tex.stretch_mode = TextureRect.STRETCH_SCALE
+	tex.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	var aspect := float(img.get_height()) / float(maxi(1, img.get_width()))
 	tex.custom_minimum_size = Vector2(MAP_W, clampf(MAP_W * aspect, 160.0, 720.0))
 	_body.add_child(tex)
@@ -270,7 +260,7 @@ func _build_notices() -> void:
 		var n: Dictionary = Session.notices[i]
 		var when := Time.get_datetime_string_from_unix_time(int(n.at) + int(Time.get_time_zone_from_system().get("bias", 0)) * 60, true).substr(11, 5)
 		var l := _label("%s  %s" % [when, str(n.text)], 22)
-		l.add_theme_color_override("font_color", {"dagang": Color("ffd27a"), "kejadian": Color("ff9c8c"), "hadiah": Color("9fe6a0")}.get(str(n.kind), Color("e8e8e0")) if not bool(n.read) else Color("a8a8a0"))
+		l.add_theme_color_override("font_color", {"dagang": Color("f0d28c"), "kejadian": Color("ff9c8c"), "hadiah": Color("b5d99a")}.get(str(n.kind), Color("e8e8e0")) if not bool(n.read) else Color("a8a8a0"))
 		_body.add_child(l)
 		n.read = true
 
@@ -280,6 +270,8 @@ func _label(text: String, size := 26) -> Label:
 	l.text = text
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.add_theme_font_size_override("font_size", size)
+	if size >= 32:
+		Tema.judul(l)
 	return l
 
 

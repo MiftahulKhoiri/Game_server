@@ -2,6 +2,7 @@ extends Control
 ## Ransel: lihat barang, pakai ramuan, pasang/lepas perlengkapan, dan istirahat di desa.
 ## Semua aturan dijalankan SERVER (docs/API.md); layar ini hanya mengirim permintaan.
 
+const Tema := preload("res://games/adventure/scripts/visual/tema.gd")
 const Sambung := preload("res://games/adventure/scripts/lokal/sambung.gd")
 const WORLD_SCENE := "res://games/adventure/scenes/world3d.tscn"
 const ITEM_ART_DIR := "res://games/adventure/assets/items/"
@@ -23,6 +24,7 @@ var _busy := false
 
 
 func _ready() -> void:
+	theme = Tema.tema()
 	_build_ui()
 	var res: Dictionary = await Sambung.api().item_catalog()  # katalog semua barang
 	if not res.ok:
@@ -51,42 +53,62 @@ func _rebuild() -> void:
 	_add_header("Dipakai")
 	var bonus_atk := 0
 	var bonus_def := 0
+	var pakai := HBoxContainer.new()
+	pakai.add_theme_constant_override("separation", 10)
+	_list.add_child(pakai)
 	for slot: Array in SLOTS:
 		var id := str(_equipment().get(slot[0], ""))
 		var row := HBoxContainer.new()
-		var label := _make_label("%s: %s" % [slot[1], _name_of(id) if id != "" else "-"], 26)
+		row.add_theme_constant_override("separation", 10)
+		if id != "":
+			row.add_child(_icon_for(id, "equipment"))
+		var label := _make_label("%s\n%s" % [slot[1], _name_of(id) if id != "" else "-"], 21)
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		label.custom_minimum_size.y = 72
 		row.add_child(label)
 		if id != "":
 			bonus_atk += int(_catalog.get(id, {}).get("attack", 0))
 			bonus_def += int(_catalog.get(id, {}).get("defense", 0))
-			row.add_child(_make_button("Lepas", _on_unequip.bind(str(slot[0])), false, 130))
-		_list.add_child(row)
-	_list.add_child(_make_label("Bonus: serang +%d, tahan +%d" % [bonus_atk, bonus_def], 24))
+			row.add_child(_make_button("Lepas", _on_unequip.bind(str(slot[0])), false, 96, 60))
+		pakai.add_child(Tema.baris(row))
+	_list.add_child(_make_label("Bonus: serang +%d, tahan +%d" % [bonus_atk, bonus_def], 22))
 
 	_add_header("Barang")
 	if st.inventory.is_empty():
-		_list.add_child(_make_label("Ransel kosong.", 26))
+		_list.add_child(_make_label("Ransel kosong.", 24))
+	_kisi = GridContainer.new()
+	_kisi.columns = 2
+	_kisi.add_theme_constant_override("h_separation", 10)
+	_kisi.add_theme_constant_override("v_separation", 8)
+	_kisi.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_list.add_child(_kisi)
 	for item: Dictionary in st.inventory:
 		_add_item_row(str(item.id), int(item.qty))
+
+
+var _kisi: GridContainer
 
 
 func _add_item_row(id: String, qty: int) -> void:
 	var def: Dictionary = _catalog.get(id, {})
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 14)
+	row.add_theme_constant_override("separation", 12)
 	row.add_child(_icon_for(id, str(def.get("kind", ""))))
 	var detail := ""
 	if int(def.get("attack", 0)) > 0:
-		detail = "\nSerang +%d" % int(def.attack)
+		detail = "Serang +%d" % int(def.attack)
 	elif int(def.get("defense", 0)) > 0:
-		detail = "\nTahan +%d" % int(def.defense)
+		detail = "Tahan +%d" % int(def.defense)
 	elif int(def.get("heal", 0)) > 0:
-		detail = "\nHP +%d" % int(def.heal)
+		detail = "HP +%d" % int(def.heal)
 	var rarity := str(def.get("rarity", "biasa"))
 	if rarity != "biasa":
-		detail += "\n" + rarity.capitalize()
-	var label := _make_label("%s  x%d%s" % [_name_of(id), qty, detail], 26)
+		detail += ("  ·  " if detail != "" else "") + rarity.capitalize()
+	var label := _make_label("%s  x%d%s" % [_name_of(id), qty, "\n" + detail if detail != "" else ""], 22)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if RARITY_COLOR.has(rarity):  # kelangkaan barang (roadmap no. 144)
 		label.add_theme_color_override("font_color", RARITY_COLOR[rarity])
@@ -94,16 +116,16 @@ func _add_item_row(id: String, qty: int) -> void:
 	var kind := str(def.get("kind", ""))
 	if id == "ramuan":
 		var full := int(Session.player.state.hp) >= int(Session.player.state.max_hp)
-		row.add_child(_make_button("Pakai", _on_use.bind(id), full, 130))
+		row.add_child(_make_button("Pakai", _on_use.bind(id), full, 110, 62))
 	elif id == "ramuan_kekuatan":
-		row.add_child(_make_button("Minum", _on_use.bind(id), false, 130))
+		row.add_child(_make_button("Minum", _on_use.bind(id), false, 110, 62))
 	elif kind == "food":
 		var full_hp := int(Session.player.state.hp) >= int(Session.player.state.max_hp)
-		row.add_child(_make_button("Makan", _on_use.bind(id), full_hp, 130))
+		row.add_child(_make_button("Makan", _on_use.bind(id), full_hp, 110, 62))
 	elif kind == "equipment":
 		var worn := _is_worn(id)
-		row.add_child(_make_button("Dipakai" if worn else "Pakai", _on_equip.bind(id), worn, 150))
-	_list.add_child(row)
+		row.add_child(_make_button("Dipakai" if worn else "Pakai", _on_equip.bind(id), worn, 110, 62))
+	_kisi.add_child(Tema.baris(row))
 
 
 func _is_worn(id: String) -> bool:
@@ -156,8 +178,8 @@ func _on_back() -> void:
 # --- tampilan ---
 
 func _add_header(text: String) -> void:
-	var label := _make_label(text, 34)
-	label.add_theme_color_override("font_color", Color("e0c070"))
+	var label := _make_label(text, 32)
+	label.add_theme_color_override("font_color", Color("e8c983"))
 	_list.add_child(label)
 
 
@@ -177,25 +199,34 @@ func _icon_for(id: String, kind: String) -> Control:
 
 
 func _build_ui() -> void:
-	var bg := ColorRect.new()
-	bg.color = Color("1a2420")
-	add_child(bg)
-	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	Tema.latar(self)
 
 	var margin := MarginContainer.new()
 	for side in ["left", "right", "top", "bottom"]:
 		margin.add_theme_constant_override("margin_" + side, 36)
 	add_child(margin)
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	preload("res://games/adventure/scripts/layar.gd").kolom(margin, 1040.0)  # layar mendatar: isi di kolom tengah
+	preload("res://games/adventure/scripts/layar.gd").kolom(margin, 1180.0)  # layar mendatar: isi di kolom tengah
 
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 14)
 	margin.add_child(box)
 
-	box.add_child(_make_label("Ransel", 44))
-	_summary = _make_label("", 28)
-	box.add_child(_summary)
+	var kepala := HBoxContainer.new()
+	kepala.add_theme_constant_override("separation", 14)
+	box.add_child(kepala)
+	var ik := TextureRect.new()
+	ik.texture = Tema.ikon("tas")
+	ik.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	ik.custom_minimum_size = Vector2(52, 52)
+	kepala.add_child(ik)
+	kepala.add_child(_make_label("Ransel", 38))
+	_summary = _make_label("", 21)
+	_summary.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_summary.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	kepala.add_child(_summary)
+	kepala.add_child(_make_button("Istirahat", _on_rest, false, 150, 62))
+	kepala.add_child(_make_button("Kembali", _on_back, false, 150, 62))
 
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -210,14 +241,13 @@ func _build_ui() -> void:
 	_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(_message)
 
-	box.add_child(_make_button("Istirahat (gratis, di desa)", _on_rest, false, 0, 90))
-	box.add_child(_make_button("Kembali", _on_back, false, 0, 100))
-
 
 func _make_label(text: String, font_size: int) -> Label:
 	var label := Label.new()
 	label.text = text
 	label.add_theme_font_size_override("font_size", font_size)
+	if font_size >= 32:
+		Tema.judul(label)
 	return label
 
 
@@ -226,6 +256,7 @@ func _make_button(text: String, callback: Callable, disabled := false, width := 
 	button.text = text
 	button.disabled = disabled
 	button.custom_minimum_size = Vector2(width, height)
-	button.add_theme_font_size_override("font_size", 28)
+	button.focus_mode = Control.FOCUS_NONE
+	button.add_theme_font_size_override("font_size", 22)
 	button.pressed.connect(callback)
 	return button

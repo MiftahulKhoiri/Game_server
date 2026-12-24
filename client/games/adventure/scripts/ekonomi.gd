@@ -3,6 +3,7 @@ extends CanvasLayer
 ## Semua aturan (emas, batas, titipan barang dagang) ada di server; layar ini hanya menampilkan state
 ## pemain (bank, storage, ledger) dan mengirim permintaan.
 
+const Tema := preload("res://games/adventure/scripts/visual/tema.gd")
 const Sambung := preload("res://games/adventure/scripts/lokal/sambung.gd")
 
 signal closed
@@ -54,20 +55,14 @@ func _ready() -> void:
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	preload("res://games/adventure/scripts/layar.gd").kolom(margin, 1040.0)  # layar mendatar: isi di kolom tengah
 	var panel := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color("1f2a24")
-	sb.border_color = Color("d4b04a")
-	sb.set_border_width_all(3)
-	sb.set_corner_radius_all(22)
-	sb.set_content_margin_all(22)
-	panel.add_theme_stylebox_override("panel", sb)
+	panel.add_theme_stylebox_override("panel", Tema.kotak("panel"))
 	margin.add_child(panel)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 12)
 	panel.add_child(box)
 	_title = _label("", 42)
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_title.add_theme_color_override("font_color", Color("ffe08a"))
+	_title.add_theme_color_override("font_color", Color("f0d28c"))
 	box.add_child(_title)
 	_info = _label("", 26)
 	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -82,9 +77,10 @@ func _ready() -> void:
 	scroll.add_child(_list)
 	_status = _label("", 24)
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_status.add_theme_color_override("font_color", Color("ffd27a"))
+	_status.add_theme_color_override("font_color", Color("f0d28c"))
 	box.add_child(_status)
 	box.add_child(_button("Tutup", func() -> void: closed.emit(), 84))
+	Tema.pasang(self)
 
 
 ## Buka layar dengan mode MODE_BANK / MODE_PETI / MODE_DAGANG.
@@ -181,7 +177,7 @@ func _build_ledger() -> void:
 			line += "  %s%d" % ["+" if g > 0 else "", g]
 		var l := _label(line, 21)
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.add_theme_color_override("font_color", Color("9fe6a0") if g > 0 else (Color("ff9c8c") if g < 0 else Color("d8d8d0")))
+		l.add_theme_color_override("font_color", Color("b5d99a") if g > 0 else (Color("ff9c8c") if g < 0 else Color("d8d8d0")))
 		_list.add_child(l)
 
 
@@ -503,6 +499,8 @@ func _label(text: String, size := 26) -> Label:
 	var l := Label.new()
 	l.text = text
 	l.add_theme_font_size_override("font_size", size)
+	if size >= 32:
+		Tema.judul(l)
 	return l
 
 

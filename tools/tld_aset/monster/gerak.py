@@ -62,7 +62,7 @@ class Biped:
         r.tambah("akar",None,(0,0,0),(0,0,.1)); r.tambah("panggul","akar",p,m); r.tambah("perut","panggul",m,d); r.tambah("dada","perut",d,l); r.tambah("leher","dada",l,k); r.tambah("kepala","leher",k,u)
         if "rahang" in L: r.tambah("rahang","kepala",g("rahang"),g("dagu"))
         for a,f in (("l",g),("r",kn)):
-            b=f("bahu"); r.tambah("bahu."+a,"dada",d*0.3+l*0.7+(b-l)*[.25,0,0],b); r.tambah("lengan."+a,"bahu."+a,b,f("siku")); r.tambah("hasta."+a,"lengan."+a,f("siku"),f("tangan")); r.tambah("tangan."+a,"hasta."+a,f("tangan"),f("jari"))
+            b=f("bahu"); r.tambah("bahu."+a,"dada",d*0.3+l*0.7+(b-l)*[.25,0,0],b); r.tambah("lengan."+a,"bahu."+a,b,f("siku")); r.tambah("hasta."+a,"lengan."+a,f("siku"),f("tangan")); bk=f("tangan")*.45+f("jari")*.55; r.tambah("tangan."+a,"hasta."+a,f("tangan"),bk); r.tambah("jemari."+a,"tangan."+a,bk,f("jari"))
             r.tambah("paha."+a,"panggul",f("paha"),f("lutut")); r.tambah("betis."+a,"paha."+a,f("lutut"),f("mata_kaki")); r.tambah("kaki."+a,"betis."+a,f("mata_kaki"),f("ujung_kaki"))
         s.H=u[2]; s.kaki=np.linalg.norm(g("paha")-g("lutut"))+np.linalg.norm(g("lutut")-g("mata_kaki"))
     def kakikan(s,q,tl=(0,0,0),tr=(0,0,0),pl=0,pr=0,yl=8,yr=-8,rap=1.0):
@@ -74,6 +74,7 @@ class Biped:
         R=q.R["lengan."+a]; # tekuk siku mengelilingi sumbu melintang lengan bawah
         d=sat(s.r.t["lengan."+a]-s.r.h["lengan."+a]); ax=sat(np.cross(d,[0,-1,0.25])); q.R["hasta."+a]=rot(ax,siku); q.R["lengan."+a]=R@rot(d,k*putar)
         if tangan: q.R["tangan."+a]=rot(ax,tangan)
+        gg=s.g.get("genggam_"+a,14); q.R["jemari."+a]=rot(sat(np.cross(d,[0,-.35,1.0])*(1 if s.g.get("telapak",1)>0 else -1)),gg)
     def dasar(s,t=0,napas=1.0):
         q=Pose(s.r); b=s.g["bungkuk"]; n=sn(t)*napas
         q.geser("panggul",(0,0,-0.035*s.kaki-0.006*s.H*(n+1)*0.5)); q.p("perut",b*0.5+n*0.8); q.p("dada",b*0.5-n*1.4); q.p("leher",-b*0.4+n*0.5); q.p("kepala",-b*0.6+n*0.6); q.p("bahu.l",0,-n*1.2,0); q.p("bahu.r",0,n*1.2,0); return q

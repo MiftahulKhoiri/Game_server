@@ -83,7 +83,7 @@ for nm, konst in PETA.items():
     jalan = lengkung(lembut(jln | is_("HDJ"), 3.4 if nm == "desa_awal" else 2.4, .22), .42 if not gn else .3); hutan = lembut(alam, 3.2, .16)
     if gn: A_, B_, C_ = lembut(is_("GX"), 3, .2), np.clip(_g(up(lava | jl), 4.5) * 2.1 + dr1 * .1, 0, 1), np.zeros((hh, ww))
     elif nm == "hutan_lebat": A_, B_, C_ = np.clip(_g(up(air), 4) * 1.6 + .5 * (dr2 > 1.1), 0, 1), lembut(is_("RKPN"), 3, .2), np.clip(_g(up(alam), 11) * 1.5 - .25 + dr2 * .35, 0, 1)
-    else: A_, B_, C_ = np.clip(_g(up(air | jb), 3.2) * 1.55 + dr1 * .07, 0, 1), (np.clip(lengkung(_g(up(kob), 7.5), .95) * 1.25 - .10 - .30 * np.clip(dr2 * .8 + dr1 * .45 - .45, 0, 1), 0, 1) if nm == "desa_awal" else lembut(is_("SRNA"), 2.0, .16)), lembut(is_("T"), 1.6, .05)
+    else: A_, B_, C_ = np.clip(_g(up(air | jb), 3.2) * 1.55 + dr1 * .07, 0, 1), (np.clip(lengkung(_g(up(kob), 9.0), 1.7) * 1.25 - .08 - .42 * np.clip(dr2 * .8 + dr1 * .45 - .45, 0, 1), 0, 1) if nm == "desa_awal" else lembut(is_("SRNA"), 2.0, .16)), lembut(is_("T"), 1.6, .05)
     # jejak roda: garis tengah jalan sempit
     jj = np.zeros((hh, ww)); gen = np.zeros((hh, ww))
     for sm in (0, 1):

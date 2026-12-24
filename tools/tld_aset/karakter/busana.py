@@ -285,7 +285,7 @@ def sepatu_tinggi(U): return sepatu_dasar(U, "rehmanpolanski_viking_boots", U.b.
 @potong("sabaton", 900, 340)
 def sabaton(U):
     """Bagian bawah sepatu saja (di bawah busana proyeksi)."""
-    bg = sepatu_tinggi(U); y = U.b.kepala["foot.l"][1] + .098 * U.s; bg.saring(lambda c, f: c[1] < y); return rapikan(bg)
+    return sepatu_rendah(U)
 
 
 @potong("lipatan_sepatu", 420, 160)
@@ -599,7 +599,7 @@ def jubah_punggung(U, lebar=1.0, panjang=1.0):
     q = P.kisi(G, 0, "kain", "jubah"); P._balik = None
     buang = [f for f, (i, j) in enumerate((i, j) for i in range(nv - 1) for j in range(nu - 1)) if j == 16 and i / (nv - 1) >= belah]
     satu = {i * nu + 17: i * nu + 16 for i in range(nv) if i / (nv - 1) < belah + .5 / nv}          # di atas belahan kedua sisi berbagi titik: tidak ada retak
-    q.f = [tuple(satu.get(x, x) for x in f) for t, f in enumerate(q.f) if t not in buang and not (f and t % (nu - 1) == 16 and t // (nu - 1) / (nv - 1) < belah)]; q.uv = [f for t, f in enumerate(q.uv) if t not in buang and not (t % (nu - 1) == 16 and t // (nu - 1) / (nv - 1) < belah)]; q.mat = q.mat[:len(q.f)]
+    q.f = [tuple(satu.get(x, x) for x in f) for t, f in enumerate(q.f) if t not in buang]; q.uv = [f for t, f in enumerate(q.uv) if t not in buang]; q.mat = q.mat[:len(q.f)]
     v = q.v; w = np.zeros((len(v), NB)); yj = [k["jubah1.m"][1], k["jubah2.m"][1], k["jubah3.m"][1]]
     kol = np.tile(hs, nv); pisah = np.clip((y0 + (y1 - y0) * belah - v[:, 1]) / (.10 * s), 0, 1); lx = np.clip(v[:, 0] / (lb * .9), -1, 1); tanda = np.where(np.tile(np.arange(nu), nv) < 17, -1, 1); lx = lx * (1 - pisah * .6) + tanda * pisah * .6
     L_ = {"l": np.clip(lx, 0, 1), "r": np.clip(-lx, 0, 1)}; L_["m"] = 1 - L_["l"] - L_["r"]
@@ -611,7 +611,7 @@ def jubah_punggung(U, lebar=1.0, panjang=1.0):
     # pengait bahu
     for sx in (1, -1):
         c = np.array([sx * lb * .74, y0 - .030 * s, 0]); zd = U.torso.luar(np.array([c[0], c[1], pt]), np.array([0, 0, 1.]), .3); c[2] = pt + (zd if zd == zd else .05) + .018
-        bubut(P, [(0, .021 * s), (.006, .021 * s), (.011, .012 * s), (.012, .001)], 11, c, [sx * .35, .25, 1.], [1., 0, 0], "kancing" + ("l" if sx > 0 else "r"), "emas", {"chest": .6, "clavicle.l" if sx > 0 else "clavicle.r": .4})
+        bubut(P, [(0, .0115 * s), (.004, .0115 * s), (.008, .007 * s), (.010, .001)], 11, c, [sx * .35, .25, 1.], [1., 0, 0], "kancing" + ("l" if sx > 0 else "r"), "emas", {"chest": .6, "clavicle.l" if sx > 0 else "clavicle.r": .4})
     return P
 
 

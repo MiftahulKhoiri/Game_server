@@ -13,3 +13,9 @@ Selesai: konsep naga, goblin. Sedang: konsep lain.
 - Selesai penuh (di assets/monster, resep di monster.gd): ular x6, rubah/babi/serigala/beruang_tulang (tulang.py, tengkorak pindaian museum CC0), belalang (pindaian CC0). Senjata alat_*.glb jadi (alat.py), belum dipasang.
 - Kulit varian: cat.py + KULIT di sendi.py (gaya lava/batu/bayangan/kutuk); hasil olah/kulit/. Alur per model baru: sketsa.py -> SENDI & KULIT -> olah.py -> cat.py -> rangka.py -> pasang.py -> DAFTAR.
 - Sedang: goblin (tri tahap jala), lalu antrean gen/semua.txt.
+## 25 Des 01:20
+- tri.py: ekstraksi jala kini hemat memori (2,2 GB, dulu >4 GB lalu mati). goblin.npz JADI (tri/goblin.npz). Naga = konsep/naga_11.png (empat kaki, sayap merah), tahap bentuk berjalan.
+- olah.py kini: titik luar (64 pandangan) + isi padat (TUTUP=3, jala TRELLIS berdinding ganda) + warna dari gambar gaussian (lukis.c). Panggang goblin SEDANG antre di kunci berat.
+- Setelah olah goblin: python3 cat.py goblin; rangka.py goblin; pasang.py goblin; tambah DAFTAR; foto.sh
+- semua.txt dipangkas 15: naga serigala orc babi beruang malzareth prajurit_kutukan iblis_lava ogre_rawa kelelawar tikus orc_batu kancil ayam rubah. Varian lain = dasar + kulit + proporsi + alat.
+- Semua proses >1 GB wajib lewat flock; jangan menyelonong.

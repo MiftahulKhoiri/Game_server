@@ -3,6 +3,7 @@ extends CanvasLayer
 ## Pilihan disimpan lewat Sambung.api() (POST /v1/players/me/hero); pemilik layar (world3d.gd)
 ## mengganti model di dunia lewat sinyal hero_changed.
 
+const Tema := preload("res://games/adventure/scripts/visual/tema.gd")
 const Sambung := preload("res://games/adventure/scripts/lokal/sambung.gd")
 
 signal closed
@@ -47,13 +48,7 @@ func _ready() -> void:
 	preload("res://games/adventure/scripts/layar.gd").kolom(margin, 1180.0, 24, 16)
 
 	var panel := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color("1d2b22")
-	sb.border_color = Color("5fb35a")
-	sb.set_border_width_all(3)
-	sb.set_corner_radius_all(22)
-	sb.set_content_margin_all(24)
-	panel.add_theme_stylebox_override("panel", sb)
+	panel.add_theme_stylebox_override("panel", Tema.kotak("panel"))
 	margin.add_child(panel)
 
 	var box := VBoxContainer.new()
@@ -62,7 +57,7 @@ func _ready() -> void:
 
 	var title := _label("Profil", 36)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_color_override("font_color", Color("d8f0c8"))
+	title.add_theme_color_override("font_color", Color("e8c983"))
 	box.add_child(title)
 
 	_info = _label("", 28)
@@ -118,7 +113,7 @@ func _ready() -> void:
 	_story = _label("", 22)
 	_story.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_story.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_story.add_theme_color_override("font_color", Color("b9c9bd"))
+	_story.add_theme_color_override("font_color", Color("b3a58c"))
 	info.add_child(_story)
 	_detail = _label("", 22)
 	_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -126,7 +121,7 @@ func _ready() -> void:
 
 	_status = _label("", 22)
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_status.add_theme_color_override("font_color", Color("ffd27a"))
+	_status.add_theme_color_override("font_color", Color("f0d28c"))
 	right.add_child(_status)
 	box = right  # tombol-tombol di kolom kanan
 
@@ -147,6 +142,7 @@ func _ready() -> void:
 	nxt.custom_minimum_size = Vector2(100, 64)
 	orow.add_child(nxt)
 	box.add_child(_button("Tutup", func() -> void: closed.emit()))
+	Tema.pasang(self)
 
 
 func open() -> void:
@@ -260,30 +256,7 @@ func _build_preview() -> SubViewport:
 	vp.transparent_bg = false
 	vp.size = Vector2i(600, 420)
 	vp.msaa_3d = Viewport.MSAA_2X
-	var env := Environment.new()
-	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color("2b3a33")
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("c4d2c8")
-	env.ambient_light_energy = 0.6
-	var we := WorldEnvironment.new()
-	we.environment = env
-	vp.add_child(we)
-	var sun := DirectionalLight3D.new()
-	sun.rotation = Vector3(deg_to_rad(-40), deg_to_rad(-30), 0)
-	sun.light_energy = 1.0
-	vp.add_child(sun)
-	var disc := MeshInstance3D.new()
-	var cyl := CylinderMesh.new()
-	cyl.top_radius = 0.75
-	cyl.bottom_radius = 0.75
-	cyl.height = 0.08
-	disc.mesh = cyl
-	var dm := StandardMaterial3D.new()
-	dm.albedo_color = Color("5b7a4a")
-	disc.material_override = dm
-	disc.position.y = -0.04
-	vp.add_child(disc)
+	Tema.panggung(vp)
 	_preview_holder = Node3D.new()
 	vp.add_child(_preview_holder)
 	var cam := Camera3D.new()
@@ -298,6 +271,8 @@ func _label(text: String, size: int) -> Label:
 	var l := Label.new()
 	l.text = text
 	l.add_theme_font_size_override("font_size", size)
+	if size >= 32:
+		Tema.judul(l)
 	return l
 
 

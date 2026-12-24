@@ -3,6 +3,7 @@ extends Control
 ## pendamping lalu pasang (maks 3) di belakang pemain; pendamping ikut menyerang saat bertarung.
 ## Semua aturan dijalankan SERVER (docs/API.md); layar ini hanya menampilkan dan mengirim permintaan.
 
+const Tema := preload("res://games/adventure/scripts/visual/tema.gd")
 const Sambung := preload("res://games/adventure/scripts/lokal/sambung.gd")
 const WORLD_SCENE := "res://games/adventure/scenes/world3d.tscn"
 const ITEM_ART_DIR := "res://games/adventure/assets/items/"
@@ -52,6 +53,7 @@ var _achievements: Array = []
 
 
 func _ready() -> void:
+	theme = Tema.tema()
 	_build_ui()
 	_show_page(0)
 	var res: Dictionary = await Sambung.api().shop_get()  # katalog semua barang
@@ -229,7 +231,7 @@ func _rebuild_equipment() -> void:
 			_equip_list.add_child(_item_row(id, _bonus_text(def), "Pakai", _on_equip.bind(id)))
 		if not any:
 			var hint := _label("Tidak ada pilihan lain di ransel. Beli di Toko.", 22)
-			hint.add_theme_color_override("font_color", Color("b9c9bd"))
+			hint.add_theme_color_override("font_color", Color("b3a58c"))
 			_equip_list.add_child(hint)
 
 
@@ -329,10 +331,7 @@ func _select_hero(i: int) -> void:
 
 
 func _build_ui() -> void:
-	var bg := ColorRect.new()
-	bg.color = Color("1a2420")
-	add_child(bg)
-	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	Tema.latar(self)
 
 	var margin := MarginContainer.new()
 	for side in ["left", "right", "top", "bottom"]:
@@ -347,7 +346,7 @@ func _build_ui() -> void:
 
 	var title := _label("Atribut", 34)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_color_override("font_color", Color("d8f0c8"))
+	title.add_theme_color_override("font_color", Color("e8c983"))
 	box.add_child(title)
 	_info = _label("", 28)
 	box.add_child(_info)
@@ -364,7 +363,7 @@ func _build_ui() -> void:
 		_tab_buttons.append(b)
 
 	_message = _label("", 24)
-	_message.add_theme_color_override("font_color", Color("ffd27a"))
+	_message.add_theme_color_override("font_color", Color("f0d28c"))
 	_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(_message)
 
@@ -429,7 +428,7 @@ func _build_ui() -> void:
 	_hero_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	ally_box.add_child(_hero_detail)
 	_party_label = _label("", 26)
-	_party_label.add_theme_color_override("font_color", Color("e0c070"))
+	_party_label.add_theme_color_override("font_color", Color("e8c983"))
 	_party_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	ally_box.add_child(_party_label)
 	_ally_btn = _button("", _on_ally_pressed, 0, 70)
@@ -470,29 +469,7 @@ func _build_preview() -> SubViewport:
 	vp.own_world_3d = true
 	vp.size = Vector2i(600, 380)
 	vp.msaa_3d = Viewport.MSAA_2X
-	var env := Environment.new()
-	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color("2b3a33")
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("c4d2c8")
-	env.ambient_light_energy = 0.6
-	var we := WorldEnvironment.new()
-	we.environment = env
-	vp.add_child(we)
-	var sun := DirectionalLight3D.new()
-	sun.rotation = Vector3(deg_to_rad(-40), deg_to_rad(-30), 0)
-	vp.add_child(sun)
-	var disc := MeshInstance3D.new()
-	var cyl := CylinderMesh.new()
-	cyl.top_radius = 0.75
-	cyl.bottom_radius = 0.75
-	cyl.height = 0.08
-	disc.mesh = cyl
-	var dm := StandardMaterial3D.new()
-	dm.albedo_color = Color("5b7a4a")
-	disc.material_override = dm
-	disc.position.y = -0.04
-	vp.add_child(disc)
+	Tema.panggung(vp)
 	_preview_holder = Node3D.new()
 	vp.add_child(_preview_holder)
 	var cam := Camera3D.new()
@@ -533,7 +510,7 @@ func _rebuild_talents() -> void:
 		var label := _label("%s%s  %d/%d\n%s%s" % [pre, str(t.name), rk, int(t.max), pre, sub], 24)
 		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		if locked:
-			label.add_theme_color_override("font_color", Color("8a9a8e"))
+			label.add_theme_color_override("font_color", Color("9a8d76"))
 		row.add_child(label)
 		var b := _button("+", _on_learn.bind(id), 90, 72)
 		b.disabled = _busy or pts < 1 or locked or rk >= int(t.max)
@@ -568,7 +545,7 @@ func _rebuild_achievements() -> void:
 		var label := _label("%s %s\nHadiah %d emas" % ["★" if open else "☆", str(a.name), int(a.gold)], 23)
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		label.add_theme_color_override("font_color", Color("ffe08a") if open else Color("8a9a8e"))
+		label.add_theme_color_override("font_color", Color("f0d28c") if open else Color("9a8d76"))
 		row.add_child(label)
 		if open:
 			var got := taken.has(id)
@@ -584,7 +561,7 @@ func _on_claim(id: String) -> void:
 
 func _header(text: String) -> Label:
 	var l := _label(text, 34)
-	l.add_theme_color_override("font_color", Color("e0c070"))
+	l.add_theme_color_override("font_color", Color("e8c983"))
 	return l
 
 
@@ -592,6 +569,8 @@ func _label(text: String, size: int) -> Label:
 	var l := Label.new()
 	l.text = text
 	l.add_theme_font_size_override("font_size", size)
+	if size >= 32:
+		Tema.judul(l)
 	return l
 
 

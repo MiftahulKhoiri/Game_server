@@ -1,7 +1,7 @@
 """Tujuh ruangan Desa Awal. Pakai: desa.py [cepat] [nama ...]"""
 from gua_dasar import *
 from benteng import landasan,rak_senjata
-SIANG=(1.,.93,.80);HANGAT=(1.,.66,.33)
+SIANG=(1.,.93,.80);HANGAT=(1.,.70,.40)
 HD=2.55
 def kayu(a,A,B,r=.08,lap='balok',rona=(.8,.7,.6)):
     """balok persegi dari A ke B"""
@@ -111,10 +111,11 @@ def ruang(nama,rows,jend,lantai='lantai_kayu',plester=(1,1,1),lap_dinding='plest
     pintu_keluar(a,D,H-1)
     # atap (hanya menghalangi cahaya saat panggang, tidak ikut permainan)
     a.m(bidang((-1,HD+.02,H+1),(W+2,0,0),(0,0,-(H+2)),1,1),'plester',mat='halang',rona=(.8,.75,.65),ang=0)
+    for vf in(bidang((.90,2.02,0),(0,0,H),(0,.6,0),1,1),bidang((W-.90,2.02,0),(0,0,H),(0,.6,0),1,1),bidang((0,2.02,H-.90),(W,0,0),(0,.6,0),1,1),bidang((0,2.02,.90),(W,0,0),(0,.6,0),1,1)): a.m(vf,'plester',mat='halang',ang=0)
     # matahari dari timur-selatan lewat jendela barat? -> dari barat ke dalam
     a.surya((.72,-.60,-.18),SIANG,11.,.02);a.surya((-.05,-.55,-.83),SIANG,3.,.04)
     for j in jend.get('b',()): sinar_jendela(a,(1,z1),(1,1),j,(.72,-.60,-.18))
-    for s_,pp in(((.3,.8),(W/2,2.35,3.4)),((.3,.8),(W/2,2.35,5.4))): a.titik(pp,(1.,.80,.58),30,.5,False)
+    for s_,pp in(((.3,.8),(W/2,2.35,3.4)),((.3,.8),(W/2,2.35,5.4))): a.titik(pp,(1.,.88,.74),44,.5,False)
     if permadani:
         V,F=bidang((W/2-1.35,.008,6.15),(2.7,0,0),(0,0,-1.55),1,1);uv=np.array([[0,1],[0,0],[1,1],[1,0]],float);a.m((V,F),'karpet2',mat='lantai',uv=uv[F],N=np.broadcast_to(np.array([0,1.,0]),(len(F),3,3)))
     papan_nama(a,W/2,1.12)
@@ -276,4 +277,4 @@ SEMUA=['toko_ramuan','rumah_makan','rumah_sehat','toko_peralatan','aula_pelatiha
 if __name__=='__main__':
     q=sys.argv[1:];c='cepat' in q;q=[x for x in q if x in SEMUA] or SEMUA
     for n in q:
-        print('==',n,flush=True);a=globals()[n]();R=a.R;a.selesai([1,1,len(R[0])-2,len(R)-1],48 if c else 96,(.02,.02,.022),24 if c else 128,24 if c else 224,30.,(len(R[0])/2,1.1,4.2))
+        print('==',n,flush=True);a=globals()[n]();R=a.R;a.selesai([1,1,len(R[0])-2,len(R)-1],48 if c else 96,(.02,.02,.022),24 if c else 80,24 if c else 80,30.,(len(R[0])/2,1.1,4.2))

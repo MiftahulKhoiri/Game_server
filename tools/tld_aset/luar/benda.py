@@ -252,7 +252,10 @@ def gunung_api(b):    # kerucut berkawah tinggi 21 petak, alur lava menyala
         for i in range(15):
             t = (i / 14) ** 1.1 * (.62 + .3 * (k % 2)); w = w0 + .22 * math.sin(t * 9 + k) + .1 * math.sin(t * 21); q = w / (2 * math.pi) * ns; r = 3.6 + 22 * t ** 1.65; kk = 1 + .10 * math.sin(3 * w + 1) + .07 * math.sin(7 * w + 2.4 * t) + .05 * math.sin(13 * w + 1.3) * t; h = 21 * (1 - t) ** 1.12 + (.9 * math.sin(4 * w) + .5 * math.sin(9 * w)) * (1 - t) ** 3 + .5 * math.sin(11 * w + 5 * t) * t * (1 - t) * 3; L.append((V(math.cos(w) * r * kk, h - .72, math.sin(w) * r * kk), w, .30 + .5 * t * (1 - t) * 2 + .15 * math.sin(t * 30)))
         for i2, ((p, w, l), (p2, w2, l2)) in enumerate(zip(L, L[1:])):
-            s1, s2 = V(-math.sin(w), 0, math.cos(w)) * l, V(-math.sin(w2), 0, math.cos(w2)) * l2; o = V(math.cos(w), .8, math.sin(w)) * .25; b.empat(p2 + s2 + o, p2 - s2 + o, p - s1 + o, p + s1 + o, "tebing", [(0, k + i2 * .5 + .5), (.35, k + i2 * .5 + .5), (.35, k + i2 * .5), (0, k + i2 * .5)], (.62, .085, .012), 0, 2)
+            s1, s2 = V(-math.sin(w), 0, math.cos(w)) * l, V(-math.sin(w2), 0, math.cos(w2)) * l2; o = V(math.cos(w), .8, math.sin(w)) * .25; g1, g2 = [(.35 + .65 * abs(math.sin(q * 1.9 + k) * math.cos(q * 1.15 + 2 * k))) for q in (i2, i2 + 1)]
+            for e0, e1 in ((-1.7, -.55), (-.55, .55), (.55, 1.7)):
+                hot = lambda e, g: np.array((.42, .062, .008)) * g ** 1.5 if abs(e) < 1 else np.array((.05, .006, .003)); q4 = [p2 + s2 * e1 + o, p2 + s2 * e0 + o, p + s1 * e0 + o, p + s1 * e1 + o]
+                b.empat(*q4, "tebing", [(e1 * .3, .6 * (i2 + 1)), (e0 * .3, .6 * (i2 + 1)), (e0 * .3, .6 * i2), (e1 * .3, .6 * i2)], np.array([hot(e1, g2), hot(e0, g2), hot(e0, g1), hot(e1, g1)]), 0, 2)
 @daftar
 def puing_batu(b): [b.bola(.13 * b.rg.uniform(.6, 1.2), (b.rg.uniform(-.35, .35), .05, b.rg.uniform(-.35, .35)), "tebing", 6, 4, (1.1, .8, 1), .2, i, rona=(.9, .88, .86)) for i in range(9)]
 @daftar

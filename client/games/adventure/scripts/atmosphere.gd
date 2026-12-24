@@ -219,7 +219,7 @@ static func _jala_riak(n: int, sebar: float) -> ArrayMesh:
 	for i in n:
 		var c := Vector3(rng.randf_range(-sebar, sebar), 0.0, rng.randf_range(-sebar, sebar))
 		var fase := rng.randf()
-		var r := rng.randf_range(0.05, 0.11)
+		var r := rng.randf_range(0.06, 0.14)
 		for t in 2:  # 0 = cincin rebah, 1 = percikan tegak
 			var b := v.size()
 			for u: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]:
@@ -420,11 +420,11 @@ static func apply(env: Environment, sun: DirectionalLight3D, base: Dictionary, m
 ## Pemancar hujan (3.0.0): garis tipis tembus pandang yang memudar di dekat kamera, ditambah riak dan percikan di tanah
 ## (anak "Riak"). Taruh di atas pemain/arena (dunia, bukan lokal) dan nyalakan lewat set_rain().
 static func make_rain(extents: Vector3, amount: int) -> CPUParticles3D:
-	var mesh := _jala_garis(7, Vector3(1.6, 0.9, 1.6), 41)
+	var mesh := _jala_garis(12, Vector3(1.8, 1.2, 1.8), 41)
 	mesh.surface_set_material(0, _bahan_efek("hujan"))
 	var p := CPUParticles3D.new()
 	p.mesh = mesh
-	p.amount = maxi(20, amount / 2)
+	p.amount = maxi(20, amount * 2 / 3)
 	p.lifetime = 0.72
 	p.preprocess = 0.72
 	p.local_coords = false
@@ -437,12 +437,12 @@ static func make_rain(extents: Vector3, amount: int) -> CPUParticles3D:
 	p.initial_velocity_max = 11.5
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	p.emitting = false
-	var jr := _jala_riak(6, 1.3)
+	var jr := _jala_riak(9, 1.6)
 	jr.surface_set_material(0, _bahan_efek("riak"))
 	var r := CPUParticles3D.new()
 	r.name = "Riak"
 	r.mesh = jr
-	r.amount = maxi(12, amount / 6)
+	r.amount = maxi(14, amount / 5)
 	r.lifetime = 0.6
 	r.preprocess = 0.6
 	r.local_coords = false

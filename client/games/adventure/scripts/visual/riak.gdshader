@@ -25,12 +25,12 @@ void fragment() {
 			vec2 q = p - vec2(s * 0.75 * g, 0.75 - 2.6 * g * (1.0 - g) * (1.35 - 0.3 * abs(s)));
 			t += 1.0 - smoothstep(0.05, 0.16, length(q * vec2(1.0, 0.7)));
 		}
-		a = t * (1.0 - g) * 0.75;
+		a = t * (1.0 - g) * 0.95;
 	} else {
 		float r = length(p);
 		float c = 0.12 + f * 0.8;
 		float w = 0.05 + 0.10 * f;
-		a = (1.0 - smoothstep(0.0, w, abs(r - c))) * (1.0 - f) * (1.0 - f) * 0.42;
+		a = (1.0 - smoothstep(0.0, w, abs(r - c))) * (1.0 - f) * 0.75;
 	}
 	ALBEDO = vec3(0.80, 0.87, 0.94) * terang;
 	ALPHA = clamp(a, 0.0, 1.0) * jauh;

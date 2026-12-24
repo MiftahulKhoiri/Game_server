@@ -4,7 +4,7 @@ extends Control
 ## pemain memilih Serang / Bertahan / Skill 1 / Skill 2 / Ramuan / Kabur. Layar ini hanya
 ## mengirim aksi, menghitung mundur cooldown dari waktu relatif server, dan menganimasikan
 ## kejadian (events) dari jawaban server.
-## Arena 3D: ksatria dan musuh (model dari scripts/models.gd) saling berhadapan.
+## Arena 3D memenuhi layar (3.0.0): kamera sinematik di balik bahu pahlawan, mendekat saat jurus, mengikuti siapa yang menyerang.
 
 const Sambung := preload("res://games/adventure/scripts/lokal/sambung.gd")
 const WORLD_SCENE := "res://games/adventure/scenes/world3d.tscn"
@@ -12,6 +12,9 @@ const Models = preload("res://games/adventure/scripts/models.gd")
 const WorldBuild = preload("res://games/adventure/scripts/world_build.gd")
 const Heroes = preload("res://games/adventure/scripts/heroes.gd")
 const Perf = preload("res://scripts/perf.gd")
+const HeroFx = preload("res://games/adventure/scripts/hero_fx.gd")
+const Tema := preload("res://games/adventure/scripts/visual/tema.gd")
+const Monster = preload("res://games/adventure/scripts/visual/monster.gd")
 const Atmosphere = preload("res://games/adventure/scripts/atmosphere.gd")
 const POTION_ID := "ramuan"
 const MAX_LOG_LINES := 4
@@ -22,7 +25,7 @@ const EVENT_STAGGER := 0.32   # jeda animasi antar kejadian dalam satu jawaban
 const READY_SLACK_MS := 150   # toleransi tombol ditekan sedikit sebelum cooldown habis
 const HERO_X := -1.0          # posisi dasar ksatria dan musuh di arena (sumbu x)
 const ENEMY_X := 1.0
-const CHEST_Y := 0.9          # tinggi dada: tempat percikan muncul
+const CHEST_Y := 0.72          # tinggi dada: tempat percikan muncul
 const LUNGE_MS := 0.12        # waktu penyerang maju sampai kena; efek kena menunggu sebentar
 
 ## Tombol utama: aksi -> [judul, subjudul].
@@ -48,8 +51,19 @@ var _flash: ColorRect          # kilat layar (merah saat pemain kena)
 var _vp: SubViewport           # dunia 3D arena (tempat percikan ditambahkan)
 var _cam: Camera3D             # kamera arena (digetarkan saat kena)
 var _log: Label
+var _panggung: Node3D          # tempat efek ditambahkan di dunia arena
+var _ex := ENEMY_X             # letak musuh (musuh besar mundur supaya tidak bertumpuk)
+var _tinggi := 1.0             # tinggi badan musuh
+var _cam_t := 0.0
+var _cam_fokus := 0.0          # -1 pahlawan .. +1 musuh, kembali ke 0
+var _cam_maju := 0.0           # 0..1 mendekat (jurus, kritis)
+var _cam_kini := Transform3D.IDENTITY
+var _pop_n := 0
+var _sudut_dasar := -22.0      # di ruangan lebih datar: arena dalam hanya berdinding di belakang
 var _player_label: Label
 var _player_bar: ProgressBar
+var _player_energi: ProgressBar
+var _energi_label: Label
 var _buttons: Dictionary = {}  # aksi -> Button
 var _controls: Control
 var _btn_continue: Button
@@ -180,7 +194,25 @@ func _cooldown_left(action: String) -> int:
 	return maxi(0, int(_ready_at.get(action, 0)) - Time.get_ticks_msec())
 
 
-func _process(_delta: float) -> void:
+## Kamera sinematik: sudut tiga perempat dari balik bahu pahlawan, bergeser pelan, condong ke penyerang, mendekat saat jurus.
+func _gerak_kamera(delta: float) -> void:
+	if _cam == null or not is_instance_valid(_cam):
+		return
+	_cam_t += delta
+	_cam_fokus = move_toward(_cam_fokus, 0.0, delta * 1.1)
+	_cam_maju = move_toward(_cam_maju, 0.0, delta * 1.3)
+	var besar := clampf((_tinggi - 0.9) / 1.9, 0.0, 1.0)
+	var lihat := Vector3(lerpf(0.16, 0.75, besar) + _cam_fokus * 0.30, lerpf(0.50, 1.02, besar), 0.0)
+	var sudut := deg_to_rad(_sudut_dasar + sin(_cam_t * 0.17) * 5.0 + _cam_fokus * 7.0)
+	var jarak := lerpf(3.75, 6.6, besar) * (1.0 - 0.17 * smoothstep(0.0, 1.0, _cam_maju))
+	var mata := lihat + Vector3(sin(sudut) * jarak, lerpf(0.42, 0.30, besar) + sin(_cam_t * 0.23) * 0.05, cos(sudut) * jarak)
+	var mau := Transform3D(Basis.looking_at(lihat - mata), mata)
+	_cam_kini = mau if _cam_kini == Transform3D.IDENTITY else _cam_kini.interpolate_with(mau, minf(1.0, delta * 5.0))
+	_cam.transform = _cam_kini
+
+
+func _process(delta: float) -> void:
+	_gerak_kamera(delta)
 	if _finished or _enemy_bar == null:
 		return
 	var now := Time.get_ticks_msec()
@@ -219,16 +251,18 @@ func _play_event(e: Dictionary) -> void:
 		var healer: Node3D = _ally_rigs.get(str(e.get("hero", "")))
 		if healer != null:
 			_play(healer, "play_attack")
-		_burst(_hero_pos(), Color("7be06b"), 12, 2.0)
+		HeroFx.magic_circle(_panggung, _kaki(true), Color("8fe08f"), 0.9, 0.8)
 		_pop("+%d" % heal, Color("7be06b"), true, 34)
 		return
 	if str(e.get("who", "")) == "enemy" and (kind == "phase" or kind == "retreat"):  # AI hybrid (v0.78.0)
 		if kind == "phase":
-			_screen_flash(Color(1.0, 0.2, 0.2, 0.25))
+			_screen_flash(Color(1.0, 0.35, 0.2, 0.18))
 			_shake(0.08)
+			_sorot(1.0, 1.0)
+			HeroFx.ring(_panggung, _kaki(false), Color("ff4a2a"), 3.0, 0.7)
 			_pop("%s!" % str(e.get("skill", "Fase baru")), Color("ff5a5a"), false, 50)
 		else:
-			_lunge(_enemy_rig, ENEMY_X, 0.4)
+			_lunge(_enemy_rig, _ex, 0.4)
 			_pop("MUNDUR!", Color("9fd0ff"), false, 44)
 		return
 	if str(e.get("who", "")) == "ally":
@@ -238,7 +272,13 @@ func _play_event(e: Dictionary) -> void:
 			_lunge(rig, float(rig.get_meta("bx", rig.position.x)), 0.5)
 		_after(LUNGE_MS, func() -> void:
 			_play(_enemy_rig, "play_hurt")
-			_burst(_enemy_pos(), Color("9fd8ff"), 8, 3.0))
+			if str(e.get("hero", "")) == "ametis":
+				HeroFx.pecahan(_panggung, _enemy_pos(), HeroFx.UNGU, 10)
+				HeroFx.kilat_kena(_panggung, _enemy_pos(), HeroFx.UNGU, 0.9)
+			else:
+				_burst(_enemy_pos(), Color("ffe2a8"), 8, 3.0))
+		if str(e.get("hero", "")) == "ametis" and rig != null:
+			HeroFx.bolt(_panggung, rig.position + Vector3(0.2, 0.8, 0), _enemy_pos(), HeroFx.UNGU, "kristal")
 		_pop("-%d" % dmg, Color("9fd8ff"), false, 30)
 		return
 	if str(e.get("who", "")) == "player":
@@ -246,28 +286,41 @@ func _play_event(e: Dictionary) -> void:
 			"attack", "crit", "skill1", "combo":
 				_play(_hero_rig, "play_attack")
 				_lunge(_hero_rig, HERO_X, 0.55)
-				# Efek kena muncul saat pukulan mendarat: kilatan, percikan, getar.
-				var hit_color := Color("ffffff")
-				var burst := 10
-				var power := 0.03
+				# Efek kena muncul saat pukulan mendarat: tebasan, kilat, percikan, getar.
+				var hero_id := str(Heroes.current().id)
+				var hit_color := Color("fff0cf")
+				var burst := 8
+				var power := 0.022
 				if kind == "skill1":
-					hit_color = Color("ff9a3c")
-					burst = 28
-					power = 0.08
+					hit_color = HeroFx.UNGU if hero_id == "ametis" else Color("ff9a3c")
+					burst = 18
+					power = 0.075
+					_sorot(0.55, 1.0)
 				elif kind == "crit":
-					hit_color = Color("ffd23c")
-					burst = 22
-					power = 0.09
+					hit_color = Color("ffc84a")
+					burst = 18
+					power = 0.07
+					_sorot(0.4, 0.8)
 				elif kind == "combo":
-					hit_color = Color("ff6ad5")
-					burst = 24
-					power = 0.08
+					hit_color = Color("ffb0d8")
+					burst = 18
+					power = 0.06
+					_sorot(0.3, 0.6)
+				if kind != "skill1" and str(Heroes.current().get("style", "")) not in ["busur", "sihir"]:
+					HeroFx.swoosh(_panggung, _kaki(true) + Vector3(0.45, 0.72, 0), PI / 2.0, 1.9, hit_color, [0.7, -0.6, 0.25][_pop_n % 3])
+				elif kind != "skill1":
+					var jenis := "panah" if str(Heroes.current().get("style", "")) == "busur" else ("kristal" if hero_id == "ametis" else "sihir")
+					HeroFx.bolt(_panggung, _hero_pos() + Vector3(0.3, 0, 0), _enemy_pos(), Color("f2e6c8") if jenis == "panah" else HeroFx.UNGU, jenis)
 				_after(LUNGE_MS, func() -> void:
 					_play(_enemy_rig, "play_hurt")
 					_flash_rig(_enemy_rig, hit_color)
+					if kind == "skill1":
+						HeroFx.jurus(_panggung, hero_id, "skill1", _kaki(true), _kaki(false), _tinggi)
+					else:
+						HeroFx.kilat_kena(_panggung, _enemy_pos(), hit_color, 0.8 if kind == "attack" else 1.4)
 					_burst(_enemy_pos(), hit_color, burst, 3.5)
-					if Session.fx_blood:  # roadmap no. 165 (bos: goblin = darah)
-						_burst(_enemy_pos(), Color("b0121c"), 6 if kind == "attack" else 12, 2.4)
+					if Session.fx_blood:  # percikan tambahan (Pengaturan)
+						HeroFx.blood(_panggung, _enemy_pos(), 6 if kind == "attack" else 12)
 					_shake(power))
 				if kind == "skill1":
 					_pop("%s! -%d" % [_skill_name("skill1"), dmg], Color("ff9a3c"), false, 44)
@@ -278,24 +331,32 @@ func _play_event(e: Dictionary) -> void:
 				else:
 					_pop("-%d" % dmg, Color("ffffff"), false, 38)
 			"guard":
-				_burst(_hero_pos(), Color("6ec6ff"), 8, 2.0)
+				HeroFx.kubah(_panggung, _kaki(true), Color("8fc4ff"), 0.8, 0.7)
 				_pop("Bertahan", Color("6ec6ff"), true, 36)
 			"dodge":
 				_lunge(_hero_rig, HERO_X, -0.45)
-				_burst(_hero_pos() + Vector3(0, -0.8, 0), Color("d9c8a0"), 8, 1.6)
+				HeroFx.debu(_panggung, _kaki(true), Color("9c8a6c"), 6)
 				_pop("Menghindar", Color("f2e6c8"), true, 36)
 			"skill2":
-				_burst(_hero_pos(), Color("7be06b"), 18, 2.5)
-				_pop("+%d HP" % heal, Color("7be06b"), true, 40)
+				_sorot(-0.8, 0.8)
+				HeroFx.jurus(_panggung, str(Heroes.current().id), "skill2", _kaki(true), _kaki(false), _tinggi)
+				_pop("%s  +%d HP" % [_skill_name("skill2"), heal], Color("a8e08a"), true, 38)
 			"potion":
-				_burst(_hero_pos(), Color("7be06b"), 14, 2.2)
+				HeroFx.kilau(_panggung, _kaki(true), Color("a8e88a"), 18, 0.5, 1.0)
 				_pop("+%d HP" % heal, Color("7be06b"), true, 38)
 	else:
 		_play(_enemy_rig, "play_attack")
-		_lunge(_enemy_rig, ENEMY_X, -0.55)
+		_lunge(_enemy_rig, _ex, -0.55)
+		_sorot(-0.45, 0.25)
 		match str(e.get("tactic", "")):  # taktik AI musuh (v0.78.0)
 			"heavy", "area", "ranged":
-				_after(LUNGE_MS, func() -> void: _shake(0.06))
+				_after(LUNGE_MS, func() -> void:
+					HeroFx.ring(_panggung, _kaki(true), Color("ff8a3c"), 1.8, 0.45)
+					_shake(0.06))
+				if str(e.get("tactic", "")) == "ranged" and _naga():
+					HeroFx.fire_breath(_panggung, Vector3(_ex - 0.5, _tinggi * 0.62, 0), _hero_pos())
+				elif _enemy_id == "malzareth":
+					HeroFx.bolt(_panggung, Vector3(_ex - 0.3, _tinggi * 0.7, 0), _hero_pos(), Color("8a3cff"), "sihir_besar")
 			"ambush":
 				_pop("SERGAP!", Color("ffb36b"), false, 44)
 		if str(e.get("skill", "")) != "":  # kemampuan khusus musuh (roadmap no. 85-86)
@@ -307,22 +368,23 @@ func _play_event(e: Dictionary) -> void:
 				_pop("MELESET!", Color("f2e6c8"), true, 48)
 			"perfect":
 				_after(LUNGE_MS, func() -> void:
-					_burst(_hero_pos(), Color("6ef0ff"), 24, 4.0)
-					_screen_flash(Color(0.43, 0.94, 1.0, 0.2))
+					_burst(_hero_pos() + Vector3(0.3, 0, 0), Color("ffe2a0"), 20, 4.0)
+					HeroFx.kilat_kena(_panggung, _hero_pos() + Vector3(0.35, 0.1, 0), Color("bfe8ff"), 1.8)
+					_screen_flash(Color(0.8, 0.94, 1.0, 0.14))
 					_shake(0.04))
 				_pop("TANGKIS!", Color("6ef0ff"), true, 48)
 			"guard":
 				_play(_hero_rig, "play_hurt")
 				_after(LUNGE_MS, func() -> void:
 					_flash_rig(_hero_rig, Color("6ec6ff"))
-					_burst(_hero_pos(), Color("6ec6ff"), 12, 2.5)
+					_burst(_hero_pos() + Vector3(0.3, 0, 0), Color("ffe2a0"), 10, 2.8)
 					_shake(0.03))
 				_pop("Ditahan -%d" % dmg, Color("6ec6ff"), true, 38)
 			"shield":
 				_play(_hero_rig, "play_hurt")
 				_after(LUNGE_MS, func() -> void:
 					_flash_rig(_hero_rig, Color("ffe08a"))
-					_burst(_hero_pos(), Color("ffe08a"), 12, 2.5)
+					HeroFx.kubah(_panggung, _kaki(true), Color("ffd27a"), 0.85, 0.6)
 					_shake(0.03))
 				_pop("Perisai -%d" % dmg, Color("ffe08a"), true, 38)
 			_:
@@ -330,9 +392,10 @@ func _play_event(e: Dictionary) -> void:
 				# Makin besar kerusakan (dibanding HP maksimum), makin kuat getarannya.
 				var share := clampf(float(dmg) / maxf(1.0, float(Session.player.state.max_hp)), 0.0, 1.0)
 				_after(LUNGE_MS, func() -> void:
-					_flash_rig(_hero_rig, Color("ff3030"))
-					_burst(_hero_pos(), Color("ff5c5c"), 12 + int(share * 24.0), 3.5)
-					_screen_flash(Color(1.0, 0.1, 0.1, 0.12 + share * 0.3))
+					_flash_rig(_hero_rig, Color("ff5a40"))
+					HeroFx.kilat_kena(_panggung, _hero_pos(), Color("ff9a5a"), 0.8 + share * 2.0)
+					_burst(_hero_pos(), Color("ffb070"), 8 + int(share * 18.0), 3.2)
+					_screen_flash(Color(0.75, 0.05, 0.03, 0.10 + share * 0.26))
 					_shake(0.04 + share * 0.12))
 				_pop("-%d" % dmg, Color("ff5c5c"), true, 44)
 
@@ -344,7 +407,37 @@ func _hero_pos() -> Vector3:
 
 
 func _enemy_pos() -> Vector3:
-	return Vector3(ENEMY_X, CHEST_Y, 0)
+	return Vector3(_ex - minf(0.5, _tinggi * 0.14), clampf(_tinggi * 0.55, 0.45, 1.6), 0)
+
+
+## Titik di tanah: kaki pahlawan / musuh.
+func _kaki(hero: bool) -> Vector3:
+	return Vector3(HERO_X if hero else _ex, 0.03, 0)
+
+
+## Tinggi musuh diukur dari tulang paling atas (model bertanduk/bersayap bisa jauh lebih tinggi dari datanya).
+func _ukur_musuh() -> void:
+	if _enemy_rig == null or not is_instance_valid(_enemy_rig):
+		return
+	var y := 0.0
+	for n in _enemy_rig.find_children("*", "Skeleton3D", true, false):
+		var sk := n as Skeleton3D
+		for b in sk.get_bone_count():
+			y = maxf(y, (sk.global_transform * sk.get_bone_global_pose(b)).origin.y)
+	if y * 1.06 > _tinggi:
+		_tinggi = minf(y * 1.06, 4.5)
+		_ex = ENEMY_X + clampf((_tinggi - 1.2) * 0.38, 0.0, 1.3)
+		_enemy_rig.position.x = _ex
+
+
+func _naga() -> bool:
+	return _enemy_id == "aldragor" or _enemy_id.begins_with("naga") or _enemy_id.begins_with("ogre_gunung")
+
+
+## Kamera condong ke `fokus` (-1 pahlawan .. 1 musuh) dan mendekat.
+func _sorot(fokus: float, maju: float) -> void:
+	_cam_fokus = fokus
+	_cam_maju = maxf(_cam_maju, maju)
 
 
 ## Jalankan fn setelah detik `seconds` (aman bila layar sudah ditutup).
@@ -370,7 +463,8 @@ func _flash_rig(rig: Node3D, color: Color) -> void:
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.albedo_color = Color(color, 0.55)
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mat.albedo_color = Color(color, 0.32)
 	var meshes := rig.find_children("*", "MeshInstance3D", true, false)
 	for m: Node in meshes:
 		(m as MeshInstance3D).material_overlay = mat
@@ -380,36 +474,10 @@ func _flash_rig(rig: Node3D, color: Color) -> void:
 				(m as MeshInstance3D).material_overlay = null)
 
 
-## Percikan kecil sekali ledak di titik `at` (dunia arena).
+## Percikan sekali ledak di titik `at` (dunia arena).
 func _burst(at: Vector3, color: Color, amount: int, speed: float) -> void:
-	if _vp == null or not is_instance_valid(_vp):
-		return
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = color
-	var mesh := SphereMesh.new()
-	mesh.radius = 0.05
-	mesh.height = 0.1
-	mesh.radial_segments = 6
-	mesh.rings = 3
-	mesh.material = mat
-	var p := CPUParticles3D.new()
-	p.mesh = mesh
-	p.amount = Perf.fx(amount)
-	p.one_shot = true
-	p.explosiveness = 1.0
-	p.lifetime = 0.55
-	p.direction = Vector3.UP
-	p.spread = 180.0
-	p.initial_velocity_min = speed * 0.5
-	p.initial_velocity_max = speed
-	p.gravity = Vector3(0, -6.0, 0)
-	p.position = at
-	_vp.add_child(p)
-	p.emitting = true
-	_after(1.2, func() -> void:
-		if is_instance_valid(p):
-			p.queue_free())
+	if _panggung != null and is_instance_valid(_panggung):
+		HeroFx.burst(_panggung, at, color, amount, speed)
 
 
 ## Getar kamera arena; power 0.03 ringan, 0.12 kuat.
@@ -417,12 +485,12 @@ func _shake(power: float) -> void:
 	if _cam == null or not is_instance_valid(_cam):
 		return
 	var tween := create_tween()
-	for i in 6:
-		var k := power * (1.0 - float(i) / 6.0)
-		tween.tween_property(_cam, "h_offset", randf_range(-k, k), 0.035)
-		tween.parallel().tween_property(_cam, "v_offset", randf_range(-k, k), 0.035)
-	tween.tween_property(_cam, "h_offset", 0.0, 0.04)
-	tween.parallel().tween_property(_cam, "v_offset", 0.0, 0.04)
+	for i in 7:  # ayunan bergantian arah yang mereda, bukan lompatan acak
+		var k := power * pow(1.0 - float(i) / 7.0, 1.6) * (1.0 if i % 2 == 0 else -1.0)
+		tween.tween_property(_cam, "h_offset", k * 0.8, 0.045).set_trans(Tween.TRANS_SINE)
+		tween.parallel().tween_property(_cam, "v_offset", k * (0.6 if i % 3 == 0 else -0.5), 0.045).set_trans(Tween.TRANS_SINE)
+	tween.tween_property(_cam, "h_offset", 0.0, 0.05)
+	tween.parallel().tween_property(_cam, "v_offset", 0.0, 0.05)
 
 
 ## Kilat warna di seluruh layar yang memudar.
@@ -434,25 +502,37 @@ func _screen_flash(color: Color) -> void:
 	tween.tween_property(_flash, "color:a", 0.0, 0.3)
 
 
-## Teks melayang di atas arena. hero=true di sisi ksatria (kiri), selain itu di sisi musuh (kanan).
+## Tulisan melayang di atas kepala pahlawan (hero=true) atau musuh; angka kerusakan membesar sekejap lalu naik dan memudar.
+## Tulisan beruntun digeser selang-seling supaya tidak bertumpuk.
 func _pop(text: String, color: Color, hero: bool, size: int) -> void:
-	if _enemy_view == null:
+	if _enemy_view == null or _cam == null:
 		return
-	var label := _make_label(text, size)
-	label.add_theme_color_override("font_color", color)
-	label.add_theme_color_override("font_outline_color", Color.BLACK)
-	label.add_theme_constant_override("outline_size", 8)
+	_pop_n += 1
+	var angka := text.begins_with("-") or text.begins_with("+")
+	var label := _make_label(text, int(size * (1.0 if angka else 0.82)))
+	label.add_theme_font_override("font", Tema.huruf_tebal() if angka else Tema.huruf_judul())
+	label.add_theme_color_override("font_color", color.lerp(Color.WHITE, 0.18))
+	label.add_theme_color_override("font_outline_color", Color(0.07, 0.03, 0.02, 0.95))
+	label.add_theme_constant_override("outline_size", 9)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_fx.add_child(label)
-	var area := Rect2(_enemy_view.global_position, _enemy_view.size)
-	var x := area.position.x + area.size.x * (0.14 if hero else 0.58)
-	var y := area.position.y + area.size.y * 0.22
-	label.global_position = Vector2(x, y)
+	label.reset_size()
+	var kepala := Vector3(HERO_X, 1.12, 0) if hero else Vector3(_ex, clampf(_tinggi, 0.7, 1.7) + 0.08, 0)
+	var layar := _enemy_view.global_position + _cam.unproject_position(kepala)
+	var sela := Vector2([0.0, 46.0, -46.0][_pop_n % 3], [0.0, -34.0, -17.0][_pop_n % 3])
+	var at := layar + sela - label.size * 0.5
+	var vs := get_viewport_rect().size
+	at.x = clampf(at.x, 12.0, vs.x - label.size.x - 12.0)
+	at.y = clampf(at.y, 104.0, vs.y * 0.62)
+	label.global_position = at
+	label.pivot_offset = label.size * 0.5
+	label.scale = Vector2.ONE * 0.5
 	var tween := label.create_tween()
-	tween.set_parallel(true)
-	tween.tween_property(label, "global_position:y", y - 90.0, 1.0)
-	tween.tween_property(label, "modulate:a", 0.0, 1.0).set_delay(0.45)
-	tween.chain().tween_callback(label.queue_free)
+	tween.tween_property(label, "scale", Vector2.ONE * 1.22, 0.09).set_ease(Tween.EASE_OUT)
+	tween.tween_property(label, "scale", Vector2.ONE, 0.11)
+	tween.parallel().tween_property(label, "global_position:y", at.y - 62.0, 0.95).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(label, "modulate:a", 0.0, 0.45).set_delay(0.5)
+	tween.tween_callback(label.queue_free)
 
 
 func _finish(status: String) -> void:
@@ -465,11 +545,14 @@ func _finish(status: String) -> void:
 	_btn_continue.text = "Kembali ke desa" if status == "lost" else "Lanjut"
 	if status == "won":
 		_play(_enemy_rig, "play_die")
-		_burst(_enemy_pos(), Color("ffd23c"), 36, 4.5)
-		_shake(0.1)
+		_burst(_enemy_pos(), Color("ffd23c"), 24, 4.0)
+		HeroFx.ring(_panggung, _kaki(false), Color("ffd27a"), 2.6, 0.7)
+		HeroFx.debu(_panggung, _kaki(false), Color("9c8a6c"), 10, 0.6, 1.0)
+		_sorot(0.6, 1.0)
+		_shake(0.08)
 	elif status == "lost":
 		_play(_hero_rig, "play_die")
-		_burst(_hero_pos(), Color("ff5c5c"), 30, 4.0)
+		HeroFx.debu(_panggung, _kaki(true), Color("9c8a6c"), 10, 0.6, 0.9)
 		_screen_flash(Color(0.6, 0.0, 0.0, 0.35))
 
 
@@ -497,9 +580,10 @@ func _refresh() -> void:
 		_enemy_bar.value = 0 if _result == "won" else _enemy_bar.value
 
 	var st: Dictionary = Session.player.state
-	_player_label.text = "%s  Lv %d   HP %d/%d   Energi %d/%d   Emas %d" % [
-		Session.player.name, st.level, st.hp, st.max_hp, Session.energy(), Session.MAX_ENERGY, st.gold,
-	]
+	_player_label.text = "%s   Lv %d      HP %d/%d" % [Session.player.name, st.level, st.hp, st.max_hp]
+	_player_energi.max_value = Session.MAX_ENERGY
+	_player_energi.value = Session.energy()
+	_energi_label.text = "Energi %d/%d" % [Session.energy(), Session.MAX_ENERGY]
 	_player_bar.max_value = int(st.max_hp)
 	_player_bar.value = int(st.hp)
 	_update_buttons(Time.get_ticks_msec())
@@ -551,90 +635,132 @@ func _potion_count() -> int:
 
 
 func _build_ui() -> void:
-	var bg := ColorRect.new()
-	bg.color = Color("1a2420")
-	add_child(bg)
-	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-
-	var margin := MarginContainer.new()
-	for edge in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + edge, 22)
-	add_child(margin)
-	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-
-	# Layar mendatar (v0.68.0): kiri = nama musuh, bar, dan arena 3D; kanan = catatan, pemain, dan tombol aksi.
-	var cols := HBoxContainer.new()
-	cols.add_theme_constant_override("separation", 22)
-	margin.add_child(cols)
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 8)
-	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	cols.add_child(box)
-	var side := VBoxContainer.new()
-	side.add_theme_constant_override("separation", 10)
-	side.custom_minimum_size = Vector2(470, 0)
-	cols.add_child(side)
-
-	_enemy_name = _make_label("", 34)
-	_enemy_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(_enemy_name)
-
-	_enemy_bar = _make_bar(Color("d9534f"))
-	box.add_child(_enemy_bar)
-
-	# Penunjuk waktu serangan musuh berikutnya: penuh = musuh menyerang.
-	_telegraph = _make_bar(Color("f0a030"))
-	_telegraph.custom_minimum_size = Vector2(0, 14)
-	_telegraph.max_value = 1.0
-	box.add_child(_telegraph)
-
+	theme = Tema.tema()
 	_enemy_view = _build_arena()
-	box.add_child(_enemy_view)
+	add_child(_enemy_view)
+	_enemy_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	# Bingkai gelap lembut di tepi layar: pandangan terkumpul ke tengah dan tulisan tetap terbaca.
+	var tepi := TextureRect.new()
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.62, 1.0])
+	g.colors = PackedColorArray([Color(0, 0, 0, 0), Color(0, 0, 0, 0.04), Color(0, 0, 0, 0.62)])
+	var gt := GradientTexture2D.new()
+	gt.gradient = g
+	gt.fill = GradientTexture2D.FILL_RADIAL
+	gt.fill_from = Vector2(0.5, 0.45)
+	gt.fill_to = Vector2(1.08, 0.95)
+	tepi.texture = gt
+	tepi.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tepi.stretch_mode = TextureRect.STRETCH_SCALE
+	tepi.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(tepi)
+	tepi.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
-	_log = _make_label("", 22)
-	_log.custom_minimum_size = Vector2(0, 104)
+	# Tengah atas: nama musuh, bar nyawa, dan penunjuk waktu serangan berikutnya (penuh = musuh menyerang).
+	var atas := VBoxContainer.new()
+	atas.add_theme_constant_override("separation", 3)
+	atas.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(atas)
+	atas.anchor_left = 0.5
+	atas.anchor_right = 0.5
+	atas.offset_left = -290
+	atas.offset_right = 290
+	atas.offset_top = 12
+	_enemy_name = Tema.judul(_make_label("", 27), Tema.EMAS_TERANG)
+	_enemy_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	atas.add_child(_enemy_name)
+	_enemy_bar = _make_bar(Color("c23a2c"), 24)
+	atas.add_child(_enemy_bar)
+	_telegraph = _make_bar(Color("eba33a"), 11)
+	_telegraph.max_value = 1.0
+	_telegraph.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_telegraph.custom_minimum_size.x = 380
+	atas.add_child(_telegraph)
+
+	# Kiri bawah: catatan pertarungan dan keadaan pemain.
+	var kiri := VBoxContainer.new()
+	kiri.add_theme_constant_override("separation", 6)
+	kiri.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	kiri.alignment = BoxContainer.ALIGNMENT_END
+	add_child(kiri)
+	kiri.anchor_top = 1.0
+	kiri.anchor_bottom = 1.0
+	kiri.offset_left = 24
+	kiri.offset_right = 24 + 400
+	kiri.offset_top = -300
+	kiri.offset_bottom = -18
+	_log = _make_label("", 20)
 	_log.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	side.add_child(_log)
+	_log.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+	_log.add_theme_constant_override("outline_size", 5)
+	kiri.add_child(_log)
+	var papan := PanelContainer.new()
+	papan.add_theme_stylebox_override("panel", Tema.kotak("panel_kecil"))
+	kiri.add_child(papan)
+	var isi := VBoxContainer.new()
+	isi.add_theme_constant_override("separation", 4)
+	papan.add_child(isi)
+	_player_label = _make_label("", 20)
+	_player_label.add_theme_font_override("font", Tema.huruf_tebal())
+	isi.add_child(_player_label)
+	_player_bar = _make_bar(Color("6da343"), 22)
+	isi.add_child(_player_bar)
+	_player_energi = _make_bar(Color("e2a52a"), 16)
+	isi.add_child(_player_energi)
+	_energi_label = _make_label("", 17)
+	_energi_label.add_theme_color_override("font_color", Tema.REDUP)
+	isi.add_child(_energi_label)
 
-	_player_label = _make_label("", 24)
-	_player_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	side.add_child(_player_label)
-
-	_player_bar = _make_bar(Color("4c9a4c"))
-	side.add_child(_player_bar)
-
+	# Kanan bawah: tombol aksi.
+	var kanan := VBoxContainer.new()
+	kanan.alignment = BoxContainer.ALIGNMENT_END
+	kanan.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(kanan)
+	kanan.anchor_left = 1.0
+	kanan.anchor_right = 1.0
+	kanan.anchor_top = 1.0
+	kanan.anchor_bottom = 1.0
+	kanan.offset_left = -24 - 430
+	kanan.offset_right = -24
+	kanan.offset_top = -330
+	kanan.offset_bottom = -18
 	_controls = VBoxContainer.new()
-	_controls.add_theme_constant_override("separation", 10)
-	_controls.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_controls.alignment = BoxContainer.ALIGNMENT_END
-	side.add_child(_controls)
-
+	_controls.add_theme_constant_override("separation", 8)
+	_controls.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	kanan.add_child(_controls)
 	var grid := GridContainer.new()
 	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 10)
-	grid.add_theme_constant_override("v_separation", 10)
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 8)
 	_controls.add_child(grid)
+	var gambar := {"attack": "tangan", "defend": "perisai", "skill1": "boost", "skill2": "bintang", "potion": "ramuan", "dodge": "kaki", "flee": "kabur"}
 	for entry: Array in MAIN_ACTIONS:
-		var button := _make_button(str(entry[1]), 28, 92)
+		var button := _make_button(str(entry[1]), 21, 82)
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.custom_minimum_size.x = 205
+		button.icon = Tema.ikon(gambar[entry[0]])
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.pressed.connect(_on_action.bind(str(entry[0])))
 		grid.add_child(button)
 		_buttons[str(entry[0])] = button
-
+	Tema.utama(_buttons["attack"])
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
+	row.add_theme_constant_override("separation", 8)
 	_controls.add_child(row)
 	for entry: Array in [["potion", "Ramuan"], ["dodge", "Hindar"], ["flee", "Kabur"]]:
-		var small := _make_button(str(entry[1]), 24, 70)
+		var small := _make_button(str(entry[1]), 18, 60)
 		small.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		small.icon = Tema.ikon(gambar[entry[0]])
+		small.add_theme_constant_override("icon_max_width", 24)
+		small.add_theme_constant_override("h_separation", 5)
 		small.pressed.connect(_on_action.bind(str(entry[0])))
 		row.add_child(small)
 		_buttons[str(entry[0])] = small
-
-	_btn_continue = _make_button("Lanjut", 32, 100)
+	_btn_continue = _make_button("Lanjut", 28, 84)
 	_btn_continue.visible = false
+	Tema.utama(_btn_continue)
 	_btn_continue.pressed.connect(_on_continue)
-	side.add_child(_btn_continue)
+	kanan.add_child(_btn_continue)
 
 	# Lapisan teks melayang (angka kerusakan) di atas segalanya.
 	_fx = Control.new()
@@ -648,15 +774,15 @@ func _build_ui() -> void:
 	_flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 
-## Arena 3D di dalam SubViewport: ksatria di kiri, musuh di kanan.
+## Arena 3D di dalam SubViewport layar penuh: pahlawan di kiri, musuh di kanan.
 func _build_arena() -> SubViewportContainer:
 	var holder := SubViewportContainer.new()
-	holder.custom_minimum_size = Vector2(0, 360)
-	holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	holder.stretch = true
 	var vp := SubViewport.new()
 	vp.own_world_3d = true
-	vp.size = Vector2i(664, 360)
+	vp.size = Vector2i(1280, 720)
+	vp.scaling_3d_scale = float(Perf.pick(Perf.SCALE_3D))
 	vp.msaa_3d = Viewport.MSAA_2X if Session.quality >= 2 else Viewport.MSAA_DISABLED
 	holder.add_child(vp)
 
@@ -685,7 +811,8 @@ func _build_arena() -> SubViewportContainer:
 	var cam := Camera3D.new()
 	cam.fov = 40.0
 	vp.add_child(cam)
-	cam.look_at_from_position(Vector3(0, 1.25, 3.7), Vector3(0, 0.75, 0))
+	_panggung = Node3D.new()
+	vp.add_child(_panggung)
 	cam.current = true
 	_vp = vp
 	_cam = cam
@@ -715,9 +842,15 @@ func _build_arena() -> SubViewportContainer:
 		vp.add_child(sold)
 		_ally_rigs["prajurit_%d" % (n + 1)] = sold
 	_enemy_rig = Models.create(Models.skin(_enemy_id, map_id))
-	_enemy_rig.position = Vector3(ENEMY_X, 0, 0)
+	var kulit: String = Models.skin(_enemy_id, map_id)
+	_tinggi = Monster.tinggi(kulit, map_id) if Monster.ada(kulit) else float(Models.HEIGHTS.get(kulit, 1.1))
+	_ex = ENEMY_X + clampf((_tinggi - 1.2) * 0.38, 0.0, 1.3)
+	_enemy_rig.position = Vector3(_ex, 0, 0)
+	if not Atmosphere.langit_terbuka(map_id):
+		_sudut_dasar = -12.0
 	_enemy_rig.rotation.y = -PI / 2.0  # menghadap -x
 	vp.add_child(_enemy_rig)
+	_ukur_musuh.call_deferred()
 	return holder
 
 
@@ -728,12 +861,14 @@ func _make_label(text: String, font_size: int) -> Label:
 	return label
 
 
-func _make_bar(fill: Color) -> ProgressBar:
+func _make_bar(fill: Color, tinggi := 24) -> ProgressBar:
 	var bar := ProgressBar.new()
-	bar.custom_minimum_size = Vector2(0, 30)
+	bar.custom_minimum_size = Vector2(0, tinggi)
 	bar.show_percentage = false
-	var style := StyleBoxFlat.new()
-	style.bg_color = fill
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := Tema.kotak("bar_isi").duplicate() as StyleBoxTexture
+	style.modulate_color = fill
+	style.set_expand_margin_all(-3.0)
 	bar.add_theme_stylebox_override("fill", style)
 	return bar
 
@@ -743,4 +878,5 @@ func _make_button(text: String, font_size: int, height: int) -> Button:
 	button.text = text
 	button.add_theme_font_size_override("font_size", font_size)
 	button.custom_minimum_size = Vector2(0, height)
+	button.focus_mode = Control.FOCUS_NONE
 	return button

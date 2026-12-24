@@ -4,6 +4,7 @@ extends CanvasLayer
 ## Tutup game. Tindakan yang berisiko (tutup game) minta
 ## ketukan kedua dalam 3 detik. Pemilik menu (world3d.gd) yang melakukan tindakannya.
 
+const Tema := preload("res://games/adventure/scripts/visual/tema.gd")
 signal resumed
 signal profile_requested
 signal creator_requested
@@ -15,10 +16,12 @@ signal go_home
 signal quit_game
 signal settings_changed
 
-const QUALITY_NAMES := ["Hemat", "Normal", "Tinggi"]
+const IKON := {"Lanjutkan": "lanjut", "Ransel": "tas", "Misi dan Peta": "peta", "Kabar": "kabar", "Atribut": "atribut", "Dagang dengan pemain": "dagang",
+	"Profil dan pahlawan": "profil", "Karakter dan Toko": "karakter", "Pengaturan": "setelan", "Ke Beranda": "rumah", "Tutup game": "keluar", "Kembali": "kembali"}
+const QUALITY_NAMES := ["Hemat", "Seimbang", "Tinggi"]
 const QUALITY_HINTS := [
 	"Hemat: tanpa bayangan, 30 FPS, musuh dan efek lebih sedikit. Paling ringan dan hemat baterai.",
-	"Normal: bayangan di sekitar pemain, 60 FPS.",
+	"Seimbang: bayangan di sekitar pemain, 60 FPS. Disarankan.",
 	"Tinggi: bayangan dan jarak pandang lebih jauh, efek lebih ramai, tepi gambar halus.",
 ]
 
@@ -71,13 +74,7 @@ func _ready() -> void:
 
 	panel = PanelContainer.new()
 	panel.custom_minimum_size = Vector2(960, 0)
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color("1d2b22")
-	sb.border_color = Color("5fb35a")
-	sb.set_border_width_all(3)
-	sb.set_corner_radius_all(22)
-	sb.set_content_margin_all(28)
-	panel.add_theme_stylebox_override("panel", sb)
+	panel.add_theme_stylebox_override("panel", Tema.kotak("panel"))
 	center.add_child(panel)
 
 	var holder := VBoxContainer.new()
@@ -86,7 +83,8 @@ func _ready() -> void:
 	_main = VBoxContainer.new()
 	_main.add_theme_constant_override("separation", 14)
 	holder.add_child(_main)
-	_main.add_child(_title("Menu"))
+	_main.add_child(_title("The Last Dragon"))
+	_main.add_child(Tema.hiasan())
 	# Layar mendatar (v0.68.0): tombol menu tersusun tiga kolom supaya muat tanpa digulir.
 	var grid := GridContainer.new()
 	grid.columns = 3
@@ -138,7 +136,7 @@ func _ready() -> void:
 	_quality_hint = _label("")
 	_quality_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_quality_hint.add_theme_font_size_override("font_size", 22)
-	_quality_hint.add_theme_color_override("font_color", Color("b9c9bd"))
+	_quality_hint.add_theme_color_override("font_color", Color("b3a58c"))
 	_settings.add_child(_quality_hint)
 	_settings.add_child(_label("Kecepatan putar kamera"))
 	var slider := HSlider.new()
@@ -204,6 +202,7 @@ func _ready() -> void:
 	_confirm_timer.timeout.connect(_reset_confirm)
 	add_child(_confirm_timer)
 	_refresh_settings()
+	Tema.pasang(self)
 
 
 func open() -> void:
@@ -333,7 +332,7 @@ func _reset_confirm() -> void:
 func _section(text: String) -> Label:
 	var l := _label(text)
 	l.add_theme_font_size_override("font_size", 34)
-	l.add_theme_color_override("font_color", Color("e0c070"))
+	l.add_theme_color_override("font_color", Color("e8c983"))
 	return l
 
 
@@ -379,8 +378,8 @@ func _title(text: String) -> Label:
 	var l := Label.new()
 	l.text = text
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.add_theme_font_size_override("font_size", 44)
-	l.add_theme_color_override("font_color", Color("d8f0c8"))
+	Tema.judul(l)
+	l.add_theme_font_size_override("font_size", 38)
 	return l
 
 
@@ -395,10 +394,13 @@ func _label(text: String) -> Label:
 func _button(text: String, cb: Callable) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size = Vector2(290, 76)
+	b.custom_minimum_size = Vector2(290, 72)
 	b.focus_mode = Control.FOCUS_NONE
-	b.add_theme_font_size_override("font_size", 28)
+	b.add_theme_font_size_override("font_size", 24)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if IKON.has(text):
+		b.icon = Tema.ikon(IKON[text])
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	if cb.is_valid():
 		b.pressed.connect(cb)
 	return b

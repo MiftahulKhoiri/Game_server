@@ -8,7 +8,7 @@ varying flat float lapis;
 uniform sampler2D terang_l : filter_linear, repeat_disable;
 uniform vec4 bidang = vec4(0.0, 0.0, 20.0, 20.0);
 uniform sampler2D campur_l : filter_linear, repeat_disable;  // R basah, G jalan tanah, B kerikil
-uniform float lapis_jalan = 10.0;
+uniform float kuat_genang = 1.0;
 uniform float lapis_kerikil = 9.0;
 varying vec3 rona;
 
@@ -50,7 +50,7 @@ void fragment() {
 	EMISSION = cahayai(alb, r.xy, r.z, cah, normalize(larah), vw, TIME);
 #ifdef CAMPUR
 	float kilat = pow(1.0 - max(vw.y, 0.0), 2.0);  // genangan memantulkan cahaya sekitar
-	EMISSION += genang * cah * (0.25 + 2.4 * kilat) * (0.75 + 0.35 * sin(wpos.x * 5.0 + sin(wpos.z * 3.0) + TIME * 0.8) * sin(wpos.z * 7.0 - TIME * 0.6)) * vec3(0.55, 0.60, 0.62) * terang;
+	EMISSION += kuat_genang * genang * cah * (0.25 + 2.4 * kilat) * (0.75 + 0.35 * sin(wpos.x * 5.0 + sin(wpos.z * 3.0) + TIME * 0.8) * sin(wpos.z * 7.0 - TIME * 0.6)) * vec3(0.55, 0.60, 0.62) * terang;
 #endif
 	ROUGHNESS = 1.0;
 }

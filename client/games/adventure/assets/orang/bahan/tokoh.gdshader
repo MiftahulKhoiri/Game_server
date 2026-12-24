@@ -20,3 +20,16 @@ void fragment() {
 	SPECULAR = mix(0.38, 0.7, o.b);
 	EMISSION = c * pendar * o.r * 0.55 * (0.8 + 0.2 * sin(TIME * 1.7));
 }
+
+void light() {
+	// cahaya membaur lembut (tokoh tidak menghitam di sisi teduh) + kilau GGX sederhana
+	float nl = dot(NORMAL, LIGHT);
+	float bay = mix(ATTENUATION, 1.0, LIGHT_IS_DIRECTIONAL ? 0.22 : 0.0);
+	DIFFUSE_LIGHT += clamp((nl + 0.30) / 1.30, 0.0, 1.0) * bay * LIGHT_COLOR / PI * (1.0 - METALLIC);
+	vec3 h = normalize(VIEW + LIGHT);
+	float a = max(ROUGHNESS * ROUGHNESS, 0.03);
+	float nh = clamp(dot(NORMAL, h), 0.0, 1.0);
+	float dn = nh * nh * (a * a - 1.0) + 1.0;
+	float f = mix(0.05, 0.62, METALLIC * 2.8);
+	SPECULAR_LIGHT += min(a * a / (dn * dn), 6.0) * f * clamp(nl, 0.0, 1.0) * 0.10 * ATTENUATION * LIGHT_COLOR * SPECULAR_AMOUNT;
+}

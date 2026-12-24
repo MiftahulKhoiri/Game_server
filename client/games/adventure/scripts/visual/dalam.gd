@@ -105,6 +105,7 @@ static func _mat(nama: String, peta := "", meta: Dictionary = {}) -> ShaderMater
 			var b: Array = meta.lantai
 			if meta.has("campur"):
 				m.set_shader_parameter("campur_l", load(DIR + "bahan/terang_campur_%s.webp" % peta))
+				m.set_shader_parameter("kuat_genang", 0.4 if peta.contains("gua_batu") else 1.0)
 				m.set_shader_parameter("lapis_kerikil", float(meta.get("lapis2", 9)))
 			m.set_shader_parameter("bidang", Vector4(b[0], b[1], b[2], b[3]))
 	_bahan[kunci] = m

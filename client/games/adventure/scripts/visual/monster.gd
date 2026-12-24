@@ -8,9 +8,39 @@ const DIR := "res://games/adventure/assets/monster/"
 const LAVA := Color("ff6a1a")
 const UNGU := Color("a050ff")
 
+## Alat genggam: [nama, tulang, geser, putar (derajat), skala] dalam ruang tulang tangan (satuan jala).
+const G_GOLOK := ["golok", "tangan.r", Vector3(0, 0.055, 0.0), Vector3(0, 0, 0), 0.75]
+const G_PENTUNG := ["pentung", "tangan.r", Vector3(0, 0.055, 0.0), Vector3(0, 0, 0), 0.75]
+const G_KAPAK := ["kapak", "tangan.r", Vector3(0, 0.055, 0.0), Vector3(0, 0, 0), 0.8]
+const G_TOMBAK := ["tombak", "tangan.r", Vector3(0, 0.055, 0.0), Vector3(0, 0, 0), 0.8]
+const G_PALU := ["palu", "tangan.r", Vector3(0, 0.055, 0.0), Vector3(0, 0, 0), 0.8]
+
+## Pelindung (mode "R": letak di ruang jala, y = atas, +z = depan).
+const G_HELM := ["helm", "kepala", Vector3(-0.005, 0.862, 0.045), Vector3(8, 0, 0), Vector3(0.078, 0.082, 0.084), "R"]
+const G_MAHKOTA := ["mahkota", "kepala", Vector3(-0.005, 0.862, 0.040), Vector3(6, 0, 0), Vector3(0.074, 0.075, 0.080), "R"]
+const G_BAHU_L := ["pauldron", "bahu.l", Vector3(0.175, 0.775, -0.055), Vector3(0, 0, -12), Vector3(0.105, 0.10, 0.105), "R"]
+const G_BAHU_R := ["pauldron", "bahu.r", Vector3(-0.175, 0.775, -0.055), Vector3(0, 180, 12), Vector3(0.105, 0.10, 0.105), "R"]
+
 ## id -> resep. jala = berkas GLB; t = tinggi (petak) atau p = panjang (petak); kulit = nama tekstur (bawaan: jala);
 ## warna = pengali; pendar = [warna, kuat]; alat = [[nama, tulang], ...]; bos, naga = perilaku.
 const DAFTAR := {
+	"aldragor": {"jala": "naga", "t": 3.3, "kulit": "naga_kutuk", "pendar": [Color.WHITE, 1.7], "naga": true, "bos": true, "api": Color("b060ff"), "tepi": 0.3},
+	"aldragor_bebas": {"jala": "naga", "t": 3.3, "naga": true, "bos": true, "tepi": 0.3},
+	"ogre_gunung_1": {"jala": "naga_berat", "t": 2.7, "kulit": "naga_lava", "pendar": [Color.WHITE, 1.9], "naga": true, "bos": true},
+	"ogre_gunung_2": {"jala": "naga_berat", "t": 3.1, "kulit": "naga_lava", "pendar": [Color(1.0, 0.9, 0.8), 2.2], "naga": true, "bos": true},
+	"ogre_gunung_3": {"jala": "naga_berat", "t": 3.6, "kulit": "naga_lava", "pendar": [Color(1.0, 0.8, 0.7), 2.6], "naga": true, "bos": true},
+	"naga_bayangan": {"jala": "naga_ramping", "t": 1.45, "kulit": "naga_bayangan", "pendar": [Color.WHITE, 1.8], "naga": true, "api": Color("a050ff"), "tepi": 0.35},
+	"naga_api": {"jala": "naga_ramping", "t": 1.6, "kulit": "naga_api", "pendar": [Color.WHITE, 1.4], "naga": true},
+	"goblin": {"jala": "goblin", "t": 0.80, "alat": [G_GOLOK]},
+	"goblin_pemburu": {"jala": "goblin_kurus", "t": 0.92, "kulit": "goblin_kurus", "alat": [G_TOMBAK]},
+	"goblin_penjaga": {"jala": "goblin_kuat", "t": 0.90, "kulit": "goblin_kuat", "alat": [G_KAPAK, G_HELM, G_BAHU_L, G_BAHU_R]},
+	"goblin_penyerbu": {"jala": "goblin", "t": 0.86, "kulit": "goblin_merah", "alat": [G_PENTUNG]},
+	"goblin_hutan_1": {"jala": "goblin_raja", "t": 1.35, "kulit": "goblin_raja", "alat": [G_PENTUNG, G_MAHKOTA, G_BAHU_L, G_BAHU_R], "bos": true},
+	"goblin_hutan_2": {"jala": "goblin_raja", "t": 1.6, "kulit": "goblin_raja", "warna": Color(1.0, 0.95, 0.82), "alat": [G_KAPAK, G_MAHKOTA, G_BAHU_L, G_BAHU_R], "bos": true},
+	"goblin_hutan_3": {"jala": "goblin_raja", "t": 1.9, "kulit": "goblin_raja", "warna": Color(1.0, 0.82, 0.74), "alat": [G_PALU, G_MAHKOTA, G_BAHU_L, G_BAHU_R], "bos": true},
+	"goblin_lava": {"jala": "goblin", "t": 0.84, "kulit": "goblin_lava", "pendar": [Color.WHITE, 1.8], "alat": [G_GOLOK]},
+	"goblin_pemburu_lava": {"jala": "goblin_kurus", "t": 0.96, "kulit": "goblin_lava", "pendar": [Color.WHITE, 1.8], "alat": [G_TOMBAK]},
+	"goblin_penjaga_lava": {"jala": "goblin_kuat", "t": 0.94, "kulit": "goblin_lava", "pendar": [Color.WHITE, 1.8], "alat": [G_KAPAK, G_HELM, G_BAHU_L, G_BAHU_R]},
 	"rubah_tulang": {"jala": "rubah_tulang", "t": 0.62, "pendar": [Color(1, 0.4, 0.25), 1.6]},
 	"babi_tulang": {"jala": "babi_tulang", "t": 0.72, "pendar": [Color(1, 0.4, 0.25), 1.6]},
 	"serigala_tulang": {"jala": "serigala_tulang", "t": 0.82, "pendar": [Color(1, 0.4, 0.25), 1.6]},
@@ -168,7 +198,11 @@ static func _pasang_alat(inst: Node3D, a: Array) -> void:
 	b.add_child(n)
 	n.position = a[2]
 	n.rotation_degrees = a[3]
-	n.scale = Vector3.ONE * float(a[4])
+	n.scale = a[4] if a[4] is Vector3 else Vector3.ONE * float(a[4])
+	if a.size() > 5:  # "R": letak dalam ruang jala saat pose istirahat (bukan ruang tulang)
+		var bi: int = (sk[0] as Skeleton3D).find_bone(str(a[1]))
+		if bi >= 0:
+			n.transform = (sk[0] as Skeleton3D).get_bone_global_rest(bi).affine_inverse() * n.transform
 	var m := bahan({"jala": "senjata"})
 	for q in n.find_children("*", "MeshInstance3D", true, false):
 		(q as MeshInstance3D).set_surface_override_material(0, m)

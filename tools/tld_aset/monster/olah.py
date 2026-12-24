@@ -30,7 +30,7 @@ import ctypes,subprocess
 _d=os.path.dirname(os.path.abspath(__file__)); _so=B+"lukis.so"
 if not os.path.exists(_so): subprocess.check_call(["gcc","-O3","-march=native","-shared","-fPIC","-o",_so,_d+"/lukis.c","-lm"])
 LB=ctypes.CDLL(_so); fp=lambda x:x.ctypes.data_as(ctypes.c_void_p)
-NP=int(os.environ.get("PANDANG","64")); SK=1300; i_=np.arange(NP)+.5; ph_=np.arccos(1-2*i_/NP); th_=np.pi*(1+5**.5)*i_; ARAH=np.stack([np.cos(th_)*np.sin(ph_),np.sin(th_)*np.sin(ph_),np.cos(ph_)],1)
+NP=int(os.environ.get("PANDANG","64")); SK=1150; i_=np.arange(NP)+.5; ph_=np.arccos(1-2*i_/NP); th_=np.pi*(1+5**.5)*i_; ARAH=np.stack([np.cos(th_)*np.sin(ph_),np.sin(th_)*np.sin(ph_),np.cos(ph_)],1)
 TG=(V.max(0)+V.min(0))/2; RJ=np.linalg.norm(np.ptp(V,0))/2*1.01
 def basis(d): x=np.cross([0,0,1.],d); x/=np.linalg.norm(x); y=np.cross(d,x); return np.stack([x,y,-d])   # z kecil = dekat kamera
 def proy(M,P): q=(P-TG)@M.T; q[:,:2]=(q[:,:2]/RJ*.5+.5)*(SK-1); return q
@@ -64,6 +64,12 @@ KT=cKDTree(VL)
 for q in bm.verts:
     d_,i__=KT.query(np.array(q.co),k=6); w=np.exp(-(d_/.004)**2)*np.clip(NL[i__]@np.array(q.normal),0,1)+1e-9
     if d_[0]<.012 and w.sum()>1e-6: q.co=Vector(np.array(q.co)*.25+.75*(VL[i__]*w[:,None]).sum(0)/w.sum())
+# bagian tipis (selaput sayap, telinga, kain): jaga tebal minimum supaya dua sisi tidak saling menembus
+bm.normal_update(); bv_=BVHTree.FromBMesh(bm); gs_={}
+for q in bm.verts:
+    h=bv_.ray_cast(q.co-q.normal*1e-4,-q.normal,.0075)
+    if h[0] is not None: gs_[q]=(.0075-h[3])*.5
+for q,d in gs_.items(): q.co=q.co+q.normal*d
 bm.to_mesh(o.data); bm.free(); me=o.data; log("ringan",len(me.polygons))
 for p in me.polygons: p.use_smooth=True
 bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT")
@@ -72,7 +78,7 @@ bpy.ops.uv.select_all(action="SELECT"); bpy.ops.uv.average_islands_scale(); bpy.
 bpy.ops.object.mode_set(mode="OBJECT")
 nv=len(me.vertices); v=np.empty(nv*3); me.vertices.foreach_get("co",v); v=v.reshape(-1,3)
 f=np.empty(len(me.polygons)*3,int); me.polygons.foreach_get("vertices",f); f=f.reshape(-1,3)
-uv=np.empty(len(me.loops)*2); me.uv_layers[0].uv.foreach_get("vector",uv); uv=uv.reshape(-1,3,2)
+uv=np.empty(len(me.loops)*2); me.uv_layers[0].uv.foreach_get("vector",uv); uv=uv.reshape(-1,3,2)*.985; me.uv_layers[0].uv.foreach_set("vector",uv.reshape(-1).astype(np.float32))  # lajur atas (v>.988) disisakan untuk rongga mulut/gigi
 vn=np.empty(nv*3); me.vertices.foreach_get("normal",vn); vn=vn.reshape(-1,3)
 me.calc_tangents(); tg=np.empty(len(me.loops)*3); me.loops.foreach_get("tangent",tg); tg=tg.reshape(-1,3,3); bs=np.empty(len(me.loops)); me.loops.foreach_get("bitangent_sign",bs); bs=bs.reshape(-1,3)
 ln=np.empty(len(me.loops)*3); me.loops.foreach_get("normal",ln); ln=ln.reshape(-1,3,3)

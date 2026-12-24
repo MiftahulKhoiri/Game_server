@@ -749,12 +749,12 @@ func _run() -> void:
 	Models.dress(dk, 1, {"weapon": "pedang_rune", "armor": "zirah_besi", "helmet": "helm_besi"})
 	var dp := _busana(dk)
 	_check(dp.has("helm_besi") and bool((dk.orang.get_meta("resep") as Dictionary).tutup), "helm dipakai: helm besi terpasang dan rambut dirapatkan di bawahnya")
-	_check(dp.has("zirah_besi") and not dp.has("zirah_ksatria"), "zirah besi menggantikan zirah bawaan")
+	_check(str(dp.busana_ksatria[0]) == "bs_ksatria2", "zirah besi menggantikan zirah bawaan")
 	_check(float(dp.pedang_panjang[2]) > 0.0, "pedang rune berpendar")
 	_check((dp.jubah[1] as Color).r > (dp.jubah[1] as Color).b, "pakaian Merah Kerajaan mewarnai jubah")
 	Models.dress(dk, 0, {"weapon": "", "armor": "", "helmet": ""})
 	dp = _busana(dk)
-	_check(dp.has("zirah_ksatria") and not dp.has("helm_besi") and float(dp.pedang_panjang[2]) == 0.0 and not dp.has("zirah_besi"), "lepas semua: kembali ke tampilan asli")
+	_check(str(dp.busana_ksatria[0]) == "" and not dp.has("helm_besi") and float(dp.pedang_panjang[2]) == 0.0, "lepas semua: kembali ke tampilan asli")
 	var asli: Node3D = Models.create("ksatria")
 	_check(str(_busana(asli)) == str(dp), "pakaian Asli memakai warna asli kelas")
 	asli.free()
@@ -1097,7 +1097,10 @@ func _run() -> void:
 	b_medan.free()
 	for b_map in [Maps.PENGINAPAN, Maps.RUMAH_PEMAIN]:
 		var b_in: Node3D = load("res://games/adventure/scripts/world_build.gd").build(b_map)
-		_check(b_in != null and b_in.get_child_count() > 20, "ruangan %s tergambar dengan perabot" % b_map)
+		var b_tri := 0  # 3.0.0: perabot dipanggang menjadi beberapa mesh besar, jadi yang dihitung segitiganya
+		for b_mi: MeshInstance3D in b_in.find_children("*", "MeshInstance3D", true, false):
+			b_tri += b_mi.mesh.get_faces().size() / 3
+		_check(b_in != null and b_tri > 8000, "ruangan %s tergambar dengan perabot (%d segitiga)" % [b_map, b_tri])
 		b_in.free()
 		var b_ex: Dictionary = Maps.EXITS[b_map][0]
 		_check(Maps.walkable(b_map, b_ex.pos.x, b_ex.pos.y) and Maps.walkable(b_map, 4, 4), "ruangan %s: pintu keluar dan lantai bisa dilewati" % b_map)
@@ -1108,10 +1111,16 @@ func _run() -> void:
 	var d_hias: Dictionary = d_medan_desa.get_meta("hiasan", {})
 	_check(int(d_hias.get("pasir", 0)) > 10 and int(d_hias.get("ilalang", 0)) > 5 and int(d_hias.get("semak", 0)) > 5, "Desa Awal: tepi pasir, ilalang, dan semak (%s)" % str(d_hias))
 	var d_air_ok := false
-	for d_mmi in d_medan_desa.find_children("*", "MultiMeshInstance3D", true, false):
-		var d_mmx := d_mmi as MultiMeshInstance3D
-		if d_mmx.material_override is ShaderMaterial and str((d_mmx.material_override as ShaderMaterial).shader.code).contains("riak"):
-			d_air_ok = d_mmx.multimesh.get_instance_transform(0).origin.y > -0.06
+	# 3.0.0: air = mesh "Air*" per petak-besar; harus di atas dasar parit di semua titik petak '~' yang diperiksa.
+	var d_tanah: GDScript = load("res://games/adventure/scripts/visual/tanah.gd")
+	for d_a in d_medan_desa.get_children():
+		if d_a is MeshInstance3D and d_a.material_override is ShaderMaterial and str((d_a.material_override as ShaderMaterial).shader.code).contains("riak"):
+			var d_y: float = (d_a as MeshInstance3D).mesh.get_aabb().position.y
+			d_air_ok = true
+			for d_p in Maps.tiles_of(Maps.DEFAULT_MAP, "~"):
+				if d_tanah.tinggi(Maps.DEFAULT_MAP, d_p.x + 0.5, d_p.y + 0.5) >= d_y:
+					d_air_ok = false
+			break
 	_check(d_air_ok, "air memakai shader riak dan berada di atas alas (tidak tertutup)")
 	d_medan_desa.free()
 	var d_medan_hutan: Node3D = d_WB.build(Maps.HUTAN)
@@ -2312,10 +2321,11 @@ func _run() -> void:
 	var stack_v41: Array[Node] = [wtk._terrain]
 	while not stack_v41.is_empty():
 		var nd_v41: Node = stack_v41.pop_back()
-		if nd_v41.has_meta("tiang"):  # ikon atap (plang.gd)
+		# 3.0.0: ikon atap diganti papan nama kayu bertulisan di depan tiap bangunan (luar.gd)
+		if nd_v41 is Label3D and nd_v41.text != "" and str(nd_v41.get_meta("plang", "")) in ["toko", "dapur", "peralatan", "rumah_sakit", "aula"]:
 			ikon_n_v41 += 1
 		stack_v41.append_array(nd_v41.get_children())
-	_check(ikon_n_v41 == 5, "lima bangunan (empat toko dan aula) punya ikon atap dan plang (%d)" % ikon_n_v41)
+	_check(ikon_n_v41 == 5, "lima bangunan (empat toko dan aula) punya papan nama (%d)" % ikon_n_v41)
 	for pair: Array in [["toko_ramuan", Vector2i(16, 2), "toko"], ["rumah_makan", Vector2i(22, 2), "makan"], ["rumah_sehat", Vector2i(28, 2), "rawat"], ["toko_peralatan", Vector2i(4, 2), "peralatan"]]:
 		var rid: String = pair[0]
 		var door_in: Dictionary = Maps.exit_at(Maps.DEFAULT_MAP, pair[1].x, pair[1].y)
@@ -3164,7 +3174,7 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	_check(wi67._map_id == Maps.ISTANA and wi67._terrain != null and wi67._roamers.size() > 0, "Istana Kegelapan dimuat dengan penjaga berkeliaran (%d)" % wi67._roamers.size())
-	var lava67: bool = wi67._terrain.find_children("*", "MultiMeshInstance3D", true, false).any(func(n: Node) -> bool: return (n as MultiMeshInstance3D).material_override is ShaderMaterial and str(((n as MultiMeshInstance3D).material_override as ShaderMaterial).shader.code).contains("0.62, 0.12"))
+	var lava67: bool = wi67._terrain.find_children("*", "GeometryInstance3D", true, false).any(func(n: Node) -> bool: return (n as GeometryInstance3D).material_override is ShaderMaterial and str(((n as GeometryInstance3D).material_override as ShaderMaterial).shader.code).contains("0.62, 0.12"))
 	_check(lava67, "kolam lava digambar di Istana Kegelapan")
 	# Paket 1.3.0: hiasan Bab 4 (istana_dekor.gd).
 	_check(wi67._terrain.find_child("SiluetIstana", true, false) != null, "1.3.0: siluet benteng & menara Istana Kegelapan di cakrawala")
@@ -3234,13 +3244,13 @@ func _run() -> void:
 		if str(wd13.id) == "elara":
 			el13 = wd13
 	var elara13: Node3D = M13.create_warga(el13)
-	_check(elara13.find_child("topi", true, false) != null and elara13.find_child("jubah_panjang", true, false) != null, "Elara bermahkota dan bergaun (bukan model warga biasa)")
+	_check(_busana(elara13).has("tiara") and _busana(elara13).has("rok_panjang"), "Elara bermahkota dan bergaun (bukan model warga biasa)")
 	elara13.free()
 	var kd13: Node3D = M13.create_warga(Maps.WARGA.filter(func(w: Dictionary) -> bool: return str(w.id) == "kepala_suku")[0])
-	_check(kd13.find_child("jubah", true, false) != null and kd13.find_child("senjata", true, false) != null, "Kepala Desa bermantel dan bertongkat")
+	_check(_busana(kd13).has("jubah") and _busana(kd13).has("tongkat_tetua"), "Kepala Desa bermantel dan bertongkat")
 	kd13.free()
 	var mz13: Node3D = M13.create("malzareth")
-	_check(mz13.find_child("jubah_panjang", true, false) != null and mz13.find_child("senjata", true, false) != null, "Malzareth berjubah panjang dan bertongkat kristal")
+	_check(_busana(mz13).has("jubah") and _busana(mz13).has("tongkat_malzareth"), "Malzareth berjubah panjang dan bertongkat kristal")
 	mz13.free()
 	var g13: Node3D = load("res://games/adventure/scripts/world_build.gd").build(Maps.GUNUNG)
 	_check(int(g13.get_meta("retak_lava", 0)) > 50 and g13.find_child("GunungJauh", true, false) != null, "Gunung Berapi: retakan lava (%d) dan kerucut gunung berapi di cakrawala" % int(g13.get_meta("retak_lava", 0)))

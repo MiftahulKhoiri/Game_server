@@ -5,7 +5,11 @@ extends Control
 
 const Maps = preload("res://games/adventure/scripts/maps.gd")
 
-const PANEL_SIZE := Vector2(412, 150)
+const Tema := preload("res://games/adventure/scripts/visual/tema.gd")
+const PANEL_SIZE := Vector2(350, 122)   # 3.0.0: lebih kecil; diketuk = ciut (hanya judul dan bar)
+const KECIL := Vector2(270, 42)
+
+static var ciut := false
 
 var kills := 0
 var wave := 0
@@ -16,7 +20,7 @@ var map_id := "hutan_lebat"
 
 
 func _init() -> void:
-	size = PANEL_SIZE
+	size = KECIL if ciut else PANEL_SIZE
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
@@ -35,13 +39,14 @@ func update_view(k: int, w: int, p: Vector2, yaw: float, briefed := true, map :=
 	wave = w
 	player = p
 	cam_yaw = yaw
+	size = KECIL if ciut else PANEL_SIZE
 	queue_redraw()
 
 
 func _draw() -> void:
-	var font := ThemeDB.fallback_font
-	draw_style_box(_box(Color(0.05, 0.08, 0.05, 0.62)), Rect2(Vector2.ZERO, PANEL_SIZE))
-	var gold := Color("ffe27a")
+	var fj := Tema.huruf_judul()
+	var f := Tema.huruf_tebal()
+	draw_style_box(Tema.kotak("panel_kecil"), Rect2(Vector2.ZERO, size))
 	var t: Dictionary = Maps.TRIALS.get(map_id, Maps.TRIALS["hutan_lebat"])
 	var need: int = Maps.stage_need(map_id, wave)
 	var next_name := str(Maps.NAMES.get(str(t.next), ""))
@@ -54,52 +59,48 @@ func _draw() -> void:
 		title = Maps.boss_label(map_id, wave + 1) + " menunggu!"
 	else:
 		title = "%s %d / %d" % [t.foe, kills, need]
-	_text(font, title, Vector2(14, 32), 30, gold)
+	draw_texture_rect(Tema.ikon("tengkorak" if started and wave < 3 else "tujuan"), Rect2(9, 5, 22, 22), false)
+	var fs := 19
+	while fs > 12 and Tema.lebar(fj, title, fs) > size.x - 64.0:
+		fs -= 1
+	Tema.tulis(self, fj, Vector2(37, 22), title, fs, Tema.EMAS_TERANG, 4)
+	# tanda buka/tutup
+	var c := Vector2(size.x - 17.0, 16.0)
+	var a := 4.0 if ciut else -4.0
+	draw_polyline(PackedVector2Array([c + Vector2(-6, -a * 0.5), c + Vector2(0, a * 0.5), c + Vector2(6, -a * 0.5)]), Tema.EMAS, 2.0, true)
 	# bar kemajuan tahap ini
 	var ratio := 1.0 if (wave >= 3 or kills >= need) else clampf(float(kills) / float(need), 0.0, 1.0)
-	draw_rect(Rect2(14, 42, PANEL_SIZE.x - 28, 12), Color(0, 0, 0, 0.55))
-	draw_rect(Rect2(14, 42, (PANEL_SIZE.x - 28) * ratio, 12), Color("62d04a") if ratio < 1.0 else Color("ffb020"))
-	var sub := "Dia menjaga kem di Perbatasan" if not started else ("Jalan ke %s terbuka" % next_name) if wave >= 3 else "Tahap %d dari 3  -  bos kalah %d" % [wave + 1, wave]
-	_text(font, sub, Vector2(14, 80), 22, Color("ffd7c0"))
+	var r := Rect2(12, 29, size.x - 24, 5)
+	draw_rect(r.grow(1.0), Color(0, 0, 0, 0.6))
+	draw_rect(Rect2(r.position, Vector2(r.size.x * ratio, r.size.y)), Color("a9893f") if ratio < 1.0 else Color("e0912c"))
+	if ciut:
+		return
+	var sub := "Dia menjaga kem di Perbatasan" if not started else ("Jalan ke %s terbuka" % next_name) if wave >= 3 else "Tahap %d dari 3  ·  bos kalah %d" % [wave + 1, wave]
+	Tema.tulis(self, f, Vector2(13, 56), sub, 18, Tema.GADING, 3)
 	# tiga penunjuk arah
 	var items: Array = []
 	var bp: Vector2i = t.boss
 	if wave < 3 and started:
-		items.append(["Singgasana", Vector2(float(bp.x) + 0.5, float(bp.y) + 0.5), Color("ff8a5c")])
+		items.append(["Singgasana", Vector2(float(bp.x) + 0.5, float(bp.y) + 0.5), Color("e2805a")])
 	if started:
-		items.append([next_name if next_name.length() <= 11 else "Gerbang", t.gate_point, Color("ffe27a") if wave >= 3 else Color("9a9a9a")])
-	items.append([str(t.home_name), t.home, Color("8fe08f")])
-	var col_w := (PANEL_SIZE.x - 20.0) / float(items.size())
+		items.append([next_name if next_name.length() <= 11 else "Gerbang", t.gate_point, Color("f0cf86") if wave >= 3 else Color("a39a8a")])
+	items.append([str(t.home_name), t.home, Color("a9c98a")])
+	var col_w := (size.x - 16.0) / float(items.size())
 	for i in items.size():
-		var cx := 10.0 + col_w * (float(i) + 0.5)
+		var cx := 8.0 + col_w * (float(i) + 0.5)
 		var tgt: Vector2 = items[i][1]
 		var col: Color = items[i][2]
-		_arrow(Vector2(cx, 108), arrow_angle(player, tgt, cam_yaw), col)
-		var name_w := font.get_string_size(str(items[i][0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
-		_text(font, str(items[i][0]), Vector2(cx - name_w / 2.0, 138), 17, col)
-		var dist := "%d" % int(round(player.distance_to(tgt)))
-		_text(font, dist, Vector2(cx + 22, 114), 20, Color.WHITE)
-
-
-func _box(c: Color) -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = c
-	sb.set_corner_radius_all(14)
-	sb.border_color = Color(1, 1, 1, 0.16)
-	sb.set_border_width_all(2)
-	return sb
-
-
-func _text(font: Font, t: String, at: Vector2, fs: int, col: Color) -> void:
-	draw_string_outline(font, at, t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 8, Color(0, 0, 0, 0.9))
-	draw_string(font, at, t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
+		_arrow(Vector2(cx - 16.0, 78), arrow_angle(player, tgt, cam_yaw), col)
+		Tema.tulis(self, f, Vector2(cx + 2.0, 85), str(int(round(player.distance_to(tgt)))), 20, Tema.GADING, 3)
+		var nama := str(items[i][0])
+		Tema.tulis(self, f, Vector2(cx - Tema.lebar(f, nama, 17) * 0.5, 109), nama, 17, col, 3)
 
 
 func _arrow(c: Vector2, ang: float, col: Color) -> void:
 	var pts := PackedVector2Array()
-	for p: Vector2 in [Vector2(0, -17), Vector2(13, 13), Vector2(0, 6), Vector2(-13, 13)]:
+	for p: Vector2 in [Vector2(0, -12), Vector2(9, 9), Vector2(0, 4), Vector2(-9, 9)]:
 		pts.append(c + p.rotated(ang))
-	draw_colored_polygon(pts, col)
 	var outline := pts.duplicate()
 	outline.append(pts[0])
-	draw_polyline(outline, Color(0, 0, 0, 0.9), 2.5)
+	draw_polyline(outline, Color(0, 0, 0, 0.8), 4.0, true)
+	draw_colored_polygon(pts, col)

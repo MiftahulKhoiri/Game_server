@@ -4,8 +4,8 @@ import pickle
 from PIL import Image
 KERJA = "/home/claude/kerja/bahan/karakter/hasil"
 URUT = ["k_linen", "k_gambeson", "k_rantai", "c_kain", "c_kulit", "c_tempur", "t_kain", "rp_kain", "j_kain", "j_bintang", "sr_kulit", "st_kulit", "st_besi", "sg_kulit", "sg_besi", "sg_naga", "z_ksatria", "z_besi", "z_berat", "z_legenda", "z_kulit", "z_lamela",
-        "r_kulit", "rr_kulit", "mt_kain", "mp_kain", "d_beludru", "tb_kain", "sl_kain", "bb_bulu", "kl_kulit", "jb_polos", "jb_bangsawan", "jb_bintang", "td_kain", "tt_kain", "tp", "senjata_a", "senjata_b", "senjata_c", "perisai", "helm", "topi", "aksesori", "sayap", "kecil_a", "kecil_b", "kecil_c", "bs_ksatria", "bs_penyihir", "bs_pemanah", "bs_tombak", "bs_kapak", "bs_ksatria2", "bs_ksatria3", "bs_x"]
-RAMBUT = ["r_pendek", "r_pendek2", "r_pendek3", "r_lurus", "r_gelombang", "r_panjang", "r_ikal", "r_kepang", "r_kuncir", "jenggot", "kumis", "bulu"]
+        "r_kulit", "rr_kulit", "mt_kain", "mp_kain", "d_beludru", "tb_kain", "sl_kain", "bb_bulu", "kl_kulit", "jb_polos", "jb_bangsawan", "jb_bintang", "td_kain", "tt_kain", "tp", "senjata_a", "senjata_b", "senjata_c", "perisai", "helm", "topi", "aksesori", "sayap", "kecil_a", "kecil_b", "kecil_c", "bs_ksatria", "bs_penyihir", "bs_pemanah", "bs_tombak", "bs_kapak", "bs_ksatria2", "bs_ksatria3", "bs_x", "sr_besi"]
+RAMBUT = ["r_pendek", "r_pendek2", "r_pendek3", "r_lurus", "r_gelombang", "r_panjang", "r_ikal", "r_kepang", "r_kuncir", "jenggot", "kumis", "bulu", "helai"]
 
 
 def sudut(q):

@@ -15,7 +15,7 @@ const JAUH := 11.0
 
 ## Lapisan tekstur bawaan tiap potongan.
 const LAPIS := {
-	"kemeja": "k_linen", "celana": "c_kain", "celana_bawah": "c_kain", "celana_luar": "c_kulit", "tunik": "t_kain", "rok_panjang": "rp_kain", "jubah_badan": "j_kain", "sepatu_rendah": "sr_kulit", "sepatu_tinggi": "st_kulit", "sabaton": "st_besi",
+	"kemeja": "k_linen", "celana": "c_kain", "celana_bawah": "c_kain", "celana_luar": "c_kulit", "tunik": "t_kain", "rok_panjang": "rp_kain", "jubah_badan": "j_kain", "sepatu_rendah": "sr_kulit", "sepatu_tinggi": "st_kulit", "sabaton": "sr_besi",
 	"sarung": "sg_kulit", "zirah_ksatria": "z_ksatria", "zirah_besi": "z_besi", "zirah_berat": "z_berat", "zirah_legenda": "z_legenda", "zirah_kulit": "z_kulit", "lamela": "z_lamela",
 	"rompi": "r_kulit", "rok_rompi": "rr_kulit", "mantel_bahu": "mt_kain", "mantel_panjang": "mp_kain", "dublet": "d_beludru", "tabir": "tb_kain", "selempang": "sl_kain", "bulu_bahu": "bb_bulu", "kilt": "kl_kulit",
 	"jubah": "jb_polos", "tudung": "td_kain", "tudung_turun": "tt_kain", "tabung_panah": "tp",
@@ -124,7 +124,7 @@ static func _bahan_kulit(r: Dictionary) -> ShaderMaterial:
 	var um := str(r.get("umur", ""))
 	var t := "kulit_" + ("pria" if pria else "wanita") + ("_" + um if um != "" else "")
 	var rw: Color = r.get("rambut_warna", Color("2a1c12"))
-	var isi := {"tex": _tek(t + ".png"), "tex_n": _tek(t + "_n.png"), "kulit": r.get("kulit", Color("e0ac86")), "bibir_kuat": float(r.get("lipstik", 0.0)), "jenggot": rw, "jenggot_kuat": float(r.get("cukur", 0.0)),
+	var isi := {"tex": _tek(t + ".png"), "tex_n": _tek(t + "_n.png"), "kulit": r.get("kulit", Color("e0ac86")), "terang": 1.16 if bool(r.get("tutup", false)) else 1.0, "bibir_kuat": float(r.get("lipstik", 0.0)), "jenggot": rw, "jenggot_kuat": float(r.get("cukur", 0.0)),
 		"rambut": rw, "kulit_kepala": 0.0 if str(r.get("rambut", "")) == "" else 0.9}
 	return _mat("kulit" + var_to_str(isi.values().slice(2)) + t, "kulit", isi)
 
@@ -237,6 +237,9 @@ static func _tambah_rambut(t: Tumpukan, d: Dictionary, r: Dictionary, lod: int) 
 			var l: Array = d.rangka.letak[6]
 			P = _rapatkan(P, Vector3(l[0], l[1], l[2]), float(d.rangka.tinggi))
 		t.tambah(q, c, int(d.rambut["r_" + h]), P)
+	if h != "" and pot.has("d_" + h) and not bool(r.get("tutup", false)):      # helai kartu di garis rambut
+		var qd: Dictionary = pot["d_" + h][lod]
+		t.tambah(qd, c, int(d.rambut.helai), _bentuk(qd, morf))
 	for j: String in r.get("jenggot", []):
 		if pot.has(j):
 			var q2: Dictionary = pot[j][lod]

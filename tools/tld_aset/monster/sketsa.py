@@ -6,7 +6,7 @@ V=z["v"]@R.T; C=np.clip(z["a"][:,:3],0,1)
 if "gx" in z:
     from scipy.spatial import cKDTree
     o=z["go"]>.3; C=np.clip(z["gc"][o][cKDTree(z["gx"][o]).query(z["v"])[1]],0,1)
- N=(z["a"][:,3:6]*2-1)@R.T; S=760
+N=(z["a"][:,3:6]*2-1)@R.T; S=760
 def view(ax,ay,d,lab):
     im=np.full((S,S,3),60,np.uint8); x=((V@ax+0.52)/1.04*S); y=S-((V@ay+0.52)/1.04*S); dep=V@d; o=np.argsort(-dep); sh=0.45+0.55*np.clip(-(N@d),0,1)
     c=(np.clip(C*sh[:,None]*1.25,0,1)*255).astype(np.uint8)[:,::-1]; xi=np.clip(x.astype(int),0,S-2); yi=np.clip(y.astype(int),0,S-2)

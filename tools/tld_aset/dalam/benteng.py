@@ -74,4 +74,4 @@ def buat():
     bongkah(a,R,'MG',.8,(.45,.75),.33);campur(a,R,[0,0,15,20],16,.42,jalan='',genang=[(4.6,7.6,.8),(10.8,8.2,.7),(6.6,12.0,.6)]);a.meta['lapis2']=12
     a.meta['_lampu_arah']=[((7.5,.1,4.),40.)];a.meta.update(kotak=[0,0,0,15,4,20]);return a
 if __name__=='__main__':
-    c=len(sys.argv)>1 and sys.argv[1]=='cepat';a=buat();a.siap=cahaya_bongkah;a.selesai([0,0,15,20],20 if c else 64,(0,0,0),20 if c else 160,24 if c else 256,11.,(7.5,1.3,7.5))
+    c=len(sys.argv)>1 and sys.argv[1]=='cepat';a=buat();a.siap=cahaya_bongkah;a.selesai([0,0,15,20],20 if c else 64,(0,0,0),20 if c else 96,24 if c else 144,11.,(7.5,1.3,7.5))

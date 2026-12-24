@@ -632,7 +632,8 @@ static func _bangunan(root: Node3D, map_id: String, rows: Array[String], asap: A
 		if teks != "":   # papan nama di kanan jalan menuju pintu
 			var p := Vector3(dasar.x + (2.2 if besar else 1.5), 0, depan + (1.3 if besar else 0.85))
 			_pasang(root, "papan_nama", _xf(p, Vector3.ONE * 0.92, 0.0), "", 40.0)
-			tulisan(root, teks, Transform3D(Basis(Vector3.UP, 0.0), p + Vector3(0, 0.94, 0) + Basis(Vector3.UP, 0.0) * Vector3(0, 0, 0.034)))
+			var lb := tulisan(root, teks, Transform3D(Basis(Vector3.UP, 0.0), p + Vector3(0, 0.94, 0) + Basis(Vector3.UP, 0.0) * Vector3(0, 0, 0.034)))
+			lb.set_meta("plang", jn)
 	root.set_meta("bangunan", daftar)
 
 
@@ -723,7 +724,7 @@ static func _gapura(root: Node3D, map_id: String, ubin: Array, glow: Array) -> v
 	bola.rings = 4
 	for lx: float in ([-0.36, 0.36] if celah < 1.5 else [-celah * 0.36, 0.0, celah * 0.36]):
 		var lp := MeshInstance3D.new()
-		lp.name = "LampuGapura"
+		lp.name = "LampuGapura%d" % root.get_child_count()   # nama unik: dihitung uji lewat awalannya
 		lp.mesh = bola
 		lp.material_override = WB._lampu_mat(root)
 		lp.position = c + Vector3(lx, 2.36, 0) + dp * 0.66
@@ -944,8 +945,9 @@ static func suasana(root: Node3D, n: float) -> void:
 			warna = (d as DirectionalLight3D).light_color
 			break
 	env.fog_density = minf(env.fog_density, 0.92)
-	env.tonemap_exposure = lerpf(0.95, 2.1 if str(root.get_meta("luar")) == Maps.HUTAN else 1.75, n)   # mata menyesuaikan gelap: malam tetap terbaca
+	env.tonemap_exposure = lerpf(0.95, 2.1 if str(root.get_meta("luar")) == Maps.HUTAN else (2.3 if str(root.get_meta("luar")) == Maps.GUNUNG else 1.75), n) * (1.0 + 0.45 * hujan * (1.0 - n))   # mata menyesuaikan gelap: malam tetap terbaca
 	var ps := Langit.perbarui(lg, env, arah, warna, n, hujan)
+	Bahan.padat().set_shader_parameter("langit_kaca", ps[0])
 	Tanah.suasana(ps[0], ps[1], hujan)
 
 

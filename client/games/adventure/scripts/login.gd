@@ -6,6 +6,7 @@ extends Control
 ##                alamat server, dan pembaruan aplikasi (APK) ada di Pengaturan launcher.
 ## Seluruh antarmuka dibuat lewat kode agar mudah ditinjau di Pull Request.
 
+const Tema := preload("res://games/adventure/scripts/visual/tema.gd")
 const Version = preload("res://scripts/version.gd")
 const JudulLatar = preload("res://games/adventure/scripts/judul_latar.gd")
 const Sambung := preload("res://games/adventure/scripts/lokal/sambung.gd")
@@ -73,6 +74,7 @@ class CheckMark extends Control:
 
 
 func _ready() -> void:
+	theme = Tema.tema()
 	Patcher.confirm.call_deferred()  # tanda: patch (bila ada) berhasil sampai layar masuk
 	var bg := ColorRect.new()
 	bg.color = Color("1b2a1f")
@@ -352,29 +354,18 @@ func _ribbon(text: String) -> Control:
 	return pc
 
 
-## Tombol Beranda: kayu gelap berbingkai emas, supaya serasi dengan judul.
+## Tombol Beranda: pelat logam bertema; tombol utama (Lanjutkan) merah tua.
 func _style_home_button(b: Button) -> void:
-	for state: String in ["normal", "hover", "pressed", "focus"]:
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(0.17, 0.09, 0.05, 0.88)
-		if state == "pressed":
-			sb.bg_color = Color(0.32, 0.15, 0.08, 0.95)
-		elif state == "hover":
-			sb.bg_color = Color(0.24, 0.12, 0.07, 0.92)
-		sb.border_color = Color("e8b53a")
-		sb.set_border_width_all(4)
-		sb.set_corner_radius_all(14)
-		b.add_theme_stylebox_override(state, sb)
-	b.add_theme_color_override("font_color", Color("ffe9b0"))
-	b.add_theme_color_override("font_hover_color", Color.WHITE)
-	b.add_theme_color_override("font_pressed_color", Color("ffc933"))
+	if b == _btn_continue:
+		Tema.utama(b)
+	b.add_theme_color_override("font_color", Tema.EMAS_TERANG)
 
 
 func _build_settings() -> void:
 	var p := _new_page("settings", "Pengaturan")
 
 	var kepala := _make_label("Simpanan", 32)
-	kepala.add_theme_color_override("font_color", Color("ffd27a"))
+	kepala.add_theme_color_override("font_color", Color("f0d28c"))
 	p.add_child(kepala)
 	_simpan_status = _make_label("", 24)
 	_simpan_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

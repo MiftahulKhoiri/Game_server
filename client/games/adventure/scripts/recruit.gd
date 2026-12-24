@@ -3,6 +3,7 @@ extends Control
 ## prajurit biasa (satu per satu, maks Session.MAX_SOLDIERS). Dibuka dengan mengajak bicara perekrut di depan tenda
 ## (Session.recruit_kind = "pahlawan" / "prajurit"). Memasang pahlawan ke barisan tetap di layar Atribut.
 
+const Tema := preload("res://games/adventure/scripts/visual/tema.gd")
 const Sambung := preload("res://games/adventure/scripts/lokal/sambung.gd")
 const Heroes = preload("res://games/adventure/scripts/heroes.gd")
 const Models = preload("res://games/adventure/scripts/models.gd")
@@ -16,6 +17,7 @@ var _kind := "pahlawan"
 
 
 func _ready() -> void:
+	theme = Tema.tema()
 	_kind = Session.recruit_kind if Session.recruit_kind in ["pahlawan", "prajurit"] else "pahlawan"
 	_build_ui()
 	_rebuild()
@@ -78,7 +80,7 @@ func _on_back() -> void:
 func _note(text: String) -> Label:
 	var l := _make_label(text, 22)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.add_theme_color_override("font_color", Color("b8c4b0"))
+	l.add_theme_color_override("font_color", Color("b3a58c"))
 	return l
 
 
@@ -93,20 +95,20 @@ func _add_row(model_id: String, title: String, info: String, button_text: String
 	var button := Button.new()
 	button.text = button_text
 	button.disabled = disabled
-	button.custom_minimum_size = Vector2(170, 90)
-	button.add_theme_font_size_override("font_size", 28)
+	button.custom_minimum_size = Vector2(170, 70)
+	button.add_theme_font_size_override("font_size", 23)
 	button.pressed.connect(on_press)
 	row.add_child(button)
-	_list.add_child(row)
+	_list.add_child(Tema.baris(row))
 
 
 ## Potret kecil: model 3D di SubViewport.
 func _portrait(model_id: String) -> Control:
 	var holder := SubViewportContainer.new()
-	holder.custom_minimum_size = Vector2(120, 140)
+	holder.custom_minimum_size = Vector2(110, 110)
 	holder.stretch = true
 	var vp := SubViewport.new()
-	vp.size = Vector2i(120, 140)
+	vp.size = Vector2i(220, 220)
 	vp.transparent_bg = true
 	vp.own_world_3d = true
 	vp.render_target_update_mode = SubViewport.UPDATE_ONCE
@@ -114,10 +116,8 @@ func _portrait(model_id: String) -> Control:
 	var cam := Camera3D.new()
 	cam.fov = 35.0
 	vp.add_child(cam)
-	cam.look_at_from_position(Vector3(0, 0.75, 2.6), Vector3(0, 0.55, 0))
-	var light := DirectionalLight3D.new()
-	light.rotation_degrees = Vector3(-35, 25, 0)
-	vp.add_child(light)
+	cam.look_at_from_position(Vector3(0, 0.80, 1.25), Vector3(0, 0.74, 0))
+	Tema.panggung(vp, false, false)
 	var rig: Node3D = Models.create(model_id)
 	rig.rotation.y = 0.35
 	vp.add_child(rig)
@@ -125,14 +125,11 @@ func _portrait(model_id: String) -> Control:
 
 
 func _build_ui() -> void:
-	var bg := ColorRect.new()
-	bg.color = Color("1f2418") if _kind == "prajurit" else Color("2a1a18")
-	add_child(bg)
-	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	Tema.latar(self)
 
 	var margin := MarginContainer.new()
 	for side in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 36)
+		margin.add_theme_constant_override("margin_" + side, 24)
 	add_child(margin)
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	preload("res://games/adventure/scripts/layar.gd").kolom(margin, 1100.0)  # layar mendatar: isi di kolom tengah
@@ -163,8 +160,8 @@ func _build_ui() -> void:
 
 	var back := Button.new()
 	back.text = "Kembali"
-	back.custom_minimum_size = Vector2(0, 100)
-	back.add_theme_font_size_override("font_size", 34)
+	back.custom_minimum_size = Vector2(0, 66)
+	back.add_theme_font_size_override("font_size", 25)
 	back.pressed.connect(_on_back)
 	box.add_child(back)
 
@@ -173,4 +170,6 @@ func _make_label(text: String, font_size: int) -> Label:
 	var label := Label.new()
 	label.text = text
 	label.add_theme_font_size_override("font_size", font_size)
+	if font_size >= 32:
+		Tema.judul(label)
 	return label

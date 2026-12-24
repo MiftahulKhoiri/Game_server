@@ -47,8 +47,13 @@ var _respawn := 0.0
 var _guard_acc := 0.0
 var _sparkles: Dictionary = {}   # id rahasia -> Node3D
 var _puddles: Array[MeshInstance3D] = []
-var _puddle_mat: StandardMaterial3D
+var _puddle_mat: ShaderMaterial
 var _busy := false
+
+
+const Tema := preload("res://games/adventure/scripts/visual/tema.gd")
+const BANNER_W := 316.0
+static var banner_ciut := false
 
 
 func setup(w: Node) -> void:
@@ -57,21 +62,27 @@ func setup(w: Node) -> void:
 	layer.layer = 2
 	add_child(layer)
 	_banner = Label.new()
-	# Di kanan, di bawah jam/tombol Menu: tidak menutupi bar nyawa di kiri atas.
-	_banner.position = Vector2(300, 66)
-	_banner.size = Vector2(408, 60)
-	_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	# Di kanan, di bawah tombol Menu (3.0.0): panel kecil berbingkai; diketuk = ciut menjadi satu baris.
+	_banner.position = Vector2(400, 66)
+	_banner.size = Vector2(BANNER_W, 30)
+	_banner.theme = Tema.tema()
+	_banner.add_theme_stylebox_override("normal", Tema.kotak("panel_kecil"))
+	_banner.add_theme_font_override("font", Tema.huruf_tebal())
+	_banner.add_theme_font_size_override("font_size", 19)
 	_banner.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_banner.add_theme_font_size_override("font_size", 21)
-	_banner.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-	_banner.add_theme_constant_override("outline_size", 8)
-	_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_banner.mouse_filter = Control.MOUSE_FILTER_STOP
+	_banner.gui_input.connect(func(e: InputEvent) -> void:
+		if e is InputEventMouseButton and (e as InputEventMouseButton).pressed and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+			banner_ciut = not banner_ciut
+			_update_banner())
 	layer.add_child(_banner)
 	_claim = Button.new()
+	_claim.theme = Tema.tema()
+	Tema.utama(_claim)
 	_claim.text = "Ambil hadiah pertahanan (%d emas)" % RAID_REWARD
-	_claim.position = Vector2(288, 130)
-	_claim.size = Vector2(420, 70)
-	_claim.add_theme_font_size_override("font_size", 24)
+	_claim.position = Vector2(368, 160)
+	_claim.size = Vector2(340, 62)
+	_claim.add_theme_font_size_override("font_size", 20)
 	_claim.focus_mode = Control.FOCUS_NONE
 	_claim.visible = false
 	_claim.pressed.connect(_on_claim)
@@ -82,9 +93,9 @@ func setup(w: Node) -> void:
 func layout(dx: float, top: float) -> void:
 	_banner_top = top
 	if _banner != null:
-		_banner.position = Vector2(300 + dx, 66 + top)
+		_banner.position = Vector2(708 - BANNER_W + dx, 66 + top)
 		_update_banner()
-		_claim.position = Vector2(288 + dx, 130 + top)
+		_claim.position = Vector2(368 + dx, 160 + top)
 
 
 ## Dipanggil world3d setiap kali peta baru dimuat (node lama sudah ikut terhapus bersama _npc_root).
@@ -128,7 +139,7 @@ func tick(delta: float) -> void:
 		_check_cleared()
 	_update_sparkles()
 	if _puddle_mat != null:
-		_puddle_mat.albedo_color.a = clampf(Atmosphere.rain, 0.0, 1.0) * 0.55
+		_puddle_mat.set_shader_parameter("kuat", clampf(Atmosphere.rain, 0.0, 1.0))
 		var on := Atmosphere.rain > 0.05
 		for p in _puddles:
 			p.visible = on
@@ -366,8 +377,16 @@ func _update_banner() -> void:
 		if g != "":
 			text = (text + "\n" if text != "" else "") + "Tujuan: " + g  # cerita utama The Last Dragon
 	banner_text = text
-	_banner.text = text
-	_banner.modulate = col
+	_banner.text = text.get_slice("\n", 0) if banner_ciut else text
+	_banner.add_theme_color_override("font_color", col.lerp(Tema.GADING, 0.25))
+	# lebar mengikuti tulisan (rata kanan), tinggi mengikuti jumlah baris
+	var kanan := _banner.position.x + _banner.size.x
+	var isi := 0.0
+	for ln in _banner.text.split("\n"):
+		isi = maxf(isi, Tema.lebar(Tema.huruf_tebal(), ln, 19))
+	_banner.size = Vector2(minf(BANNER_W, isi + 28.0), 0)
+	_banner.position.x = kanan - _banner.size.x
+	_banner.visible = text != ""
 	_claim.visible = raid_claimable()
 
 
@@ -456,11 +475,9 @@ func inspect(id: String) -> void:
 # --- genangan air (no. 193) ---
 
 func _build_puddles(map_id: String) -> void:
-	_puddle_mat = StandardMaterial3D.new()
-	_puddle_mat.albedo_color = Color(0.32, 0.42, 0.55, 0.0)
-	_puddle_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_puddle_mat.metallic = 0.6
-	_puddle_mat.roughness = 0.05
+	_puddle_mat = ShaderMaterial.new()
+	_puddle_mat.shader = load("res://games/adventure/scripts/visual/genangan.gdshader")
+	_puddle_mat.set_shader_parameter("derau", load("res://games/adventure/assets/alam/derau.png"))
 	var rows := Maps.rows(map_id)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(map_id)
@@ -472,11 +489,8 @@ func _build_puddles(map_id: String) -> void:
 		if not ".=".contains(rows[y][x]):
 			continue
 		var mi := MeshInstance3D.new()
-		var cm := CylinderMesh.new()
-		cm.top_radius = rng.randf_range(0.25, 0.55)
-		cm.bottom_radius = cm.top_radius
-		cm.height = 0.01
-		cm.radial_segments = 14
+		var cm := PlaneMesh.new()
+		cm.size = Vector2.ONE * rng.randf_range(0.9, 1.9)
 		mi.mesh = cm
 		mi.material_override = _puddle_mat
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

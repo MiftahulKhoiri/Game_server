@@ -48,3 +48,35 @@ g=G(); g.poros(z(-.22,.60,8),[.019,.021,.020,.019,.020,.021,.022,.020],1,8,sudut
 g=G(); g.poros(z(-.65,.75,10),[.014,.016,.016,.017,.016,.016,.017,.016,.015,.013],1,7,sudut=.03); g.poros(z(.66,.76,3),[.022,.021,.018],2); g.bilah([(0,.72),(-.045,.80),(-.032,.88),(0,1.02),(.032,.88),(.045,.80)],.020,.40); g.jadi("tombak")
 g=G(); g.poros(z(-.30,.62,8),[.024,.026,.025,.026,.026,.027,.028,.026],1,8,sudut=.03); g.poros(z(-.20,.05,4),[.029]*4,2); g.poros([(0,-.19,.58),(0,-.17,.58),(0,-.07,.585),(0,.05,.58),(0,.14,.575),(0,.16,.575)],[.085,.112,.104,.106,.11,.080],3,9,sudut=.05); g.poros([(0,-.05,.58),(0,.03,.58)],[.121,.121],0,9); g.jadi("palu")
 g=G(); g.poros(z(-.16,.02,4),[.016,.018,.018,.016],2); g.poros([(0,0,-.19),(0,0,-.17),(0,0,-.15)],[.014,.026,.014],0); g.poros([(0,-.13,.045),(0,0,.03),(0,.13,.045)],[.010,.016,.010],0,6); g.bilah([(.030,.03),(.032,.45),(.026,.75),(0,.88),(-.026,.75),(-.034,.60),(-.024,.57),(-.033,.45),(-.030,.03)],.016,.42); g.jadi("pedang")
+
+# ---- pelindung: satuan jari-jari kepala/bahu = 1, dipasang monster.gd (mode "R")
+def kubah(g,r,h,n=14,k=0,z0=0.0,ry=1.12,tebal=.05,bukaan=None):
+    """cangkang setengah bola lonjong berbibir; dua sisi"""
+    b=len(g.v); m=6
+    for sg in (1,-1):
+        R=r if sg>0 else r-tebal
+        for i in range(m+1):
+            t=np.pi/2*i/m
+            for j in range(n): a=2*np.pi*j/n; g.v.append(np.array([R*np.cos(t)*np.cos(a),R*ry*np.cos(t)*np.sin(a),z0+(h if sg>0 else h-tebal)*np.sin(t)]))
+    for sg in (0,1):
+        o=b+sg*(m+1)*n
+        for i in range(m):
+            for j in range(n):
+                e=(j+1)%n; q=[o+i*n+j,o+i*n+e,o+(i+1)*n+e,o+(i+1)*n+j]; w=[g.uv(k,j/n*2.2,i/m*.9),g.uv(k,(j+1)/n*2.2,i/m*.9),g.uv(k,(j+1)/n*2.2,(i+1)/m*.9),g.uv(k,j/n*2.2,(i+1)/m*.9)]; g.f.append(q if sg==0 else q[::-1]); g.u.append(w if sg==0 else w[::-1])
+    for j in range(n): e=(j+1)%n; o=b+(m+1)*n; g.f.append([b+e,b+j,o+j,o+e]); g.u.append([g.uv(k,0,.1),g.uv(k,.1,.1),g.uv(k,.1,.2),g.uv(k,0,.2)])
+def tanduk(g,p,a,b,r,k=4,n=7): g.poros([p,np.array(p)+np.array(a)*.5,np.array(p)+np.array(a)*.9+np.array(b)*.3,np.array(p)+np.array(a)+np.array(b)*.8,np.array(p)+np.array(a)*1.0+np.array(b)*1.35],[r,r*.86,r*.66,r*.38,.012],k,n)
+def cincin_(g,r,ry,z0,t,k,n=16): g.poros([(r*np.cos(a),r*ry*np.sin(a),z0) for a in np.linspace(0,2*np.pi,n+1)],[t]*(n+1),k,5)
+g=G(); kubah(g,1.06,1.0); cincin_(g,1.08,1.12,.03,.075,0); g.poros([(0,-1.20,.25),(0,-1.26,-.15),(0,-1.22,-.55)],[.13,.10,.07],0,5); g.poros([(0,-1.1,.35),(0,-.6,.86),(0,0,1.02),(0,.6,.86),(0,1.1,.3)],[.06,.09,.10,.09,.06],0,5)
+for s in (1,-1): tanduk(g,(s*.95,0,.35),(s*.75,-.1,.15),(s*.05,-.1,.75),.20)
+g.jadi("helm")
+g=G(); cincin_(g,1.02,1.08,.0,.11,0,18); rg=np.random.default_rng(8)
+for i in range(11):
+    a=2*np.pi*i/11-np.pi/2; h=1.25 if i==0 else .62+.38*rg.random(); q=np.array([1.02*np.cos(a),1.10*np.sin(a),0]); o=np.array([np.cos(a),np.sin(a),0]); g.poros([q,q+o*.16+[0,0,h*.45],q+o*.10+[0,0,h]],[.13,.10,.012],4,6)
+g.jadi("mahkota")
+g=G()
+for i,(r,z0,x) in enumerate(((1.0,0,0),(.86,-.34,.30),(.72,-.62,.52))):
+    b=len(g.v); kubah(g,r,r*.62,12,0,z0,1.05,.05)
+    for q in range(b,len(g.v)): g.v[q]=g.v[q]+np.array([x,0,0])
+for a in (-.7,0,.7): g.poros([(.35,a*.8,.52),(.62,a*1.1,.98)],[.13,.01],0,6)
+g.jadi("pauldron")
+z_=np.load(B+"olah/tengkorak_beruang.npz")

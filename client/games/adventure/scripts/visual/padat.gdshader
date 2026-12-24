@@ -11,6 +11,7 @@ uniform vec3 nyala : source_color = vec3(1.0, 0.62, 0.25);
 uniform float jarak_pahlawan = 0.0;   // > 0: bagian antara kamera dan pahlawan memudar (pola titik)
 varying float lapis;
 varying float api;
+uniform vec3 langit_kaca : source_color = vec3(0.55, 0.66, 0.76);
 uniform vec3 pijar_bawah = vec3(0.0);   // gunung berapi: cahaya lava dari bawah
 varying float atas;
 varying float ty;
@@ -50,5 +51,13 @@ void fragment() {
 	SPECULAR = 0.35;
 	float urat = l == 22.0 ? 1.0 : 0.12 + 1.7 * smoothstep(0.10, 0.34, c.g / max(rona.g * 1.0, 0.05));
 	EMISSION = (api > 1.5 ? nyala * COLOR.rgb * 3.2 * urat : nyala * (0.55 + 0.6 * q.g) * 1.5) * nyl;
+	if (api > 0.5 && api < 1.5 && COLOR.b >= COLOR.r) {      // kaca jendela: pantulan langit dan awan, padam saat malam
+		vec3 vd = normalize(VIEW);
+		vec3 pr = (INV_VIEW_MATRIX * vec4(reflect(-vd, normalize(NORMAL)), 0.0)).xyz;
+		float fk = 0.55 + 0.45 * pow(1.0 - clamp(dot(vd, NORMAL), 0.0, 1.0), 3.0);
+		float aw = smoothstep(-0.25, 0.6, pr.y + 0.35 * sin(pr.x * 5.0 + ty * 2.3) * sin(pr.z * 4.0 + ty * 3.1));
+		EMISSION += langit_kaca * mix(0.35, 1.0, aw) * fk * (1.0 - malam);
+		ROUGHNESS = 0.12;
+	}
 	EMISSION += c * pijar_bawah * (1.0 - smoothstep(-0.35, 0.45, atas)) * exp(-max(ty, 0.0) * 1.1) * 1.1;
 }

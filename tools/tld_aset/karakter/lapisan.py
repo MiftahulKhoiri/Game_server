@@ -146,6 +146,11 @@ def _(K_, pt, U):
     for y in (an[1] + .035 * s, an[1] + .070 * s): g = np.exp(-((p[..., 1] - y) / .002) ** 2) * K_.isi; K_.h -= .002 * g; K_.rgb *= (1 - .5 * g)[..., None]
     sol = K_.isi & (p[..., 1] < .012 * s); K_.kulit(sol, (.14, .10, .08), jahit=False)
 L("st_besi", "sepatu_tinggi", _)
+def _(K_, pt, U):
+    K_.baja(K_.isi, (.60, .62, .66), 1.0, .34, bibir=False); p = K_.pos; an = U.b.kepala["foot.l"]; s = U.s; q = (p[..., 2] - an[2] + .02 + (p[..., 1] - .05) * .55) / (.030 * s); q = np.where(p[..., 1] > an[1] + .035 * s, 20 + (p[..., 1] - an[1]) / (.034 * s), q); f = q - np.floor(q)
+    K_.h += .0045 * (1 - f) * K_.isi; K_.rgb *= (.86 + .20 * (1 - f))[..., None]; g = np.exp(-(np.minimum(f, 1 - f) / .075) ** 2) * K_.isi; K_.rgb *= (1 - .72 * g)[..., None]; e = np.exp(-((f - .16) / .05) ** 2) * K_.isi; K_.rgb = np.clip(K_.rgb * (1 + .35 * e)[..., None], 0, 1)
+    sol = K_.isi & (p[..., 1] < .010 * s); K_.kulit(sol, (.10, .08, .07), jahit=False)
+L("sr_besi", "sepatu_rendah", _)
 L("sg_kulit", "sarung", lambda K_, pt, U: K_.kulit(K_.isi, topeng=1.0, tebal=.7))
 def _jari(K_, U, langkah):
     b = U.b; p = K_.pos.copy(); p[..., 0] = np.abs(p[..., 0]); H, M = b.kepala["hand.l"], b.ujung["mid2.l"]; ax = u(M - H); return ((p - H) @ ax) / langkah

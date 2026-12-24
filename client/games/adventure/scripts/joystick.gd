@@ -4,6 +4,7 @@ extends Control
 ## `vec` = arah (x kanan, y bawah layar), panjang 0..1.
 
 const RADIUS := 95.0
+const Tema := preload("res://games/adventure/scripts/visual/tema.gd")
 
 var vec := Vector2.ZERO
 
@@ -65,6 +66,7 @@ func _end() -> void:
 
 func _draw() -> void:
 	var active := _finger != -1
-	draw_circle(_origin, RADIUS, Color(1, 1, 1, 0.14 if active else 0.08))
-	draw_arc(_origin, RADIUS, 0, TAU, 48, Color(1, 1, 1, 0.45 if active else 0.25), 3.0)
-	draw_circle(_knob, 38.0, Color(1, 1, 1, 0.55 if active else 0.3))
+	var r := RADIUS + 14.0
+	draw_texture_rect(Tema.gambar("joy_dasar"), Rect2(_origin - Vector2.ONE * r, Vector2.ONE * r * 2.0), false, Color(1, 1, 1, 0.95 if active else 0.6))
+	var k := 46.0
+	draw_texture_rect(Tema.gambar("joy_kepala"), Rect2(_knob - Vector2.ONE * k, Vector2.ONE * k * 2.0), false, Color(1, 1, 1, 1.0 if active else 0.75))

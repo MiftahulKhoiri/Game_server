@@ -18,3 +18,6 @@ Python butuh: pip pyoidn scikit-image opencv-python-headless bpy.
 [00:37] genangan & sungai gua bagus; foto di /tmp/bukti_tld3/dalam; menunggu desa cepat
 [00:44] koreksi koordinator diterapkan di skrip/shader (karpet, kristal, tengkorak pindaian, genangan, pudar, tungku, peti). Atlas barang BERUBAH -> SEMUA peta & bongkah.py/MESH harus dipanggang ulang
 [00:59] arena 4 buah terpasang & bagus
+[01:10] 7 ruangan+benteng cepat terpasang, bagus. PANGGANG PENUH berjalan berurutan (antre2.sh): takhta istana benteng desa arena gua -> tiap selesai (log_<nama>.py.log berisi 'selesai') jalankan jadi.sh <peta> i. Gua/istana/takhta di repo sekarang masih memakai atlas LAMA sampai dipasang ulang
+[01:19] uji baru client/tests/tld_dalam_test.gd; e2e.gd disesuaikan 2 pemeriksaan bentuk
+[01:19] antre penuh pindah ke antre3.sh (tanpa flock krn <1 GB, ada penjaga); catatan di antre3.log

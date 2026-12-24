@@ -5,6 +5,7 @@ extends Control
 ## Ikon barang dimuat dari res://games/adventure/assets/items/<id>.png bila ada, kalau tidak
 ## dipakai kotak berwarna sesuai jenis barang.
 
+const Tema := preload("res://games/adventure/scripts/visual/tema.gd")
 const Sambung := preload("res://games/adventure/scripts/lokal/sambung.gd")
 const WORLD_SCENE := "res://games/adventure/scenes/world3d.tscn"
 const ITEM_ART_DIR := "res://games/adventure/assets/items/"
@@ -28,6 +29,7 @@ const DIAMOND_GOLD := 500  # nilai satu Berlian (sama dengan DiamondGold di serv
 
 
 func _ready() -> void:
+	theme = Tema.tema()
 	_shop = Session.shop_id if TITLES.has(Session.shop_id) else "toko"
 	_build_ui()
 	var res: Dictionary = await Sambung.api().shop_get(_shop)
@@ -50,11 +52,13 @@ func _rebuild() -> void:
 	for child in _list.get_children():
 		child.queue_free()
 	_add_header("Beli")
+	_buat_kisi()
 	for def: Dictionary in _catalog:
 		if int(def.buy_price) > 0 and str(def.get("shop", "")) == _shop:
 			_add_row(def, "Beli", int(def.buy_price), "buy",
 				int(Session.player.state.gold) < _pay(int(def.buy_price)))
 	_add_header("Jual")
+	_buat_kisi()
 	var any_sale := false
 	for def: Dictionary in _catalog:
 		var owned := _owned(str(def.id))
@@ -106,9 +110,21 @@ func _on_back() -> void:
 
 # --- tampilan ---
 
+var _kisi: GridContainer
+
+
+func _buat_kisi() -> void:
+	_kisi = GridContainer.new()
+	_kisi.columns = 2
+	_kisi.add_theme_constant_override("h_separation", 10)
+	_kisi.add_theme_constant_override("v_separation", 8)
+	_kisi.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_list.add_child(_kisi)
+
+
 func _add_header(text: String) -> void:
-	var label := _make_label(text, 34)
-	label.add_theme_color_override("font_color", Color("e0c070"))
+	var label := _make_label(text, 32)
+	label.add_theme_color_override("font_color", Color("e8c983"))
 	_list.add_child(label)
 
 
@@ -122,34 +138,38 @@ func _add_row(def: Dictionary, verb: String, price: int, kind: String, disabled:
 	var price_text := "%d emas" % price
 	if kind == "buy" and Session.shop_discount(_shop) > 0:  # sahabat penjaga toko (roadmap no. 59)
 		price_text = "%d emas (potongan %d%%)" % [_pay(price), Session.shop_discount(_shop)]
-	var label := _make_label("%s\n%s" % [name_text, price_text], 26)
+	var label := _make_label("%s\n%s" % [name_text, price_text], 22)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(label)
 	var button := Button.new()
 	button.text = verb
 	button.disabled = disabled
-	button.custom_minimum_size = Vector2(150, 80)
-	button.add_theme_font_size_override("font_size", 28)
+	button.custom_minimum_size = Vector2(104, 62)
+	button.add_theme_font_size_override("font_size", 22)
 	button.pressed.connect(_on_trade.bind(kind, str(def.id)))
 	if kind == "sell" and str(def.kind) == "food":  # makan langsung di tempat: HP bertambah
 		var eat := Button.new()
 		eat.text = "Makan"
 		eat.disabled = int(Session.player.state.hp) >= int(Session.player.state.max_hp)
-		eat.custom_minimum_size = Vector2(150, 80)
-		eat.add_theme_font_size_override("font_size", 28)
+		eat.custom_minimum_size = Vector2(104, 62)
+		eat.add_theme_font_size_override("font_size", 22)
 		eat.pressed.connect(_on_eat.bind(str(def.id)))
 		row.add_child(eat)
 	if kind == "buy":  # Berlian bisa ditukar dengan barang apa saja
 		var need := barter_cost(price)
 		var swap := Button.new()
-		swap.text = "%d Berlian" % need
+		swap.text = str(need)
 		swap.disabled = _owned("berlian") < need
-		swap.custom_minimum_size = Vector2(150, 80)
-		swap.add_theme_font_size_override("font_size", 24)
+		swap.custom_minimum_size = Vector2(104, 62)
+		swap.add_theme_font_size_override("font_size", 22)
+		swap.icon = Tema.ikon("berlian")
+		swap.add_theme_constant_override("icon_max_width", 24)
 		swap.pressed.connect(_on_trade.bind("barter", str(def.id)))
 		row.add_child(swap)
 	row.add_child(button)
-	_list.add_child(row)
+	_kisi.add_child(Tema.baris(row))
 
 
 ## Harga yang dibayar setelah potongan keakraban (sama dengan BuyAt di server).
@@ -178,17 +198,14 @@ func _icon_for(def: Dictionary) -> Control:
 
 
 func _build_ui() -> void:
-	var bg := ColorRect.new()
-	bg.color = Color("1a2420")
-	add_child(bg)
-	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	Tema.latar(self)
 
 	var margin := MarginContainer.new()
 	for side in ["left", "right", "top", "bottom"]:
 		margin.add_theme_constant_override("margin_" + side, 36)
 	add_child(margin)
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	preload("res://games/adventure/scripts/layar.gd").kolom(margin, 1040.0)  # layar mendatar: isi di kolom tengah
+	preload("res://games/adventure/scripts/layar.gd").kolom(margin, 1180.0)  # layar mendatar: isi di kolom tengah
 
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 14)
@@ -197,10 +214,22 @@ func _build_ui() -> void:
 	var title := str(TITLES.get(Session.shop_id, "Toko Desa"))
 	if Session.shop_keeper != "":
 		title += " - " + Session.shop_keeper
-	_title = _make_label(title, 40)
-	box.add_child(_title)
-	_gold_label = _make_label("", 30)
-	box.add_child(_gold_label)
+	var kepala := HBoxContainer.new()
+	kepala.add_theme_constant_override("separation", 14)
+	box.add_child(kepala)
+	_title = _make_label(title, 34)
+	kepala.add_child(_title)
+	_gold_label = _make_label("", 22)
+	_gold_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_gold_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	kepala.add_child(_gold_label)
+	var back := Button.new()
+	back.text = "Kembali"
+	back.custom_minimum_size = Vector2(150, 62)
+	back.focus_mode = Control.FOCUS_NONE
+	back.add_theme_font_size_override("font_size", 22)
+	back.pressed.connect(_on_back)
+	kepala.add_child(back)
 
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -214,16 +243,11 @@ func _build_ui() -> void:
 	_message = _make_label("", 24)
 	box.add_child(_message)
 
-	var back := Button.new()
-	back.text = "Kembali"
-	back.custom_minimum_size = Vector2(0, 100)
-	back.add_theme_font_size_override("font_size", 34)
-	back.pressed.connect(_on_back)
-	box.add_child(back)
-
 
 func _make_label(text: String, font_size: int) -> Label:
 	var label := Label.new()
 	label.text = text
 	label.add_theme_font_size_override("font_size", font_size)
+	if font_size >= 32:
+		Tema.judul(label)
 	return label

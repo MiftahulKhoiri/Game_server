@@ -1,0 +1,37 @@
+# The Last Dragon: sumber aset dan lisensi
+
+## Dunia luar & bahan bersama (`assets/bahan`, `assets/alam`, `assets/bangunan`)
+
+Semua sumber luar berlisensi **CC0 1.0** dari Poly Haven (polyhaven.com). Diolah dengan `tools/tld_aset/luar/*.py|*.gd`.
+
+| Dipakai untuk | Nama aset Poly Haven |
+|---|---|
+| Batu, bata, plester, lantai (`bahan/`) | castle_wall_slates, medieval_blocks_03, mossy_stone_wall, castle_brick_01, patterned_clay_plaster, cobblestone_floor_04, monastery_stone_floor, rock_wall_02, lichen_rock |
+| Kayu, jerami, sirap, genteng | brown_planks_03, weathered_planks, weathered_brown_planks, reed_roof_04, roof_slates_02, roof_07 |
+| Besi, kain, kulit | metal_plate_02, rusty_metal_04, rough_linen, brown_leather |
+| Kulit pohon | bark_brown_02, pine_bark, japanese_sycamore (corak birch digambar sendiri) |
+| Tanah (`alam/tanah_*`) | leafy_grass, dirt_floor, brown_mud_03, rocky_trail, forest_leaves_03, forrest_ground_01, burned_ground_01, coast_sand_01, farm_soil, lichen_rock, cobblestone_floor_04, grass_path_2 |
+| Kartu daun & rumput (`alam/flora.webp`, dirender dari model) | island_tree_01, island_tree_02, tree_small_02, jacaranda_tree, fir_sapling, pine_sapling_small, fern_02, shrub_04, grass_medium_01, celandine_01, nettle_plant, dandelion_01, periwinkle_plant |
+| Batu, tunggul, batang, akar (disederhanakan) | boulder_01, rock_moss_set_01, rock_moss_set_02, tree_stump_01, dead_tree_trunk, root_cluster_01 |
+| Hanya di larik bahan (cadangan) | namaqualand_cliff_01, wine_barrel_01, wooden_crate_01, wooden_bucket_01, wicker_basket_01 |
+
+Buatan sendiri: bentuk pohon, semua bangunan, pagar, gapura, tenda, benda desa, gunung berapi, medan dan peta campuran tanah, derau, shader
+air/lava/langit/api/asap/rumput (`scripts/visual/*.gdshader`).
+
+## Orang & gerak (`assets/orang`, `assets/gerak`)
+
+Dibuat dengan `tools/tld_aset/karakter/*` (alat pengembang, tidak ikut paket). Semua sumber luar CC0 1.0 kecuali disebut.
+
+| Dipakai untuk | Sumber | Lisensi |
+|---|---|---|
+| Badan, wajah, mata, alis, bulu mata, rambut, kulit dasar | MakeHuman system assets (makehumancommunity.org) | CC0 |
+| Relief kulit | mindfront: Aksel skin (paket Skins 02) | CC0 |
+| Jubah biarawan & tudung | donitz: monk robe (paket Suits 02/komunitas MakeHuman CC0) | CC0 |
+| Sepatu | toigo: ankle boots (male); rehmanpolanski: viking boots | CC0 |
+| Janggut & kumis | rehmanpolanski: beard viking, moustache viking | CC0 |
+| Klip gerak | Quaternius Universal Animation Library 1 & 2 (diunduh dari OpenGameArt), KayKit Adventurers 1.0; dipindahkan ke rangka sendiri | CC0 |
+| Busana pahlawan (`bs_*` di `tek/busana_*.webp`) | Gambar konsep buatan sendiri dengan FLUX.2-klein-4B (Apache-2.0) yang dijalankan di mesin sendiri, diproyeksikan ke badan | karya sendiri |
+| Ametis (`data_ametis.res`, `tek/ametis_*`) | Model tokoh milik pemilik game, disederhanakan dan dipasangi rangka | milik pemilik |
+
+Add-on Blender MPFB 2 (GPL-3.0) hanya alat bantu; kode dan berkasnya tidak ikut paket. Buatan sendiri: zirah pelat, senjata, perisai, helm, topi, jubah,
+sayap, aksesori, helai rambut dahi, semua lukisan tekstur busana, shader orang, klip busur/tidur/pegangan senjata.

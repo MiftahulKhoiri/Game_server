@@ -7,6 +7,7 @@ extends Control
 ## v0.70.0: radar persegi panjang yang lebih lebar. Di peta berdinding batu (Gua Goblin, Gunung Batu) lantai
 ## lorong, sungai, dan jembatan ikut digambar seperti peta kecil, supaya lorong buntu terlihat dari jauh.
 
+const Tema := preload("res://games/adventure/scripts/visual/tema.gd")
 const W := 220.0                            # lebar radar (piksel, layar mendatar)
 const H := 150.0
 const SIZE := H                             # (nama lama) tinggi radar, dipakai tata letak lain
@@ -117,16 +118,13 @@ static func blip_rect(from: Vector2, target: Vector2, yaw: float) -> Dictionary:
 
 func _draw() -> void:
 	var c := Vector2(W, H) / 2.0
-	var box := StyleBoxFlat.new()
-	box.bg_color = Color(0.03, 0.1, 0.05, 0.75)
-	box.set_corner_radius_all(10)
-	draw_style_box(box, Rect2(Vector2.ZERO, size))
+	draw_rect(Rect2(3, 3, W - 6, H - 6), Color(0.075, 0.062, 0.050, 0.82))
 	_draw_map(c)
 	draw_set_transform(Vector2.ZERO)
 	for k in [0.33, 0.66]:
-		draw_arc(c, H * 0.5 * k, 0.0, TAU, 40, Color(0.35, 0.9, 0.45, 0.2), 1.5, true)
-	draw_line(Vector2(0, c.y), Vector2(W, c.y), Color(0.35, 0.9, 0.45, 0.16), 1.5)
-	draw_line(Vector2(c.x, 0), Vector2(c.x, H), Color(0.35, 0.9, 0.45, 0.16), 1.5)
+		draw_arc(c, H * 0.5 * k, 0.0, TAU, 40, Color(0.91, 0.79, 0.51, 0.16), 1.5, true)
+	draw_line(Vector2(0, c.y), Vector2(W, c.y), Color(0.91, 0.79, 0.51, 0.10), 1.5)
+	draw_line(Vector2(c.x, 0), Vector2(c.x, H), Color(0.91, 0.79, 0.51, 0.10), 1.5)
 	# musuh besar digambar dulu supaya titik kecil di dekatnya tetap terlihat
 	for cls in [2, 1, 0]:
 		for i in dots.size():
@@ -145,15 +143,10 @@ func _draw() -> void:
 	var tri := PackedVector2Array([c + Vector2(0, -8), c + Vector2(6, 6), c + Vector2(0, 3), c + Vector2(-6, 6)])
 	draw_colored_polygon(tri, Color.WHITE)
 	draw_polyline(PackedVector2Array([tri[0], tri[1], tri[2], tri[3], tri[0]]), Color(0, 0, 0, 0.9), 1.5)
-	var edge := StyleBoxFlat.new()
-	edge.draw_center = false
-	edge.border_color = Color(0.35, 0.9, 0.45, 0.6)
-	edge.set_border_width_all(2)
-	edge.set_corner_radius_all(10)
-	draw_style_box(edge, Rect2(Vector2.ZERO, size))
-	var font := ThemeDB.fallback_font
-	draw_string_outline(font, Vector2(8, 16), "RADAR", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 5, Color(0, 0, 0, 0.9))
-	draw_string(font, Vector2(8, 16), "RADAR", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("9bf0a8"))
+	var tepi := Tema.kotak("panel_kecil").duplicate() as StyleBoxTexture
+	tepi.draw_center = false
+	draw_style_box(tepi, Rect2(Vector2(4, 4), size - Vector2(8, 8)))
+	Tema.tulis(self, Tema.huruf_judul(), Vector2(12, 21), "Radar", 12, Tema.EMAS, 4)
 
 
 func _size_of(i: int) -> int:

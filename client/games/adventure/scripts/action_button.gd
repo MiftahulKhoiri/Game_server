@@ -1,5 +1,5 @@
 extends Control
-## Tombol aksi bulat di dunia 3D (Tangan, Kaki, Perisai, Boost, Lompat). Ikonnya digambar dengan kode.
+## Tombol aksi bulat di dunia 3D (Tangan, Kaki, Perisai, Boost, Lompat). 3.0.0: cakram logam berbingkai emas dengan ikon timbul.
 ## Memakai sentuhan mentah seperti joystick, jadi bisa ditekan sambil jari lain menggerakkan joystick.
 ## `pressed` saat disentuh, `released(held)` saat dilepas (held = lama ditahan, detik).
 
@@ -19,7 +19,8 @@ var active := false   # sedang berlaku (bertahan, mode Boost)
 var _finger := -1  # -1 tidak ada, -2 mouse
 var _held := 0.0
 
-const BG := Color(0.05, 0.07, 0.1, 0.55)
+const Tema := preload("res://games/adventure/scripts/visual/tema.gd")
+const GAMBAR := ["tangan", "kaki", "perisai", "boost", "lompat"]   # menurut urutan enum Icon
 
 
 func _ready() -> void:
@@ -89,78 +90,28 @@ func _draw() -> void:
 	var c := _center()
 	var r := _radius()
 	var down := _finger != -1
-	draw_circle(c, r, BG.lightened(0.18) if down else BG)
-	var ring := tint
-	ring.a = 1.0 if (down or glow or active) else 0.75
-	draw_arc(c, r - 2.0, 0.0, TAU, 56, ring, 5.0 if (down or glow or active) else 3.5, true)
-	if glow:
-		var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 160.0)
-		draw_arc(c, r + 2.0, 0.0, TAU, 56, Color(tint, 0.25 + 0.35 * pulse), 7.0, true)
+	var nyala := down or active
+	if glow or active:
+		var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 200.0)
+		for k in 3:
+			draw_arc(c, r + 1.0 + k * 2.5, 0.0, TAU, 56, Color(tint, (0.34 - 0.1 * k) * (0.45 + 0.55 * pulse)), 3.0, true)
+	var luas := Rect2(c - Vector2.ONE * r * 1.09, Vector2.ONE * r * 2.18)
+	draw_texture_rect(Tema.gambar("bulat_tekan" if nyala else "bulat"), luas, false, Color(1, 1, 1, 1.0 if nyala else 0.9))
 	if charge > 0.0 and charge < 1.0:
-		draw_arc(c, r - 9.0, -PI / 2.0, -PI / 2.0 + TAU * charge, 48, Color(tint, 0.9), 6.0, true)
-	var k := r / 70.0
-	_draw_icon(c + Vector2(0, -8.0 * k), k)
-	var font := ThemeDB.fallback_font
-	var fs := int(clampf(20.0 * k, 16.0, 24.0))
-	var w := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-	draw_string_outline(font, c + Vector2(-w / 2.0, r * 0.72), title, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 5, Color(0, 0, 0, 0.8))
-	draw_string(font, c + Vector2(-w / 2.0, r * 0.72), title, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("fff4d8"))
-	if cooldown > 0.0:  # sektor gelap yang menyusut searah jarum jam
+		draw_arc(c, r - 8.0, -PI / 2.0, -PI / 2.0 + TAU * charge, 48, Color(tint, 0.85), 4.0, true)
+	var k2 := r * (0.60 if not down else 0.56)
+	var pudar := 0.45 if cooldown > 0.0 else 1.0
+	draw_texture_rect(Tema.ikon(GAMBAR[icon]), Rect2(c + Vector2(-k2, -k2 - r * 0.10), Vector2.ONE * k2 * 2.0), false, Color(1, 1, 1, pudar))
+	var f := Tema.huruf_tebal()
+	var fs := int(clampf(r * 0.31, 17.0, 21.0))
+	Tema.tulis(self, f, c + Vector2(-Tema.lebar(f, title, fs) * 0.5, r * 0.74), title, fs, Tema.EMAS_TERANG if nyala else Tema.GADING, 5)
+	if cooldown > 0.0:  # sektor gelap yang menyusut searah jarum jam, berujung garis emas
 		var pts := PackedVector2Array([c])
 		var a0 := -PI / 2.0
 		var a1 := a0 + TAU * cooldown
 		var n := maxi(3, int(40.0 * cooldown))
 		for i in n + 1:
 			var a := lerpf(a0, a1, float(i) / float(n))
-			pts.append(c + Vector2(cos(a), sin(a)) * (r - 3.0))
-		draw_colored_polygon(pts, Color(0, 0, 0, 0.5))
-
-
-func _draw_icon(c: Vector2, k: float) -> void:
-	var line := Color("20160e")
-	var fill := Color("fff1cf")
-	match icon:
-		Icon.TANGAN:  # kepalan: telapak, empat buku jari, ibu jari
-			draw_rect(Rect2(c + Vector2(-20, -6) * k, Vector2(40, 30) * k), fill)
-			for i in 4:
-				draw_circle(c + Vector2(-15 + i * 10, -8) * k, 6.5 * k, fill)
-			draw_circle(c + Vector2(-23, 10) * k, 7.0 * k, fill)
-			for i in 3:
-				draw_line(c + Vector2(-10 + i * 10, -8) * k, c + Vector2(-10 + i * 10, 8) * k, line, 1.6 * k)
-			draw_rect(Rect2(c + Vector2(-20, -6) * k, Vector2(40, 30) * k), line, false, 1.6 * k)
-		Icon.KAKI:  # sepatu bot
-			var boot := PackedVector2Array([Vector2(-12, -28), Vector2(8, -28), Vector2(8, 4), Vector2(28, 12), Vector2(28, 26), Vector2(-14, 26), Vector2(-14, 8)])
-			var pts := PackedVector2Array()
-			for p in boot:
-				pts.append(c + p * k)
-			draw_colored_polygon(pts, fill)
-			pts.append(pts[0])
-			draw_polyline(pts, line, 1.8 * k)
-			draw_line(c + Vector2(-14, 20) * k, c + Vector2(28, 20) * k, line, 2.0 * k)
-		Icon.PERISAI:
-			var sh := PackedVector2Array([Vector2(-24, -26), Vector2(24, -26), Vector2(24, 0), Vector2(0, 30), Vector2(-24, 0)])
-			var pts2 := PackedVector2Array()
-			for p in sh:
-				pts2.append(c + p * k)
-			draw_colored_polygon(pts2, fill)
-			pts2.append(pts2[0])
-			draw_polyline(pts2, line, 1.8 * k)
-			draw_line(c + Vector2(0, -26) * k, c + Vector2(0, 30) * k, line, 1.6 * k)
-			draw_line(c + Vector2(-24, -4) * k, c + Vector2(24, -4) * k, line, 1.6 * k)
-		Icon.LOMPAT:  # panah ke atas di atas alas
-			var up := PackedVector2Array([Vector2(0, -32), Vector2(24, -6), Vector2(9, -6), Vector2(9, 14), Vector2(-9, 14), Vector2(-9, -6), Vector2(-24, -6)])
-			var pts4 := PackedVector2Array()
-			for p in up:
-				pts4.append(c + p * k)
-			draw_colored_polygon(pts4, fill)
-			pts4.append(pts4[0])
-			draw_polyline(pts4, line, 1.8 * k)
-			draw_line(c + Vector2(-20, 26) * k, c + Vector2(20, 26) * k, line, 3.0 * k)
-		Icon.BOOST:  # petir
-			var bolt := PackedVector2Array([Vector2(8, -32), Vector2(-18, 4), Vector2(-3, 4), Vector2(-10, 32), Vector2(20, -8), Vector2(4, -8)])
-			var pts3 := PackedVector2Array()
-			for p in bolt:
-				pts3.append(c + p * k)
-			draw_colored_polygon(pts3, Color("ffe14a") if glow else fill)
-			pts3.append(pts3[0])
-			draw_polyline(pts3, line, 1.8 * k)
+			pts.append(c + Vector2(cos(a), sin(a)) * (r - 5.0))
+		draw_colored_polygon(pts, Color(0.03, 0.02, 0.015, 0.55))
+		draw_line(c, c + Vector2(cos(a1), sin(a1)) * (r - 5.0), Color(Tema.EMAS, 0.7), 1.5, true)

@@ -24,6 +24,10 @@ def buat(nm):
     K=KULIT[nm]; j=K["jala"]; z=np.load(B+"olah/%s_peta.npz"%j); ys,xs=z["ys"].astype(int),z["xs"].astype(int); P=z["pos"].astype(float); nl,nh=z["nl"],z["nh"]; tt,bt=z["tt"],z["bt"]; ada=z["idx"]; U=len(ada); S=max(np.ptp(P,0)); P0=P/S
     rd=lambda s:cv2.imread(B+"olah/%s_%s.png"%(j,s))[...,::-1].astype(np.float32)/255
     A=rd("a"); blur=cv2.GaussianBlur(A,(0,0),2.2); A=np.clip(A+(A-blur)*K.get("tajam",.7),0,1); a=A[ys,xs]; ao=rd("o")[ys,xs,0]; n=rd("n")[ys,xs]*2-1
+    # ratakan cahaya yang ikut terpanggang (punggung/bawah gelap): bagi dengan terang rata-rata setempat
+    if K.get("rata",.7)>0:
+        c_=.035; q_=np.floor(P0/c_).astype(np.int64); _u,ix,iv,ct=np.unique(q_,axis=0,return_index=True,return_inverse=True,return_counts=True); iv=iv.reshape(-1); lm=a@[.3,.59,.11]; ml=np.bincount(iv,lm)/ct; pc=np.stack([np.bincount(iv,P0[:,k])/ct for k in range(3)],1); dd,ii=cKDTree(pc).query(P0,k=min(14,len(pc)),workers=2); wg=np.exp(-(dd/.05)**2)*ct[ii]+1e-9; lo=(ml[ii]*wg).sum(1)/wg.sum(1)
+        tg=np.clip(K.get("sasaran",.34),.05,.9); a=np.clip(a*((tg/np.maximum(lo,.03))**K.get("rata",.7))[:,None],0,1)
     g=a@[.3,.59,.11]; a=np.clip(g[:,None]+(a-g[:,None])*K.get("jenuh",1.12),0,1); a=np.clip((a-.5)*K.get("kontras",1.08)+.5+K.get("terang",0),0,1); g=a@[.3,.59,.11]; sat=(a.max(1)-a.min(1))/(a.max(1)+.05)
     if "tinta" in K: t=hx(K["tinta"][0]); kk=K["tinta"][1]; a=a*(1-kk)+(g[:,None]**.9*t*1.9)*kk
     ks=np.clip(K.get("kasar",.72)+(0.45-g)*.25,.2,1); mt=np.zeros(len(P)); e=np.zeros((len(P),3)); H=None; ga=K.get("gaya","asli")
@@ -57,6 +61,11 @@ def buat(nm):
     def simpan(d,s,uk=U):
         im=np.zeros((U,U,3),np.float32); im[ys,xs]=d; ds,lb=cv2.distanceTransformWithLabels((~ada).astype(np.uint8),cv2.DIST_L2,3,labelType=cv2.DIST_LABEL_PIXEL); yy,xx=np.nonzero(ada); lut=np.zeros((lb.max()+1,2),int); lut[lb[yy,xx]]=np.stack([yy,xx],-1); q=lut[lb]; im=im[q[...,0],q[...,1]]
         if uk!=U: im=cv2.resize(im,(uk,uk),interpolation=cv2.INTER_AREA)
+        b_=max(3,int(im.shape[0]*.011)); h_=im.shape[1]//2  # rongga mulut (kiri) & gigi (kanan)
+        if s=="a": im[:b_,:h_]=hx(K.get("rongga","4a1216")); im[:b_,h_:]=hx(K.get("gigi","d9cda8"))
+        elif s=="n": im[:b_]=(.5,.5,1)
+        elif s=="o": im[:b_]=(1,.35,0)
+        else: im[:b_]=0; im[:b_,:h_]=hx(K["rongga_pendar"]) if "rongga_pendar" in K else 0
         cv2.imwrite(B+"olah/kulit/%s_%s.png"%(nm,s),(np.clip(im,0,1)[...,::-1]*255+.5).astype(np.uint8))
     aoa=np.clip(.35+.65*ao,0,1); simpan(a*(1-.35*(1-aoa[:,None])),"a"); simpan(n*.5+.5,"n"); simpan(np.stack([aoa,ks,mt],-1),"o",U//2)
     if e.max()>.02: simpan(e,"e",U//2)

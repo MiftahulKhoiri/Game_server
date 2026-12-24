@@ -6,15 +6,51 @@ from mathutils import Matrix,Vector
 B=os.environ.get("BAHAN","/home/claude/kerja/bahan/monster/"); OUT=os.environ.get("KELUAR",os.path.join(os.path.dirname(os.path.abspath(__file__)),"../../../client/games/adventure/assets/monster/")); os.makedirs(OUT,exist_ok=True)
 KELAS={"biped":gerak.Biped,"kaki4":hewan.Kaki4,"kelelawar":hewan.Kelelawar,"serangga":hewan.Serangga,"ular":hewan.Ular,"unggas":hewan.Unggas}
 def jarak_ruas(P,a,b): ab=b-a; t=np.clip((P-a)@ab/(ab@ab+1e-12),0,1); return np.linalg.norm(P-a-t[:,None]*ab,axis=1)
+def mulut(v,f,uv,vn,m,GRP):
+    """m: garis=[(y,z)...] garis bibir dari depan ke belakang, lebar, dalam; memotong bibir lalu menambah langit-langit, lantai mulut, lidah, gigi. GRP[k]=nama tulang wajib titik tambahan"""
+    g=np.array(sorted(m["garis"])); yb=g[-1,0]; lb=m["lebar"]; dl=(v[:,1]<yb)&(np.abs(v[:,0])<lb*1.6)&(v[:,2]>m.get("zmin",-9)); zl=np.interp(v[:,1],g[:,0],g[:,1]); bw=dl&(v[:,2]<zl)
+    k=bw[f].sum(1); in_=dl[f].all(1); pt=(k>0)&(k<3)&in_
+    # titik bibir digandakan supaya potongan rapat: segitiga memotong ikut rahang atas, titik bawahnya disalin
+    f=f.copy(); n0=len(v); us=np.unique(f[pt][bw[f[pt]]]); mp=-np.ones(n0,int); mp[us]=n0+np.arange(len(us)); fp=f[pt]; fp=np.where(bw[fp],mp[fp],fp); f[pt]=fp; v=np.r_[v,v[us]]; vn=np.r_[vn,vn[us]]; v[n0:,2]=np.interp(v[n0:,1],g[:,0],g[:,1])+.0005
+    nama={i:"rahang" for i in np.nonzero(bw)[0]}; nama.update({n0+i:"kepala" for i in range(len(us))}); nama.update({i:"kepala" for i in np.nonzero(dl&~bw)[0] if v[i,1]<yb-.25*np.ptp(g[:,0])})
+    V=[v];F=[f];U=[uv];N=[vn]; ys=np.linspace(g[0,0]*.97+g[-1,0]*.03,yb,9); ty=lambda y:np.interp(y,g[:,0],g[:,1])
+    def lebar(y): t=(y-g[0,0])/np.ptp(g[:,0]); return lb*(.42+.58*np.clip(t*1.6,0,1)**.6)
+    def tambah(P,T,uvt,bn,arah):
+        b=sum(len(q) for q in V); P=np.array(P,float); T=np.array(T,int); n=np.cross(P[T[:,1]]-P[T[:,0]],P[T[:,2]]-P[T[:,0]]); vnn=np.zeros_like(P); [np.add.at(vnn,T[:,q],n) for q in range(3)]; vnn/=np.linalg.norm(vnn,axis=1,keepdims=True)+1e-12
+        if arah is not None and (vnn@np.array(arah,float)).mean()<0: T=T[:,::-1]; vnn=-vnn
+        V.append(P);F.append(T+b);N.append(vnn);U.append(np.tile(np.array(uvt,float)[None,None],(len(T),3,1))); nama.update({b+i:bn for i in range(len(P))})
+    for bn,sg in (("kepala",1),("rahang",-1)):
+        P=[];Q=[]
+        for y in ys:
+            w=lebar(y)*.93; h=m["dalam"]*sg*np.sin(np.pi*np.clip((y-g[0,0])/np.ptp(g[:,0]),.12,.9)); P+=[(-w,y,ty(y)-sg*.001),(-w*.6,y,ty(y)+h*.8),(0,y,ty(y)+h),(w*.6,y,ty(y)+h*.8),(w,y,ty(y)-sg*.001)]
+        for i in range(8):
+            for j in range(4): a=i*5+j; Q+=[(a,a+5,a+6),(a,a+6,a+1)]
+        tambah(P,Q,(.2,.994),bn,(0,0,-sg))
+        ng=m.get("gigi",9); r=m.get("besar",.006)
+        for s_ in (1,-1):
+            for i in range(ng):
+                t=(i+.4)/ng; y=ys[0]+(ys[-1]-ys[0])*t*.86; q=r*(1.9 if i in(1,2) else (.75+.5*((i*7)%3)/2)); w=lebar(y)*.90*s_; c=np.array([w,y,ty(y)+sg*r*.2]); tip=c+np.array([-s_*q*.25,q*.35,-sg*q*2.1]); P=[c+np.array([np.cos(a)*q*.42,np.sin(a)*q*.5,0]) for a in np.arange(5)*2*np.pi/5]+[tip]; tambah(P,[(j,(j+1)%5,5) for j in range(5)],(.8,.994),bn,None)
+                if (N[-1]@np.ones(3)).sum()!=0 and np.einsum("ij,ij->i",N[-1][:5],np.array(P[:5])-c).mean()<0: F[-1]=F[-1][:,::-1]; N[-1]=-N[-1]
+    # lidah
+    P=[];Q=[]; L_=np.linspace(yb-.02*0,g[0,0]*.75+yb*.25,7)
+    for i,y in enumerate(L_): w=lb*.45*(1-.75*(i/6)**2); z_=ty(y)-m["dalam"]*.35; P+=[(-w,y,z_-.002),(0,y,z_+.003),(w,y,z_-.002)]
+    for i in range(6):
+        for j in range(2): a=i*3+j; Q+=[(a,a+3,a+4),(a,a+4,a+1)]
+    tambah(P,Q,(.3,.994),"rahang",(0,0,1)); GRP.update(nama); return np.concatenate(V),np.concatenate(F),np.concatenate(U),np.concatenate(N)
 def buat(nm):
     t0=time.time(); S=SENDI[nm]; z=np.load(B+"olah/%s.npz"%S.get("jala",nm)); v,f,uv,vn=z["v"].copy(),z["f"],z["uv"],z["vn"]
     if "geser" in S: v=v+np.array(S["geser"])
+    LS=S["L"]; GRP={}
+    if "mulut" in S: v,f,uv,vn=mulut(v,f,uv,vn,S["mulut"],GRP)
+    if "proporsi" in S:  # ubah bentuk badan (dan sendi ikut): fungsi titik (n,3)->(n,3)
+        h_=S["proporsi"]; v=h_(v); LS={k:([[tuple(h_(np.array([w],float))[0]) for w in q] if isinstance(q[0][0],(tuple,list)) else [tuple(h_(np.array([w],float))[0]) for w in q]] if isinstance(q,list) and isinstance(q[0],(tuple,list)) and isinstance(q[0][0],(tuple,list)) else ([tuple(h_(np.array([w],float))[0]) for w in q] if isinstance(q,list) else (tuple(h_(np.array([q],float))[0]) if isinstance(q,tuple) else q))) for k,q in LS.items()}
+        fn_=np.cross(v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]]); vn=np.zeros_like(v); [np.add.at(vn,f[:,k],fn_) for k in range(3)]; vn/=np.linalg.norm(vn,axis=1,keepdims=True)+1e-12
     bpy.ops.wm.read_factory_settings(use_empty=True); bpy.context.scene.render.fps=gerak.FPS
     me=bpy.data.meshes.new(nm); me.from_pydata(v,[],f.tolist()); ul=me.uv_layers.new(name="UVMap"); ul.uv.foreach_set("vector",uv.reshape(-1).astype(np.float32)); me.polygons.foreach_set("use_smooth",np.ones(len(f),bool)); me.materials.append(bpy.data.materials.new("monster"))
     try: me.normals_split_custom_set_from_vertices(vn)
     except Exception as e: print(e)
     ob=bpy.data.objects.new("badan",me); bpy.context.collection.objects.link(ob)
-    M=KELAS[S["jenis"]](S["L"],S.get("gaya",{})); r=M.r
+    M=KELAS[S["jenis"]](LS,S.get("gaya",{})); r=M.r
     ad=bpy.data.armatures.new("rangka"); ar=bpy.data.objects.new("rangka",ad); bpy.context.collection.objects.link(ar); bpy.context.view_layer.objects.active=ar; bpy.ops.object.mode_set(mode="EDIT")
     for n in r.nama:
         e=ad.edit_bones.new(n); e.head=r.h[n]; t=r.t[n]; e.tail=t if np.linalg.norm(t-r.h[n])>1e-3 else r.h[n]+[0,0,.02]; e.parent=ad.edit_bones[r.induk[n]] if r.induk[n] else None; e.use_deform=n!="akar"; e.roll=0
@@ -31,12 +67,14 @@ def buat(nm):
     if S.get("bobot")=="jarak" or lem.mean()>.5: lem[:]=True
     wj=1/(J+0.004)**S.get("pangkat",5); wj/=wj.sum(1,keepdims=True); W[lem]=wj[lem]
     if "tulang" in z.files: tl=z["tulang"]; W[:]=0; W[np.arange(len(v)),[bn.index(str(q)) if str(q) in bn else bn.index("dada") for q in tl]]=1; S=dict(S,halus=0)
+    def paksa():
+        for i,n in GRP.items(): W[i]=0; W[i,bn.index(n)]=1
     if "atur" in S: W=S["atur"](v,W,bn,r,J)
     # haluskan lewat tetangga jala
     from scipy.sparse import coo_matrix
     e=np.concatenate([f[:,[0,1]],f[:,[1,2]],f[:,[2,0]]]); K=coo_matrix((np.ones(len(e)),(e[:,0],e[:,1])),shape=(len(v),)*2); K=((K+K.T)>0).astype(float); dg=np.asarray(K.sum(1)).ravel(); 
     for _ in range(S.get("halus",2)): W=0.5*W+0.5*(K@W)/np.maximum(dg,1)[:,None]
-    W/=W.sum(1,keepdims=True)+1e-12; o=np.argsort(-W,1)[:,4:]; np.put_along_axis(W,o,0,1); W[W<.01]=0; W/=W.sum(1,keepdims=True)+1e-12
+    paksa(); W/=W.sum(1,keepdims=True)+1e-12; o=np.argsort(-W,1)[:,4:]; np.put_along_axis(W,o,0,1); W[W<.01]=0; W/=W.sum(1,keepdims=True)+1e-12
     ob.vertex_groups.clear()
     for j,n in enumerate(bn):
         g=ob.vertex_groups.new(name=n)

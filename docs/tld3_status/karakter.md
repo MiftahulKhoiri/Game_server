@@ -50,3 +50,10 @@ MULAI ULANG: bash /home/claude/kerja/bahan/karakter/siapkan.sh (memulihkan /tmp/
 - proyeksi.py BERHASIL (ksatria mirip konsep). Perintah: bash uji/pr.sh ksatria
 - 00.56: 3D penuh dibatalkan (proyeksi cukup). Antrean hanya gambar depan+belakang (urut.sh, coba ulang otomatis). AWAS memori: jangan impor tekstur 8192 bersamaan bila bisa; impor lewat flock /tmp/impor.lock
 - resep.gd: BUSANA/BUSANA_ZIRAH/NAIK memakai busana proyeksi otomatis bila ada; varian lapisan bs_ksatria2/3/x
+- wajah: bibir terkatup, kulit 0,82; rambut diratakan. 01.06 menjalankan e2e
+- 01.20 zirah ksatria proyeksi DITERIMA. Koreksi berjalan: garis rambut (kartu dahi d_*), wajah pria lebih dewasa + potret konsep diproyeksikan (konsep/wajah_{m,f}_1.png -> kulit), sabaton dari sepatu_rendah + lapisan sr_besi, pengait jubah kecil, muka prajurit berhelm lebih terang. Bug: b.filter memutus lambda isi -> pakai b.assign
+- potret konsep wajah: gen3d/gen/wajah.sh (antre). proyeksi wajah ke kulit menyusul
+- 01.35 ARAHAN: satu konsep per pahlawan, lepas kunci tiap gambar. gen/semua.txt baru: penyihir_g, pemanah_g, wajah_m, tombak_g, kapak_g, wajah_f, ksatria_m_b (_g = 1152x768 depan|belakang). urut.sh satu-satunya antrean. JANGAN kerja >1 GB selama gambar.py jalan (dua kali terbunuh OOM): skrip saya menunggu lewat /tmp/k/tunggu.sh
+- 05.35 dilanjutkan; urut.sh dinyalakan lagi
+- 05.40 rambut dahi & wajah baik; e2e ulang
+- jahitan tengah jubah: hiasan tepi tidak lagi dilukis di tengah (UV disambung)

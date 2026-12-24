@@ -1,7 +1,7 @@
 """Badan-badan dasar: pria, wanita (pahlawan) dan tubuh warga. Wajah disetel lewat target MakeHuman (CC0)."""
 from inti import *
 
-TG = {"m": dict(gender=1, age=.5, muscle=.70, weight=.48, proportions=.88, height=.62, cupsize=.5, firmness=.5),
+TG = {"m": dict(gender=1, age=.56, muscle=.70, weight=.48, proportions=.88, height=.62, cupsize=.5, firmness=.5),
       "f": dict(gender=0, age=.47, muscle=.56, weight=.44, proportions=.95, height=.56, cupsize=.45, firmness=.7)}
 TG["a"] = dict(gender=1, age=.235, muscle=.5, weight=.5, proportions=.6, height=.5, cupsize=.5, firmness=.5)      # anak laki-laki
 TG["b"] = dict(gender=0, age=.235, muscle=.5, weight=.48, proportions=.6, height=.5, cupsize=.3, firmness=.5)     # anak perempuan
@@ -16,6 +16,8 @@ WAJAH_F = {"head/head-oval": .45, "chin/chin-width-decr": .30, "chin/chin-triang
 if os.path.isdir(TGT + "/neck") and not os.path.exists(TGT + "/neck/neck-scale-horiz-incr.target.gz"):
     WAJAH_M.pop("neck/neck-scale-horiz-incr"); WAJAH_F.pop("neck/neck-scale-horiz-decr")
 X = "expression/units/caucasian/"
+WAJAH_M.update({"head/head-fat-decr": .35, "head/head-rectangular": .30, "chin/chin-width-incr": .32, "chin/chin-bones-incr": .75, "chin/chin-height-incr": .16, "chin/chin-prominent-incr": .35, "cheek/l-cheek-bones-incr": .65, "cheek/l-cheek-inner-decr": .50, "cheek/l-cheek-volume-decr": .45,
+                "forehead/forehead-nubian-decr": .0, "eyebrows/eyebrows-trans-forward": .35, "eyebrows/eyebrows-trans-up": .12, "eyebrows/eyebrows-trans-down": .0, "eyes/l-eye-scale-incr": .10, "nose/nose-hump-incr": .16, "nose/nose-scale-vert-incr": .12, "nose/nose-scale-depth-incr": .12})
 WAJAH_M[X + "mouth-compression"] = .45; WAJAH_F[X + "mouth-compression"] = .40          # bibir terkatup saat diam
 EKSPRESI = {"kedip": {X + "eye-left-closure": 1.0, X + "eye-right-closure": 1.0}, "bicara": {X + "mouth-open": .42, X + "mouth-part-later": .15}}
 MORF = {

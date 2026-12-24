@@ -84,6 +84,16 @@ def rambut(n, f, uk=1024, O="/home/claude/kerja/bahan/karakter/hasil/rambut"):
     simpan(np.asarray(Image.fromarray((np.concatenate([t, al[..., None]], -1) * 255).astype("u1")).resize((uk, uk), Image.LANCZOS)) / 255, "../../../../../../../bahan/karakter/hasil/rambut/" + n, "RGBA")
 
 
+def helai():
+    """Lembar helai: 8 kolom kartu; tiap kartu puluhan helai meruncing."""
+    rg = np.random.default_rng(7); a, g = np.zeros((1024, 1024), "f4"), np.full((1024, 1024), .46, "f4"); y = np.arange(1024) / 1023.
+    for k in range(8):
+        for _ in range(34):
+            x0 = 64 + rg.normal() * 21; x1 = x0 + rg.normal() * 16; L = rg.uniform(.55, 1.0); w0 = rg.uniform(1.6, 3.0); c = rg.uniform(.30, .66); m = rg.normal() * 9
+            x = k * 128 + x0 + (x1 - x0) * y + m * np.sin(y * np.pi); w = w0 * np.clip((L - y) / L, 0, 1) ** .55 * np.clip((y - rg.uniform(0, .10)) / .30, 0, 1) ** .8; X = np.arange(1024)[None]; d = np.abs(X - x[:, None]); al = np.clip(w[:, None] - d + .5, 0, 1) * ((X >= k * 128 + 2) & (X < k * 128 + 126)); g = np.where(al > a * .6, c, g) * (al > 0) + g * (al <= 0); a = np.maximum(a, al)
+    simpan(np.stack([g, g, g, a], -1), "../../../../../../../bahan/karakter/hasil/rambut/helai", "RGBA")
+
+
 RAMBUT = {"r_pendek": "mh/hair/short02/short02_diffuse.png", "r_pendek2": "mh/hair/short04/short04_diffuse.png", "r_pendek3": "mh/hair/short01/short01_diffuse.png", "r_lurus": "mh/hair/bob02/bob02_diffuse.png", "r_gelombang": "mh/hair/bob01/bob01_diffuse.png",
           "r_panjang": "mh/hair/long01/long01_diffuse.png", "r_ikal": "mh/hair/afro01/afro_diffuse.png", "r_kepang": "mh/hair/braid01/braid01_diffuse.png", "r_kuncir": "mh/hair/ponytail01/ponytail01_diffuse.png", "jenggot": "pk/clothes/rehmanpolanski_beard_viking/BeardViking.png", "kumis": "pk/clothes/rehmanpolanski_moustache_viking/MoustacheViking.png"}
 

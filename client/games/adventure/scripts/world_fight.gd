@@ -9,6 +9,7 @@ extends Node
 ## setelah jadwalnya lewat. Pertarungan bos tetap memakai layar pertarungan khusus.
 
 const Sambung := preload("res://games/adventure/scripts/lokal/sambung.gd")
+const Tema := preload("res://games/adventure/scripts/visual/tema.gd")
 const Maps = preload("res://games/adventure/scripts/maps.gd")
 const Roamer = preload("res://games/adventure/scripts/roamer.gd")
 const HeroFx = preload("res://games/adventure/scripts/hero_fx.gd")
@@ -44,10 +45,14 @@ void vertex() {
 	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(INV_VIEW_MATRIX[0], INV_VIEW_MATRIX[1], INV_VIEW_MATRIX[2], MODEL_MATRIX[3]);
 }
 void fragment() {
-	vec3 c = UV.x <= ratio ? fill.rgb : vec3(0.16, 0.06, 0.06);
-	if (UV.x < 0.025 || UV.x > 0.975 || UV.y < 0.14 || UV.y > 0.86) {
-		c = vec3(0.04);
-	}
+	// 3.0.0: pelat ramping berujung lancip, bingkai emas tua, isi berkilau
+	vec2 p = vec2((abs(UV.x - 0.5) - 0.5) * 7.2, abs(UV.y - 0.5));
+	float d = max(p.x + p.y * 0.9, p.y - 0.44);
+	if (d > 0.0) { discard; }
+	float x = clamp((UV.x - 0.03) / 0.94, 0.0, 1.0);
+	float kilau = 0.72 + 0.55 * exp(-pow((UV.y - 0.36) * 7.0, 2.0)) - 0.25 * UV.y;
+	vec3 c = x <= ratio ? fill.rgb * kilau : vec3(0.05, 0.035, 0.03);
+	if (d > -0.10) { c = mix(vec3(0.62, 0.44, 0.18), vec3(0.22, 0.14, 0.05), UV.y); }
 	ALBEDO = c;
 }
 """
@@ -99,8 +104,8 @@ func setup(w: Node) -> void:
 	_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(_flash)
 	_flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_btn_potion = _make_button(layer, "Ramuan", Vector2(24, 790), Vector2(176, 72))
-	_btn_flee = _make_button(layer, "Kabur", Vector2(212, 790), Vector2(140, 72))
+	_btn_potion = _make_button(layer, "Ramuan", Vector2(24, 808), Vector2(168, 56))
+	_btn_flee = _make_button(layer, "Kabur", Vector2(204, 808), Vector2(140, 56))
 	_btn_potion.pressed.connect(player_action.bind("potion"))
 	_btn_flee.pressed.connect(player_action.bind("flee"))
 
@@ -111,7 +116,10 @@ func _make_button(layer: CanvasLayer, text: String, pos: Vector2, size: Vector2)
 	b.position = pos
 	b.size = size
 	b.focus_mode = Control.FOCUS_NONE
-	b.add_theme_font_size_override("font_size", 28)
+	b.theme = Tema.tema()
+	b.add_theme_font_size_override("font_size", 21)
+	b.add_theme_constant_override("icon_max_width", 28)
+	b.icon = Tema.ikon("ramuan" if text == "Ramuan" else "kabur")
 	b.visible = false
 	layer.add_child(b)
 	if "_buttons" in world:
@@ -454,7 +462,12 @@ func _play_event(e: Dictionary) -> void:
 					col = Color("bfe6ff")
 					burst = 30
 					_flash.color = Color(0.85, 0.93, 1.0, 0.55)  # layar berkilat putih kebiruan
-				HeroFx.burst(world, enemy_at + Vector3(0, enemy_top * 0.55, 0), col, burst, 3.2)
+				var kena := enemy_at + Vector3(0, enemy_top * 0.55, 0)
+				HeroFx.burst(world, kena, col, burst, 3.2)
+				if kind == "skill1":
+					HeroFx.jurus(world, str(Heroes.current().id), "skill1", me_at, enemy_at, enemy_top)
+				else:
+					HeroFx.kilat_kena(world, kena, col, 0.7 if kind == "attack" else 1.3)
 				_blood(enemy_at + Vector3(0, enemy_top * 0.55, 0), 6 if kind == "attack" else 12)
 				world._shake = 0.12 if kind == "attack" else 0.25
 				_float_text(enemy_at + Vector3(0, enemy_top + 0.7, 0), ("-%d" % dmg) + ("!" if kind != "attack" else ""), col, 64 if kind != "attack" else 52)
@@ -472,8 +485,10 @@ func _play_event(e: Dictionary) -> void:
 				_float_text(me_at + Vector3(0, 1.9, 0), "+%d" % heal, Color("7dff8a"), 56)
 			"dodge":
 				HeroFx.ring(world, me_at + Vector3(0, 0.1, 0), Color("d9c8a0"), 1.0, 0.25)
+			"skill2":
+				HeroFx.jurus(world, str(Heroes.current().id), "skill2", me_at, enemy_at, enemy_top)
 			"guard":
-				HeroFx.ring(world, me_at + Vector3(0, 0.1, 0), Color("8fe08f"), 1.2, 0.3)
+				HeroFx.ring(world, me_at + Vector3(0, 0.1, 0), Color("8fc4ff"), 1.2, 0.3)
 	else:
 		if roamer != null and is_instance_valid(roamer.model) and roamer.model.has_method("play_attack"):
 			roamer.model.call("play_attack")
@@ -519,8 +534,9 @@ func _play_event(e: Dictionary) -> void:
 				world._shake = 0.6
 			elif tactic == "quick":
 				world._shake = 0.18
-			_flash.color = Color(0.8, 0.0, 0.0, 0.32)
-			HeroFx.burst(world, me_at + Vector3(0, 0.9, 0), Color("ff5c5c"), 12, 2.6)
+			_flash.color = Color(0.7, 0.04, 0.02, 0.24)
+			HeroFx.burst(world, me_at + Vector3(0, 0.8, 0), Color("ffb070"), 10, 2.6)
+			HeroFx.kilat_kena(world, me_at + Vector3(0, 0.8, 0), Color("ff9a5a"), 1.0)
 			_float_text(me_at + Vector3(0, 2.0, 0), "-%d" % dmg, Color("ff6b5c"), 60)
 			var body: Variant = world._player
 			if body != null and is_instance_valid(body) and body.has_method("play_hurt"):
@@ -559,7 +575,10 @@ func _play_ally_event(e: Dictionary, enemy_at: Vector3, enemy_top: float) -> voi
 				"ranged":
 					HeroFx.bolt(world, from, enemy_at + Vector3(0, enemy_top * 0.55, 0), Color("e8e0c0"), "panah")
 				"magic":
-					HeroFx.bolt(world, from, enemy_at + Vector3(0, enemy_top * 0.55, 0), Color("b77dff"), "sihir")
+					if hero == "ametis":
+						HeroFx.bolt(world, from, enemy_at + Vector3(0, enemy_top * 0.55, 0), HeroFx.UNGU, "kristal")
+					else:
+						HeroFx.bolt(world, from, enemy_at + Vector3(0, enemy_top * 0.55, 0), Color("7fb0ff"), "sihir")
 				"heavy":
 					world._shake = maxf(world._shake, 0.15)
 		if roamer != null and is_instance_valid(roamer.model) and roamer.model.has_method("play_hurt"):
@@ -591,7 +610,7 @@ func _telegraph() -> void:
 	var at := Vector3(roamer.pos.x, 0.0, roamer.pos.y)
 	var col := Color("ff3a3a") if intent != "ranged" else Color("ff8a2a")
 	var radius := 2.6 if intent == "area" else 1.4
-	HeroFx.ring(world, at + Vector3(0, 0.08, 0), col, radius, float(BIG_WARN_MS) / 1000.0)
+	HeroFx.tanda(world, at + Vector3(0, 0.02, 0), col, radius, float(BIG_WARN_MS) / 1000.0)
 	var text := {"heavy": "Serangan berat!", "area": "Serangan area!", "ranged": "Semburan!", "special": "Jurus khusus!"}
 	_float_text(at + Vector3(0, roamer.top + 1.1, 0), str(text.get(intent, "!")), col, 46)
 
@@ -603,7 +622,7 @@ static func _is_dragon(id: String) -> bool:
 	return false
 
 
-## Percikan saat musuh terkena (bisa dimatikan di Pengaturan): darah, atau serpihan untuk batu/kerangka.
+## Percikan saat musuh terkena (bisa dimatikan di Pengaturan): pijar, atau serpihan untuk batu/kerangka. Tanpa darah.
 func _blood(at: Vector3, amount: int) -> void:
 	if not Session.fx_blood or roamer == null:
 		return
@@ -613,24 +632,34 @@ func _blood(at: Vector3, amount: int) -> void:
 	HeroFx.blood(world, at, amount, STONE_IDS.has(base))
 
 
-## Angka/tulisan melayang yang naik lalu hilang (selalu menghadap kamera).
+## Angka/tulisan melayang (selalu menghadap kamera): membesar sekejap, naik, lalu memudar; beruntun = selang-seling.
+var _angka_n := 0
+
+
 func _float_text(at: Vector3, text: String, color: Color, size: int) -> void:
+	_angka_n += 1
 	var label := Label3D.new()
 	label.text = text
+	label.font = Tema.huruf_tebal() if text.begins_with("-") or text.begins_with("+") else Tema.huruf_judul()
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.no_depth_test = true
-	label.pixel_size = 0.006
+	label.pixel_size = 0.0036
 	label.font_size = size
-	label.outline_size = 14
-	label.modulate = color
-	label.outline_modulate = Color(0.1, 0.02, 0.02)
-	label.position = at
+	label.outline_size = 13
+	label.modulate = color.lerp(Color.WHITE, 0.15)
+	label.outline_modulate = Color(0.07, 0.03, 0.02)
+	var kanan: Vector3 = world._camera.basis.x if world._camera != null else Vector3.RIGHT
+	label.position = at - Vector3(0, 0.35, 0) + kanan * [0.0, 0.24, -0.24][_angka_n % 3] + Vector3(0, [0.0, 0.12, 0.06][_angka_n % 3], 0)
+	label.scale = Vector3.ONE * 0.5
 	world.add_child(label)
+	var y := label.position.y
 	var tw := label.create_tween()
-	tw.set_parallel(true)
-	tw.tween_property(label, "position:y", at.y + 1.1, 0.9)
-	tw.tween_property(label, "modulate:a", 0.0, 0.5).set_delay(0.45)
-	tw.chain().tween_callback(label.queue_free)
+	tw.tween_property(label, "scale", Vector3.ONE * 1.25, 0.09).set_ease(Tween.EASE_OUT)
+	tw.tween_property(label, "scale", Vector3.ONE, 0.11)
+	tw.parallel().tween_property(label, "position:y", y + 0.6, 0.8).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(label, "modulate:a", 0.0, 0.4).set_delay(0.45)
+	tw.parallel().tween_property(label, "outline_modulate:a", 0.0, 0.4).set_delay(0.45)
+	tw.tween_callback(label.queue_free)
 
 
 # --- bar nyawa musuh ---
@@ -640,7 +669,7 @@ func _make_bar() -> void:
 	if roamer == null or not is_instance_valid(roamer.node):
 		return
 	var quad := QuadMesh.new()
-	quad.size = Vector2(1.15, 0.16)
+	quad.size = Vector2(0.86, 0.085)
 	var shader := Shader.new()
 	shader.code = BAR_SHADER
 	_bar_mat = ShaderMaterial.new()
@@ -648,18 +677,19 @@ func _make_bar() -> void:
 	_bar = MeshInstance3D.new()
 	_bar.mesh = quad
 	_bar.material_override = _bar_mat
-	_bar.position = Vector3(0, roamer.top + 0.32, 0)
+	_bar.position = Vector3(0, roamer.top + 0.20, 0)
 	_bar.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	roamer.node.add_child(_bar)
 	_bar_name = Label3D.new()
 	_bar_name.text = _enemy_name
 	_bar_name.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_bar_name.no_depth_test = true
-	_bar_name.pixel_size = 0.005
+	_bar_name.font = Tema.huruf_tebal()
+	_bar_name.pixel_size = 0.0036
 	_bar_name.font_size = 34
 	_bar_name.outline_size = 8
 	_bar_name.modulate = Color("ffc2b0")
-	_bar_name.position = Vector3(0, roamer.top + 0.58, 0)
+	_bar_name.position = Vector3(0, roamer.top + 0.34, 0)
 	roamer.node.add_child(_bar_name)
 	_update_bar()
 

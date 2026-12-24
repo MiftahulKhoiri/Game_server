@@ -41,7 +41,8 @@ void fragment() {
 	vec3 c1 = texture(warna_t, vec3(p.yx * 0.117 + 0.31, lapis.x)).rgb;
 	vec3 dasar = mix(c0, c1, 0.42) * mix(vec3(0.74, 0.84, 0.72), vec3(1.26, 1.14, 0.98), smoothstep(0.25, 0.75, n1.r)) * rona_dasar;
 	float bilah = texture(derau, vec2(p.x * 1.9 + p.y * 0.4, p.y * 0.75)).r * 0.6 + texture(derau, vec2(p.y * 2.7 - p.x * 0.5, p.x * 1.1)).g * 0.4;
-	dasar *= mix(0.62, 1.30, smoothstep(0.30, 0.70, bilah)) * mix(0.80, 1.12, n2.b);
+	dasar *= mix(0.78, 1.16, smoothstep(0.25, 0.75, bilah)) * mix(0.86, 1.08, n2.b);
+	dasar = mix(vec3(dot(dasar, vec3(0.35, 0.55, 0.10))), dasar, 0.72) * vec3(1.06, 0.97, 0.98);
 	vec4 nr = texture(rinci_t, vec3(p * 0.42, lapis.x));
 	vec3 c = dasar;
 	float kasar = 0.95;
@@ -87,10 +88,10 @@ void fragment() {
 		nr = mix(nr, r, w);
 	}
 	// B: kobel, kerikil, atau tanah terpanggang
-	w = smoothstep(0.42, 0.60, a.a + g * 0.45);
+	w = smoothstep(0.26, 0.78, a.a + g * 0.85);
 	if (w > 0.01 && bara < 0.5) {
 		vec4 r = texture(rinci_t, vec3(p * 0.55, lapis2.x));
-		w = clamp(w + (r.b - 0.55) * w * (1.0 - w) * 5.0, 0.0, 1.0);
+		w = clamp(w + (r.b - 0.55) * w * (1.0 - w) * 2.6, 0.0, 1.0);
 		c = mix(c, texture(warna_t, vec3(p * 0.55, lapis2.x)).rgb * mix(0.8, 1.15, n1.b) * rona_b, w);
 		nr = mix(nr, r, w);
 	}

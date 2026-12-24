@@ -70,13 +70,28 @@ func run(tree: SceneTree, w: Node, snap: Callable) -> void:
 				for n in tree.root.find_children("*", "ScrollContainer", true, false):
 					if n.is_visible_in_tree(): n.scroll_vertical = int(a[1])
 			"dialog":
-				tree.root.get_node("GameManager").set("pending_npc", a[1]) if false else null
-				ses.set("npc_id", a[1])
+				ses.talk_npc = a[1]
 				tree.change_scene_to_file(D + "dialog.tscn")
 				await tree.create_timer(1.5).timeout
 			"adegan":
 				tree.change_scene_to_file(D + a[1] + ".tscn")
 				await tree.create_timer(2.0).timeout
+			"prolog":
+				var pr = load("res://games/adventure/scripts/prolog_adegan.gd").new()
+				var lp := CanvasLayer.new()
+				lp.layer = 50
+				tree.root.add_child(lp)
+				lp.add_child(pr)
+				for q in 4:
+					pr._go(q)
+					await tree.create_timer(2.2).timeout
+					await snap.call("%s_%d.png" % [out, i])
+					i += 1
+				pr.queue_free()
+				foto = false
+			"kepala":
+				var kp = load("res://games/adventure/scripts/%s.gd" % a[1])
+				foto = kp != null
 			"tunggu":
 				await tree.create_timer(float(a[1])).timeout
 				foto = false

@@ -8,6 +8,8 @@ const Maps = preload("res://games/adventure/scripts/maps.gd")
 const CamClear = preload("res://games/adventure/scripts/cam_clear.gd")
 const Movement = preload("res://games/adventure/scripts/movement.gd")
 const WorldBuild = preload("res://games/adventure/scripts/world_build.gd")
+const Tema = preload("res://games/adventure/scripts/visual/tema.gd")
+const Monster = preload("res://games/adventure/scripts/visual/monster.gd")
 const Luar = preload("res://games/adventure/scripts/visual/luar.gd")
 const Models = preload("res://games/adventure/scripts/models.gd")
 const Joystick = preload("res://games/adventure/scripts/joystick.gd")
@@ -191,6 +193,7 @@ var _hutan_hud: Control        # papan misi wilayah ujian: musuh X/25|75|100, bo
 var _hutan_boss: Roamer        # Goblin yang menunggu di singgasana hutan (bila sudah waktunya)
 var _hutan_sig := -1           # tanda kemajuan terakhir (untuk pesan saat berubah)
 var _toast: Label
+var _status_tw: Tween
 var _talk_button: Button
 var _buttons: Array[Button] = []
 var _menu: CanvasLayer
@@ -411,6 +414,9 @@ func _load_map(map_id: String) -> void:
 		label.pixel_size = 0.006
 		label.font_size = 40
 		label.outline_size = 10
+		label.font = Tema.huruf_tebal()
+		label.modulate = Tema.GADING
+		label.outline_modulate = Color(0.05, 0.03, 0.02, 0.9)
 		label.position = model.position + Vector3(0, 1.25, 0)
 		_npc_root.add_child(label)
 		_names.add(label, label.text, str(n.name))
@@ -516,6 +522,7 @@ func _spawn_warga(map_id: String) -> void:
 		bubble.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		bubble.no_depth_test = true
 		bubble.pixel_size = 0.0045
+		bubble.font = Tema.huruf()
 		bubble.font_size = 34
 		bubble.outline_size = 10
 		bubble.modulate = Color("fff3b0")
@@ -528,9 +535,10 @@ func _spawn_warga(map_id: String) -> void:
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		label.no_depth_test = true
 		label.pixel_size = 0.005
+		label.font = Tema.huruf_tebal()
 		label.font_size = 36
 		label.outline_size = 8
-		label.modulate = Color("e8e8d0")
+		label.modulate = Tema.GADING
 		label.position = Vector3(0, 1.3 if def.has("peran") else 1.15, 0)
 		holder.add_child(label)
 		label.set_meta("teks", label.text)
@@ -713,7 +721,10 @@ func _make_roamer(kind: Dictionary, map_id: String, at: Vector2, seed_value: int
 		base_id = str(Models.VARIANTS[model_id].base)
 		size *= float(Models.VARIANTS[model_id].size)
 	var top := float(Models.HEIGHTS.get(base_id, 1.0)) * size
+	if Monster.ada(model_id):  # tinggi badan yang sebenarnya (3.0.0): letak nama dan bar nyawa
+		top = Monster.tinggi(model_id, map_id) * jitter
 	var name_label := Label3D.new()
+	name_label.font = Tema.huruf_tebal()
 	name_label.text = "%s  Lv %d" % [r.label, r.lv]  # level musuh (no. 84)
 	name_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	name_label.no_depth_test = true
@@ -1086,6 +1097,9 @@ func _update_clock() -> void:
 		_clock.set_info("cave", str(Maps.NAMES.get(_map_id, "Gua")))
 		return
 	var h := Atmosphere.hour()
+	if not Atmosphere.langit_terbuka(_map_id):  # istana beratap: jam tetap tampil, hujan tidak disebut
+		_clock.set_info("sun" if h >= 5.5 and h < 18.0 else "moon", Atmosphere.label().get_slice(",", 0))
+		return
 	_clock.set_info("sun" if h >= 5.5 and h < 18.0 else "moon", Atmosphere.label())
 
 
@@ -1575,8 +1589,8 @@ func _do_kaki(_held := 0.0) -> void:
 		prev = float(hits[h])
 		if not is_inside_tree() or _locked:
 			return
-		HeroFx.swoosh(self, Vector3(_pos.x, 0.3, _pos.y), _yaw, 1.0, Color("bfe8ff"))
-		HeroFx.ring(self, Vector3(_pos.x, 0.0, _pos.y), Color("7fd1ff"), 1.0, 0.25)
+		HeroFx.swoosh(self, Vector3(_pos.x, 0.25, _pos.y), _yaw, 1.2, Color("d8ecff"), 0.4)
+		HeroFx.debu(self, Vector3(_pos.x, 0.05, _pos.y), Color("9c8a6c"), 4, 0.4, 0.5)
 		_swing(float(sp.reach), float(sp.cos), float(sp.dmg), int(sp.solid), int(sp.grass), "skill1")
 
 
@@ -2129,6 +2143,9 @@ func _layout_names() -> void:
 	if _clock != null and _clock.is_visible_in_tree():
 		hud.append(_clock.get_global_rect())
 	_names.layout(_camera, obstacle, owner, hud)
+	for r in _roamers:  # nama musuh: ukuran di layar kira-kira tetap, tidak memenuhi layar saat dekat kamera
+		if r.name_label != null and is_instance_valid(r.name_label) and r.name_label.is_inside_tree():
+			r.name_label.scale = Vector3.ONE * clampf(_camera.global_position.distance_to(r.name_label.global_position) / 7.5, 0.4, 1.5)
 	if _camera != null:
 		var bubbles: Array = []
 		for w in _warga:
@@ -2433,38 +2450,39 @@ func _build_ui() -> void:
 	add_child(layer)
 
 	_bars = HudBars.new()
-	_bars.position = Vector2(20, 10)
+	_bars.position = Vector2(14, 6)
 	layer.add_child(_bars)
 
 	_hutan_hud = HutanHud.new()
-	_hutan_hud.position = Vector2(290, 58)
+	_hutan_hud.position = Vector2(265, 54)
 	_hutan_hud.visible = false
 	layer.add_child(_hutan_hud)
 
 	_radar = RadarMusuh.new()
 	# Layar mendatar (v0.68.2): radar di kolom kiri di bawah tulisan status, tidak menabrak papan kanan dan tombol aksi.
-	_radar.position = Vector2(20, 296)
+	_radar.position = Vector2(16, 150)
 	_radar.visible = false
 	layer.add_child(_radar)
 
 	_status = Label.new()
-	_status.position = Vector2(20, 240)
-	_status.size = Vector2(420, 60)
+	_status.position = Vector2(24, 122)
+	_status.size = Vector2(420, 30)
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_status.add_theme_font_size_override("font_size", 22)
+	_status.add_theme_font_size_override("font_size", 20)
+	_status.add_theme_color_override("font_color", Tema.GADING)
 	_status.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
-	_status.add_theme_constant_override("outline_size", 6)
+	_status.add_theme_constant_override("outline_size", 5)
 	layer.add_child(_status)
 
 	_clock = ClockBadge.new()
-	_clock.position = Vector2(300.0, 14.0)
+	_clock.position = Vector2(300.0, 10.0)
 	layer.add_child(_clock)
 
 	_net_label = Label.new()
-	_net_label.position = Vector2(120, 196)
+	_net_label.position = Vector2(120, 130)
 	_net_label.size = Vector2(480, 40)
 	_net_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_net_label.add_theme_font_size_override("font_size", 24)
+	_net_label.add_theme_font_size_override("font_size", 20)
 	_net_label.add_theme_color_override("font_color", Color("ff9c8c"))
 	_net_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 	_net_label.add_theme_constant_override("outline_size", 8)
@@ -2473,12 +2491,13 @@ func _build_ui() -> void:
 	layer.add_child(_net_label)
 
 	_toast = Label.new()
-	_toast.position = Vector2(0, 260)
+	_toast.position = Vector2(0, 184)
 	_toast.size = Vector2(720, 80)
 	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_toast.add_theme_font_size_override("font_size", 44)
+	Tema.judul(_toast, Tema.EMAS_TERANG)
+	_toast.add_theme_font_size_override("font_size", 36)
 	_toast.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-	_toast.add_theme_constant_override("outline_size", 12)
+	_toast.add_theme_constant_override("outline_size", 9)
 	_toast.modulate.a = 0.0
 	layer.add_child(_toast)
 
@@ -2507,8 +2526,8 @@ func _build_ui() -> void:
 	_update_talk_button()
 
 	var menu_btn := MenuBubble.new()
-	menu_btn.position = Vector2(574, 12)
-	menu_btn.size = Vector2(134, 60)
+	menu_btn.position = Vector2(576, 8)
+	menu_btn.size = Vector2(132, 50)
 	menu_btn.pressed.connect(_toggle_menu)
 	layer.add_child(menu_btn)
 	_buttons.append(menu_btn)
@@ -2569,6 +2588,13 @@ func _build_ui() -> void:
 		register_hud(pair[0], pair[1])
 	for b: Control in _act_buttons:
 		register_hud(b, "br")
+	# Papan ujian dapat diciutkan dengan ketukan.
+	_hutan_hud.mouse_filter = Control.MOUSE_FILTER_STOP
+	_hutan_hud.gui_input.connect(func(e: InputEvent) -> void:
+		if e is InputEventMouseButton and (e as InputEventMouseButton).pressed and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+			HutanHud.ciut = not HutanHud.ciut
+			_refresh_hutan())
+	Tema.pasang(self)
 
 
 ## Daftarkan elemen HUD supaya ikut tata letak layar (lihat _hud_items).
@@ -2623,7 +2649,7 @@ func _layout_hud() -> void:
 				c.position = center - c.size * 0.5
 	if _clock != null:
 		_clock.center_x = 440.0 + dx * 0.5
-		_clock.position.y = 14.0 + top
+		_clock.position.y = 10.0 + top
 		_clock.position.x = _clock.center_x - _clock.size.x / 2.0
 	if _toast != null:
 		_toast.size.x = vs.x
@@ -2772,8 +2798,17 @@ func _remove_roamer(r: Roamer) -> void:
 
 
 func _set_status(text: String) -> void:
-	if _status != null:
-		_status.text = text
+	if _status == null:
+		return
+	_status.text = text
+	# 3.0.0: tulisan status memudar sendiri supaya pandangan bersih.
+	if _status_tw != null and _status_tw.is_valid():
+		_status_tw.kill()
+	_status.modulate.a = 1.0
+	if _status.is_inside_tree():
+		_status_tw = create_tween()
+		_status_tw.tween_interval(clampf(1.5 + text.length() * 0.06, 2.0, 6.0))
+		_status_tw.tween_property(_status, "modulate:a", 0.0, 0.8)
 
 
 ## Tulisan besar di tengah layar. Beberapa tulisan berturut-turut tampil bergantian (roadmap no. 216),

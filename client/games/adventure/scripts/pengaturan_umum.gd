@@ -3,10 +3,11 @@ extends VBoxContainer
 ## layar tetap menyala, nyala/mati dan volume suara NPC serta musik. Semua tersimpan di HP lewat Session.
 ## (Menu dalam game punya versinya sendiri di game_menu.gd dengan isi yang sama.)
 
-const QUALITY_NAMES := ["Hemat", "Normal", "Tinggi"]
+const Tema := preload("res://games/adventure/scripts/visual/tema.gd")
+const QUALITY_NAMES := ["Hemat", "Seimbang", "Tinggi"]
 const QUALITY_HINTS := [
 	"Hemat: tanpa bayangan, 30 FPS, musuh dan efek lebih sedikit. Paling ringan dan hemat baterai.",
-	"Normal: bayangan di sekitar pemain, 60 FPS.",
+	"Seimbang: bayangan di sekitar pemain, 60 FPS. Disarankan.",
 	"Tinggi: bayangan dan jarak pandang lebih jauh, efek lebih ramai, tepi gambar halus.",
 ]
 
@@ -73,7 +74,7 @@ func _ready() -> void:
 	add_child(_toggle_follow)
 	_toggle_keep = _toggle("Layar tetap menyala", _on_keep)
 	add_child(_toggle_keep)
-	_toggle_blood = _toggle("Percikan darah saat memukul", _on_blood)
+	_toggle_blood = _toggle("Percikan saat memukul", _on_blood)
 	add_child(_toggle_blood)
 	_toggle_perf = _toggle("Tampilkan FPS & memori", _on_perf)
 	add_child(_toggle_perf)
@@ -194,7 +195,7 @@ func _refresh() -> void:
 
 func _section(text: String) -> Label:
 	var l := _label(text, 34)
-	l.add_theme_color_override("font_color", Color("e0c070"))
+	l.add_theme_color_override("font_color", Color("e8c983"))
 	return l
 
 
@@ -202,6 +203,8 @@ func _label(text: String, size := 26) -> Label:
 	var l := Label.new()
 	l.text = text
 	l.add_theme_font_size_override("font_size", size)
+	if size >= 32:
+		Tema.judul(l)
 	return l
 
 

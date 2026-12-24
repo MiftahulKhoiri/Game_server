@@ -14,7 +14,7 @@ void fragment() {
 	float acak = fract(sin(floor(UV.x * 46.0) * 12.9898) * 43758.5453);          // tiap untai sedikit beda rona
 	g *= 0.86 + 0.28 * acak;
 	vec3 dasar = mix(vec3(dot(COLOR.rgb, vec3(0.3, 0.59, 0.11))), COLOR.rgb, 0.86);
-	ALBEDO = dasar * mix(0.45, 1.0, g) * g * 0.62 * mix(0.72, 1.0, COLOR.a);
+	ALBEDO = dasar * mix(0.66, 1.0, g) * g * 0.62 * mix(0.72, 1.0, COLOR.a);
 	ALPHA = t.a;
 	ALPHA_SCISSOR_THRESHOLD = potong;
 	ROUGHNESS = 0.55;
@@ -22,10 +22,11 @@ void fragment() {
 	AO = COLOR.a;
 }
 void light() {
+	float bay = mix(ATTENUATION, 1.0, 0.45);          // rambut tembus cahaya: bayangan antar helai lembut
 	float nl = dot(NORMAL, LIGHT);
-	DIFFUSE_LIGHT += clamp(nl * 0.8 + 0.2, 0.0, 1.0) * ATTENUATION * LIGHT_COLOR / PI;
+	DIFFUSE_LIGHT += clamp(nl * 0.8 + 0.2, 0.0, 1.0) * bay * LIGHT_COLOR / PI;
 	vec3 h = normalize(VIEW + LIGHT);
 	float th = dot(helai, h);
 	float s = sqrt(max(0.0, 1.0 - th * th));
-	SPECULAR_LIGHT += (pow(s, 110.0) * 0.010 + pow(s, 24.0) * 0.012 * ALBEDO / max(0.05, max(ALBEDO.r, max(ALBEDO.g, ALBEDO.b)))) * kilap * clamp(nl + 0.25, 0.0, 1.0) * ATTENUATION * LIGHT_COLOR;
+	SPECULAR_LIGHT += (pow(s, 110.0) * 0.010 + pow(s, 24.0) * 0.012 * ALBEDO / max(0.05, max(ALBEDO.r, max(ALBEDO.g, ALBEDO.b)))) * kilap * clamp(nl + 0.25, 0.0, 1.0) * bay * LIGHT_COLOR;
 }

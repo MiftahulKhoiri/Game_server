@@ -91,7 +91,9 @@ void fragment() {
 		}
 	}
 	if (!FRONT_FACING) { NORMAL = -NORMAL; }
-	ALBEDO = c.rgb * rona * mix(1.0, 0.72, basah);
+	vec3 al = c.rgb * rona;
+	al = mix(vec3(dot(al, vec3(0.35, 0.55, 0.10))), al, 0.72) * vec3(1.06, 0.96, 0.98);
+	ALBEDO = al * mix(1.0, 0.72, basah);
 	BACKLIGHT = c.rgb * 0.18;
 	ROUGHNESS = 1.0;
 }

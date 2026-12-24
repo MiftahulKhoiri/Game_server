@@ -7,7 +7,7 @@ KERJA = "/home/claude/kerja/bahan/karakter/hasil"
 
 def simpan(jk, nama, q0, q1=None):
     os.makedirs(f"{KERJA}/pot/{jk}", exist_ok=True)
-    isi = lambda q: dict(v=q.v, f=q.f, uv=q.uv, w=q.w, morf=q.morf, c=q.c)
+    isi = lambda q: dict(v=q.v, f=q.f, uv=q.uv, w=q.w, morf=q.morf, c=q.c, n=getattr(q, "nrm", None))
     pickle.dump([isi(q0), isi(q1) if q1 else None], open(f"{KERJA}/pot/{jk}/{nama}.pkl", "wb"))
 
 
@@ -15,6 +15,8 @@ def ringan(q, tris):
     r = kurangi(q, tris, False)
     if r.c is not None and r is not q and len(r.c[0]) != len(r.f[0]): r.c = None
     r.morf = {}
+    if r is not q: r.nrm = None
+    else: r.nrm = getattr(q, 'nrm', None)
     return r
 
 
@@ -75,6 +77,33 @@ def jenggot(b, kp):
     t = np.clip((y0 - q.v[:, 1]) / (.05 * s), 0, None); q.v[:, 1] -= t * .105 * s; q.v[:, 0] *= 1 - .22 * np.clip(t, 0, 2) * .8; q.v[:, 2] += np.where(t > 0, .012 * np.sin(np.clip(t, 0, 2)) * s, 0)
     q.w[:, IDX["head"]] = 1; out["jenggot_penyihir"] = q
     return out
+
+
+def kartu_dahi(b, kp, r, seed=1, panjang=.045, belah=False):
+    """Helai kartu sepanjang garis rambut: berakar di kulit dahi/pelipis, menyapu ke belakang menutup tepi rambut."""
+    from mathutils.bvhtree import BVHTree
+    from mathutils import Vector
+    s, h = b.ukur, b.kepala["head"]; V = np.concatenate([kp.v, r.v]); n = len(kp.v); F = [tuple(f) for f in kp.f] + [tuple(i + n for i in f) for f in r.f]; t = BVHTree.FromPolygons([tuple(p) for p in V], F); nk = len(kp.f); c = h + np.array([0, .070, .010]) * s; rg = np.random.default_rng(seed)
+    def luar(az, el):
+        d = np.array([math.sin(az) * math.cos(el), math.sin(el), math.cos(az) * math.cos(el)]); q = t.ray_cast(Vector(c + d * .4), Vector(-d), .4); return (np.array(q[0]), np.array(q[1]), q[2] >= nk) if q[0] else None
+    v, f, uv, w, nr = [], [], [], [], []
+    for az in np.radians(np.concatenate([np.linspace(-86, 86, 64), rg.uniform(-84, 84, 44)])):
+        az = az + rg.normal() * .02; e0 = None
+        for el in np.radians(np.arange(5, 88, 1.5)):
+            q = luar(az, el)
+            if q and q[2]: e0 = el; break
+        if e0 is None or e0 > math.radians(80): continue
+        el = e0 - math.radians((1 + 9.5 * rg.random() ** 1.7) if abs(az) < 1.0 else rg.uniform(0, 6)); L = panjang * s * rg.uniform(.7, 1.25); kol = rg.integers(8); lb = .0070 * s * rg.uniform(.7, 1.4); sisi = (1 if az > 0 else -1) * (.9 if belah else .42) + rg.normal() * .30; k0 = len(v); aa, ee = az, el
+        for i in range(5):
+            u_ = i / 4; q = luar(aa, ee)
+            if q is None: break
+            p, m = q[0], q[1]; m = m if m @ (p - c) > 0 else -m; tinggi = (.0008 + .0042 * math.sin(math.pi * min(1, u_ * 1.1)) + .0012 * u_) * s; up = u(np.array([0, 1., 0]) - m * m[1]); sm = u(np.cross(m, up)); g = u(up + sm * sisi); lt = np.cross(m, g)
+            for x in (-1, 1): v.append(p + m * tinggi + lt * x * lb * (1 - .35 * u_)); w.append(IDX["head"]); nr.append(m * .75 + up * .25)
+            p2 = p + g * L / 4; e = p2 - c; aa = math.atan2(e[0], e[2]); ee = math.atan2(e[1], math.hypot(e[0], e[2]))
+        nb = (len(v) - k0) // 2
+        for i in range(nb - 1):
+            a0 = k0 + 2 * i; f.append((a0, a0 + 1, a0 + 3, a0 + 2)); q0, q1 = 1 - i / 4, 1 - (i + 1) / 4; x0, x1 = (kol + .04) / 8, (kol + .96) / 8; uv.append([(x0, q0), (x1, q0), (x1, q1), (x0, q1)])
+    W = np.zeros((len(v), NB)); W[np.arange(len(v)), w] = 1; q = Bagian(np.array(v), f, uv, W); ikat(q, kp); q.w = W; q.morf = {m: d for m, d in q.morf.items() if m.startswith("muka_")}; q.nrm = u(np.array(nr)); return warnai(q)
 
 
 def buat(jk):
@@ -177,6 +206,8 @@ def buat(jk):
         else:
             r.w = np.zeros_like(r.w); r.w[:, IDX["head"]] = 1
         warnai(r, None, np.clip(ao(r, [q], jauh=.06, n=20) * 1.35, 0, 1)); rm[n] = r
+    for n_ in ("pendek2", "pendek3", "ikal", "kuncir", "pendek"):
+        rm["d_" + n_] = kartu_dahi(b, q, rm[n_], 3, {"panjang": .075, "kuncir": .065, "ikal": .022}.get(n_, .042), n_ == "panjang")
     if jk == "m": rm.update(jenggot(b, q))
     for n_, x in rm.items(): simpan(jk, "r_" + n_ if n_ in RAMBUT else n_, x, ringan(x, max(420, x.nsegi() // 4)))
     json.dump({"tulang": TULANG, "induk": [TULANG.index(INDUK[t]) if INDUK[t] else -1 for t in TULANG], "basis": [b.tulang_diam()[t].tolist() for t in TULANG], "letak": [np.asarray(b.kepala.get(t, [0, 0, 0]), float).tolist() for t in TULANG], "tinggi": TINGGI[jk]}, open(f"{KERJA}/rangka_{jk}.json", "w"))

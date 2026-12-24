@@ -10,11 +10,12 @@ uniform vec3 jenggot : source_color = vec3(0.2, 0.14, 0.1);
 uniform float jenggot_kuat = 0.0;
 uniform vec3 rambut : source_color = vec3(0.17, 0.11, 0.07);
 uniform float kulit_kepala = 0.0;         // pangkal rambut mewarnai kulit kepala (0 = botak)
+uniform float terang = 1.0;                // muka di bawah helm sedikit diterangkan
 uniform float kasar = 0.52;
 uniform float relief = 0.8;
 void fragment() {
 	vec3 t = texture(tex, UV).rgb * 2.0;
-	vec3 c = kulit * t * 0.82;
+	vec3 c = kulit * t * 0.82 * terang;
 	c = mix(c, bibir * (0.55 + 0.45 * t), COLOR.r * bibir_kuat);
 	c = mix(c, jenggot * (0.6 + 0.4 * t.g), COLOR.b * jenggot_kuat);
 	c = mix(c, rambut * (0.55 + 0.45 * t.g), COLOR.a * kulit_kepala);
@@ -28,9 +29,9 @@ void fragment() {
 }
 void light() {
 	float nl = dot(NORMAL, LIGHT);
-	vec3 w = vec3(0.34, 0.12, 0.06);           // merah menembus lebih jauh
+	vec3 w = vec3(0.24, 0.10, 0.06);           // merah menembus lebih jauh
 	vec3 d = clamp((nl + w) / ((1.0 + w) * (1.0 + w)), 0.0, 1.0);
-	DIFFUSE_LIGHT += d * ATTENUATION * LIGHT_COLOR / PI;
+	DIFFUSE_LIGHT += d * mix(ATTENUATION, 1.0, LIGHT_IS_DIRECTIONAL ? 0.25 : 0.0) * LIGHT_COLOR / PI;
 	vec3 h = normalize(VIEW + LIGHT);
 	float nh = clamp(dot(NORMAL, h), 0.0, 1.0);
 	float a = ROUGHNESS * ROUGHNESS;

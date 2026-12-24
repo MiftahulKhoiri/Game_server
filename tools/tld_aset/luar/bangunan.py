@@ -25,8 +25,8 @@ class B(M):
         s.balok(f(-w/2, h * .08, .02), f(w/2, h * .08, .02), .02, .025, rona=TUA)
         if daun:
             for sx in (-1, 1):
-                a = .28 * sx; q = R @ ry(-a); s.kotak((w * .52, h * 1.02, .028), f(sx * (w * .78), 0, .06), KT, q, np.array(rona) * .85, bagi=0, serat=1)
-                for y in (-.3, .3): s.kotak((w * .5, .035, .012), f(sx * (w * .78), y * h, .06) + q @ V(0, 0, .02), KG, q, COK, bagi=0, serat=0)
+                a = .06 * sx; q = R @ ry(-a); s.kotak((w * .52, h * 1.02, .028), f(sx * (w * .80), 0, .035), KT, q, np.array(rona) * .85, bagi=0, serat=1)
+                for y in (-.3, .3): s.kotak((w * .5, .035, .012), f(sx * (w * .80), y * h, .035) + q @ V(0, 0, .02), KG, q, COK, bagi=0, serat=0)
         if bunga:
             s.kotak((w * 1.2, .09, .12), f(0, -h/2 - .08, .10), KT, R, COK, bagi=0, serat=0)
             for i in range(9): s.bola(.048, f((i - 4) * w * .135, -h/2 - .01 + s.rg.uniform(-.015, .02), .11 + s.rg.uniform(-.02, .03)), "lumut", 6, 4, derau=.25, benih=i, rona=(1.2, 1.3, 1.1))

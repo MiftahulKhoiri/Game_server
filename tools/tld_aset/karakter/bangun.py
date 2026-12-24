@@ -9,6 +9,8 @@ def ambil_ao(U, bg, jauh=.09):
 
 def simpan_pot(jk, nama, bg, tris, lod):
     for x in ("asal", "dari"): setattr(bg, x, None)
+    k_ = [i for i, f in enumerate(bg.f) if len(set(f)) == len(f)]          # pipih_buang: muka tanpa luas hanya dipakai pelukis
+    if len(k_) < len(bg.f): bg.f, bg.uv = [bg.f[i] for i in k_], [bg.uv[i] for i in k_]
     q0 = kurangi(bg, tris, False) if tris else bg
     q1 = kurangi(bg, lod, False) if lod else None
     os.makedirs(f"{KERJA}/pot/{jk}", exist_ok=True)

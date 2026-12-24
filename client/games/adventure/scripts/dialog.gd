@@ -2,6 +2,7 @@ extends Control
 ## Layar bicara dengan NPC. Misi, kemajuan, dan hadiah semuanya diurus SERVER
 ## (docs/API.md); layar ini hanya menampilkan dan mengirim "terima" / "ambil hadiah".
 
+const Tema := preload("res://games/adventure/scripts/visual/tema.gd")
 const Sambung := preload("res://games/adventure/scripts/lokal/sambung.gd")
 const WARGA_DIALOG = preload("res://games/adventure/scripts/warga_dialog.gd")
 const Maps = preload("res://games/adventure/scripts/maps.gd")
@@ -68,6 +69,7 @@ var _speaker: Node3D            # model 3D lawan bicara yang sedang berbicara (r
 
 
 func _ready() -> void:
+	theme = Tema.tema()
 	_npc = Session.talk_npc
 	if _npc.begins_with("warga:"):
 		_warga_id = _npc.trim_prefix("warga:")
@@ -279,10 +281,7 @@ func _on_back() -> void:
 # --- tampilan ---
 
 func _build_ui() -> void:
-	var bg := ColorRect.new()
-	bg.color = Color("1a2420")
-	add_child(bg)
-	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	Tema.latar(self)
 
 	var margin := MarginContainer.new()
 	for side in ["left", "right", "top", "bottom"]:
@@ -296,16 +295,21 @@ func _build_ui() -> void:
 	margin.add_child(cols)
 	var def := _warga_def()
 	var left: Control
-	if _tex == null and not def.is_empty():
-		left = _build_speaker(def)  # warga tanpa gambar: model 3D-nya berbicara
+	if not def.is_empty() or Maps.NPCS.has(_npc):
+		left = _build_speaker(def)  # 3.0.0: semua lawan bicara tampil sebagai potret 3D setengah badan
 	else:
 		_portrait = Control.new()
 		_portrait.draw.connect(_draw_portrait)
 		left = _portrait
-	left.custom_minimum_size = Vector2(440, 0)
-	left.size_flags_stretch_ratio = 0.8
-	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	cols.add_child(left)
+	var bingkai := PanelContainer.new()
+	var gaya := Tema.kotak("panel").duplicate() as StyleBoxTexture
+	gaya.set_content_margin_all(13)
+	bingkai.add_theme_stylebox_override("panel", gaya)
+	bingkai.custom_minimum_size = Vector2(440, 0)
+	bingkai.size_flags_stretch_ratio = 0.72
+	bingkai.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cols.add_child(bingkai)
+	bingkai.add_child(left)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 14)
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -313,17 +317,24 @@ func _build_ui() -> void:
 
 	_name_label = Label.new()
 	_name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # nama + peran panjang turun baris, layar tidak melebar
-	_name_label.add_theme_font_size_override("font_size", 40)
-	_name_label.add_theme_color_override("font_color", Color("e0c070"))
+	Tema.judul(_name_label)
+	_name_label.add_theme_font_size_override("font_size", 32)
 	box.add_child(_name_label)
+	box.add_child(Tema.hiasan(300))
 
 	# Kalimat panjang (cerita, tawaran misi) bisa digulir supaya tombol tetap terlihat di layar mendatar.
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	box.add_child(scroll)
+	var kertas := PanelContainer.new()  # kalimat ditulis di atas perkamen
+	kertas.add_theme_stylebox_override("panel", Tema.kotak("perkamen"))
+	kertas.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(kertas)
+	kertas.add_child(scroll)
 	_text = Label.new()
-	_text.add_theme_font_size_override("font_size", 28)
+	_text.add_theme_font_size_override("font_size", 27)
+	_text.add_theme_color_override("font_color", Tema.TINTA)
+	_text.add_theme_color_override("font_shadow_color", Color(1, 0.95, 0.8, 0.25))
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_text)
@@ -355,26 +366,15 @@ func _build_speaker(def: Dictionary) -> Control:
 	vp.own_world_3d = true
 	vp.msaa_3d = Viewport.MSAA_2X
 	holder.add_child(vp)
-	var env := Environment.new()
-	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color("24342b")
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("c8d6cc")
-	env.ambient_light_energy = 0.65
-	var we := WorldEnvironment.new()
-	we.environment = env
-	vp.add_child(we)
-	var sun := DirectionalLight3D.new()
-	sun.rotation = Vector3(deg_to_rad(-35), deg_to_rad(-25), 0)
-	vp.add_child(sun)
-	_speaker = Models.create_warga(def)
-	_speaker.rotation.y = deg_to_rad(12)
+	Tema.panggung(vp, false)
+	_speaker = Models.create_warga(def) if not def.is_empty() else Models.create(_npc)
+	_speaker.rotation.y = deg_to_rad(14)
 	vp.add_child(_speaker)
 	var cam := Camera3D.new()
-	cam.fov = 30.0
+	cam.fov = 26.0
 	vp.add_child(cam)
 	var h := 1.0 * float(def.get("ukuran", 1.0))
-	cam.look_at_from_position(Vector3(0, h * 0.75, h * 2.1), Vector3(0, h * 0.55, 0))
+	cam.look_at_from_position(Vector3(0, h * 0.84, h * 1.55), Vector3(0, h * 0.74, 0))
 	cam.current = true
 	return holder
 
@@ -406,6 +406,6 @@ func _draw_portrait() -> void:
 func _make_button(text: String) -> Button:
 	var button := Button.new()
 	button.text = text
-	button.add_theme_font_size_override("font_size", 30)
+	button.add_theme_font_size_override("font_size", 25)
 	button.custom_minimum_size = Vector2(0, 84)
 	return button

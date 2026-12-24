@@ -62,9 +62,13 @@ def tempel_tepi(im, m):
 
 
 def buat(nama):
-    A = ATUR[nama]; f = f"{KON}{nama}_m_1.png"; fb = f"{KON}{nama}_m_b_1.png"; D = np.asarray(Image.open(f).convert("RGB")).copy(); b = badan("m"); bd = siluet(b); md = topeng(D, bd); B = None
-    if os.path.exists(fb):
-        B0 = np.asarray(Image.open(fb).convert("RGB"))[:, ::-1].copy(); mb = topeng(B0, bd); iou, s, ox, oy = selaras(mb, md); T = np.float32([[s, 0, ox], [0, s, oy]]); Bw = cv2.warpAffine(tempel_tepi(B0, mb), T, (UK, UK), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE); mbw = cv2.warpAffine(mb.astype("f4"), T, (UK, UK)) > .5; B = tempel_tepi(Bw, mbw)
+    A = ATUR[nama]; f = f"{KON}{nama}_m_1.png"; fb = f"{KON}{nama}_m_b_1.png"; ganda = f"{KON}{nama}_g_1.png"
+    if os.path.exists(ganda):          # lembar depan | belakang (1152x768, tiap paruh = potongan 96..672 dari foto acuan)
+        Z = np.asarray(Image.open(ganda).convert("RGB")); lebar = lambda q: cv2.copyMakeBorder(q, 0, 0, 96, 96, cv2.BORDER_REPLICATE); D, Bk = lebar(Z[:, :576]).copy(), lebar(Z[:, 576:]).copy()
+    else: D = np.asarray(Image.open(f).convert("RGB")).copy(); Bk = np.asarray(Image.open(fb).convert("RGB")).copy() if os.path.exists(fb) else None
+    b = badan("m"); bd = siluet(b); md = topeng(D, bd); B = None
+    if Bk is not None:
+        B0 = Bk[:, ::-1].copy(); mb = topeng(B0, bd); iou, s, ox, oy = selaras(mb, md); T = np.float32([[s, 0, ox], [0, s, oy]]); Bw = cv2.warpAffine(tempel_tepi(B0, mb), T, (UK, UK), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE); mbw = cv2.warpAffine(mb.astype("f4"), T, (UK, UK)) > .5; B = tempel_tepi(Bw, mbw)
     F_ = tempel_tepi(D, md)
     if B is None: print("  belum ada gambar belakang: memakai depan"); B = F_
     U = Ukur(b); k = b.kepala; s_ = U.s
