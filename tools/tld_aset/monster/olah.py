@@ -89,4 +89,4 @@ def simpan(d,n,df):
     ds=cv2.distanceTransformWithLabels((m==0).astype(np.uint8),cv2.DIST_L2,3,labelType=cv2.DIST_LABEL_PIXEL)[1]; yy,xx=np.nonzero(m); lut=np.zeros((ds.max()+1,2),int); lut[ds[yy,xx]]=np.stack([yy,xx],-1); g=lut[ds]; im=im[g[...,0],g[...,1]]
     cv2.imwrite(B+"olah/%s_%s.png"%(nm,n),(np.clip(im,0,1)[...,::-1]*255+0.5).astype(np.uint8)); return im
 simpan(col,"a",0.5); simpan(nt*0.5+0.5,"n",(.5,.5,1)); simpan(np.repeat(aot[:,None],3,1),"o",1)
-np.savez(B+"olah/%s.npz"%nm,v=v,f=f,uv=uv,vn=vn,ao=ao); log("selesai")
+np.savez(B+"olah/%s.npz"%nm,v=v,f=f,uv=uv,vn=vn,ao=ao); np.savez(B+"olah/%s_peta.npz"%nm,ys=ys.astype(np.int16),xs=xs.astype(np.int16),pos=pos.astype(np.float32),nh=nh.astype(np.float32),nl=nl.astype(np.float32),idx=(idx>=0)); log("selesai")

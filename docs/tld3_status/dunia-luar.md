@@ -9,3 +9,5 @@ BERIKUTNYA: bangunan desa, tanah, penempatan (luar.gd), langit, desa_awal, foto;
 SEDANG: benda.py (palisade, gapura, tenda, batu, dst), lalu luar.gd (penempatan), tanah.gd, langit
 [13:10] SELESAI: benda.py -> assets/bangunan/benda/*.res (pagar, gapura, tenda, batu, dst.; benda.json berisi titik asap/lampu).
 SEDANG: scripts/visual/tanah.gd (tanah+air+lava), luar.gd (penempatan pohon/batu/bangunan), langit.gd; panggang ke assets/alam/peta/<peta>.res (MeshLibrary)
+[13:25] SELESAI: tanah.py (assets/alam/peta/*.png + bin/peta), shader tanah/air/lava/padang/langit/pohon_jauh/asap/api, tanah.gd, langit.gd, atlas pohon_jauh.webp (jauh.gd).
+SEDANG: luar.gd + panggang.gd (gabung bin/peta + benda statis -> assets/alam/peta/<peta>.res), sambungkan world_build.gd

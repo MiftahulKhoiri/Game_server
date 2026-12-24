@@ -274,10 +274,14 @@ static func set_wind(v: float) -> void:
 		if m != null:
 			m.set_shader_parameter("angin", v)
 	GroundFx.set_wind(v)
+	Luar.set_angin(v)
+	_angin = v
 
+
+static var _angin := 1.0
 
 static func wind() -> float:
-	return float(_grass_mat.get_shader_parameter("angin")) if _grass_mat != null else 1.0
+	return _angin
 
 
 static func _grass_material() -> Material:
@@ -507,6 +511,8 @@ static func ground_color(tile: String) -> Color:
 	return Color("62b84c")  # rumput (juga di bawah pohon, pagar, bunga)
 
 
+## Pembangun empat wilayah luar (3.0.0): scripts/visual/luar.gd. Jalan lama di berkas ini tinggal cadangan.
+const Luar := preload("res://games/adventure/scripts/visual/luar.gd")
 ## Pembangun peta dalam (gua, istana, ruangan): scripts/visual/dalam.gd milik DUNIA-DALAM.
 const DALAM := "res://games/adventure/scripts/visual/dalam.gd"
 
@@ -522,6 +528,8 @@ static func build(map_id: String) -> Node3D:
 	var dlm := _dalam(map_id)
 	if dlm != null:
 		return dlm.build(map_id)
+	if Luar.ada(map_id):
+		return Luar.bangun(map_id)
 	if Maps.is_interior(map_id):
 		var room := Interior.build(map_id)  # ruangan dalam bangunan (toko, rumah makan, rumah sehat)
 		MeshMerge.merge(room)
@@ -1103,6 +1111,8 @@ static func build_arena(map_id: String) -> Node3D:
 	var dlm := _dalam(map_id)
 	if dlm != null and bool(dlm.ada_arena(map_id)):
 		return dlm.build_arena(map_id)
+	if Luar.ada(map_id):
+		return Luar.arena(map_id)
 	var root := Node3D.new()
 	root.name = "Arena"
 	var tile := "."
@@ -1418,6 +1428,12 @@ static func lapak(root: Node3D, pos: Vector3, yaw: float, atap := Color("d24a4a"
 	n.position = pos
 	n.rotation.y = yaw
 	root.add_child(n)
+	if ResourceLoader.exists("res://games/adventure/assets/bangunan/benda/lapak_merah.res"):
+		var lp := MeshInstance3D.new()
+		lp.mesh = Luar.benda("lapak_merah")
+		lp.material_override = Luar.Bahan.padat()
+		n.add_child(lp)
+		return n
 	var kayu := mat(Color("8a5a34"))
 	var tiang := mat(Color("6b4426"))
 	_gate_part(n, _box(Vector3(0.9, 0.08, 0.42)), kayu, Vector3(0, 0.42, 0))
@@ -1527,6 +1543,8 @@ static func _glow_tanah(root: Node3D, pos: Vector3, size: float) -> void:
 
 ## Nyalakan/padamkan semua lampu peta: n = 0 siang, 1 malam penuh.
 static func set_night(root: Node3D, n: float) -> void:
+	if root != null and root.has_meta("luar"):
+		Luar.suasana(root, n)
 	if root == null or not root.has_meta("malam"):
 		return
 	var reg: Dictionary = root.get_meta("malam")
@@ -2160,10 +2178,48 @@ static func environment_for(map_id: String) -> Environment:
 	env.fog_density = fog_d
 	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	env.tonemap_exposure = 1.0
+	if Luar.ada(map_id):
+		_env_luar(env, map_id)
 	env.adjustment_enabled = true
 	env.adjustment_saturation = 1.05 if map_id != Maps.GUA else 1.0
 	env.adjustment_contrast = 1.04
 	return env
+
+
+## Suasana 3.0.0 wilayah luar: tekstur nyata bernilai gelap-tengah, jadi cahaya lebih kuat dengan tonemap filmik ACES.
+static func _env_luar(env: Environment, map_id: String) -> void:
+	var sm := env.sky.sky_material as ProceduralSkyMaterial
+	var top := Color("3f6ea6")
+	var hor := Color("c4d2d8")
+	var amb := 0.62
+	var fog := 0.0075
+	match map_id:
+		Maps.PERBATASAN:
+			top = Color("4a74a0")
+			hor = Color("cfd3cc")
+			fog = 0.0085
+		Maps.HUTAN:
+			top = Color("49708c")
+			hor = Color("a9bcae")
+			amb = 0.60
+			fog = 0.017
+		Maps.GUNUNG:
+			top = Color("2c2024")
+			hor = Color("a8603c")
+			amb = 0.62
+			fog = 0.014
+	sm.sky_top_color = top
+	sm.sky_horizon_color = hor
+	sm.ground_horizon_color = hor
+	sm.ground_bottom_color = hor.darkened(0.4)
+	env.ambient_light_color = hor.lerp(top, 0.25).lerp(Color.WHITE, 0.2)
+	env.ambient_light_energy = amb
+	env.fog_light_color = hor
+	env.fog_density = fog
+	env.fog_sky_affect = 0.0
+	env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.tonemap_exposure = 0.95
+	env.tonemap_white = 6.0
 
 
 ## Cahaya matahari: hangat di luar ruangan, redup di gua.
@@ -2171,6 +2227,8 @@ static func light_energy_for(map_id: String) -> float:
 	var dlm := _dalam(map_id)
 	if dlm != null:
 		return dlm.light_energy_for(map_id)
+	if Luar.ada(map_id):
+		return 1.05 if map_id == Maps.GUNUNG else 1.65
 	if Maps.is_interior(map_id):
 		return 0.3
 	if map_id == Maps.ISTANA or map_id == Maps.TAKHTA:
@@ -2188,4 +2246,6 @@ static func light_color_for(map_id: String) -> Color:
 		return Color("c8b4ff")
 	if map_id == Maps.GUNUNG:
 		return Color("ffb888")
+	if Luar.ada(map_id):
+		return Color("ffe9c8")
 	return Color("ffa86a") if map_id == Maps.GUA or map_id == Maps.GUA_GOBLIN else Color("fff0d2")

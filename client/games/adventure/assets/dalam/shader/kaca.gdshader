@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode unshaded, shadows_disabled;
 uniform sampler2D gambar : source_color, filter_linear_mipmap;
-uniform float terang = 1.9;
+uniform float terang = 2.7;
 varying vec3 wp;
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {

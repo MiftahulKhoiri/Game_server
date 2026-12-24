@@ -71,15 +71,15 @@ def buat():
     V=np.vstack([[c,yc,-D+.06],np.c_[c+np.cos(t)*rr,yc+np.sin(t)*rr,np.full(33,-D+.06)]]);F=np.array([[0,i+1,i+2] for i in range(32)]);uv=np.stack([(V[:,0]-c)/rr/2.02+.5,.5-(V[:,1]-yc)/rr/2.02],1)
     a.m((V,F),M=M,uv=uv[F],mat='mawar',emit=dict(tex='mawar_a',e=4.5,tembus=1),ang=0)
     for r_,w_,l_ in((rr+.05,.13,'batu_halus'),(rr+.20,.05,'emas')): a.m(sapu(bundar(w_,7),[(c+math.cos(x)*r_,yc+math.sin(x)*r_,-D+.10) for x in np.linspace(0,2*math.pi,33)[:-1]],up=(0,0,1),tutup=True),l_,M,ang=60)
-    a.titik((10.5,3.1,20.3),(.85,.35,.95),120,.5);a.titik((10.5,4.3,17.9),(.75,.4,1.),70,.3)
+    a.titik((10.5,3.1,20.3),(.95,.62,.80),120,.5);a.titik((10.5,4.6,17.6),(1.,.72,.45),60,.3)
     lantai=[ (8.2,12.8,19.0,21.6) ];V,F=bidang((8.2,.32,21.6),(4.6,0,0),(0,0,-2.6),5,3);a.m((V,F),'batu_halus',rona=(.7,.65,.8))
     for i in range(3): a.m(kotak(4.5+.35*(2-i),.11*(i+1)+.0,.36,.02,.8),'batu_halus',T((10.5,-.0,18.72+.17*i)),rona=(.75,.72,.85));a.m(kotak(4.5+.35*(2-i),.015,.03,.004),'emas',T((10.5,.11*(i+1)-.006,18.72+.17*i-.175)))
     takhta_kursi(a,(10.5,.32,19.95),.86)
     for x in(-1,1):
-        tungku_api(a,(10.5+x*1.75,.32,19.35),.95,UNGU,34)
+        tungku_api(a,(10.5+x*1.75,.32,19.35),.95,UNGU,26)
         # tirai/panji besar di kiri kanan ceruk
         panji(a,M@T((c+x*3.45,4.6,.12)),1.25,3.3)
-        kristal(a,(10.5+x*2.05,.30,20.9),9,1.5,cahaya=30)
+        kristal(a,(10.5+x*2.05,.30,20.9),9,1.5,cahaya=14)
     # pilar bebas, busur, kubah rusuk
     zp=[3.5,6.5,9.5,12.5]
     for z in zp:
@@ -88,7 +88,7 @@ def buat():
             panji(a,T((x,3.55,z-.42),math.pi),.62,1.55) if z in(6.5,12.5) else None
             for dx,dz in((.34,.34),(-.34,.34),(.34,-.34),(-.34,-.34)):
                 if a.rng.random()<.7: lilin(a,(x+dx*1.05,.47 if False else .24,z+dz*1.05),3,.07)
-            a.titik((x+s*.75,.75,z),LILIN,17,.06)
+            a.titik((x+s*.75,.75,z),LILIN,24,.06)
         rusuk(a,(4.5,z),(16.5,z),4.5,.62,.15,15,y_puncak=H+1.1)
         for x0,x1 in((1.1,4.5),(16.5,19.9)): rusuk(a,(x0,z),(x1,z),4.5,.9,.11,8)
     for i in range(3):
@@ -103,13 +103,13 @@ def buat():
     for z in zp: penjaga(a,(1.62,-.1,z),math.pi/2,1.12,.75);penjaga(a,(19.38,-.1,z),-math.pi/2,1.12,.75)
     for x in(3.2,17.8): a.barang('gothic_statue',(x,.0,18.0 if False else 2.55),0,1.35,rona=(.5,.45,.6)) if False else None
     # kristal di tepi lava & bara
-    for x,z,u in((1.35,5.0,.8),(19.6,8.1,.9),(1.4,11.2,.9),(19.6,14.3,.8),(2.2,15.4,1.2),(18.8,15.5,1.2),(4.6,18.35,1.0),(16.4,18.4,1.0),(1.4,2.35,.9),(19.6,2.4,.9)): kristal(a,(x,-.05,z),8,u,cahaya=9)
+    for x,z,u in((1.35,5.0,.8),(19.6,8.1,.9),(1.4,11.2,.9),(19.6,14.3,.8),(2.2,15.4,1.2),(18.8,15.5,1.2),(4.6,18.35,1.0),(16.4,18.4,1.0),(1.4,2.35,.9),(19.6,2.4,.9)): kristal(a,(x,-.05,z),8,u,cahaya=4)
     # tungku ungu di jalur karpet
-    for x,z in((5.5,2.55),(15.5,2.55),(7.2,17.35),(13.8,17.35)): tungku_api(a,(x,0,z),1.05,UNGU,30)
+    for x,z in((5.5,2.55),(15.5,2.55),(7.2,17.35),(13.8,17.35)): tungku_api(a,(x,0,z),1.05,LILIN,62,(1,.55,.2))
     for x in(7.6,13.4):
         for z in(5.0,11.0):
             a.barang('lantern_chandelier_01',(x,4.1,z),0,2.4,rona=(.7,.6,.5));rantai(a,(x,5.25,z),(x,7.4,z),12)
-            a.titik((x,4.25,z),LILIN,60,.12)
+            a.titik((x,4.25,z),LILIN,85,.12)
             for i in range(4): t=i*math.pi/2+.4;a.nyala((x+math.sin(t)*.27,4.62,z+math.cos(t)*.27),.13,(1,.72,.35))
             a.cahaya_halo((x,4.55,z),1.5,(.36,.20,.08))
     karpet(a,9.2,11.8,0,10.6);karpet(a,9.2,11.8,16.2,18.5)
@@ -119,14 +119,17 @@ def buat():
     V,F=bidang((8.1,.02,15.9),(4.8,0,0),(0,0,-4.8),1,1);a.m((V,F),mat='lingkar',uv=np.stack([(V[F][:,:,0]-8.1)/4.8,(V[F][:,:,2]-11.1)/4.8],2),baur=False,rona=(.62,.30,1.),ang=0)
     a.titik((10.5,1.1,13.5),UNGU,14,.4);a.titik((10.5,2.6,1.1),LILIN,22,.1)
     # cahaya luar: bulan dari barat menembus patri
-    a.surya((.80,-.62,.10),(.72,.80,1.),36,.02);a.surya((0,-.56,-.83),(1.,.80,.92),42,.015)
+    a.surya((.80,-.62,.10),(.86,.90,1.),52,.02);a.surya((0,-.56,-.83),(1.,.90,.88),60,.015)
+    for z in(4,8,12,16): a.titik((10.5,5.4,z),(.50,.66,1.),26,.6,False)
+    for z in(5,11):
+        for x in(2.9,18.1): a.titik((x,5.0,z),(.50,.66,1.),16,.5,False)
     # berkas cahaya dari jendela barat
     for i in range(1,5):
         z=(zb[i]+zb[i+1])/2
         for dz in(-.6,.6):
             A=np.array([1.0,1.4,z+dz-.45]);U=np.array([0,0,.9]);Dn=np.array([.80,-.62,.10])/.8*3.6;h=np.array([0,2.6,0])
             V=np.array([A,A+h,A+h+Dn,A+Dn]);V2=V+U*1.;
-            Q=np.array([A+U/2,A+U/2+h,A+U/2+h+Dn,A+U/2+Dn]);a.m((Q,np.array([[0,1,2],[0,2,3]])),mat='sinar',uv=np.array([[[0,0],[1,0],[1,1]],[[0,0],[1,1],[0,1]]],float),baur=False,ang=0,rona=(.40,.26,.62))
+            Q=np.array([A+U/2,A+U/2+h,A+U/2+h+Dn,A+U/2+Dn]);a.m((Q,np.array([[0,1,2],[0,2,3]])),mat='sinar',uv=np.array([[[0,0],[1,0],[1,1]],[[0,0],[1,1],[0,1]]],float),baur=False,ang=0,rona=(.42,.38,.58))
     # sangkar sihir Elara (hanya langkah cerita 10)
     a.grup='@SangkarElara';c=(10.5,0,17.2);sm=a.m
     def tm(vf,lap='batu_gotik',M=None,**k): k['baur']=False;return sm(vf,lap,M,**k)
@@ -143,4 +146,4 @@ def buat():
     a.meta.update(kotak=[1,0,2,19,6.8,17])
     return a
 if __name__=='__main__':
-    c=len(sys.argv)>1 and sys.argv[1]=='cepat';a=buat();a.selesai([1,0,19,19.2],24 if c else 56,(.034,.034,.052),24 if c else 160,24 if c else 256,11.,(10.5,1.0,10.))
+    c=len(sys.argv)>1 and sys.argv[1]=='cepat';a=buat();a.selesai([1,0,19,19.2],24 if c else 56,(.036,.042,.058),24 if c else 96,24 if c else 160,11.,(10.5,1.0,10.))

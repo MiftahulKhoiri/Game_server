@@ -11,8 +11,8 @@ const LAPIS_DUNIA := 2   # lapis gambar bangunan: lampu titik (cull_mask 1) hany
 
 ## Suasana: latar, warna & kuat cahaya sekitar tokoh, kabut, matahari (bayangan tokoh), warna matahari, cahaya dasar bangunan.
 const SUASANA := {
-	"ruang_takhta": {"latar": "07050c", "amb": "9a86d8", "amb_e": 0.55, "kabut": "1c1030", "kabut_d": 0.022, "mat": 0.42, "mat_w": "cdb6ff", "dasar": "0c0914"},
-	"istana_kegelapan": {"latar": "1a1030", "amb": "8d80c8", "amb_e": 0.55, "kabut": "34204e", "kabut_d": 0.016, "mat": 0.5, "mat_w": "c4b4ff", "dasar": "0c0a14"},
+	"ruang_takhta": {"latar": "05070c", "amb": "b8c4e6", "amb_e": 0.68, "kabut": "141a2a", "kabut_d": 0.016, "mat": 0.6, "mat_w": "f2ecff", "dasar": "080a10"},
+	"istana_kegelapan": {"latar": "12152a", "amb": "aebbe0", "amb_e": 0.66, "kabut": "1e2440", "kabut_d": 0.014, "mat": 0.62, "mat_w": "dfe8ff", "dasar": "080a10"},
 	"gua_goblin": {"latar": "0a0d10", "amb": "8a90a0", "amb_e": 0.5, "kabut": "1c2226", "kabut_d": 0.035, "mat": 0.35, "mat_w": "ffc890", "dasar": "0b0d10"},
 	"gua_batu": {"latar": "0c0806", "amb": "b08a70", "amb_e": 0.5, "kabut": "2a1a12", "kabut_d": 0.03, "mat": 0.4, "mat_w": "ffb070", "dasar": "0f0b09"},
 	"ruangan": {"latar": "0b0807", "amb": "e8cfae", "amb_e": 0.55, "kabut": "0b0807", "kabut_d": 0.0, "mat": 0.45, "mat_w": "ffe2b8", "dasar": "120e0a"},

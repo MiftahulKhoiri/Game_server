@@ -89,4 +89,4 @@ def buat():
     campur(a,R,[0,0,61,72],8,.52,genang=[(30.5,9.5,1.1),(26,24,1.4),(30,45,1.5),(8,30,1.2),(53,30,1.3),(35.5,57.4,1.4),(25,63.5,1.2),(9,15,.8),(17,38,1.),(44.5,22,1.)])
     a.meta['_lampu_arah']=[];a.meta.update(kotak=[0,0,0,61,4.5,72]);return a
 if __name__=='__main__':
-    c=len(sys.argv)>1 and sys.argv[1]=='cepat';a=buat();a.siap=cahaya_bongkah;a.selesai([0,0,61,72],8 if c else 28,(0,0,0),20 if c else 128,16 if c else 160,11.,(30.5,1.4,46.8))
+    c=len(sys.argv)>1 and sys.argv[1]=='cepat';a=buat();a.siap=cahaya_bongkah;a.selesai([0,0,61,72],8 if c else 24,(0,0,0),16 if c else 56,16 if c else 72,11.,(30.5,1.4,46.8))

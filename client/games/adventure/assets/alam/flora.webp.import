@@ -2,10 +2,18 @@
 
 importer="2d_array_texture"
 type="CompressedTexture2DArray"
+uid="uid://cl64yr6j41u86"
+path.s3tc="res://.godot/imported/flora.webp-df53e1cfbb124bada258051a31aeb956.s3tc.ctexarray"
+path.etc2="res://.godot/imported/flora.webp-df53e1cfbb124bada258051a31aeb956.etc2.ctexarray"
+metadata={
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
+}
 
 [deps]
 
 source_file="res://games/adventure/assets/alam/flora.webp"
+dest_files=["res://.godot/imported/flora.webp-df53e1cfbb124bada258051a31aeb956.s3tc.ctexarray", "res://.godot/imported/flora.webp-df53e1cfbb124bada258051a31aeb956.etc2.ctexarray"]
 
 [params]
 

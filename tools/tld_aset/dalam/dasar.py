@@ -236,7 +236,7 @@ class Adegan:
             if md in('lava','kaca','kaca2','mawar','pendar','kristal','lingkar','sinar','langit','air','jaring','kacajendela'): o['c']=o['K'][:,13:16];continue
             K=o['K'];P,N=K[:,:3],K[:,3:6];g=o['C']-P;l=np.linalg.norm(g,axis=1,keepdims=True);Q=P+N*.035+g*np.minimum(.25,.07/(l+1e-6))
             if md=='lantai': o['c']=K[:,13:16];o['d'],_=s.arah(P,N);continue
-            c=s.panggang_titik(Q,N,smp);np.nan_to_num(c,copy=False);c=np.clip(c,0,12)
+            c=s.panggang_titik(Q,N,smp if md=='larik' else max(12,smp//2));np.nan_to_num(c,copy=False);c=np.clip(c,0,12)
             # haluskan antar tetangga sesama permukaan
             F=o['F'];n=len(P);k=np.unique(np.round(np.concatenate([P*200,N*3],1)).astype(int),axis=0,return_inverse=True)[1].ravel();nk=k.max()+1
             cc=np.stack([np.bincount(k,c[:,d],nk)/np.bincount(k,minlength=nk) for d in range(3)],1);f=k[F];E=np.concatenate([f[:,[0,1]],f[:,[1,2]],f[:,[2,0]]]);E=np.concatenate([E,E[:,::-1]])

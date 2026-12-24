@@ -28,3 +28,5 @@ MULAI ULANG: bash /home/claude/kerja/bahan/karakter/siapkan.sh (memulihkan /tmp/
 - SEDANG: jadikan.py (pkl -> data .res) dan scripts/visual/orang.gd (perakit saat jalan)
 - SELESAI: potongan m,f,a(anak lk),b(anak pr); jadikan.py -> /tmp/k/antara + assets/orang/tek/{busana_a,busana_n,busana_o,rambut}.webp (kisi lapisan). Berikut: jadikan.gd -> assets/orang/data_*.res; scripts/visual/orang.gd perakit
 - PERAKIT JALAN: 5 pahlawan pria+wanita tampil bagus di pentas uji (bahan/karakter/uji/pentas.sh, p1.py). Memperbaiki: sepatu berjari, tangan gelap, jumlah segitiga
+- ARAHAN BARU KOORDINATOR: busana utama pahlawan dibuat lewat FLUX->TRELLIS (skrip /home/claude/kerja/bahan/monster/gen/, antrean flock /tmp/berat.lock), urutan: ksatria pria, ksatria wanita, penyihir, pemanah, tombak, kapak, lalu Ametis. Retopo <=14rb, panggang, ikat ke rangka bersama; kepala/rambut/tangan dari sistem sendiri. Lembar foto ksatria dikirim ke "main" sebelum meneruskan. Sambil antre: integrasi game.
+- Antrean busana 3D: bash /home/claude/kerja/bahan/karakter/gen3d/gen/jalan.sh (lanjut sendiri; hasil konsep/ & tri/; pilih gambar dengan menulis gen/pilih_<nama>.txt; log gen/hasil.log)

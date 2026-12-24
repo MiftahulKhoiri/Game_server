@@ -78,13 +78,13 @@ def marmer():
     f1=noise(n,(2,8),1);f2=noise(n,(2,8),2);f3=noise(n,(3,9),3);f4=noise(n,(1,6),9)
     def urat(f,w): return np.exp(-((f-.5)/w)**2)
     v=urat(f1+.15*(f3-.5),.012)*.9+urat(f2+.2*(f3-.5),.02)*.5+urat(f4+.25*(f3-.5),.006)*.7
-    dark=np.array([.018,.015,.026]);dark2=np.array([.055,.045,.075])
+    dark=np.array([.014,.014,.017]);dark2=np.array([.050,.048,.050])
     for i in range(T):
         for j in range(T):
             sl=(slice(i*s,(i+1)*s),slice(j*s,(j+1)*s)); k=(i+j)%2
             ox,oy=rng.integers(0,n,2); vv=np.roll(v,(ox,oy),(0,1))[sl]; ff=np.roll(f3,(ox,oy),(0,1))[sl]
             c=(dark if k==0 else dark2)*(.7+.7*ff[...,None])*rng.uniform(.85,1.15)
-            c=c+vv[...,None]*np.array([.30,.24,.42])*(.55 if k==0 else .35)
+            c=c+vv[...,None]*np.array([.30,.27,.24])*(.38 if k==0 else .24)
             base[sl]=c
     yy,xx=np.mgrid[0:n,0:n]; e=np.minimum(np.minimum(xx%s,s-1-xx%s),np.minimum(yy%s,s-1-yy%s)).astype(np.float32)
     g=np.clip(1-e/2.2,0,1); base=base*(1-g[...,None])+np.array([.006,.005,.008])*g[...,None]
@@ -281,9 +281,9 @@ def lingkar():
     a=np.asarray(im.resize((1024,1024),Image.LANCZOS),np.float32)/255;g=cv2.GaussianBlur(a,(0,0),9)*1.2+cv2.GaussianBlur(a,(0,0),28)*1.1
     simpan('lingkar_a',np.repeat(np.clip(a*.8+g*.55,0,1)[...,None],3,2),q=92)
 def semua():
-    dari('batu_gotik','marble_01',.115,.12,(.92,.90,1.08),1.5,(.35,.95),1.6)
-    dari('batu_halus','rock_boulder_dry',.135,.12,(.94,.91,1.08),.8,(.4,.95),.9)
-    dari('batu_halaman','monastery_stone_floor',.085,.25,(.93,.92,1.08),1.25,(.15,.8),1.2)
+    dari('batu_gotik','marble_01',.135,.16,(1.03,1.,.95),1.5,(.35,.95),1.6)
+    dari('batu_halus','rock_boulder_dry',.155,.16,(1.03,1.,.95),.8,(.4,.95),.9)
+    dari('batu_halaman','monastery_stone_floor',.085,.28,(1.,1.,1.),1.25,(.15,.8),1.2)
     dari('gua','rock_face_03',.17,.42,(1.0,.97,.95),1.25,(.25,.9),1.3)
     dari('gua_lantai','brown_mud_rocks_01',.15,.5,(1.05,1,.95),1.1,(.1,.9),1.2)
     dari('batu_orc','rock_wall_10',.13,.45,(1.04,.98,.94),1.3,(.35,1),1.3)
