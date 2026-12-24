@@ -1492,6 +1492,7 @@ static func _malam(root: Node3D) -> Dictionary:
 		lampu.emission_energy_multiplier = 0.0
 		var glow := StandardMaterial3D.new()
 		glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		glow.disable_fog = true
 		glow.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		glow.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 		glow.cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -1518,7 +1519,7 @@ static func _lampu_mat(root: Node3D) -> StandardMaterial3D:
 ## Lampu titik yang menyala saat malam (energi puncak `energy`).
 static func _lampu_cahaya(root: Node3D, pos: Vector3, range_m: float, energy: float) -> void:
 	var light := OmniLight3D.new()
-	light.light_color = Color("ffb35a")
+	light.light_color = Color("ffc88e")
 	light.light_energy = 0.0
 	light.omni_range = range_m
 	light.shadow_enabled = false
@@ -2202,20 +2203,25 @@ static func _env_luar(env: Environment, map_id: String) -> void:
 			top = Color("49708c")
 			hor = Color("a9bcae")
 			amb = 0.60
-			fog = 0.017
+			fog = 0.0115
 		Maps.GUNUNG:
-			top = Color("2c2024")
-			hor = Color("a8603c")
-			amb = 0.62
-			fog = 0.014
+			top = Color("2e2830")
+			hor = Color("8c5c4a")
+			amb = 0.85
+			fog = 0.012
 	sm.sky_top_color = top
 	sm.sky_horizon_color = hor
 	sm.ground_horizon_color = hor
 	sm.ground_bottom_color = hor.darkened(0.4)
-	env.ambient_light_color = hor.lerp(top, 0.25).lerp(Color.WHITE, 0.2)
+	env.ambient_light_color = hor.lerp(top, 0.25).lerp(Color.WHITE, 0.2) if map_id != Maps.GUNUNG else Color("9a8c92")
 	env.ambient_light_energy = amb
 	env.fog_light_color = hor
-	env.fog_density = fog
+	# Kabut jarak: bening sampai ±12 m supaya pahlawan tidak pucat, lalu menebal ke cakrawala (atmosphere.gd mengalikan density).
+	env.fog_mode = Environment.FOG_MODE_DEPTH
+	env.fog_depth_begin = 7.0
+	env.fog_depth_end = 62.0
+	env.fog_depth_curve = 0.9
+	env.fog_density = fog * 48.0
 	env.fog_sky_affect = 0.0
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	env.tonemap_exposure = 0.95
@@ -2245,7 +2251,7 @@ static func light_color_for(map_id: String) -> Color:
 	if map_id == Maps.ISTANA or map_id == Maps.TAKHTA:
 		return Color("c8b4ff")
 	if map_id == Maps.GUNUNG:
-		return Color("ffb888")
+		return Color("ffc9a0")
 	if Luar.ada(map_id):
 		return Color("ffe9c8")
 	return Color("ffa86a") if map_id == Maps.GUA or map_id == Maps.GUA_GOBLIN else Color("fff0d2")

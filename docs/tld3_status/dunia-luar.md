@@ -13,3 +13,5 @@ SEDANG: scripts/visual/tanah.gd (tanah+air+lava), luar.gd (penempatan pohon/batu
 SEDANG: luar.gd + panggang.gd (gabung bin/peta + benda statis -> assets/alam/peta/<peta>.res), sambungkan world_build.gd
 [17:25] world_build.gd SUDAH menyalurkan 4 peta luar ke scripts/visual/luar.gd (desa_awal tampil bagus). Foto: /home/claude/kerja/bahan/luar/alat/f.sh <peta> <keluar> "x,z,yaw,jam,hujan;..." [mutu]; hitung segitiga: seg.sh; panggang ulang: tools/tld_aset/luar/panggang.sh
 SEDANG: poles desa (rumput helai, genangan, segitiga <=250rb Seimbang) -> kirim lembar ke main -> hutan -> perbatasan -> gunung (butuh mesh gunung_api di benda.py) -> luar_arena.gd (masih kosong) -> sesuaikan e2e -> ASSETS.md -> laporan
+[18:00] hutan tampil; koreksi koordinator: pohon penghalang hilang utuh, malam hutan (kunang-kunang/obor), birch, rumput datar hutan, tepi alun-alun organik, tanaman ladang, segitiga desa<=250rb
+[18:40] perbatasan OK, bayangan pohon pakai mesh *_bayang; sedang gunung, lalu arena, lalu e2e

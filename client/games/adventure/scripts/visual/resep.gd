@@ -4,12 +4,12 @@ extends RefCounted
 
 const LB = preload("res://games/adventure/scripts/look_build.gd")
 
-const BAJA := Color("aab1bc")
+const BAJA := Color("848c99")
 const KULIT_BAWAAN := Color("dca982")
 
 ## Busana bawaan tiap pahlawan: kain utama, kain kedua, kulit, logam; "badan" = lapis dalam, "zirah" = lapis luar (diganti bila pelindung dipakai).
 const KELAS := {
-	"ksatria": {"kain": Color("7c2622"), "kulit": Color("4c3426"), "logam": Color("aab1bc"), "senjata": "pedang_panjang", "perisai": "perisai_besi", "w_perisai": Color("98a0ac"),
+	"ksatria": {"kain": Color("4c1816"), "kulit": Color("4c3426"), "logam": Color("868e9b"), "senjata": "pedang_panjang", "perisai": "perisai_besi", "w_perisai": Color("98a0ac"),
 		"badan": [["kemeja", "k_rantai", "logam"], ["celana", "c_kulit", "gelap"], ["tabir", "", "kain"]], "zirah": [["zirah_ksatria", "", "logam"], ["sabuk", "", "kulit"], ["sarung", "sg_besi", "logam"]],
 		"sepatu": [["sepatu_tinggi", "st_besi", "logam"]], "jubah": [["jubah", "jb_polos", "kain"]]},
 	"pendekar_kapak": {"kain": Color("5c4434"), "kulit": Color("5a3e2a"), "logam": Color("a0a6b0"), "senjata": "kapak_besar", "perisai": "", "lengan": true,
@@ -18,7 +18,7 @@ const KELAS := {
 	"pemanah": {"kain": Color("4c5f3a"), "kulit": Color("5c402a"), "logam": Color("a0a6b0"), "senjata": "busur_panjang", "perisai": "",
 		"badan": [["kemeja", "k_linen", "linen"], ["celana", "c_kulit", "gelap"]], "zirah": [["rompi", "", "kain"], ["rok_rompi", "", "kain"], ["gelang_kulit", "", "kulit"], ["sabuk", "", "kulit"], ["kantong", "", "kulit"]],
 		"sepatu": [["sepatu_tinggi", "st_kulit", "kulit"], ["lipatan_sepatu", "", "kulit"]], "jubah": [["tudung_turun", "", "kain2"], ["tabung_panah", "", "kulit"]]},
-	"pendekar_tombak": {"kain": Color("37475c"), "kulit": Color("4a3426"), "logam": Color("a4abb6"), "senjata": "tombak_besi", "perisai": "",
+	"pendekar_tombak": {"kain": Color("37475c"), "kulit": Color("4a3426"), "logam": Color("868e9b"), "senjata": "tombak_besi", "perisai": "",
 		"badan": [["kemeja", "k_gambeson", "kain"], ["tunik", "", "kain"], ["celana", "c_kain", "gelap"]], "zirah": [["lamela", "", "logam"], ["sarung", "sg_kulit", "kulit"]],
 		"sepatu": [["sepatu_tinggi", "st_kulit", "kulit"]], "jubah": []},
 	"penyihir": {"kain": Color("40386a"), "kulit": Color("4e3828"), "logam": Color("a0a6b0"), "senjata": "tongkat_kristal", "perisai": "",
@@ -330,6 +330,9 @@ const UMUM := {
 }
 
 
+static var _nomor := -1
+
+
 static func warga(id: String, model: String, baju := Color(1, 1, 1), nama := "") -> Dictionary:
 	var d := _daftar(baju)
 	var r: Dictionary
@@ -340,7 +343,14 @@ static func warga(id: String, model: String, baju := Color(1, 1, 1), nama := "")
 			"morf": {"muka_tua": 0.8, "muka_lancip": 0.8, "hidung_mancung": 0.9, "mata_tajam": 1.0, "tubuh_kurus": 0.3},
 			"busana": [["jubah_badan", "j_kain", Color("241a34")], ["selempang", "", Color("3a1c50"), 0.04], ["kerah_tinggi", "", Color("2c1c40")], ["mantel_bahu", "", Color("1c1428")], ["ornamen_bahu", "", Color("8a40d8"), 0.4], ["jubah", "jb_bangsawan", Color("2a1238")], ["sabuk", "", Color("241a20")], ["sarung", "sg_naga", Color("4a3a5a")], ["kalung", "", Color("b040ff"), 0.8], ["sepatu_tinggi", "st_kulit", Color("1c161c")], ["tongkat_malzareth", "", Color("a04cff"), 0.9]]}
 	elif model == "prajurit":
-		r = {"jk": "m", "rambut": "pendek3", "warna": Color("241810"), "cukur": 0.5, "tutup": true, "busana": _prajurit(Color("44573c"), "helm_besi")}
+		_nomor += 1
+		var n := _nomor % 8
+		var helm: String = ["helm_besi", "helm_baja", "", "helm_kulit", "helm_besi", "", "helm_baja", "helm_kulit"][n]
+		var pr := n in [2, 5]
+		r = {"jk": "f" if pr else "m", "umur": "paruh" if n in [3, 6] else "", "rambut": ["pendek3", "pendek", "kuncir", "pendek2", "", "kepang", "ikal", "pendek"][n], "warna": [Color("241810"), Color("5a3a20"), Color("3a2416"), Color("8a8680"), Color("1a1410"), Color("8a5a30"), Color("1a1410"), Color("7a3a1c")][n],
+			"jenggot": [] if pr else [["kumis"], [], [], ["jenggot_tebal", "kumis"], ["jenggot_kambing"], [], [], ["jenggot_tebal"]][n], "cukur": 0.0 if pr else 0.5, "kulit": [Color("d09c72"), Color("e0b088"), Color("dca47c"), Color("c08a60"), Color("96643e"), Color("e8bc94"), Color("7a4a2c"), Color("d8a880")][n],
+			"tutup": helm != "", "busana": _prajurit(Color("44573c"), helm)}
+		nama = "prajurit%d" % n
 	elif UMUM.has(model):
 		r = (UMUM[model] as Dictionary).duplicate(true)
 		var c := redup(baju, 0.56, 1.15) if baju != Color(1, 1, 1) else Color("6a5a44")
@@ -362,7 +372,7 @@ static func warga(id: String, model: String, baju := Color(1, 1, 1), nama := "")
 	if not r.has("lipstik"):
 		r["lipstik"] = 0.35 if r.jk == "f" else (0.12 if r.jk == "b" else 0.05)
 	if not r.has("kulit"):
-		r["kulit"] = Color("e0b088") if r.jk in ["f", "b"] else Color("d09c72")
+		r["kulit"] = [Color("d8a67c"), Color("c89064"), Color("e4b894"), Color("b87e54"), Color("d09c72")][absi((id + nama).hash()) % 5].lightened(0.08 if r.jk in ["f", "b"] else 0.0)
 	if not r.has("mata"):
 		r["mata"] = Color("4a2e1a")
 	r["tangan"] = not (r.busana as Array).any(func(x: Array) -> bool: return x[0] == "sarung")
@@ -372,7 +382,7 @@ static func warga(id: String, model: String, baju := Color(1, 1, 1), nama := "")
 	for i in 4:
 		var n: String = ["hidung_mancung", "muka_lancip", "mata_sipit", "hidung_lebar", "muka_bulat", "mulut_lebar", "hidung_kecil", "mulut_tipis"][(h >> (i * 5)) % 8]
 		if not m.has(n):
-			m[n] = 0.12 + 0.05 * float((h >> (i * 3)) % 8)
+			m[n] = 0.25 + 0.08 * float((h >> (i * 3)) % 8)
 	r["morf"] = m
 	return r
 

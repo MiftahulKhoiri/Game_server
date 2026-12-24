@@ -30,6 +30,7 @@ def buat(nm):
     J=np.stack([jarak_ruas(v,r.h[n],r.t[n]) for n in bn],1); lem=W.sum(1)<1e-3; print(nm,"titik tanpa bobot panas:",lem.sum(),"/",len(v))
     if S.get("bobot")=="jarak" or lem.mean()>.5: lem[:]=True
     wj=1/(J+0.004)**S.get("pangkat",5); wj/=wj.sum(1,keepdims=True); W[lem]=wj[lem]
+    if "tulang" in z.files: tl=z["tulang"]; W[:]=0; W[np.arange(len(v)),[bn.index(str(q)) if str(q) in bn else bn.index("dada") for q in tl]]=1; S=dict(S,halus=0)
     if "atur" in S: W=S["atur"](v,W,bn,r,J)
     # haluskan lewat tetangga jala
     from scipy.sparse import coo_matrix

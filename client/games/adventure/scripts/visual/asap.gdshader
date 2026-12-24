@@ -25,7 +25,7 @@ void vertex() {
 void fragment() {
 	vec2 u = vec2(UV.x, UV.y);
 	float n = texture(derau, vec2(u.x * 0.35 + fs, u.y * 0.55 - TIME * 0.075 + fs)).r * 0.65 + texture(derau, vec2(u.x * 0.9 + fs * 2.0, u.y * 1.3 - TIME * 0.16)).g * 0.35;
-	float a = smoothstep(0.36, 0.72, n + 0.12 - abs(u.x - 0.5) * 0.9) * smoothstep(0.0, 0.08, u.y) * smoothstep(1.0, 0.35, u.y);
+	float a = smoothstep(0.36, 0.72, n + 0.12 - abs(u.x - 0.5) * 0.9) * smoothstep(0.0, 0.08, u.y) * (1.0 - smoothstep(0.35, 1.0, u.y));
 	ALBEDO = warna * mix(1.0, 0.35, gl) * (0.75 + 0.5 * n);
 	ALPHA = a * 0.62;
 }

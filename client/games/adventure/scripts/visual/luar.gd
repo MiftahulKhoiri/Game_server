@@ -24,11 +24,11 @@ const JARAK_DEKAT := [8.0, 12.5, 22.0]       # pohon mesh penuh; lebih jauh = pa
 const JARAK_BATU := [22.0, 34.0, 50.0]
 const JARAK_KECIL := [13.0, 20.0, 28.0]
 const JARAK_BANGUNAN := [40.0, 60.0, 90.0]
-const LOD := [0.35, 0.6, 1.0]               # ketelitian LOD bangunan & benda diam
+const LOD := [0.3, 0.45, 1.0]               # ketelitian LOD bangunan & benda diam
 const JARAK_STATIK := [30.0, 46.0, 64.0]
 ## Papan pohon jauh: sel atlas & ukuran papan (jauh.gd).
-const JAUH := {"ek_tua": [0, 7.93], "ek_tua_b": [1, 8.28], "ek_sedang": [2, 6.41], "rimbun": [3, 7.61], "birch": [4, 7.16], "birch_b": [5, 6.38],
-	"cemara": [6, 8.80], "cemara_b": [7, 7.40], "pinus": [8, 8.20], "ek_muda": [9, 3.36], "cemara_muda": [10, 3.60], "semak": [11, 1.70], "semak_b": [12, 1.76]}
+const JAUH := {"ek_tua": [0, 7.93], "ek_tua_b": [1, 8.28], "ek_sedang": [2, 6.41], "rimbun": [3, 7.61], "birch": [4, 6.48], "birch_b": [5, 5.72],
+	"cemara": [6, 8.80], "cemara_b": [7, 7.40], "pinus": [8, 8.20], "ek_muda": [9, 3.44], "cemara_muda": [10, 3.60], "semak": [11, 1.70], "semak_b": [12, 1.76]}
 
 static var _benda: Dictionary = {}
 static var _info: Dictionary = {}
@@ -120,6 +120,10 @@ static func statik(map_id: String) -> Array:
 						if tt == "B":
 							continue
 						out.append(["jembatan_pegangan", _xf(c + (Vector3(0, 0, 0.47 * s) if sx else Vector3(0.47 * s, 0, 0)), Vector3.ONE, rot), rona])
+				"=":
+					# obor jalur di hutan: di sisi jalan, berjarak ±9 petak
+					if hutan and obor_di(rows, x, z) != Vector3.ZERO:
+						out.append(["obor", _xf(obor_di(rows, x, z), Vector3.ONE * 1.25, j * TAU), Color.WHITE])
 				"X":
 					out.append(["tumpukan_tengkorak", _xf(c, Vector3.ONE * (0.8 + 0.35 * j), j * TAU), Color(0.8, 0.74, 0.7)])
 				".":
@@ -129,6 +133,48 @@ static func statik(map_id: String) -> Array:
 					if map_id != Maps.DEFAULT_MAP and _j(x, z, 40) > 0.93 and _t(rows, x + 1, z) == "#" and _t(rows, x - 1, z) == "#":
 						out.append(["batang_tumbang" if j < 0.6 else "akar", _xf(Vector3(c.x, Tanah.tinggi(map_id, c.x, c.z), c.z), Vector3.ONE * (0.9 + 0.3 * j), (j - 0.5) * 1.2), Color.WHITE])
 	return out
+
+
+## Tempat obor untuk petak jalan (x, z): di petak rumput sebelah luarnya; ZERO bila tidak ada.
+static func obor_di(rows: Array[String], x: int, z: int) -> Vector3:
+	if posmod(x + z * 3, 9) != 4 or _j(floori(x / 4.0), floori(z / 4.0), 88) < 0.25:
+		return Vector3.ZERO
+	for d: Vector2i in [Vector2i(0, -1), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(1, 0)]:
+		if ".f".contains(_t(rows, x + d.x, z + d.y)) and _t(rows, x + d.x, z + d.y) != "":
+			return Vector3(x + 0.5 + d.x * 0.72, 0, z + 0.5 + d.y * 0.72)
+	return Vector3.ZERO
+
+
+static func _obor(root: Node3D, rows: Array[String], glow: Array) -> void:
+	var xs: Array = []
+	for z in rows.size():
+		for x in rows[z].length():
+			if rows[z][x] == "=":
+				var p := obor_di(rows, x, z)
+				if p != Vector3.ZERO:
+					xs.append(_xf(p + Vector3(0, 1.38, 0), Vector3(0.30, 0.46, 0.30)))
+					glow.append(_xf(p + Vector3(0, 0.05, 0), Vector3.ONE * 4.6))
+					_wb()._lampu_cahaya(root, p + Vector3(0, 1.7, 0), 6.0, 1.9)
+	if xs.is_empty():
+		return
+	var qm := QuadMesh.new()
+	qm.size = Vector2.ONE
+	qm.center_offset = Vector3(0, 0.5, 0)
+	_mm(root, qm, bahan_api(), xs, 0.0, false, [], 0.0, "ApiObor")
+
+
+## Kunang-kunang malam (satu MultiMesh yang mengikuti kamera, dimatikan siang).
+static func _kunang(root: Node3D) -> void:
+	var m := ShaderMaterial.new()
+	m.shader = load(SH + "kunang.gdshader")
+	var qm := QuadMesh.new()
+	qm.size = Vector2.ONE
+	var xs: Array = []
+	for i in [50, 90, 150][Perf.q()]:
+		xs.append(_xf(Vector3(_j(i, 1, 3) * 18.0, 0.35 + 1.7 * _j(i, 2, 3), _j(i, 3, 3) * 18.0), Vector3.ONE * (0.06 + 0.05 * _j(i, 4, 3))))
+	var mm := _mm(root, qm, m, xs, 0.0, false, [], 0.0, "Kunang")
+	mm.custom_aabb = AABB(Vector3(-1000, -10, -1000), Vector3(3000, 60, 3000))
+	root.get_node("Kunang").visible = false
 
 
 static func _dekat(rows: Array[String], x: int, z: int, jenis: String) -> bool:
@@ -275,7 +321,7 @@ static func _pohon(root: Node3D, map_id: String, rows: Array[String], reg: Array
 				if zn > 0.16 and not dalam_desa:
 					id = "cemara" if r < 0.45 else ("cemara_b" if r < 0.8 else "pinus")
 					s = 0.62 + 0.34 * _j(x, z, 203)
-				elif zn < -0.24:
+				elif zn < (-0.24 if not dalam_desa else -0.42):
 					id = "birch" if r < 0.55 else "birch_b"
 					s = 0.72 + 0.28 * _j(x, z, 203)
 				elif dalam_desa:
@@ -319,18 +365,25 @@ static func _pohon(root: Node3D, map_id: String, rows: Array[String], reg: Array
 			for e: Array in kel[k][id]:
 				xs.append(e[0])
 			var kecil := id.begins_with("semak")
-			var mm := _mm(root, Flora.mesh(id), Flora.bahan(), xs, dekat_d + SEL * 0.55, not kecil or q == 2)
+			var mm := _mm(root, Flora.mesh(id), Flora.bahan(), xs, dekat_d + SEL * 0.55, false)
+			var mb: MultiMesh = null
+			if not kecil and q > 0:   # bayangan dari mesh ringkas (seperlima segitiga)
+				mb = _mm(root, Flora.mesh(id + "_bayang"), Flora.bahan(), xs, dekat_d + SEL * 0.55)
+				(root.get_child(-1) as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 			for i in xs.size():
 				var u: Array = JAUH[id]
 				jx.append(xs[i])
 				jc.append(Color(float(int(u[0]) % 4), float(int(u[0]) / 4), u[1], u[1]))
 				if kel[k][id][i][1]:
 					tunda.append({"kind": "pohon", "model": id, "mm": mm, "idx": i, "xf": xs[i], "sisa_mat": Bahan.padat(),
-						"sisa": benda("tunggul_mini" if kecil or id.ends_with("muda") else "tunggul_kecil"), "j": jx.size() - 1})
+						"sisa": benda("tunggul_mini" if kecil or id.ends_with("muda") else "tunggul_kecil"), "j": jx.size() - 1, "b": mb})
 		var mj := _mm(root, mesh_jauh(), bahan_jauh(), jx, 0.0, false, jc, dekat_d + SEL * 0.55)
 		for e: Dictionary in tunda:
 			e.lod = [[mj, int(e.j)]]
+			if e.b != null:
+				e.lod.append([e.b, int(e.idx)])
 			e.erase("j")
+			e.erase("b")
 			reg.append(e)
 	return n
 
@@ -367,18 +420,21 @@ static func _batu(root: Node3D, map_id: String, rows: Array[String], reg: Array)
 			var o := Vector3(x + 0.5, 0, z + 0.5) + Vector3(_j(x, z, 16) - 0.5, 0, _j(x, z, 17) - 0.5) * 0.16
 			o.y = Tanah.tinggi(map_id, o.x, o.z) * 0.8
 			var xf := Transform3D(Basis(Vector3.UP, _j(x, z, 18) * TAU).scaled(Vector3(s, s * tg, s)), o)
-			var k := _kunci(o)
+			var k := Vector2i(floori(o.x / 14.0), floori(o.z / 14.0))
 			if not kel.has(k):
 				kel[k] = {}
 			if not kel[k].has(id):
 				kel[k][id] = []
 			kel[k][id].append(xf)
 	for k: Vector2i in kel:
+		_ringkas(kel[k], func(_id: String) -> bool: return true, 2)
 		for id: String in kel[k]:
 			var xs: Array = kel[k][id]
-			var mm := _mm(root, benda(id), Bahan.padat(), xs, JARAK_BATU[Perf.q()] + SEL * 0.5)
+			var dkt: float = JARAK_DEKAT[Perf.q()] + 4.0
+			var mm := _mm(root, benda(id), Bahan.padat(), xs, dkt)
+			var mr := _mm(root, benda(id + "_ringan"), Bahan.padat(), xs, JARAK_BATU[Perf.q()] + SEL * 0.5, false, [], dkt)
 			for i in xs.size():
-				reg.append({"kind": "batu", "model": id, "mm": mm, "idx": i, "xf": xs[i], "sisa": benda("puing_basal" if gn else "puing_batu"), "sisa_mat": Bahan.padat()})
+				reg.append({"kind": "batu", "model": id, "mm": mm, "idx": i, "xf": xs[i], "lod": [[mr, i]], "sisa": benda("puing_basal" if gn else "puing_batu"), "sisa_mat": Bahan.padat()})
 
 
 # ---------------------------------------------------------------- bunga, rumput tinggi, ilalang, gandum
@@ -402,7 +458,7 @@ static func _kecil(root: Node3D, map_id: String, rows: Array[String], reg: Array
 					var bg: String = ["bunga_kuning", "bunga_ungu", "semanggi"][int(_j(floori(x / 3.0), floori(z / 3.0), 41) * 2.99)]
 					for i in 3:
 						var o := Vector3(_j(x, z, 42 + i) - 0.5, 0, _j(x, z, 52 + i) - 0.5) * 0.8
-						taruh.call(bg if i < 2 else "rumput_tebal", _xf(c + o, Vector3.ONE * (0.9 + 0.5 * _j(x, z, 55 + i)), _j(x, z, 58 + i) * TAU))
+						taruh.call(bg if i < 2 else "rumput_tinggi", _xf(c + o, Vector3.ONE * (0.9 + 0.5 * _j(x, z, 55 + i)), _j(x, z, 58 + i) * TAU))
 				".":
 					if _dekat(rows, x, z, "~"):
 						hitung.pasir += 1
@@ -410,7 +466,7 @@ static func _kecil(root: Node3D, map_id: String, rows: Array[String], reg: Array
 							taruh.call("ilalang", _xf(c + Vector3(_j(x, z, 92) - 0.5, 0, _j(x, z, 93) - 0.5) * 0.6, Vector3.ONE * (0.7 + 0.5 * _j(x, z, 94)), _j(x, z, 95) * TAU))
 							hitung.ilalang += 1
 					elif _j(x, z, 70) < 0.30:
-						taruh.call("rumput_tinggi" if _j(x, z, 71) < 0.6 else "rumput_tebal", _xf(c + Vector3(_j(x, z, 72) - 0.5, 0, _j(x, z, 73) - 0.5) * 0.7, Vector3.ONE * (0.75 + 0.45 * _j(x, z, 74)), _j(x, z, 75) * TAU))
+						taruh.call("rumput_tinggi", _xf(c + Vector3(_j(x, z, 72) - 0.5, 0, _j(x, z, 73) - 0.5) * 0.7, Vector3.ONE * (0.75 + 0.45 * _j(x, z, 74)), _j(x, z, 75) * TAU))
 					elif _dekat(rows, x, z, "#") and _j(x, z, 96) < 0.30:
 						var kd := "pakis" if map_id == Maps.HUTAN or _j(x, z, 97) < 0.5 else "jelatang"
 						taruh.call(kd, _xf(c + Vector3(_j(x, z, 98) - 0.5, 0, _j(x, z, 99) - 0.5) * 0.6, Vector3.ONE * (0.8 + 0.5 * _j(x, z, 100)), _j(x, z, 101) * TAU))
@@ -418,16 +474,17 @@ static func _kecil(root: Node3D, map_id: String, rows: Array[String], reg: Array
 					if map_id == Maps.HUTAN and _j(x, z, 96) > 0.965 and _dekat(rows, x, z, "#"):
 						hitung.jamur += 1
 				"T":
-					for i in 3:
-						taruh.call("gandum", _xf(c + Vector3((_j(x, z, 60 + i) - 0.5) * 0.5, 0, -0.33 + i * 0.33), Vector3(0.92, 0.68 + 0.22 * _j(x, z, 63 + i), 0.92), _j(x, z, 66 + i) * TAU))
+					if map_id != Maps.DEFAULT_MAP:   # ladang liar; di desa tanamannya tumbuh menurut hari (world_life.gd)
+						for i in 2:
+							taruh.call("gandum" if _j(x, z, 59) < 0.6 else "gandum_hijau", _xf(c + Vector3((_j(x, z, 60 + i) - 0.5) * 0.7, 0, -0.25 + i * 0.5), Vector3.ONE * (0.75 + 0.3 * _j(x, z, 63 + i)), _j(x, z, 66 + i) * TAU))
 	var jr: float = JARAK_KECIL[Perf.q()]
 	var bh := Flora.bahan(jr)
 	for k: Vector2i in kel:
-		_ringkas(kel[k], func(id: String) -> bool: return id != "gandum" and id != "ilalang", 3)
+		_ringkas(kel[k], func(id: String) -> bool: return not id.begins_with("gandum") and id != "ilalang", 3)
 		for id: String in kel[k]:
 			var xs: Array = kel[k][id]
 			var mm := _mm(root, Flora.mesh(id), bh, xs, jr + SEL * 0.75, false)
-			if id != "gandum":
+			if not id.begins_with("gandum"):
 				for i in xs.size():
 					reg.append({"kind": "rumput", "model": id, "mm": mm, "idx": i, "xf": xs[i]})
 	return hitung
@@ -574,8 +631,8 @@ static func _bangunan(root: Node3D, map_id: String, rows: Array[String], asap: A
 		var teks := "GRIYA\nKEPALA DESA" if besar else str((Plang.PLANG.get(jn, {}) as Dictionary).get("teks", ""))
 		if teks != "":   # papan nama di kanan jalan menuju pintu
 			var p := Vector3(dasar.x + (2.2 if besar else 1.5), 0, depan + (1.3 if besar else 0.85))
-			_pasang(root, "papan_nama", _xf(p, Vector3.ONE * 0.92, -0.14), "", 40.0)
-			tulisan(root, teks, Transform3D(Basis(Vector3.UP, -0.14), p + Vector3(0, 0.94, 0) + Basis(Vector3.UP, -0.14) * Vector3(0, 0, 0.034)))
+			_pasang(root, "papan_nama", _xf(p, Vector3.ONE * 0.92, 0.0), "", 40.0)
+			tulisan(root, teks, Transform3D(Basis(Vector3.UP, 0.0), p + Vector3(0, 0.94, 0) + Basis(Vector3.UP, 0.0) * Vector3(0, 0, 0.034)))
 	root.set_meta("bangunan", daftar)
 
 
@@ -685,8 +742,8 @@ static func _pasar(root: Node3D) -> void:
 		r.mesh(benda(barang[i][0]), _xf(barang[i][1], Vector3.ONE, i * 1.3))
 	var mi := r.pasang(root, "Pasar")
 	mi.visibility_range_end = 45.0
-	_pasang(root, "papan_nama", _xf(Vector3(18.2, 0, 8.75), Vector3.ONE * 0.92, 0.12), "", 40.0)
-	tulisan(root, "PASAR\nDESA", Transform3D(Basis(Vector3.UP, 0.12), Vector3(18.2, 0.94, 8.75) + Basis(Vector3.UP, 0.12) * Vector3(0, 0, 0.034)))
+	_pasang(root, "papan_nama", _xf(Vector3(18.2, 0, 8.75), Vector3.ONE * 0.92, 0.0), "", 40.0)
+	tulisan(root, "PASAR\nDESA", Transform3D(Basis(Vector3.UP, 0.0), Vector3(18.2, 0.94, 8.75) + Basis(Vector3.UP, 0.0) * Vector3(0, 0, 0.034)))
 	root.set_meta("pasar", barang.size() + 2)
 
 
@@ -746,7 +803,7 @@ static func _retak(root: Node3D, rows: Array[String]) -> void:
 			if (rows[z][x] != "M" and rows[z][x] != "G") or _j(x, z, 5) >= 0.09:
 				continue
 			var p := Vector3(x + 0.5, 0.012, z + 0.5)
-			var k := _kunci(p) / 2
+			var k := Vector2i(floori(p.x / 26.0), floori(p.z / 26.0))
 			if not kel.has(k):
 				kel[k] = []
 			kel[k].append(_xf(p, Vector3(1.6 + _j(x, z, 6), 1, 1.6 + _j(x, z, 6)), _j(x, z, 7) * TAU))
@@ -789,7 +846,7 @@ static func bangun(map_id: String) -> Node3D:
 				continue
 			mi.name = "Statik"
 			mi.material_override = pad
-			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if q == 2 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			mi.visibility_range_end = JARAK_STATIK[q] + 11.0
 			mi.lod_bias = LOD[q]
 			n_statik += 1
@@ -806,7 +863,8 @@ static func bangun(map_id: String) -> Node3D:
 	var reg: Array = []
 	var asap: Array = []
 	var glow: Array = []
-	_pohon(root, map_id, rows, reg)
+	if map_id != Maps.GUNUNG:
+		_pohon(root, map_id, rows, reg)
 	_batu(root, map_id, rows, reg)
 	root.set_meta("hiasan", _kecil(root, map_id, rows, reg))
 	root.set_meta("rumput_hias", {"tufts": Tanah.padang(root, map_id), "bunga": 0})
@@ -818,6 +876,10 @@ static func bangun(map_id: String) -> Node3D:
 		_pasar(root)
 	if map_id == Maps.GUNUNG:
 		_gunung(root, rows, asap)
+	if map_id == Maps.HUTAN:
+		_obor(root, rows, glow)
+	if map_id != Maps.GUNUNG:
+		_kunang(root)
 	kunci(root, map_id)
 	if not glow.is_empty():
 		var pm := PlaneMesh.new()
@@ -860,6 +922,9 @@ static func suasana(root: Node3D, n: float) -> void:
 	Flora.set_basah(hujan)
 	bahan_jauh().set_shader_parameter("basah", hujan)
 	bahan_asap().set_shader_parameter("warna", Color(0.62, 0.62, 0.62).lerp(Color(0.13, 0.14, 0.18), n))
+	var kn := root.get_node_or_null("Kunang") as Node3D
+	if kn != null:
+		kn.visible = n > 0.55 and hujan < 0.5
 	if not root.is_inside_tree():
 		return
 	var w := root.get_world_3d()
@@ -876,6 +941,7 @@ static func suasana(root: Node3D, n: float) -> void:
 			arah = (d as DirectionalLight3D).global_basis.z
 			warna = (d as DirectionalLight3D).light_color
 			break
+	env.fog_density = minf(env.fog_density, 0.92)
 	env.tonemap_exposure = lerpf(0.95, 2.1 if str(root.get_meta("luar")) == Maps.HUTAN else 1.75, n)   # mata menyesuaikan gelap: malam tetap terbaca
 	var ps := Langit.perbarui(lg, env, arah, warna, n, hujan)
 	Tanah.suasana(ps[0], ps[1], hujan)

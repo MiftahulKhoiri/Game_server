@@ -41,6 +41,10 @@ var perisai := false
 var laju := 0.0
 var jalan := false
 var berjubah := false
+var siaga := false
+var _klip_pegang := ""
+var _pegang := 1.0
+var _trek_pegang: Array = []
 var berambut := false
 
 var _name := ""
@@ -65,12 +69,20 @@ func atur(g: String, ada_perisai: bool, resep: Dictionary) -> void:
 	gaya = g
 	perisai = ada_perisai
 	berjubah = (resep.get("busana", []) as Array).any(func(x: Array) -> bool: return x[0] in ["jubah", "sayap_malaikat", "sayap_naga"])
+	_klip_pegang = ""
+	_trek_pegang = []
+	for x: Array in resep.get("busana", []):
+		var nm := str(x[0])
+		if nm.begins_with("tongkat") or nm.begins_with("tombak"):
+			_klip_pegang = "pegang_tongkat"
+		elif nm in ["kapak_besar", "palu_perang", "pedang_dua_tangan"]:
+			_klip_pegang = "pegang_pundak"
 	berambut = str(resep.get("rambut", "")) in ["panjang", "kepang", "kuncir"]
 	_segarkan()
 
 
 func _segarkan() -> void:
-	active = _name != "" or berjubah or berambut or _bobot > 0.0
+	active = _klip_pegang != "" or _name != "" or berjubah or berambut or _bobot > 0.0
 
 
 func play(action: String) -> bool:
@@ -161,6 +173,18 @@ func _process_modification() -> void:
 				sk.set_bone_pose_position(bi, sk.get_bone_pose_position(bi).lerp(_anim.position_track_interpolate(x[1], tk) * sk.motion_scale, _bobot))
 			else:
 				sk.set_bone_pose_rotation(bi, sk.get_bone_pose_rotation(bi).slerp(_anim.rotation_track_interpolate(x[1], tk), _bobot))
+	# senjata panjang dipegang tegak di sisi (tongkat, tombak) atau dipanggul (kapak) selama tidak bertarung
+	_pegang = move_toward(_pegang, 1.0 if _klip_pegang != "" and _name == "" and pose == "" and not siaga else 0.0, 0.07)
+	if _pegang > 0.01 and _klip_pegang != "":
+		var ak := Orang.gerak().get_animation(_klip_pegang)
+		if _trek_pegang.is_empty():
+			for i in ak.get_track_count():
+				var nb := str(ak.track_get_path(i).get_concatenated_subnames())
+				if nb in ["clavicle.r", "upperarm.r", "lowerarm.r", "hand.r", "index1.r", "index2.r", "mid1.r", "mid2.r", "thumb1.r", "thumb2.r"]:
+					_trek_pegang.append([sk.find_bone(nb), i])
+		var bw := smoothstep(0.0, 1.0, _pegang)
+		for x: Array in _trek_pegang:
+			sk.set_bone_pose_rotation(x[0], sk.get_bone_pose_rotation(x[0]).slerp(ak.rotation_track_interpolate(x[1], 0.0), bw * (0.9 if jalan else 1.0)))
 	if berjubah:
 		_gantung(sk, "jubah", ["l", "m", "r"], "chest", 1.0)
 	if berambut:

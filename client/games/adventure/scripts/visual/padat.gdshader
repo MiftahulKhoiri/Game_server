@@ -24,11 +24,12 @@ float titik(vec2 p) {
 }
 
 void fragment() {
-	if (jarak_pahlawan > 0.0) {
+	if (jarak_pahlawan > 0.0 && PROJECTION_MATRIX[3][3] < 0.5) {
 		float d = -VERTEX.z;
 		float r = length(VERTEX.xy) / max(d, 0.05);
 		float buka = (1.0 - smoothstep(jarak_pahlawan - 1.1, jarak_pahlawan - 0.5, d)) * (1.0 - smoothstep(0.20, 0.42, r));
-		if (buka * 0.96 > titik(FRAGCOORD.xy)) {
+		buka = max(buka, 1.0 - smoothstep(1.5, 2.3, d));      // dinding tenda/rumah yang menempel kamera
+		if (buka > 0.97 || buka * 0.96 > titik(FRAGCOORD.xy)) {
 			discard;
 		}
 	}

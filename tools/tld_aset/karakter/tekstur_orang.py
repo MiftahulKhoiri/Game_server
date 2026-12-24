@@ -44,7 +44,7 @@ def kulit():
         N = relief(h * 6 + pori * .10, 1.0)
         if "pria" in n:
             A = nr * 2 - 1
-            N[..., :2] = N[..., :2] * .8 + A[..., :2] * .55
+            N[..., :2] = N[..., :2] * .8 + A[..., :2] * .28
         N /= np.linalg.norm(N, axis=-1, keepdims=True)
         Image.fromarray(((N * .5 + .5) * 255 + .5).astype("u1")).resize((uk, uk), Image.LANCZOS).save(f"{O}/{n}_n.png")
 

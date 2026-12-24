@@ -45,5 +45,9 @@ void fragment() {
 	vec3 vw = normalize(CAMERA_POSITION_WORLD - wpos);
 	ALBEDO = alb;
 	EMISSION = cahayai(alb, r.xy, r.z, cah, normalize(larah), vw, TIME);
+#ifdef CAMPUR
+	float kilat = pow(1.0 - max(vw.y, 0.0), 2.0);  // genangan memantulkan cahaya sekitar
+	EMISSION += genang * cah * (0.05 + 0.55 * kilat) * (0.8 + 0.4 * sin(wpos.x * 7.0 + TIME) * sin(wpos.z * 6.0 - TIME * 0.8)) * terang;
+#endif
 	ROUGHNESS = 1.0;
 }

@@ -1,4 +1,4 @@
-"""Tahap 5a: hasil panggang olah/<jala>_{a,n,o}.png -> kulit akhir olah/kulit_<nama>_{a,n,o,e}.png menurut KULIT di sendi.py.
+"""Tahap 5a: hasil panggang olah/<jala>_{a,n,o}.png -> kulit akhir olah/kulit/<nama>_{a,n,o,e}.png menurut KULIT di sendi.py.
 gaya: asli | lava | batu | bayangan | kutuk. Pakai: cat.py nama_kulit... (lalu pasang.py kulit_<nama>)"""
 import sys,os,cv2,numpy as np
 from scipy.spatial import cKDTree
@@ -57,7 +57,7 @@ def buat(nm):
     def simpan(d,s,uk=U):
         im=np.zeros((U,U,3),np.float32); im[ys,xs]=d; ds,lb=cv2.distanceTransformWithLabels((~ada).astype(np.uint8),cv2.DIST_L2,3,labelType=cv2.DIST_LABEL_PIXEL); yy,xx=np.nonzero(ada); lut=np.zeros((lb.max()+1,2),int); lut[lb[yy,xx]]=np.stack([yy,xx],-1); q=lut[lb]; im=im[q[...,0],q[...,1]]
         if uk!=U: im=cv2.resize(im,(uk,uk),interpolation=cv2.INTER_AREA)
-        cv2.imwrite(B+"olah/%s_%s.png"%(nm,s),(np.clip(im,0,1)[...,::-1]*255+.5).astype(np.uint8))
+        cv2.imwrite(B+"olah/kulit/%s_%s.png"%(nm,s),(np.clip(im,0,1)[...,::-1]*255+.5).astype(np.uint8))
     aoa=np.clip(.35+.65*ao,0,1); simpan(a*(1-.35*(1-aoa[:,None])),"a"); simpan(n*.5+.5,"n"); simpan(np.stack([aoa,ks,mt],-1),"o",U//2)
     if e.max()>.02: simpan(e,"e",U//2)
     print("kulit",nm,"pendar %.2f%%"%(100*(e.max(1)>.1).mean()),flush=True)

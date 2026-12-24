@@ -16,8 +16,8 @@ const LAPIS := {
 const RONA := {
 	"desa_awal": [Vector3(1.0, 1.0, 1.0), Vector3(1.0, 0.97, 0.92)],
 	"perbatasan": [Vector3(1.08, 1.0, 0.86), Vector3(0.98, 0.94, 0.88)],
-	"hutan_lebat": [Vector3(0.86, 0.95, 0.88), Vector3(0.80, 0.78, 0.74)],
-	"gunung_batu": [Vector3(1.05, 0.98, 0.95), Vector3(0.82, 0.62, 0.54)],
+	"hutan_lebat": [Vector3(0.74, 0.80, 0.70), Vector3(0.80, 0.78, 0.74)],
+	"gunung_batu": [Vector3(1.15, 1.10, 1.10), Vector3(0.80, 0.66, 0.60)],
 }
 
 static var _mats: Dictionary = {}      # peta -> bahan tanah
@@ -60,6 +60,8 @@ static func bahan(map_id: String) -> ShaderMaterial:
 		m.set_shader_parameter("rona_jalan", RONA[map_id][1])
 		var gn := map_id == "gunung_batu"
 		m.set_shader_parameter("bara", 1.0 if gn else 0.0)
+		if gn:
+			m.set_shader_parameter("rona_a", Vector3(0.62, 0.58, 0.58))
 		m.set_shader_parameter("cadas", 1.0 if gn else 0.0)
 		_mats[map_id] = m
 	return _mats[map_id]
@@ -101,8 +103,8 @@ static func padang(root: Node3D, map_id: String) -> int:
 	var total := 0
 	for jenis in 3:   # 0 helai rapat, 1 pakis lantai hutan, 2 rumpun tinggi & bunga jarang
 		var hutan := jenis == 1
-		var n: int = [[30, 42, 70], [12, 20, 28], [10, 16, 24]][jenis][q]
-		var sisi: float = [[10.0, 13.0, 19.0], [17.0, 21.0, 26.0], [16.0, 21.0, 27.0]][jenis][q]
+		var n: int = [[30, 42, 70], [12, 20, 28], [12, 22, 32]][jenis][q]
+		var sisi: float = [[10.0, 13.0, 19.0], [17.0, 21.0, 26.0], [18.0, 27.0, 36.0]][jenis][q]
 		var Flora: GDScript = load(SH + "flora.gd")
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D

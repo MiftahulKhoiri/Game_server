@@ -2,7 +2,7 @@ import sys,torch,hashlib,os,time
 sys.path.insert(0,"/tmp/monster/gen"); from kepala import *
 from diffusers import Flux2KleinPipeline,Flux2Transformer2DModel,AutoencoderKLFlux2,FlowMatchEulerDiscreteScheduler
 from PIL import Image
-P=baca(sys.argv[1]); D="/tmp/monster/hf/klein/"; O="/tmp/monster/konsep/"; R=int(os.environ.get("RES","768"))
+P=baca(sys.argv[1]); D="/tmp/monster/hf/klein/"; O="/tmp/monster/konsep/"; R=int(os.environ.get("RES","640"))
 P=[q for q in P if not os.path.exists(O+"%s_%d.png"%(q[0],q[1]))]
 if not P: sys.exit()
 cfg=Flux2Transformer2DModel.load_config(D+"transformer")

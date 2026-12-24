@@ -12,3 +12,5 @@ Python butuh: pip pyoidn scikit-image opencv-python-headless bpy.
 [ditulis] arena.py (4 arena). Koreksi koordinator (netral, hangat, patri titik terang) diterapkan di istana/takhta; panggang takhta penuh + gua cepat berjalan 12:54
 [17:25] lanjut setelah jeda: antre cepat takhta,istana,arena,gua
 [17:55] takhta cepat v2 terpasang & bagus; perbaikan: sapu() terbalik sudah betul, 'halang' = penghalang cahaya saja, desa beratap halang. Antre cepat: istana benteng gua arena desa -> lalu jadi.sh + foto tiap peta
+[17:58] peti.py + chest.gd baru; gua cepat <1 GB berjalan (gua.log); berikut: jadi.sh MESH_PETI, foto peti, arena+desa cepat, uji
+[18:23] gua cepat jadi+terpasang; desa+arena cepat berjalan

@@ -50,6 +50,7 @@ func _initialize() -> void:
 	cam.fov = 30
 	vp.add_child(cam)
 	cam.current = true
+	for i in 8: await process_frame
 	for y in baris.size():
 		for x in baris[y].size():
 			var k: Array = baris[y][x]
@@ -70,9 +71,17 @@ func _initialize() -> void:
 			var mt: Dictionary = Mo.meta(str(Mo._resep(k[0], str(E.call("MAP", ""))).jala))
 			var s: float = n.besar
 			var h: float = float(mt.tinggi) * s
-			var R: float = maxf(h, maxf(float(mt.panjang), float(mt.lebar)) * s * 0.72)
+			var R: float = maxf(h, maxf(float(mt.panjang), float(mt.lebar)) * s * 0.80)
 			var a := deg_to_rad(float(k[1]))
-			var pus := Vector3(0, h * 0.5, 0)
+			var bb := AABB()
+			var pt := true
+			for sk in n.find_children("*", "Skeleton3D", true, false):
+				for bi in sk.get_bone_count():
+					var gp: Vector3 = (sk.global_transform * sk.get_bone_global_pose(bi)).origin
+					if sk.get_bone_name(bi) == "akar": continue
+					bb = AABB(gp, Vector3.ZERO) if pt else bb.expand(gp)
+					pt = false
+			var pus := bb.get_center()
 			var zm := float(E.call("ZOOM", "1"))
 			var tj := pus + Vector3(0, h * float(E.call("NAIK", "0")), 0)
 			cam.position = tj + Vector3(sin(a), 0.22, cos(a)) * R * 2.35 / zm

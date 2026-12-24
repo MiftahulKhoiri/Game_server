@@ -6,6 +6,7 @@ from jadikan import sudut, KERJA
 from PIL import Image
 import io
 from mathutils.bvhtree import BVHTree
+from mathutils import Vector
 from scipy.ndimage import distance_transform_edt, gaussian_filter
 
 SRC = "/home/claude/kerja/bahan_pemilik/karakter_favorit.glb"
@@ -97,50 +98,66 @@ for s_ in "lr":
     fv, fw = Fb.V[:13380][ht], Fb.W[:13380][ht]; tr_ = cKDTree(o + (fv - fo) @ R.T * k); dd, ii = tr_.query(V[ix], 6); ww = 1 / (dd + .002) ** 2; ww /= ww.sum(1, keepdims=True); q = (fw[ii] * ww[..., None]).sum(1); q[:, IDX["lowerarm." + s_]] = 0; q /= np.maximum(q.sum(1, keepdims=True), 1e-9)
     Wn[ix] += q * hw[ix, None]
 Wn /= Wn.sum(1, keepdims=True)
+for s_, sx in (("l", 1), ("r", -1)):          # bahu: peralihan dada -> selangka -> lengan yang lembut
+    A0, E0 = H["upperarm." + s_], H["lowerarm." + s_]; ax = u(E0 - A0); luar_ = u(np.array([sx * .8, -.6, 0])); e = V - A0; t = st(((e @ luar_) + .055) / .11); m = (Wn[:, [IDX["chest"], IDX["upperarm." + s_], IDX["clavicle." + s_], IDX["neck"]]].sum(1) > .75) & (np.linalg.norm(e, axis=1) < .15) & (V[:, 0] * sx > .045); jr = np.clip((.15 - np.linalg.norm(e, axis=1)) / .05, 0, 1)
+    baru = np.zeros((n, NB)); baru[:, IDX["upperarm." + s_]] = t; baru[:, IDX["clavicle." + s_]] = (1 - t) * .55 * st((V[:, 0] * sx - .05) / .05); baru[:, IDX["chest"]] = 1 - baru.sum(1); k_ = (jr * m)[:, None]; Wn = Wn * (1 - k_) + baru * k_
 _, inv = np.unique(np.round(V, 5), axis=0, return_inverse=True); inv = inv.ravel(); Fl = inv[F]; nu = inv.max() + 1
 Vl = np.zeros((nu, 3)); Vl[inv] = V; Wl = np.zeros((nu, NB)); Wl[inv] = Wn
 from scipy.sparse import coo_matrix, diags
 E = np.concatenate([Fl[:, [0, 1]], Fl[:, [1, 2]], Fl[:, [2, 0]]]); A_ = coo_matrix((np.ones(len(E) * 2), (np.r_[E[:, 0], E[:, 1]], np.r_[E[:, 1], E[:, 0]])), shape=(nu, nu)).tocsr(); A_.data[:] = 1; Dg = diags(1 / np.maximum(np.asarray(A_.sum(1)).ravel(), 1))
-for _ in range(6): Wl = .5 * Wl + .5 * (Dg @ (A_ @ Wl))
+for _ in range(14): Wl = .5 * Wl + .5 * (Dg @ (A_ @ Wl))
 hi = Bagian(Vl, [tuple(f) for f in Fl], [[tuple(UV[i]) for i in f] for f in F], Wl)
 hi.uv = [[(q[0], 1 - q[1]) for q in t] for t in hi.uv]
 
 # ---- kurangi: wajah & tangan dipertahankan ----
 kpl = Vl[:, 1] > 1.66 * S; muka = kpl & (Vl[:, 2] > .115 * S) & (np.abs(Vl[:, 0]) < .075 * S)
 def dec(target, jaga):
-    ob = ke_blender(hi); vg = ob.vertex_groups.new(name="k"); bw = np.where(muka, .04, np.where(Wl[:, [IDX[f"{t}.{s}"] for t in ("mid1", "mid2", "index1", "index2", "thumb1", "thumb2") for s in "lr"]].sum(1) > .3, .35, .8))
+    ob = ke_blender(hi); vg = ob.vertex_groups.new(name="k"); bw = np.where(muka, .03, np.where(Vl[:, 1] > 1.62 * S, .30, np.where(Wl[:, [IDX[f"{t}.{s}"] for t in ("mid1", "mid2", "index1", "index2", "thumb1", "thumb2") for s in "lr"]].sum(1) > .3, .35, .8)))
     for v_ in np.unique(bw): vg.add(np.nonzero(bw == v_)[0].tolist(), float(v_), 'REPLACE')
     lo_, hi_ = target / len(Fl) * .3, target / len(Fl) * 2; d = ob.modifiers.new("d", 'DECIMATE'); d.use_collapse_triangulate = True; d.ratio = target / len(Fl)
     if jaga: d.vertex_group = "k"; d.vertex_group_factor = 1.2
     q = dari_blender(ob, hi); bpy.data.objects.remove(ob); return q
-L0 = dec(20600, True); L1 = dec(5200, True); print("segitiga", L0.nsegi(), L1.nsegi())
+L0 = dec(21400, True); L1 = dec(5200, True); print("segitiga", L0.nsegi(), L1.nsegi())
 
-# ---- panggang normal (model asli -> L0) ----
-uk = 2048; T, Ut = segitiga(L0.f, L0.uv); N0 = normal(L0.v, T); Nh = normal(Vl, Fl); bvh = BVHTree.FromPolygons([tuple(q) for q in Vl], [tuple(int(i) for i in f) for f in Fl])
-s0 = sudut(dict(v=L0.v, f=L0.f, uv=L0.uv, w=L0.w, c=None, morf={}))
-Tn = s0["I"].reshape(-1, 3); Uv = s0["U"]; Pn = Uv * uk - .5; pos = np.zeros((uk, uk, 3)); nl = np.zeros((uk, uk, 3)); tl_ = np.zeros((uk, uk, 4)); ada_ = np.zeros((uk, uk), bool); TT = s0["T"].reshape(-1, 4)
-for t in Tn:
-    q = Pn[t]; x0, y0 = np.maximum(np.floor(q.min(0)).astype(int) - 1, 0); x1, y1 = np.minimum(np.ceil(q.max(0)).astype(int) + 1, uk - 1); dt = (q[1, 1] - q[2, 1]) * (q[0, 0] - q[2, 0]) + (q[2, 0] - q[1, 0]) * (q[0, 1] - q[2, 1])
-    if abs(dt) < 1e-9 or x1 < x0 or y1 < y0: continue
-    Y, X = np.mgrid[y0:y1 + 1, x0:x1 + 1]; a_ = ((q[1, 1] - q[2, 1]) * (X - q[2, 0]) + (q[2, 0] - q[1, 0]) * (Y - q[2, 1])) / dt; b_ = ((q[2, 1] - q[0, 1]) * (X - q[2, 0]) + (q[0, 0] - q[2, 0]) * (Y - q[2, 1])) / dt; c_ = 1 - a_ - b_; mm = (a_ >= -.05) & (b_ >= -.05) & (c_ >= -.05)
-    if not mm.any(): continue
-    Bc = np.stack([a_[mm], b_[mm], c_[mm]], 1); yy, xx = Y[mm], X[mm]; pos[yy, xx] = Bc @ s0["P"][t]; nl[yy, xx] = Bc @ s0["N"][t]; tl_[yy, xx] = Bc @ TT[t]; ada_[yy, xx] = True
-yy, xx = np.nonzero(ada_); out = np.zeros((uk, uk, 3)); out[..., 2] = 1; Fn = Nh
-for a0 in range(len(yy)):
-    r = bvh.find_nearest(tuple(pos[yy[a0], xx[a0]]), .03)
-    if r[0] is None: continue
-    f_ = Fl[r[2]]; A3 = Vl[f_]; e0, e1, e2 = A3[1] - A3[0], A3[2] - A3[0], np.array(r[0]) - A3[0]; d00, d01, d11, d20, d21 = e0 @ e0, e0 @ e1, e1 @ e1, e2 @ e0, e2 @ e1; dn = d00 * d11 - d01 * d01
-    v_, w_ = ((d11 * d20 - d01 * d21) / dn, (d00 * d21 - d01 * d20) / dn) if abs(dn) > 1e-20 else (0, 0); out[yy[a0], xx[a0]] = Nh[f_[0]] * (1 - v_ - w_) + Nh[f_[1]] * v_ + Nh[f_[2]] * w_
-nn = u(nl[yy, xx]); tt = tl_[yy, xx, :3]; tt = u(tt - nn * (tt * nn).sum(1, keepdims=True)); bb = np.cross(nn, tt) * np.sign(tl_[yy, xx, 3:4]); h_ = u(out[yy, xx]); ts = np.stack([(h_ * tt).sum(1), (h_ * bb).sum(1), (h_ * nn).sum(1)], 1); ts[:, 2] = np.maximum(ts[:, 2], .15); ts = u(ts); Nm = np.zeros((uk, uk, 3)); Nm[..., 2] = 1; Nm[yy, xx] = ts
-iy, ix = distance_transform_edt(~ada_, return_distances=False, return_indices=True); Nm = Nm[iy, ix]
-im = Image.open(io.BytesIO(g.gambar(j["textures"][j["materials"][0]["pbrMetallicRoughness"]["baseColorTexture"]["index"]]["source"]))).convert("RGB").resize((uk, uk), Image.LANCZOS); C = np.asarray(im).astype(float) / 255
-hsv = np.asarray(im.convert("HSV")).astype(float) / 255; em = np.clip(1 - np.abs(hsv[..., 0] - .10) / .045, 0, 1) * np.clip((hsv[..., 1] - .36) / .15, 0, 1) * np.clip((hsv[..., 2] - .40) / .2, 0, 1); P3 = pos[iy, ix]
-em *= (P3[..., 1] < 1.62 * S) | (P3[..., 2] < .10 * S)                                  # bukan kulit muka
-ung = np.clip(1 - np.abs(hsv[..., 0] - .755) / .05, 0, 1) * np.clip((hsv[..., 1] - .55) / .15, 0, 1) * np.clip((hsv[..., 2] - .45) / .25, 0, 1); pita_ = (P3[..., 1] < 1.05 * S) & (P3[..., 2] < .0); ung = ung * ~pita_
-put = np.clip((hsv[..., 2] - .66) / .12, 0, 1) * np.clip((.16 - hsv[..., 1]) / .06, 0, 1); gel = np.clip((.30 - hsv[..., 2]) / .1, 0, 1)
-rgh = np.clip(.60 - .28 * em - .16 * put - .10 * gel - .35 * ung, .12, .9); os.makedirs(OUT + "/tek", exist_ok=True)
-sv = lambda A, nm_, q=92: Image.fromarray((np.clip(A, 0, 1) * 255 + .5).astype("u1")).save(f"{OUT}/tek/ametis_{nm_}.webp", quality=q, method=5)
-sv(C, "a", 94); sv(Nm * .5 + .5, "n"); sv(np.stack([gaussian_filter(ung, 1), rgh, gaussian_filter(em, .8)], -1), "o", 90)
+# ---- UV baru + panggang warna, normal, ORM dari model asli ----
+im4 = Image.open(io.BytesIO(g.gambar(j["textures"][j["materials"][0]["pbrMetallicRoughness"]["baseColorTexture"]["index"]]["source"]))).convert("RGB"); C4 = np.asarray(im4).astype("f4") / 255; H4 = C4.shape[0]
+UVf = UV[F]; Nh = normal(Vl, Fl); bvh = BVHTree.FromPolygons([tuple(q) for q in Vl], [tuple(int(i) for i in f) for f in Fl])
+sv = lambda A, nm_, q=93: Image.fromarray((np.clip(A, 0, 1) * 255 + .5).astype("u1")).save(f"{OUT}/tek/ametis_{nm_}.webp", quality=q, method=5)
+
+
+def uv_baru(L):
+    import bpy
+    ob = ke_blender(L); bpy.context.view_layer.objects.active = ob; ob.select_set(True)
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=.0025, area_weight=.2); bpy.ops.object.mode_set(mode='OBJECT')
+    q = dari_blender(ob, None, False); bpy.data.objects.remove(ob); L.f, L.uv = q.f, q.uv; return L
+
+
+def panggang(L, uk, nama):
+    s0 = sudut(dict(v=L.v, f=L.f, uv=L.uv, w=L.w, c=None, morf={})); Pn = s0["U"] * uk - .5; TT = s0["T"].reshape(-1, 4); pos = np.zeros((uk, uk, 3)); nl = np.zeros((uk, uk, 3)); tl_ = np.zeros((uk, uk, 4)); ada_ = np.zeros((uk, uk), bool)
+    for t in s0["I"].reshape(-1, 3):
+        q = Pn[t]; x0, y0 = np.maximum(np.floor(q.min(0)).astype(int) - 1, 0); x1, y1 = np.minimum(np.ceil(q.max(0)).astype(int) + 1, uk - 1); dt = (q[1, 1] - q[2, 1]) * (q[0, 0] - q[2, 0]) + (q[2, 0] - q[1, 0]) * (q[0, 1] - q[2, 1])
+        if abs(dt) < 1e-9 or x1 < x0 or y1 < y0: continue
+        Y, X = np.mgrid[y0:y1 + 1, x0:x1 + 1]; a_ = ((q[1, 1] - q[2, 1]) * (X - q[2, 0]) + (q[2, 0] - q[1, 0]) * (Y - q[2, 1])) / dt; b_ = ((q[2, 1] - q[0, 1]) * (X - q[2, 0]) + (q[0, 0] - q[2, 0]) * (Y - q[2, 1])) / dt; c_ = 1 - a_ - b_; mm = (a_ >= -.04) & (b_ >= -.04) & (c_ >= -.04)
+        if not mm.any(): continue
+        Bc = np.stack([a_[mm], b_[mm], c_[mm]], 1); yy, xx = Y[mm], X[mm]; pos[yy, xx] = Bc @ s0["P"][t]; nl[yy, xx] = Bc @ s0["N"][t]; tl_[yy, xx] = Bc @ TT[t]; ada_[yy, xx] = True
+    yy, xx = np.nonzero(ada_); hn = np.zeros((len(yy), 3)); hc = np.zeros((len(yy), 3), "f4"); arah_ = u(nl[yy, xx]); Pz = pos[yy, xx]
+    for a0 in range(len(yy)):
+        q, d = Vector(Pz[a0]), Vector(arah_[a0]); r = bvh.ray_cast(q + d * .006, -d, .014)          # searah normal dulu supaya tidak mengambil permukaan sebelah
+        if r[0] is None or r[1].dot(d) < .2: r = bvh.find_nearest(q, .03)
+        if r[0] is None: continue
+        k = r[2]; f_ = Fl[k]; A3 = Vl[f_]; e0, e1, e2 = A3[1] - A3[0], A3[2] - A3[0], np.array(r[0]) - A3[0]; d00, d01, d11, d20, d21 = e0 @ e0, e0 @ e1, e1 @ e1, e2 @ e0, e2 @ e1; dn = d00 * d11 - d01 * d01
+        v_, w_ = ((d11 * d20 - d01 * d21) / dn, (d00 * d21 - d01 * d20) / dn) if abs(dn) > 1e-20 else (0, 0); v_, w_ = min(max(v_, 0), 1), min(max(w_, 0), 1); b0 = max(1 - v_ - w_, 0)
+        hn[a0] = Nh[f_[0]] * b0 + Nh[f_[1]] * v_ + Nh[f_[2]] * w_; t = UVf[k][0] * b0 + UVf[k][1] * v_ + UVf[k][2] * w_
+        hc[a0] = C4[min(int(t[1] * H4), H4 - 1), min(int(t[0] * H4), H4 - 1)]
+    nn = arah_; tt = tl_[yy, xx, :3]; tt = u(tt - nn * (tt * nn).sum(1, keepdims=True)); bb = np.cross(nn, tt) * np.sign(tl_[yy, xx, 3:4]); h_ = u(hn); ts = np.stack([(h_ * tt).sum(1), (h_ * bb).sum(1), (h_ * nn).sum(1)], 1); ts[:, 2] = np.maximum(ts[:, 2], .2); ts = u(ts)
+    Nm = np.zeros((uk, uk, 3)); Nm[..., 2] = 1; Nm[yy, xx] = ts; C = np.zeros((uk, uk, 3)); C[yy, xx] = hc; iy, ix = distance_transform_edt(~ada_, return_distances=False, return_indices=True); Nm, C, P3 = Nm[iy, ix], C[iy, ix], pos[iy, ix]
+    hsv = np.asarray(Image.fromarray((C * 255).astype("u1")).convert("HSV")).astype(float) / 255
+    em = np.clip(1 - np.abs(hsv[..., 0] - .10) / .045, 0, 1) * np.clip((hsv[..., 1] - .36) / .15, 0, 1) * np.clip((hsv[..., 2] - .40) / .2, 0, 1); em *= (P3[..., 1] < 1.62 * S) | (P3[..., 2] < .10 * S)
+    ung = np.clip(1 - np.abs(hsv[..., 0] - .755) / .05, 0, 1) * np.clip((hsv[..., 1] - .55) / .15, 0, 1) * np.clip((hsv[..., 2] - .45) / .25, 0, 1); ung *= ~((P3[..., 1] < 1.05 * S) & (P3[..., 2] < 0))
+    put = np.clip((hsv[..., 2] - .66) / .12, 0, 1) * np.clip((.16 - hsv[..., 1]) / .06, 0, 1); put *= (P3[..., 1] < 1.60 * S)
+    rgh = np.clip(.62 - .28 * em - .04 * put - .35 * ung, .12, .9); C = C * (1 - .20 * gaussian_filter(put, 1)[..., None])       # putih tidak pecah di matahari
+    sv(C, nama + "a", 95); sv(Nm * .5 + .5, nama + "n"); sv(np.stack([gaussian_filter(ung, 1), rgh, gaussian_filter(em, .8)], -1), nama + "o", 90)
+
 
 # ---- morf bicara + potong kepala ----
 def bentuk(L):
@@ -148,6 +165,8 @@ def bentuk(L):
 L0.morf = {"bicara": bentuk(L0)}; kf = [L0.v[list(f)][:, 1].min() > 1.625 * S and L0.w[list(f)][:, IDX["head"]].mean() > .5 for f in L0.f]
 def bagi(L, pilih): return Bagian(L.v, [f for f, q in zip(L.f, pilih) if q], [t for t, q in zip(L.uv, pilih) if q], L.w)
 kep, bdn = bagi(L0, kf), bagi(L0, [not q for q in kf]); kep.morf = L0.morf
+for L_, uk_, nm_ in ((kep, 1024, "k"), (bdn, 2048, ""), (L1, 1024, "j")): panggang(uv_baru(L_), uk_, nm_)
+print("kepala", kep.nsegi(), "badan", bdn.nsegi())
 klp = []
 for i in (1, 2):
     p, v, f, uv_, a_ = ambil(i); M_ = np.eye(4); q = next(k for k, x in enumerate(j["nodes"]) if x.get("mesh") == i)

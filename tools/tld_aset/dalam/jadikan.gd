@@ -3,8 +3,8 @@ extends SceneTree
 const KE := "res://games/adventure/assets/dalam/peta/"
 
 func _initialize() -> void:
-	if OS.get_environment("PETA") == "MESH":
-		_mesh()
+	if OS.get_environment("PETA").begins_with("MESH"):
+		_mesh("peti_mesh" if OS.get_environment("PETA") == "MESH_PETI" else "bongkah_mesh")
 		quit()
 		return
 	for nama in OS.get_environment("PETA").split(" ", false):
@@ -60,8 +60,8 @@ func _initialize() -> void:
 
 
 ## Mesh lepas (bongkah.py) -> assets/dalam/peta/<nama>.res
-func _mesh() -> void:
-	var d := "/home/claude/kerja/bahan/dalam/keluar/bongkah_mesh"
+func _mesh(berkas: String) -> void:
+	var d := "/home/claude/kerja/bahan/dalam/keluar/" + berkas
 	var buf := FileAccess.get_file_as_bytes(d + ".bin")
 	for m: Dictionary in JSON.parse_string(FileAccess.get_file_as_string(d + ".json")):
 		var a := []

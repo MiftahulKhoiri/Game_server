@@ -8,7 +8,7 @@ TG["b"] = dict(gender=0, age=.235, muscle=.5, weight=.48, proportions=.6, height
 TINGGI = {"m": 1.80, "f": 1.71, "a": 1.24, "b": 1.20}
 WAJAH_M = {"head/head-oval": .25, "head/head-rectangular": .15, "chin/chin-width-incr": .18, "chin/chin-prominent-incr": .25, "chin/chin-jaw-drop-incr": .12, "chin/chin-bones-incr": .35,
            "cheek/l-cheek-bones-incr": .35, "cheek/l-cheek-inner-decr": .2, "nose/nose-scale-horiz-decr": .22, "nose/nose-point-width-decr": .2, "nose/nose-hump-incr": .06,
-           "eyes/l-eye-scale-incr": .16, "eyes/l-eye-height2-incr": .08, "eyebrows/eyebrows-trans-down": .22, "mouth/mouth-scale-horiz-incr": .10, "mouth/mouth-lowerlip-volume-incr": .12, "neck/neck-scale-horiz-incr": .15}
+           "eyes/l-eye-scale-incr": .16, "eyes/l-eye-height2-incr": .08, "mouth/mouth-angles-up": .15, "mouth/mouth-scale-horiz-incr": .10, "mouth/mouth-lowerlip-volume-incr": .12, "neck/neck-scale-horiz-incr": .15}
 WAJAH_F = {"head/head-oval": .45, "chin/chin-width-decr": .30, "chin/chin-triangle": .22, "chin/chin-height-decr": .10, "cheek/l-cheek-bones-incr": .30, "cheek/l-cheek-volume-incr": .10,
            "nose/nose-scale-horiz-decr": .35, "nose/nose-scale-vert-decr": .16, "nose/nose-point-width-decr": .30, "nose/nose-point-up": .16, "nose/nose-volume-decr": .2,
            "eyes/l-eye-scale-incr": .42, "eyes/l-eye-height2-incr": .15, "eyes/l-eye-corner2-up": .25, "eyebrows/eyebrows-trans-up": .15,

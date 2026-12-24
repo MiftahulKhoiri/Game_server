@@ -13,8 +13,8 @@ const LAPIS_DUNIA := 2   # lapis gambar bangunan: lampu titik (cull_mask 1) hany
 const SUASANA := {
 	"ruang_takhta": {"latar": "05070c", "amb": "b8c4e6", "amb_e": 0.68, "kabut": "141a2a", "kabut_d": 0.016, "mat": 0.6, "mat_w": "f2ecff", "dasar": "080a10"},
 	"istana_kegelapan": {"latar": "12152a", "amb": "aebbe0", "amb_e": 0.66, "kabut": "1e2440", "kabut_d": 0.014, "mat": 0.62, "mat_w": "dfe8ff", "dasar": "080a10"},
-	"gua_goblin": {"latar": "0a0d10", "amb": "8a90a0", "amb_e": 0.5, "kabut": "1c2226", "kabut_d": 0.035, "mat": 0.35, "mat_w": "ffc890", "dasar": "0b0d10"},
-	"gua_batu": {"latar": "0c0806", "amb": "b08a70", "amb_e": 0.5, "kabut": "2a1a12", "kabut_d": 0.03, "mat": 0.4, "mat_w": "ffb070", "dasar": "0f0b09"},
+	"gua_goblin": {"latar": "0a0f14", "amb": "a8b4c8", "amb_e": 0.72, "kabut": "1a242c", "kabut_d": 0.026, "mat": 0.6, "mat_w": "ffe0b8", "dasar": "13171d", "terang": 1.35, "jarak": 34.0},
+	"gua_batu": {"latar": "0c0a0a", "amb": "bcaea4", "amb_e": 0.68, "kabut": "241c1a", "kabut_d": 0.022, "mat": 0.6, "mat_w": "ffe0c0", "dasar": "11100f", "terang": 1.1},
 	"ruangan": {"latar": "0b0807", "amb": "e8cfae", "amb_e": 0.55, "kabut": "0b0807", "kabut_d": 0.0, "mat": 0.45, "mat_w": "ffe2b8", "dasar": "120e0a"},
 }
 
@@ -85,6 +85,7 @@ static func _mat(nama: String, peta := "", meta: Dictionary = {}) -> ShaderMater
 			m.set_shader_parameter("gambar", load(DIR + "bahan/lingkar_a.webp"))
 	if nama in ["larik", "lantai", "barang", "air"]:
 		m.set_shader_parameter("dasar", Color(str(_sua(peta).dasar)))
+		m.set_shader_parameter("terang", float(_sua(peta).get("terang", 1.0)))
 		if meta.has("pano"):
 			m.set_shader_parameter("pano", load(DIR + "bahan/pano_%s.webp" % peta))
 			m.set_shader_parameter("pusat", _v3(meta.pano, 0))
@@ -121,10 +122,11 @@ static func muat(peta: String) -> Node3D:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # bayangan bangunan sudah dipanggang
 		if bag[0] == "sinar" and _mutu() == 0:
 			mi.visible = false
+		_batas_jarak(mi, float(_sua(peta).get("jarak", 0.0)), bag[0] in ["larik", "lantai", "air", "lava", "sinar"])
 	_kelompok_sebutan(root)
-	_papan(root, root.get_meta("api", []), "api", Vector2(0.72, 1.25))
+	_papan(root, root.get_meta("api", []), "api", Vector2(0.72, 1.25), float(_sua(peta).get("jarak", 0.0)))
 	if _mutu() > 0:
-		_papan(root, root.get_meta("halo", []), "halo", Vector2.ONE)
+		_papan(root, root.get_meta("halo", []), "halo", Vector2.ONE, float(_sua(peta).get("jarak", 0.0)))
 	for l: Dictionary in root.get_meta("lampu", []):
 		var o := OmniLight3D.new()
 		o.position = _v3(l.p, 0)
@@ -135,6 +137,14 @@ static func muat(peta: String) -> Node3D:
 		o.light_specular = 0.4
 		root.add_child(o)
 	return root
+
+
+## Gua luas: potongan jauh (tertutup dinding & kabut) tidak digambar; benda kecil lebih dekat daripada dinding.
+static func _batas_jarak(g: GeometryInstance3D, jarak: float, besar: bool) -> void:
+	if jarak <= 0.0:
+		return
+	var k: float = [0.62, 1.0, 1.35][_mutu()]
+	g.visibility_range_end = (jarak if besar else jarak * 0.62) * k
 
 
 ## Nama "larik_AT_SangkarElara__3" -> dikumpulkan di bawah node "SangkarElara".
@@ -154,7 +164,7 @@ static func _kelompok_sebutan(root: Node3D) -> void:
 		w.add_child(n)
 
 
-static func _papan(root: Node3D, titik: Array, nama: String, uk: Vector2) -> void:
+static func _papan(root: Node3D, titik: Array, nama: String, uk: Vector2, jarak := 0.0) -> void:
 	if titik.is_empty():
 		return
 	# per sel 11 m supaya yang di luar layar tidak digambar
@@ -182,6 +192,7 @@ static func _papan(root: Node3D, titik: Array, nama: String, uk: Vector2) -> voi
 		mi.material_override = _mat(nama)
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.layers = LAPIS_DUNIA
+		_batas_jarak(mi, jarak, true)
 		root.add_child(mi)
 
 
@@ -269,6 +280,7 @@ static func _pasang_bongkah(root: Node3D, daftar: Array, peta: String) -> void:
 		mi.material_override = _mat("bongkah", peta)
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.layers = LAPIS_DUNIA
+		_batas_jarak(mi, float(_sua(peta).get("jarak", 0.0)), false)
 		root.add_child(mi)
 	root.set_meta("breakables", reg)
 

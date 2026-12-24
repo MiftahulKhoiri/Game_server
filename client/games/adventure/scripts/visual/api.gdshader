@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled;
+render_mode unshaded, blend_add, fog_disabled, cull_disabled, depth_draw_never, shadows_disabled;
 // Nyala api: papan menghadap kamera, lidah api dari derau yang naik.
 uniform sampler2D derau : filter_linear_mipmap, repeat_enable;
 uniform vec3 inti : source_color = vec3(1.0, 0.72, 0.28);
@@ -19,5 +19,5 @@ void fragment() {
 	float b = 1.0 - smoothstep(0.0, 1.0, x / max(1.05 - UV.y * 0.95, 0.05)) - UV.y * 0.55;
 	float f = smoothstep(0.05, 0.55, b + (n - 0.42) * 1.5);
 	f *= smoothstep(0.0, 0.10, UV.y);
-	ALBEDO = mix(tepi, inti, smoothstep(0.35, 1.0, f)) * f * 1.35;
+	ALBEDO = mix(tepi, inti, smoothstep(0.35, 1.0, f)) * f * 0.95;
 }

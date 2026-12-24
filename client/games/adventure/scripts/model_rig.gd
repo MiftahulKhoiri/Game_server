@@ -107,6 +107,7 @@ func _gerak_orang(delta: float) -> void:
 		_wajah.set_blend_shape_value(1, (0.25 + 0.75 * absf(sin(_t * 9.0) * sin(_t * 5.3 + 1.0))) if bc else 0.0)
 	_actions.set("laju", move_speed)
 	_actions.set("jalan", moving)
+	_actions.set("siaga", _siaga > 0.0 and gaya in ["kapak", "tombak"])
 	var run_k := clampf((move_speed - RUN_SPEED) / WALK_REF, 0.0, 1.0) if moving else 0.0
 	_actions.set("lean", run_k)
 	if loop_action != "" and not moving and pose == "" and str(_actions.call("current")) == "":

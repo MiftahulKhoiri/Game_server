@@ -11,7 +11,7 @@ void fragment() {
 	vec2 q = p * 0.42 + fract(o * 0.137);
 	vec2 lk = (texture(derau, q * 1.7).rg - 0.5) * 0.16;
 	float a = abs(texture(derau, q + lk).b - 0.5);
-	float r = smoothstep(0.5, 0.12, length(p));
+	float r = (1.0 - smoothstep(0.12, 0.5, length(p)));
 	float g = (1.0 - smoothstep(0.0, 0.016 + 0.014 * r, a)) * r;
 	float hangus = (1.0 - smoothstep(0.0, 0.09, a)) * r;
 	float d = 0.75 + 0.25 * sin(TIME * 1.1 + o.x * 2.0);

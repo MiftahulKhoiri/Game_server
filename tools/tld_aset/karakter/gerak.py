@@ -342,6 +342,10 @@ if __name__ == "__main__":
             g.ik(G, h, s, T, tangan=hh, siku=np.array([sx * 1., -.3, -.2]))
         fr.append(G)
     g.simpan("tidur", fr, [g.P["hips"]] * len(fr))
+    # pegangan sambil berdiri/berjalan (hanya lengan kanan dipakai): tongkat/tombak tegak di sisi, kapak dipanggul di bahu
+    for nama, T, yy, zz, sk_ in (("pegang_tongkat", [-.335, .085, .215], [-.05, 1, .06], [.25, 0, 1.], [-.7, -.5, -.6]), ("pegang_pundak", [-.205, .255, .205], [-.10, .42, -.90], [.35, .9, .40], [-.55, -.8, -.1])):
+        G = {b: M.copy() for b, M in diam[0].items()}; h = hdiam[0].copy(); P = g.letak(G, h); yb = u(yy); zb = u(np.array(zz) - yb * (np.array(zz) @ yb)); SL = np.stack([np.cross(yb, zb), yb, zb], 1)
+        g.ik(G, h, "r", P["chest"] * [0, 1, 1] + T, tangan=SL @ g.B["handslot.r"].T @ g.B["hand.r"], siku=np.array(sk_, float)); fr = [G, {b: M.copy() for b, M in G.items()}]; g.genggam(fr, "r"); g.simpan(nama, fr, [h, h])
     # busur: badan menyamping, tangan kiri mendorong busur, tangan kanan menarik tali ke pipi, lepas
     siap = g.ambil("2", "Idle_Shield_Loop")[0][0]; hs = g.ambil("2", "Idle_Shield_Loop")[1][0]
     fr, hp = [], []

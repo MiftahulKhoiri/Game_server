@@ -92,6 +92,14 @@ def proses(daftar, tanah=False):
             if tanah:   # ratakan terang-gelap besar supaya pengulangan tidak terlihat
                 rata = np.asarray(Image.fromarray(np.pad(d.mean(-1).clip(0, 255).astype("uint8"), 200, mode="wrap")).filter(ImageFilter.GaussianBlur(90))).astype(float)[200:-200, 200:-200]
                 d = d * (.35 + .65 * rata.mean() / np.maximum(rata, 8))[..., None]
+        if nama == "kulit_birch":   # kertas putih krem bergaris lentisel hitam mendatar + luka cabang
+            l = d.mean(-1); hal = np.asarray(Image.fromarray(l.clip(0, 255).astype("uint8")).filter(ImageFilter.GaussianBlur(14))).astype(float)
+            d = (np.array([176, 168, 150]) * (.80 + .35 * (hal - hal.min()) / max(np.ptp(hal), 1))[..., None]); im = Image.new("L", (N, N), 0); from PIL import ImageDraw; g = ImageDraw.Draw(im)
+            for _ in range(420):
+                x, y = rng.integers(0, N, 2); w = int(rng.gamma(2, 26)) + 10; h = int(rng.integers(2, 7)); [g.ellipse((x + o, y, x + o + w, y + h), fill=int(rng.integers(120, 235))) for o in (0, -N)]
+            for _ in range(9):
+                x, y = rng.integers(60, N - 60, 2); w = int(rng.integers(34, 70)); g.polygon([(x - w, y + w // 2), (x, y - w // 2), (x + w, y + w // 2), (x, y + w // 5)], fill=245); g.ellipse((x - w // 3, y - w // 4, x + w // 3, y + w // 3), fill=225)
+            mk = np.asarray(im.filter(ImageFilter.GaussianBlur(1.6))).astype(float)[..., None] / 255; d = d * (1 - mk) + np.array([34, 29, 25]) * mk
         d = d.clip(0, 255).astype("uint8")
         if tanah:       # biru = tinggi (untuk campuran berdasarkan tinggi)
             h = baca(src, "h", "L"); h = np.asarray(h.resize((N, N))).astype(float) if h else d.mean(-1)

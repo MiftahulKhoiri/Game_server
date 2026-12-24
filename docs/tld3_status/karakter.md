@@ -35,3 +35,11 @@ MULAI ULANG: bash /home/claude/kerja/bahan/karakter/siapkan.sh (memulihkan /tmp/
 - 17.21 dilanjutkan setelah jeda; (1) e2e+kreator sedang dikerjakan
 - e2e: 1185 ok; sisa milik agen lain + 6 sudah kusesuaikan (belum diulang). SEDANG: ametis.py (rangka bersama dari model pemilik) -> assets/orang/ametis.res
 - AMETIS jalan di Models.create('ametis') (20,6 rb segitiga, LOD 5,2 rb). Tinggal cek pose, foto bukti
+- KREATOR selesai ditata (studio, kamera dekat wajah otomatis). Ametis selesai. e2e diperbaiki, belum diulang penuh.
+- KRITIK KOORDINATOR (kamera belakang): jubah lebih sempit/berlipat/terbelah/warna dalam; kotak putih di punggung jubah; belakang perisai spt bulu; volume rambut; bahu baja lebih gelap; variasikan wajah prajurit
+- konsep ksatria_m BAGUS dan pose = badan baku (kamera acuan: FOV 9, jarak 12.8, tinggi 0.90 pria/0.86 wanita, 768px) -> bisa diproyeksikan. Tahap 3D: bash gen3d/gen/tiga.sh (latar)
+- jubah/rambut/alis/wajah diperbaiki 18.10; sekarang e2e penuh
+- 18.20 e2e 1189 ok; sisa gagal milik agen lain (ular/belalang, ruangan, gapura, air, peti, plang) + "tab Pendamping 5 pahlawan" (karena Ametis: perlu dicek, uji itu milik daftar pahlawan). Konsep ksatria_m DITERIMA koordinator = standar.
+- KRITIK AMETIS: goresan abu di dahi (kepala lebih banyak segitiga+panggang ulang), bahu kanan robek (haluskan bobot), serpih warna kulit di bawah rok, putih terlalu terang, foto berurutan jalan & serang, tongkat menembus rok
+- Ametis dipanggang ulang (UV baru; kepala 7,9 rb, badan 13,5 rb), pegangan tongkat tegak (klip pegang_tongkat/pegang_pundak di gerak.py)
+- ARAHAN: busana = PROYEKSI konsep ke badan baku (proyeksi.py) sebanyak mungkin; 3D penuh hanya bagian menonjol; satu konsep per pahlawan cukup bila potongan sama. Bintik putih jubah = retak jahitan tengah (disatukan di busana.py)

@@ -11,6 +11,15 @@ const UNGU := Color("a050ff")
 ## id -> resep. jala = berkas GLB; t = tinggi (petak) atau p = panjang (petak); kulit = nama tekstur (bawaan: jala);
 ## warna = pengali; pendar = [warna, kuat]; alat = [[nama, tulang], ...]; bos, naga = perilaku.
 const DAFTAR := {
+	"rubah_tulang": {"jala": "rubah_tulang", "t": 0.62, "pendar": [Color(1, 0.4, 0.25), 1.6]},
+	"babi_tulang": {"jala": "babi_tulang", "t": 0.72, "pendar": [Color(1, 0.4, 0.25), 1.6]},
+	"serigala_tulang": {"jala": "serigala_tulang", "t": 0.82, "pendar": [Color(1, 0.4, 0.25), 1.6]},
+	"beruang_tulang": {"jala": "beruang_tulang", "t": 1.05, "pendar": [Color(1, 0.4, 0.25), 1.6]},
+	"rubah_tulang_penyerbu": {"jala": "rubah_tulang", "t": 0.60, "pendar": [Color(1, 0.4, 0.25), 1.6]},
+	"babi_tulang_penyerbu": {"jala": "babi_tulang", "t": 0.70, "pendar": [Color(1, 0.4, 0.25), 1.6]},
+	"serigala_tulang_penyerbu": {"jala": "serigala_tulang", "t": 0.79, "pendar": [Color(1, 0.4, 0.25), 1.6]},
+	"beruang_tulang_penyerbu": {"jala": "beruang_tulang", "t": 1.0, "pendar": [Color(1, 0.4, 0.25), 1.6]},
+	"belalang_raksasa": {"jala": "belalang", "p": 1.5},
 	"ular_sawah": {"jala": "ular", "p": 2.0},
 	"ular_hutan": {"jala": "ular", "p": 2.3, "kulit": "ular_hutan"},
 	"ular_belang": {"jala": "ular", "p": 2.2, "kulit": "ular_belang"},

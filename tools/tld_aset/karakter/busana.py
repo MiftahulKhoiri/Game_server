@@ -187,7 +187,7 @@ def celana(U):
         return W_(b, "hips", "spine", *KAKI)(f) > .5 and c[1] < U.ypg - .01 * s and c[1] > k["foot.l"][1] + .035 * s
     def tb(p, w):
         kn = k["lowerleg.l"][1]
-        return .008 + .010 * math.exp(-((p[1] - kn + .07) / .10) ** 2) * (1 if p[2] < k["lowerleg.l"][2] + .05 else .5) + .004 * (p[1] > kn)
+        return .0055 + .004 * math.exp(-((p[1] - kn + .07) / .10) ** 2) * (1 if p[2] < k["lowerleg.l"][2] + .05 else .5) + .004 * (p[1] > kn)
     return selubung(U, pilih, tb, 9)
 
 
@@ -567,35 +567,43 @@ def selempang(U):
 
 # ============ JUBAH, TUDUNG, TABUNG PANAH ============
 def jubah_punggung(U, lebar=1.0, panjang=1.0):
-    b, s, k = U.b, U.s, U.b.kepala; P = Panel(b, U.badan)
-    y0, y1 = U.ybh + .062 * s, k["foot.l"][1] + (.10 + (1 - panjang)) * s; nu, nv = 27, 15; G = np.zeros((nv, nu, 3)); pt = U.pusat(np.array([0, U.ybh, 0]))[2]
-    pg = [U.torso_kaki.luar(U.pusat(np.array([0, y, 0])), np.array([0, 0, -1.]), .4) for y in np.linspace(y0, y1, nv)]; pg = isi_bolong(np.array(pg)[None])[0]
-    lb = (abs(k["upperarm.l"][0]) + .02 * s) * lebar; zb = min(U.b.punggung(U.ybh - .06 * s, 0), U.b.punggung(U.ypg, 0))
+    """Jubah dari pangkal bahu sampai betis: menyampir di punggung bahu, berlipat dalam, terbelah di bawah, keliman tidak rata."""
+    b, s, k = U.b, U.s, U.b.kepala; P = Panel(b, U.badan); rg = np.random.default_rng(12)
+    y0, y1 = U.ybh + .050 * s, k["foot.l"][1] + (.215 + (1 - panjang)) * s; hs = np.concatenate([np.linspace(-1, 0, 17), np.linspace(0, 1, 17)]); nu, nv = len(hs), 17; G = np.zeros((nv, nu, 3)); pt = U.pusat(np.array([0, U.ybh, 0]))[2]
+    lb = (abs(k["upperarm.l"][0]) + .010 * s) * lebar; zb = min(U.b.punggung(U.ybh - .06 * s, 0), U.b.punggung(U.ypg, 0)); belah = .60; hem = rg.normal(size=nu) * .010 * s
     for i in range(nv):
         v = i / (nv - 1)
-        for j in range(nu):
-            h = 2 * j / (nu - 1) - 1; bah = smooth_(1 - v / .12)
-            x = h * (lb * (.86 + .14 * smooth_(v * 5)) + .20 * s * v); lp = math.cos(h * math.pi * 4.5) * (.010 + .030 * v) * s
-            z = zb - .030 - .16 * s * v ** 1.15 + lp + (.105 * abs(h) ** 2.2) * s * (1 - .55 * v) + bah * .075 * s * abs(h) ** 1.2
-            y = y0 + (y1 - y0) * v + .018 * s * bah * (1 - abs(h)) - .045 * s * abs(h) ** 2 * (1 - v)
+        for j, h in enumerate(hs):
+            sam = smooth_(1 - v / .16); kn = -1 if j < 17 else 1
+            fr = h * math.pi * 3.6 + .5 * math.sin(h * 5 + 1); lp = (math.cos(fr) * (.014 + .030 * v) + math.cos(fr * 2.3 + 1) * .008 * v) * s
+            x = h * (lb * (.92 + .02 * v) + .075 * s * v) + math.sin(fr) * .010 * s * v
+            if v > belah: x += kn * .060 * s * ((v - belah) / (1 - belah)) ** 1.3 * (1 - abs(h)) ** 1.5
+            z = zb - .062 * s - .085 * s * v ** 1.2 + lp * (1 - .7 * sam) + .085 * abs(h) ** 2.4 * s * (1 - .75 * v)
+            y = y0 + (y1 - y0) * v - .010 * s * v * math.cos(fr) + (hem[j] if i == nv - 1 else 0)
+            if sam > 0:          # baris atas menyampir di atas bahu
+                yt = U.ybh + (.092 - .050 * abs(h) ** 1.3) * s; zt = pt + (-.100 + .115 * abs(h) ** 1.4) * s; y = y * (1 - sam) + yt * sam; z = z * (1 - sam) + zt * sam
             G[i, j] = [x, y, z]
-    n = np.cross(G[1, 3] - G[0, 3], G[0, 4] - G[0, 3]); P._balik = n[2] < 0
-    q = P.kisi(G, .004, "kain", "jubah"); P._balik = None
+    n = np.cross(G[8, 3] - G[7, 3], G[7, 4] - G[7, 3]); P._balik = n[2] < 0
+    q = P.kisi(G, 0, "kain", "jubah"); P._balik = None
+    buang = [f for f, (i, j) in enumerate((i, j) for i in range(nv - 1) for j in range(nu - 1)) if j == 16 and i / (nv - 1) >= belah]
+    satu = {i * nu + 17: i * nu + 16 for i in range(nv) if i / (nv - 1) < belah + .5 / nv}          # di atas belahan kedua sisi berbagi titik: tidak ada retak
+    q.f = [tuple(satu.get(x, x) for x in f) for t, f in enumerate(q.f) if t not in buang and not (f and t % (nu - 1) == 16 and t // (nu - 1) / (nv - 1) < belah)]; q.uv = [f for t, f in enumerate(q.uv) if t not in buang and not (t % (nu - 1) == 16 and t // (nu - 1) / (nv - 1) < belah)]; q.mat = q.mat[:len(q.f)]
     v = q.v; w = np.zeros((len(v), NB)); yj = [k["jubah1.m"][1], k["jubah2.m"][1], k["jubah3.m"][1]]
-    pj = abs(k["jubah1.l"][0]); lx = np.clip(v[:, 0] / pj, -1, 1); L_ = {"l": np.clip(lx, 0, 1), "r": np.clip(-lx, 0, 1)}; L_["m"] = 1 - L_["l"] - L_["r"]
+    kol = np.tile(hs, nv); pisah = np.clip((y0 + (y1 - y0) * belah - v[:, 1]) / (.10 * s), 0, 1); lx = np.clip(v[:, 0] / (lb * .9), -1, 1); tanda = np.where(np.tile(np.arange(nu), nv) < 17, -1, 1); lx = lx * (1 - pisah * .6) + tanda * pisah * .6
+    L_ = {"l": np.clip(lx, 0, 1), "r": np.clip(-lx, 0, 1)}; L_["m"] = 1 - L_["l"] - L_["r"]
     t = np.clip((yj[0] - v[:, 1]) / (yj[0] - yj[1]), 0, None)          # 0 di ruas 1, 1 di ruas 2, 2 di ruas 3
-    r1 = np.clip(1 - t, 0, 1); r2 = np.clip(1 - np.abs(t - 1), 0, 1); r3 = np.clip(t - 1, 0, 1); top = np.clip((v[:, 1] - yj[0]) / .05, 0, 1); sm = r1 + r2 + r3
+    r1 = np.clip(1 - t, 0, 1); r2 = np.clip(1 - np.abs(t - 1), 0, 1); r3 = np.clip(t - 1, 0, 1); top = np.clip((v[:, 1] - yj[0]) / .06, 0, 1); sm = r1 + r2 + r3
     for x in "lmr":
         w[:, IDX[f"jubah1.{x}"]] = L_[x] * (r1 / sm) * (1 - top); w[:, IDX[f"jubah2.{x}"]] = L_[x] * r2 / sm; w[:, IDX[f"jubah3.{x}"]] = L_[x] * r3 / sm
     w[:, IDX["chest"]] += top; q.w = w / w.sum(1, keepdims=True)
     # pengait bahu
     for sx in (1, -1):
-        c = np.array([sx * lb * .80, y0 - .035 * s, 0]); zd = U.torso.luar(np.array([c[0], c[1], pt]), np.array([0, 0, 1.]), .3); c[2] = pt + (zd if zd == zd else .05) + .018
+        c = np.array([sx * lb * .74, y0 - .030 * s, 0]); zd = U.torso.luar(np.array([c[0], c[1], pt]), np.array([0, 0, 1.]), .3); c[2] = pt + (zd if zd == zd else .05) + .018
         bubut(P, [(0, .021 * s), (.006, .021 * s), (.011, .012 * s), (.012, .001)], 11, c, [sx * .35, .25, 1.], [1., 0, 0], "kancing" + ("l" if sx > 0 else "r"), "emas", {"chest": .6, "clavicle.l" if sx > 0 else "clavicle.r": .4})
     return P
 
 
-potong("jubah", 1500, 420)(lambda U: jadi(jubah_punggung(U), "jubah"))
+potong("jubah", 1300, 420)(lambda U: jadi(jubah_punggung(U), "jubah"))
 
 
 @potong("tudung", 1500, 500)

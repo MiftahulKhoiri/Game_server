@@ -13,6 +13,7 @@ uniform vec2 lapis2 = vec2(10.0, 8.0);           // B, C
 uniform vec3 rona_dasar = vec3(1.0);
 uniform vec3 rona_jalan = vec3(1.0);
 uniform vec3 rona_b = vec3(1.0);
+uniform vec3 rona_a = vec3(1.0);
 uniform vec3 langit : source_color = vec3(0.6, 0.7, 0.8);
 uniform float basah : hint_range(0.0, 1.0) = 0.0;
 uniform float bara = 0.0;          // gunung: tanah dekat lava memerah (lapis B)
@@ -39,6 +40,8 @@ void fragment() {
 	vec3 c0 = texture(warna_t, vec3(p * 0.42, lapis.x)).rgb;
 	vec3 c1 = texture(warna_t, vec3(p.yx * 0.117 + 0.31, lapis.x)).rgb;
 	vec3 dasar = mix(c0, c1, 0.42) * mix(vec3(0.74, 0.84, 0.72), vec3(1.26, 1.14, 0.98), smoothstep(0.25, 0.75, n1.r)) * rona_dasar;
+	float bilah = texture(derau, vec2(p.x * 1.9 + p.y * 0.4, p.y * 0.75)).r * 0.6 + texture(derau, vec2(p.y * 2.7 - p.x * 0.5, p.x * 1.1)).g * 0.4;
+	dasar *= mix(0.62, 1.30, smoothstep(0.30, 0.70, bilah)) * mix(0.80, 1.12, n2.b);
 	vec4 nr = texture(rinci_t, vec3(p * 0.42, lapis.x));
 	vec3 c = dasar;
 	float kasar = 0.95;
@@ -69,7 +72,7 @@ void fragment() {
 	if (w > 0.01) {
 		vec4 r = texture(rinci_t, vec3(p * 0.48, lapis.w));
 		w = clamp(w + (r.b - 0.5) * w * (1.0 - w) * 2.0, 0.0, 1.0);
-		c = mix(c, texture(warna_t, vec3(p * 0.48, lapis.w)).rgb * mix(0.82, 1.15, n1.g), w);
+		c = mix(c, texture(warna_t, vec3(p * 0.48, lapis.w)).rgb * mix(0.82, 1.15, n1.g) * rona_a, w);
 		nr = mix(nr, r, w);
 	}
 	// jalan tanah: tepi berumput tak rata, batu kecil muncul dari kerikil
@@ -96,8 +99,8 @@ void fragment() {
 	vec3 nm = vec3(nr.rg, 1.0);
 	float dalam = 1.0;
 	// genangan
-	float gn = smoothstep(0.38, 0.72, b.g * (0.62 + 1.1 * basah) + (0.5 - nr.b) * 0.35 + (n2.r - 0.5) * 0.3) * step(0.02, b.g);
-	float lembap = max(basah * 0.8, smoothstep(0.05, 0.35, b.g));
+	float gn = smoothstep(0.38, 0.72, b.g * (0.40 + 1.35 * basah) + (0.5 - nr.b) * 0.35 + (n2.r - 0.5) * 0.3) * step(0.02, b.g);
+	float lembap = max(basah * 0.8, smoothstep(0.05, 0.35, b.g) * (0.35 + 0.65 * basah));
 	c *= mix(1.0, 0.58, lembap);
 	kasar = mix(kasar, 0.55, lembap * 0.7);
 	if (gn > 0.01) {
@@ -109,7 +112,7 @@ void fragment() {
 		kasar = mix(kasar, 0.06, gn);
 	}
 	if (bara > 0.5) {
-		float br = smoothstep(0.45, 1.0, a.a) * smoothstep(0.62, 0.30, nr.b + (n2.r - 0.5) * 0.5);
+		float br = smoothstep(0.45, 1.0, a.a) * (1.0 - smoothstep(0.30, 0.62, nr.b + (n2.r - 0.5) * 0.5));
 		c = mix(c, c * vec3(0.55, 0.42, 0.40), smoothstep(0.1, 0.7, a.a));
 		EMISSION += vec3(1.0, 0.20, 0.02) * br * (0.8 + 0.3 * sin(TIME * 1.3 + p.x + p.y));
 	}

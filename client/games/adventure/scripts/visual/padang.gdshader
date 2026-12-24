@@ -57,7 +57,7 @@ void vertex() {
 			UV = vec2((UV.x - 0.12) / 0.76, (UV.y - 0.547) / 0.453) * 0.5 + q;
 			v.xz *= 0.55;
 			v.y *= 1.15;
-		} else if (ac2 > 0.80) {                   // rumput tinggi berbulir
+		} else {                   // rumput tinggi berbulir
 			UV.y = (UV.y - 0.547) / 0.453 * 0.54;
 			v.y *= 1.45;
 		}

@@ -23,13 +23,13 @@ void vertex() {
 }
 
 float punggung(float a, float s, float o) {
-	return texture(derau, vec2(a * s + o, o * 1.7)).r * 0.65 + texture(derau, vec2(a * s * 3.1 + o, 0.3 + o)).g * 0.25 + texture(derau, vec2(a * s * 9.0, 0.7 + o)).b * 0.10;
+	return texture(derau, vec2(a * s + o, o * 1.7)).r * 0.70 + texture(derau, vec2(a * s * 2.0 + o, 0.3 + o)).g * 0.24 + texture(derau, vec2(a * s * 5.0, 0.7 + o)).b * 0.06;
 }
 
 void fragment() {
 	vec3 d = normalize(dw);
 	float h = max(d.y, 0.0);
-	vec3 c = mix(kaki, atas, pow(h, 0.52));
+	vec3 c = mix(kaki, atas, 1.0 - exp(-h * 2.4));
 	vec3 mh = normalize(arah);
 	float s = max(dot(d, mh), 0.0);
 	c += surya * (pow(s, 5.0) * 0.14 + pow(s, 48.0) * 0.30);
@@ -44,17 +44,17 @@ void fragment() {
 		c = mix(c, aw, a * smoothstep(0.01, 0.20, d.y) * 0.95);
 		vec2 g = d.xz / (d.y + 0.4) * 70.0;
 		float r = fract(sin(dot(floor(g), vec2(127.1, 311.7))) * 43758.5453);
-		c += vec3(smoothstep(0.16, 0.0, length(fract(g) - 0.5)) * step(0.972, r)) * bintang * (1.0 - a) * (0.6 + 0.4 * sin(TIME * 2.0 + r * 90.0));
+		c += vec3((1.0 - smoothstep(0.0, 0.16, length(fract(g) - 0.5))) * step(0.972, r)) * bintang * (1.0 - a) * (0.6 + 0.4 * sin(TIME * 2.0 + r * 90.0));
 		c += surya * smoothstep(0.99935, 0.9997, s) * 4.0 * (1.0 - a * 0.9);
 	}
 	float az = atan(d.x, d.z) / 6.28318;
 	for (int i = 0; i < 3; i++) {
 		float f = float(i);
-		float t = (punggung(az, 3.0 + f * 2.0, 0.13 + f * 0.31) - 0.28) * (0.30 - f * 0.075) * gunung;
-		float m = smoothstep(t + 0.003, t - 0.003, d.y);
-		vec3 gw = mix(kaki, gunung_w, 0.22 + f * 0.22) * (0.88 + 0.24 * punggung(az + d.y * 0.4, 14.0, 0.5 + f));
-		c = mix(c, mix(gw, kaki, smoothstep(0.06, -0.01, d.y) * 0.75), m);
+		float t = (punggung(az, 1.0 + f, 0.13 + f * 0.31) - 0.28) * (0.30 - f * 0.075) * gunung;
+		float m = (1.0 - smoothstep(t - 0.002, t + 0.002, d.y));
+		vec3 gw = mix(kaki, gunung_w, 0.42 + f * 0.20) * (0.88 + 0.24 * punggung(az + d.y * 0.4, 4.0, 0.5 + f));
+		c = mix(c, mix(gw, kaki, (1.0 - smoothstep(-0.01, 0.06, d.y)) * 0.75), m);
 	}
-	c = mix(c, kaki, smoothstep(0.02, -0.03, d.y));
+	c = mix(c, kaki, (1.0 - smoothstep(-0.03, 0.02, d.y)));
 	ALBEDO = c;
 }

@@ -501,23 +501,21 @@ func _build_crops(map_id: String) -> void:
 					spots.append(Vector3(x + 0.5, 0.0, y + 0.2 + i * 0.3))
 	if spots.is_empty():
 		return
-	var h: float = [0.08, 0.18, 0.32, 0.42][crop_stage]
-	var col: Color = [Color("8fbf5a"), Color("6fae45"), Color("4f9a3a"), Color("d9b440")][crop_stage]
-	var mesh := BoxMesh.new()
-	mesh.size = Vector3(0.12, h, 0.12)
-	var m := StandardMaterial3D.new()
-	m.albedo_color = col
-	m.roughness = 0.9
-	mesh.material = m
+	# 3.0.0: tanaman sungguhan per tahap (bibit, tunas, batang hijau berbulir, gandum menguning).
+	var Flora: GDScript = load("res://games/adventure/scripts/visual/flora.gd")
+	var id: String = ["helai", "rumput", "gandum_hijau", "gandum"][crop_stage]
+	var tg: float = [0.42, 0.85, 0.80, 0.86][crop_stage]
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = mesh
+	mm.mesh = Flora.mesh(id)
 	mm.instance_count = spots.size()
 	for i in spots.size():
-		var off := Vector3((float(i % 5) - 2.0) * 0.12, h * 0.5 + 0.05, 0.0)
-		mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, spots[i] + off))
+		var ac := fposmod(sin(float(i) * 12.9898) * 43758.5453, 1.0)
+		var sk := tg * (0.85 + 0.3 * ac)
+		mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, ac * TAU).scaled(Vector3(maxf(sk, 0.6), sk, maxf(sk, 0.6))), spots[i] + Vector3((ac - 0.5) * 0.3, 0.0, 0.0)))
 	var mmi := MultiMeshInstance3D.new()
 	mmi.name = "Tanaman"
+	mmi.material_override = Flora.bahan(34.0)
 	mmi.multimesh = mm
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	world._npc_root.add_child(mmi)

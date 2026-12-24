@@ -7,7 +7,7 @@ import numpy as np, json, os, sys, math
 from scipy import sparse
 AS=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../../client/games/adventure/assets/dalam/')
 from tekstur import LAPIS, simpan, lin, srgb
-SK=dict(batu_gotik=2.4,batu_halus=2.5,batu_halaman=3.2,marmer=4.,karpet=1.,panji=1.,emas=.8,besi=1.,polos=1.,gua=3.,gua_lantai=2.2,batu_orc=2.2,lantai_orc=3.,
+SK=dict(batu_gotik=2.4,batu_halus=2.5,batu_halaman=3.2,marmer=4.,karpet=1.,panji=1.,emas=.8,besi=1.,polos=1.,gua=3.,gua_lantai=3.1,batu_orc=2.2,lantai_orc=3.,
  kayu_tua=1.3,balok=1.1,baja=.6,lantai_kayu=1.6,lantai_kayu2=1.4,plester=1.8,batu_desa=1.7,papan=1.2,karpet2=1.,kain=.5,lingkar_batu=1.)
 R_CAHAYA=4.0
 def rotx(a): c,s=math.cos(a),math.sin(a); return np.array([[1,0,0],[0,c,-s],[0,s,c]])
@@ -159,7 +159,7 @@ class Adegan:
                 nt.links.new(e.outputs[0],out.inputs[0])
             else:
                 d=nt.nodes.new('ShaderNodeBsdfDiffuse')
-                if k[0]=='barang': im=nt.nodes.new('ShaderNodeTexImage');im.image=bpy.data.images.load(AS+'bahan/barang_a.webp',check_existing=True);nt.links.new(im.outputs[0],d.inputs[0])
+                if k[0]=='barang': im=nt.nodes.new('ShaderNodeTexImage');im.image=bpy.data.images.load(s._barang_kecil(),check_existing=True);nt.links.new(im.outputs[0],d.inputs[0])
                 else:
                     c=rata[k[1]]*(L[0]['rona'] if L[0]['rona'].ndim==1 else 1.); d.inputs[0].default_value=(*np.clip(c,0,.9),1)
                 nt.links.new(d.outputs[0],out.inputs[0])
@@ -172,6 +172,11 @@ class Adegan:
                 d=bpy.data.lights.new('l','SUN');d.energy=l['e'];d.angle=l['r'];o=bpy.data.objects.new('l',d);v=l['d'];o.rotation_euler=Vector((v[0],-v[2],v[1])).to_track_quat('-Z','Y').to_euler()
             d.color=c;sc.collection.objects.link(o)
         s.bpy=bpy;s.sc=sc
+    def _barang_kecil(s):
+        f='/home/claude/kerja/bahan/dalam/barang_kecil.png'
+        from PIL import Image
+        if not os.path.exists(f) or os.path.getmtime(f)<os.path.getmtime(AS+'bahan/barang_a.webp'): Image.open(AS+'bahan/barang_a.webp').convert('RGB').resize((1024,1024),Image.BOX).save(f)
+        return f
     def _sasaran(s,V,uv=None):
         bpy=s.bpy;n=len(V)//3;me=bpy.data.meshes.new('t');me.vertices.add(len(V));me.vertices.foreach_set('co',np.stack([V[:,0],-V[:,2],V[:,1]],1).ravel().astype(np.float32))
         me.loops.add(n*3);me.loops.foreach_set('vertex_index',np.arange(n*3,dtype=np.int32));me.polygons.add(n);me.polygons.foreach_set('loop_start',np.arange(0,n*3,3,dtype=np.int32));me.update()
@@ -181,6 +186,7 @@ class Adegan:
         for q in s.sc.objects: q.select_set(False)
         ob.select_set(True);bpy.context.view_layer.objects.active=ob;return ob,me,m
     def panggang_titik(s,P,N,smp=96):
+        if len(P)>70000: return np.concatenate([s.panggang_titik(P[i:i+60000],N[i:i+60000],smp) for i in range(0,len(P),60000)])
         """cahaya (rgb) di titik P bernormal N"""
         s.sc.cycles.samples=smp;a=np.where(np.abs(N[:,[1]])<.9,np.array([[0,1.,0]]),np.array([[1.,0,0]]));t=np.cross(a,N);t/=np.linalg.norm(t,axis=1,keepdims=True)+1e-9;b=np.cross(N,t);e=.012
         V=np.stack([P+t*e,P-t*e*.5+b*e*.87,P-t*e*.5-b*e*.87],1).reshape(-1,3)
@@ -232,7 +238,7 @@ class Adegan:
             for kol in range(q.shape[1]): hs=(hs^q[:,kol].astype(np.int64).astype(np.uint64))*np.uint64(0x9E3779B97F4A7C15);hs^=hs>>np.uint64(29)
             _,i,inv=np.unique(hs,return_index=True,return_inverse=True);inv=inv.ravel();del q,hs
             C=np.stack([np.bincount(inv,cen.reshape(-1,3)[:,d])/np.bincount(inv) for d in range(3)],1)
-            out[mat]=dict(K=K[i],F=inv.reshape(-1,3),C=C)
+            out[mat]=dict(K=K[i].astype(np.float32),F=inv.reshape(-1,3).astype(np.int32),C=C.astype(np.float32));del K
         G.clear();import gc;gc.collect()
         s.cycles(dunia);s.b=[];s._br=None;gc.collect()
         for mat,o in out.items():

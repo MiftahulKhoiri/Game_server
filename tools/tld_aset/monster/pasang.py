@@ -28,7 +28,7 @@ detect_3d/compress_to=0
 '''
 for k in sys.argv[1:]:
     for s in "anoe":
-        p=B+"olah/%s_%s.png"%(k,s)
+        p=B+"olah/kulit/%s_%s.png"%(k,s); p=p if os.path.exists(p) else B+"olah/%s_%s.png"%(k,s)
         if not os.path.exists(p): continue
         im=cv2.imread(p)
         if s in "o" and im.shape[0]>1024: im=cv2.resize(im,(1024,1024),interpolation=cv2.INTER_AREA)

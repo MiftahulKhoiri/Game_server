@@ -48,7 +48,8 @@ def warna(a,vf,nama,M=None,ang=32,rona=(1,1,1),sk=None,**kw):
     u=u*np.array([1/8,1/4])+np.array([(x+.5)/8,(y+.5)/4]);a.m(vf,'polos',M,uv=u,ang=ang,rona=rona,**kw)
 def pilar(a,x,z,kaki=3.9,rr=.31,cincin=True,atas=True):
     M=T((x,0,z));O=T((x,0,z),math.pi/8)
-    a.m(putar([(.60,0),(.60,.20),(.55,.25),(.55,.40),(.50,.47),(.46,.50),(.46,.56),(.40,.62),(.36,.66)],8),'batu_halus',O,ang=20)
+    okt=lambda t:math.cos(math.pi/8)/math.cos((t+math.pi/8)%(math.pi/4)-math.pi/8)*1.0
+    a.m(bintang([(.60,0),(.60,.10),(.60,.20),(.55,.25),(.55,.32),(.55,.40),(.50,.47),(.46,.50),(.46,.56),(.40,.62),(.36,.66)],32,okt),'batu_halus',M,ang=20)
     ys=np.linspace(.64,kaki,7);lk=lambda t:1+.17*abs(math.cos(4*t))**.55-.05
     a.m(bintang([(rr,y) for y in ys],32,lk),'batu_halus',M,ang=50,rona=(.95,.95,1.0))
     if cincin:
@@ -153,7 +154,7 @@ def lantai_petak(a,rows,isi,lap,y=0.,kecuali='',sk=None,rona=(1,1,1),seg=1):
             else: x+=1
     V,F=gabung(L);sk=sk or SK[lap];a.m((V,F),lap,uv=V[F][:,:,[0,2]]/sk,mat='lantai',N=np.broadcast_to(np.array([0,1.,0]),(len(F),3,3)),rona=rona)
 def karpet(a,x0,x1,z0,z1,lap='karpet',y=.008,arah='z',panj=2.):
-    V,F=bidang((x0,y,z1),(x1-x0,0,0),(0,0,-(z1-z0)),1,max(1,int((z1-z0)/3)));P=V[F];w=x1-x0
+    V,F=bidang((x0,y,z1),(x1-x0,0,0),(0,0,-(z1-z0)),1,max(1,int((z1-z0)/3)));P=V[F];w=x1-x0;panj=panj*.8
     uv=np.stack([(P[:,:,0]-x0)/w,P[:,:,2]/(w*panj)],2) if arah=='z' else np.stack([(P[:,:,2]-z0)/(z1-z0),P[:,:,0]/((z1-z0)*panj)],2);a.m((V,F),lap,uv=uv,mat='lantai',N=np.broadcast_to(np.array([0,1.,0]),(len(F),3,3)))
 def lava(a,rows,y=-.05,e=5.):
     L=[bidang((x,y,z+1),(1,0,0),(0,0,-1),1,1) for z,r in enumerate(rows) for x,c in enumerate(r) if c=='L']

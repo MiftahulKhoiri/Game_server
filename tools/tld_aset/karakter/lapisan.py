@@ -211,8 +211,11 @@ L("kl_kulit", "kilt", _)
 # --- jubah ---
 def _jb(gaya):
     def f(K_, pt, U):
-        bahan(K_, pt); m = K_.m("kain")
-        if gaya == "polos": K_.pita(m, .004, .016, (.72, .56, .30), .4, .55, .0008)
+        bahan(K_, pt); m = K_.m("kain"); a, b, Wm, Hm, no = lokal(K_, pt); p = K_.pos; h_ = b / np.maximum(Hm, 1e-5)
+        fr = bising(np.stack([p[..., 0] * 1.0, p[..., 1] * .10, p[..., 2] * 0], -1), 26, 3, 151); K_.h[m] += (.0045 * fr * (.3 + h_))[m]; K_.rgb[m] *= (1 + .13 * fr)[m][:, None]        # lipatan tegak halus
+        kot = np.clip((h_ - .80) / .20 + .35 * bising(p, 14, 4, 153), 0, 1); K_.rgb[m] *= (1 - .42 * kot)[m][:, None]      # keliman kotor
+        us = np.clip(1.6 * np.exp(-(K_.tepi / .010) ** 2) * (bising(p, 90, 3, 155) * .8 + .5), 0, 1); K_.rgb[m] = K_.rgb[m] * (1 - .35 * us[m])[:, None]
+        if gaya == "polos": sulur(K_, m, .010, .026, (.50, .40, .24), .3)
         if gaya == "bangsawan": sulur(K_, m, .012, .050, (.92, .74, .36)); K_.pita(m, .002, .010, (.92, .74, .36)); K_.pita(m, .068, .074, (.92, .74, .36))
         if gaya == "bintang":
             rg = np.random.default_rng(9); yy, xx = np.nonzero(m); i = rg.choice(len(yy), 150, replace=False); r = rg.random(150) ** 3 * .022 + .005

@@ -432,12 +432,14 @@ static func rakit_tokoh(id: String) -> Node3D:
 	var d := data(id)
 	var pot: Dictionary = d.pot
 	if not _jala_tokoh.has(id):
+		var bk := _mat("tokohk_" + id, "tokoh", {"tex_a": _tek(id + "_ka.webp"), "tex_n": _tek(id + "_kn.webp"), "tex_o": _tek(id + "_ko.webp")})
+		var bj := _mat("tokohj_" + id, "tokoh", {"tex_a": _tek(id + "_ja.webp"), "tex_n": _tek(id + "_jn.webp"), "tex_o": _tek(id + "_jo.webp")})
 		var bd := _mat("tokoh_" + id, "tokoh", {"tex_a": _tek(id + "_a.webp"), "tex_n": _tek(id + "_n.webp"), "tex_o": _tek(id + "_o.webp")})
 		var wj := ArrayMesh.new()
 		wj.blend_shape_mode = Mesh.BLEND_SHAPE_MODE_RELATIVE
 		wj.add_blend_shape("kedip")
 		wj.add_blend_shape("bicara")
-		for k: Array in [["kepala", bd], ["kelopakR", null], ["kelopakL", null]]:
+		for k: Array in [["kepala", bk], ["kelopakR", null], ["kelopakL", null]]:
 			var t := Tumpukan.new()
 			t.tambah(pot[k[0]][0], Color(1, 1, 1), 0, pot[k[0]][0].P)
 			_permukaan(wj, t, k[1] if k[1] != null else _mat(id + k[0], "kelopak", {"tex": _tek("%s_%s.png" % [id, k[0]])}), _selisih(t.P.size(), [[pot[k[0]][0], 0]]))
@@ -447,7 +449,7 @@ static func rakit_tokoh(id: String) -> Node3D:
 		for q: Array in [[bs, "badan", 0], [jh, "jauh", 0]]:
 			var t := Tumpukan.new()
 			t.tambah(pot[q[1]][0], Color(1, 1, 1), 0, pot[q[1]][0].P)
-			_permukaan(q[0], t, bd)
+			_permukaan(q[0], t, bd if q[1] == "badan" else bj)
 			var g := Tumpukan.new()
 			var tk: Variant = pot.tongkat[0 if q[1] == "badan" else 1]
 			g.tambah(tk, ungu, int(data("f").lapis.senjata_c), tk.P)

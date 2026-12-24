@@ -2264,7 +2264,7 @@ func _run() -> void:
 	_check(atr._equip_list.get_child_count() >= 3, "tab Perlengkapan menampilkan statistik dan slot (%d baris)" % atr._equip_list.get_child_count())
 	atr._show_page(1)
 	await process_frame
-	_check(atr._page_ally.visible and not atr._page_equip.visible and atr._hero_tabs.size() == 5 and atr._ally_btn.text != "", "tab Pendamping menampilkan 5 pahlawan dan tombol beli/pasang (%s)" % atr._ally_btn.text)
+	_check(atr._page_ally.visible and not atr._page_equip.visible and atr._hero_tabs.size() == load("res://games/adventure/scripts/heroes.gd").LIST.size() and atr._ally_btn.text != "", "tab Pendamping menampilkan 5 pahlawan + Ametis dan tombol beli/pasang (%s)" % atr._ally_btn.text)
 	# Pasang prajurit: pengatur jumlah (v0.49.1)
 	Session.player.state["soldiers"] = 3
 	Session.player.state["soldiers_rest"] = 1

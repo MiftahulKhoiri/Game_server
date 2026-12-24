@@ -142,7 +142,7 @@ class Serangga:
             q=Pose(s.r); q.geser("badan",(0,-y*H,z*H)); q.p("badan",cond); q.p("kepala",kep,0,4*sn(t,.1)); q.p("abdomen",ab+3*sn(t*2))
             for i in range(len(s.L["kaki"])):
                 for c,k in (("l",1),("r",-1)):
-                    A="k%da.%s"%(i,c); Bn="k%db.%s"%(i,c); m,zz,a=gait(t,(0 if (i+(c=="r"))%2 else .5),.55,amp*H,.28*H*(amp>0)); tj=s.r.t[Bn]+np.array([0,-m,zz]); kn=s.r.t[A]-(s.r.h[A]+s.r.t[Bn])/2
+                    A="k%da.%s"%(i,c); Bn="k%db.%s"%(i,c); m,zz,a=gait(t,(0 if (i+(c=="r"))%2 else .5),.55,amp*H,.28*H*(amp>0)); tj=np.array([s.r.t[Bn][0],s.r.t[Bn][1]-m,.006+zz]); kn=s.r.t[A]-(s.r.h[A]+s.r.t[Bn])/2
                     if lompat>0:
                         tj=tj*(1-lompat)+lompat*(s.r.t[Bn]+np.array([0,-y*H+(0.8*H if i==2 else -.1*H),z*H*0.92+0.1*H]))
                     q.ik(A,Bn,tj,sat(kn+np.array([0,0,1e-3])))

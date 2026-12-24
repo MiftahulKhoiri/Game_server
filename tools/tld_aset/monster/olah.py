@@ -9,9 +9,9 @@ B=os.environ.get("BAHAN","/home/claude/kerja/bahan/monster/")
 nm=sys.argv[1]; TRI=int(sys.argv[2]) if len(sys.argv)>2 else 8500; UK=int(sys.argv[3]) if len(sys.argv)>3 else 1024; PUT=float(sys.argv[4]) if len(sys.argv)>4 else 0
 VOX=float(os.environ.get("VOX","0.0042")); t0=time.time()
 def log(*a): print("[%s %.0fs]"%(nm,time.time()-t0),*a,flush=True)
-z=np.load(B+"tri/%s.npz"%nm); V=z["v"].astype(np.float64); F=z["f"]; A=z["a"]; GX=z["gx"].astype(np.float64)
+z=np.load(B+"tri/%s.npz"%nm); V=z["v"].astype(np.float64); F=z["f"]; A=z["a"]; GS="gx" in z; GX=z["gx"].astype(np.float64) if GS else V
 c,s=np.cos(np.radians(PUT)),np.sin(np.radians(PUT)); R=np.array([[c,-s,0],[s,c,0],[0,0,1]])
-V=V@R.T; GX=GX@R.T; N=(A[:,3:6]*2-1)@R.T
+GX=GX@R.T; V=V@R.T; N=(A[:,3:6]*2-1)@R.T
 bpy.ops.wm.read_factory_settings(use_empty=True)
 def objek(v,f,n):
     me=bpy.data.meshes.new(n); me.from_pydata(v.tolist() if len(v)<1 else v,[],f.tolist()); o=bpy.data.objects.new(n,me); bpy.context.collection.objects.link(o); bpy.context.view_layer.objects.active=o; o.select_set(True); return o
@@ -64,13 +64,15 @@ dd,ii=KT.query(pos,k=8,workers=2); nn=N[ii]; nn/=np.linalg.norm(nn,axis=-1,keepd
 q=np.exp(-(dd/0.0035)**2)*np.clip(np.einsum("ijk,ik->ij",nn,nl)+0.3,0.001,None)+1e-12; q/=q.sum(1,keepdims=True)
 nh=np.einsum("ij,ijk->ik",q,nn); nh/=np.linalg.norm(nh,axis=1,keepdims=True)+1e-9; ph=np.einsum("ij,ijk->ik",q,V[ii]); wm=np.einsum("ij,ijk->ik",q,W[ii])
 # warna dari gaussian terdekat (kovarians + kepadatan)
-gs=z["gs"].astype(np.float64); r=z["gr"].astype(np.float64); r/=np.linalg.norm(r,axis=1,keepdims=True); w0,x,y,zz=r.T
-RM=np.stack([1-2*(y*y+zz*zz),2*(x*y-w0*zz),2*(x*zz+w0*y),2*(x*y+w0*zz),1-2*(x*x+zz*zz),2*(y*zz-w0*x),2*(x*zz-w0*y),2*(y*zz+w0*x),1-2*(x*x+y*y)],-1).reshape(-1,3,3); RM=R@RM
-go=np.clip(z["go"],0,1); gc=np.clip(z["gc"],0,1); sel=go>0.05; GX,gs,RM,go,gc=GX[sel],gs[sel],RM[sel],go[sel],gc[sel]; gs=np.maximum(gs,0.0012)
-KG=cKDTree(GX); col=np.empty((len(pos),3)); 
-for a0 in range(0,len(pos),100000):
-    p=ph[a0:a0+100000]; d1,i1=KG.query(p,k=24,workers=2); dl=p[:,None]-GX[i1]; loc=np.einsum("nkji,nkj->nki",RM[i1],dl)/gs[i1]
-    e=go[i1]*np.exp(-0.5*np.clip((loc**2).sum(-1),0,40))+1e-9*np.exp(-d1/0.004); e/=e.sum(1,keepdims=True); col[a0:a0+100000]=np.einsum("nk,nkc->nc",e,gc[i1])
+if GS:
+    gs=z["gs"].astype(np.float64); r=z["gr"].astype(np.float64); r/=np.linalg.norm(r,axis=1,keepdims=True); w0,x,y,zz=r.T
+    RM=np.stack([1-2*(y*y+zz*zz),2*(x*y-w0*zz),2*(x*zz+w0*y),2*(x*y+w0*zz),1-2*(x*x+zz*zz),2*(y*zz-w0*x),2*(x*zz-w0*y),2*(y*zz+w0*x),1-2*(x*x+y*y)],-1).reshape(-1,3,3); RM=R@RM
+    go=np.clip(z["go"],0,1); gc=np.clip(z["gc"],0,1); sel=go>0.05; GX,gs,RM,go,gc=GX[sel],gs[sel],RM[sel],go[sel],gc[sel]; gs=np.maximum(gs,0.0012)
+    KG=cKDTree(GX); col=np.empty((len(pos),3)); 
+    for a0 in range(0,len(pos),100000):
+        p=ph[a0:a0+100000]; d1,i1=KG.query(p,k=24,workers=2); dl=p[:,None]-GX[i1]; loc=np.einsum("nkji,nkj->nki",RM[i1],dl)/gs[i1]
+        e=go[i1]*np.exp(-0.5*np.clip((loc**2).sum(-1),0,40))+1e-9*np.exp(-d1/0.004); e/=e.sum(1,keepdims=True); col[a0:a0+100000]=np.einsum("nk,nkc->nc",e,gc[i1])
+else: col=wm
 log("warna; beda jala-gaussian %.3f"%np.abs(col-wm).mean())
 # AO dari jala ringan (sinar belahan)
 bv=BVHTree.FromPolygons([Vector(q) for q in v],f.tolist()); rg=np.random.default_rng(1); H=rg.normal(size=(40,3)); H/=np.linalg.norm(H,axis=1,keepdims=True); ao=np.empty(nv)

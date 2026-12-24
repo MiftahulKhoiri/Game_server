@@ -11,6 +11,7 @@ uniform float batas = 0.0;              // > 0: mengecil lalu hilang di jarak in
 uniform float jarak_pahlawan = 0.0;     // > 0: bagian antara kamera dan pahlawan memudar
 varying float lapis;
 varying float jauh;
+varying float singkir;
 varying vec3 rona2;
 
 void vertex() {
@@ -26,6 +27,16 @@ void vertex() {
 	float besar = clamp(VERTEX.y * 0.35, 0.35, 1.4);
 	vec3 ge = vec3(sin(t * 1.1 + o.x * 0.35 + o.z * 0.2) * 0.075 * besar + sin(t * 3.1 + w.z * 1.7 + w.y * 1.3) * 0.028, sin(t * 2.7 + w.x * 2.1) * 0.014, cos(t * 0.9 + o.z * 0.3) * 0.05 * besar + sin(t * 3.7 + w.x * 1.9) * 0.022) * g;
 	VERTEX += (vec4(ge, 0.0) * MODEL_MATRIX).xyz / max(dot(MODEL_MATRIX[1].xyz, MODEL_MATRIX[1].xyz), 0.01);
+	// pohon utuh yang berdiri di antara kamera dan pahlawan disingkirkan (UV2.y = jari tajuk); bayangannya tetap ada
+	singkir = 0.0;
+	if (jarak_pahlawan > 0.0 && PROJECTION_MATRIX[3][3] < 0.5 && UV2.y > 0.0) {
+		vec2 f = normalize(-INV_VIEW_MATRIX[2].xz);
+		vec2 rl = o.xz - CAMERA_POSITION_WORLD.xz;
+		float maju = dot(rl, f);
+		float sisi = abs(rl.x * f.y - rl.y * f.x);
+		float jt = UV2.y * length(MODEL_MATRIX[0].xyz);
+		singkir = (1.0 - smoothstep(jarak_pahlawan * 0.88, jarak_pahlawan * 0.98, maju)) * smoothstep(-jt - 0.6, -jt - 0.1, maju) * (1.0 - smoothstep(0.75 + jt * 0.75, 1.05 + jt * 0.9, sisi));
+	}
 	float r = fract(sin(dot(o.xz, vec2(12.9898, 78.233))) * 43758.5453);
 	rona2 = COLOR.rgb * 2.0 * mix(vec3(0.86, 0.92, 0.86), vec3(1.14, 1.05, 0.95), r);
 }
@@ -37,16 +48,13 @@ float titik(vec2 p) {
 void fragment() {
 	if (jarak_pahlawan > 0.0) {
 		float d = -VERTEX.z;
-		float r = length(VERTEX.xy) / max(d, 0.05);
-		float dn = step(2.5, lapis);   // daun disingkirkan lebih luas daripada batang
-		float buka = (1.0 - smoothstep(jarak_pahlawan - 0.8, jarak_pahlawan - 0.35, d)) * (1.0 - smoothstep(mix(0.24, 0.80, dn), mix(0.40, 0.98, dn), r));
-		buka = max(buka, 1.0 - smoothstep(mix(0.6, 2.2, dn), mix(1.3, 3.0, dn), d));
-		if (buka * 0.97 > titik(FRAGCOORD.xy)) {
+		float buka = max(singkir, 1.0 - smoothstep(0.7, 1.3, d));
+		if (buka > 0.98 || buka * 0.97 > titik(FRAGCOORD.xy)) {
 			discard;
 		}
 	}
 	float l = floor(lapis + 0.5);
-	vec4 c = texture(gambar, vec3(UV, l), l > 2.5 ? -0.8 : -0.3);
+	vec4 c = l > 50.0 ? vec4(0.36, 0.40, 0.30, 1.0) : texture(gambar, vec3(UV, l), l > 2.5 ? -0.8 : -0.3);
 	if (l > 2.5) {
 		// kartu yang dilihat hampir dari sisinya dihilangkan supaya tidak tampak sebagai lembaran
 		float miring = abs(dot(normalize(cross(dFdx(VERTEX), dFdy(VERTEX))), normalize(VERTEX)));

@@ -18,7 +18,7 @@ def ringan(q, tris):
     return r
 
 
-ALIS = {"m": {"tegas": "eyebrow003", "tipis": "eyebrow001", "tebal": "eyebrow009", "melengkung": "eyebrow012"}, "f": {"tegas": "eyebrow006", "tipis": "eyebrow010", "tebal": "eyebrow002", "melengkung": "eyebrow004"}}
+ALIS = {"m": {"tegas": "eyebrow012", "tipis": "eyebrow010", "tebal": "eyebrow009", "melengkung": "eyebrow008"}, "f": {"tegas": "eyebrow010", "tipis": "eyebrow006", "tebal": "eyebrow001", "melengkung": "eyebrow011"}}
 RAMBUT = {"pendek": ("mh/hair/short02", 2500), "pendek2": ("mh/hair/short04", 2600), "pendek3": ("mh/hair/short01", 2200), "lurus": ("mh/hair/bob02", 1922), "gelombang": ("mh/hair/bob01", 2400), "panjang": ("mh/hair/long01", 2400),
           "ikal": ("mh/hair/afro01", 3400), "kepang": ("mh/hair/braid01", 2192), "kuncir": ("mh/hair/ponytail01", 2400)}
 
@@ -165,7 +165,8 @@ def buat(jk):
         r = b.pakai(K + "/dl/" + p)
         for m1 in ("muka_bulat", "muka_persegi", "muka_lancip"):
             r.morf[m1] = b.morf(r, MORF[m1])
-        T, _ = segitiga(r.f); r.v = r.v + normal(r.v, T) * .0022
+        T, _ = segitiga(r.f); r.v = r.v + normal(r.v, T) * .0045
+        ck = h + np.array([0, .075, .010]) * s; e_ = r.v - ck; at = np.clip((e_[:, 1] / s + .02) / .06, 0, 1)[:, None]; r.v = r.v + e_ * [.05, .075, .06] * at * (1.25 if n.startswith("pendek") else 1.0)      # volume
         r = kurangi(r, tr, False)
         if n in ("panjang", "kepang", "kuncir"):      # ujung rambut mengikuti ruas goyang
             y = [b.kepala[f"rambut{i}"][1] for i in (1, 2, 3)]
