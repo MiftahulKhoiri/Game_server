@@ -35,6 +35,15 @@ static func _dari_monster(id: String) -> Node3D:
 ## Manusia 3.0: rig berisi orang rakitan. Pahlawan memakai busana kelasnya sampai dress() dipanggil.
 static func _orang(id: String) -> Node3D:
 	var rig := Rig.new()
+	if Orang.ada_tokoh(id):
+		var t: Node3D = Orang.rakit_tokoh(id)
+		rig.add_child(t)
+		rig.setup("biped", {})
+		rig.pakai_orang(t)
+		rig.orang_berubah("sihir")
+		rig.scale = Vector3.ONE * SKALA_ORANG * 0.97
+		rig.set_meta("model", id)
+		return rig
 	var r: Dictionary = Resep.pahlawan(id, 0, {}, {}) if HEROES.has(id) else Resep.warga("", id)
 	var o: Node3D = Orang.rakit(r)
 	rig.add_child(o)
@@ -274,7 +283,7 @@ static func create(id: String) -> Node3D:
 	var mo := _dari_monster(id)
 	if mo != null:
 		return mo
-	if Resep.ada(id) and Orang.ada():
+	if (Resep.ada(id) or Orang.ada_tokoh(id)) and Orang.ada():
 		var no := _orang(id)
 		no.name = id
 		return no

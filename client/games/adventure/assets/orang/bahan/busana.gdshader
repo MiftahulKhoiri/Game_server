@@ -24,7 +24,7 @@ void fragment() {
 	// pantulan langit tiruan: cakrawala terang, tanah gelap; dikali AMBIENT lewat ALBEDO (bukan EMISSION) supaya malam tetap gelap
 	float ck = smoothstep(-0.25, 0.10, rw.y) * (1.0 - 0.45 * smoothstep(0.15, 0.9, rw.y));
 	float pita = exp(-pow((rw.y - 0.12) * 4.5, 2.0));
-	float env = mix(0.42, 1.30, ck) + pita * 0.55 * (1.0 - o.g);
+	float env = mix(0.58, 1.10, ck) + pita * 0.42 * (1.0 - o.g);
 	c *= mix(1.0, env, m);
 	ALBEDO = c;
 	METALLIC = m * 0.35;

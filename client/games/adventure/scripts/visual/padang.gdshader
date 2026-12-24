@@ -12,7 +12,7 @@ uniform float sisi = 22.0;
 uniform float angin = 1.0;
 uniform float hutan = 0.0;       // 0 rumput padang, 1 pakis & semanggi lantai hutan
 uniform vec3 rona_a = vec3(0.92, 1.0, 0.82);
-uniform vec3 rona_b = vec3(1.35, 1.22, 0.86);
+uniform vec3 rona_b = vec3(1.20, 1.12, 0.86);
 uniform float basah = 0.0;
 varying float lapis;
 varying vec3 rona;

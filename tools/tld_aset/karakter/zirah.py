@@ -116,7 +116,7 @@ def zirah(U, gaya="ksatria"):
         c = Pn.kisi(G, .005, "baja", "sirip", bobot={"upperarm.l": .35, "clavicle.l": .65}); Pn.cerminkan(c, "sirip_r")
     # --- lengan ---
     if berat:
-        c = Pn.tabung(U.lgn, A, E, [0, 0, 1.], np.linspace(.42, .80, 5), -180, 180, 15, lepas=.014, halus=8, lingkar=True, nama="lengan_atas", bobot={"upperarm.l": 1}, R=.2, maks=.10); Pn.cerminkan(c, "lengan_atas_r")
+        c = Pn.tabung(U.lgn, A, E, [0, 0, 1.], np.linspace(.42, .80, 5), -180, 180, 15, lepas=.024, halus=8, lingkar=True, nama="lengan_atas", bobot={"upperarm.l": 1}, R=.2, maks=.10); Pn.cerminkan(c, "lengan_atas_r")
         # siku: kubah + kipas
         el = E; d_ = u(np.array([.45, .10, -.95])); y_ = u(np.cross(d_, ax)); G = np.zeros((7, 13, 3)); xx = u(Ha - A)
         for iv in range(7):
@@ -131,16 +131,16 @@ def zirah(U, gaya="ksatria"):
     # --- kaki ---
     if berat:
         H, Kn, An = k["upperleg.l"], k["lowerleg.l"], k["foot.l"]
-        c = Pn.tabung(U.kaki, H, Kn, [.25, 0, 1.], np.linspace(.42, .90, 7), -128, 150, 15, lepas=.014, halus=7, nama="paha", bobot={"upperleg.l": 1}, R=.3, bentuk=lambda u_, v, a: .005 * g_(u_, .2)); Pn.cerminkan(c, "paha_r")
+        c = Pn.tabung(U.kaki, H, Kn, [.25, 0, 1.], np.linspace(.36, .92, 8), -134, 156, 17, lepas=.028, halus=7, nama="paha", bobot={"upperleg.l": 1}, R=.3, bentuk=lambda u_, v, a: .005 * g_(u_, .2)); Pn.cerminkan(c, "paha_r")
         G = np.zeros((7, 13, 3)); d_ = u([.06, .02, 1.]); xx = u(An - H)
         zk = U.kaki.luar(Kn, d_, .2); zk = .055 if zk != zk else zk
         for iv in range(7):
             for j in range(13):
                 th = math.radians(-105 + 210 * j / 12); al = math.radians(-66 + 132 * iv / 6)
-                r = (zk + .014) * (1 + .16 * g_(math.degrees(th), 22) * math.cos(al))
+                r = (zk + .028) * (1 + .16 * g_(math.degrees(th), 22) * math.cos(al))
                 G[iv, j] = Kn + xx * r * math.sin(al) * 1.05 + (d_ * math.cos(th) + np.cross(xx, d_) * math.sin(th) * .92) * r * math.cos(al) ** .55
         c = Pn.kisi(G, .005, "baja", "lutut", bobot={"upperleg.l": .5, "lowerleg.l": .5}); Pn.cerminkan(c, "lutut_r")
-        c = Pn.tabung(U.kaki, Kn, An, [.1, 0, 1.], np.linspace(.13, .96, 9), -180, 180, 17, lepas=.012, halus=5, lingkar=True, nama="betis", bobot={"lowerleg.l": 1}, R=.2, maks=.12,
+        c = Pn.tabung(U.kaki, Kn, An, [.1, 0, 1.], np.linspace(.13, .96, 9), -180, 180, 17, lepas=.022, halus=5, lingkar=True, nama="betis", bobot={"lowerleg.l": 1}, R=.2, maks=.12,
                       bentuk=lambda u_, v, a: .006 * g_(math.degrees(a), 14) + .008 * smooth_((v - .86) / .14)); Pn.cerminkan(c, "betis_r")
     return Pn
 

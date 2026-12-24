@@ -38,8 +38,9 @@ void fragment() {
 	if (jarak_pahlawan > 0.0) {
 		float d = -VERTEX.z;
 		float r = length(VERTEX.xy) / max(d, 0.05);
-		float buka = (1.0 - smoothstep(jarak_pahlawan - 1.0, jarak_pahlawan - 0.3, d)) * (1.0 - smoothstep(0.26, 0.55, r));
-		buka = max(buka, 1.0 - smoothstep(0.6, 1.5, d));
+		float dn = step(2.5, lapis);   // daun disingkirkan lebih luas daripada batang
+		float buka = (1.0 - smoothstep(jarak_pahlawan - 0.8, jarak_pahlawan - 0.35, d)) * (1.0 - smoothstep(mix(0.24, 0.80, dn), mix(0.40, 0.98, dn), r));
+		buka = max(buka, 1.0 - smoothstep(mix(0.6, 2.2, dn), mix(1.3, 3.0, dn), d));
 		if (buka * 0.97 > titik(FRAGCOORD.xy)) {
 			discard;
 		}

@@ -169,7 +169,7 @@ func _process_modification() -> void:
 
 ## Rantai jubah/rambut: selalu jatuh ke bawah menurut gravitasi, terdorong ke belakang saat bergerak, melambai pelan.
 func _gantung(sk: Skeleton3D, awal: String, lajur: Array, induk: String, k: float) -> void:
-	var gi := sk.get_bone_global_pose(sk.find_bone(induk)).basis.get_rotation_quaternion()
+	var gi := sk.get_bone_global_pose(sk.find_bone(induk)).basis.orthonormalized().get_rotation_quaternion()
 	var maju := gi * Vector3(0, 0, 1)
 	var yaw := Quaternion(Vector3.UP, atan2(maju.x, maju.z))
 	for li in lajur.size():
@@ -181,6 +181,7 @@ func _gantung(sk: Skeleton3D, awal: String, lajur: Array, induk: String, k: floa
 			var fr := float(r - 1) / 2.0
 			var angin := sin(_waktu * (1.5 + 2.6 * minf(laju, 3.0) * float(jalan)) - r * 0.9 + li * 0.7) * (0.025 + 0.07 * clampf(_sudut, 0.0, 1.0)) * k
 			var a := (_sudut * (0.55 + 0.45 * fr) + 0.10 * (1.0 if awal == "jubah" else 0.0) + angin) * k
-			var tuju := yaw * Quaternion(Vector3(1, 0, 0), a) * Quaternion(Vector3(0, 0, 1), _miring * (0.4 + 0.6 * fr)) * Quaternion(Vector3(1, 0, 0), PI)
+			var dasar := sk.get_bone_global_rest(bi).basis.get_rotation_quaternion()   # jubah: lurus ke bawah; pita Ametis: miring ke luar
+			var tuju := yaw * Quaternion(Vector3(1, 0, 0), a) * Quaternion(Vector3(0, 0, 1), _miring * (0.4 + 0.6 * fr)) * dasar
 			sk.set_bone_pose_rotation(bi, par.inverse() * tuju)
 			par = tuju

@@ -19,7 +19,7 @@ const SUASANA := {
 }
 
 ## Peta yang dinding batunya memudar bila berada di antara kamera dan pahlawan.
-const PUDAR := {"gua_goblin": true, "gua_batu": true}
+const PUDAR := {"gua_goblin": true, "gua_batu": true, "istana_kegelapan": true, "ruang_takhta": true}
 ## Model batu yang bisa dihancurkan (urutannya sama dengan meta "bongkah" dari gua_dasar.py) dan puingnya.
 const BONGKAH := ["bongkah_0", "bongkah_1", "bongkah_2", "bongkah_3"]
 

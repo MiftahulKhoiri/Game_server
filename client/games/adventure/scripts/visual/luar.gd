@@ -214,6 +214,17 @@ static func mesh_jauh() -> ArrayMesh:
 	return _jauh_mesh
 
 
+## Batasi jumlah jenis per petak-besar (tiap jenis = satu panggilan gambar): yang sedikit digabung ke jenis terbanyak.
+static func _ringkas(kel: Dictionary, saring: Callable, maks: int) -> void:
+	var ids: Array = kel.keys().filter(saring)
+	if ids.size() <= maks:
+		return
+	ids.sort_custom(func(a: String, b: String) -> bool: return kel[a].size() > kel[b].size())
+	for i in range(maks, ids.size()):
+		(kel[ids[i % maks]] as Array).append_array(kel[ids[i]])
+		kel.erase(ids[i])
+
+
 # ---------------------------------------------------------------- pohon
 
 ## Petak '#' (dan pinggiran peta) -> pohon besar, pohon muda, semak. Tiap petak '#' di dalam peta tercatat sebagai benda "pohon".
@@ -298,6 +309,8 @@ static func _pohon(root: Node3D, map_id: String, rows: Array[String], reg: Array
 			kel[k][id].append([xf, not luar])
 			n += 1
 	for k: Vector2i in kel:
+		_ringkas(kel[k], func(id: String) -> bool: return not (id.begins_with("semak") or id.ends_with("muda")), 2)
+		_ringkas(kel[k], func(id: String) -> bool: return id.begins_with("semak") or id.ends_with("muda"), 2)
 		var jx: Array = []
 		var jc: Array = []
 		var tunda: Array = []
@@ -410,6 +423,7 @@ static func _kecil(root: Node3D, map_id: String, rows: Array[String], reg: Array
 	var jr: float = JARAK_KECIL[Perf.q()]
 	var bh := Flora.bahan(jr)
 	for k: Vector2i in kel:
+		_ringkas(kel[k], func(id: String) -> bool: return id != "gandum" and id != "ilalang", 3)
 		for id: String in kel[k]:
 			var xs: Array = kel[k][id]
 			var mm := _mm(root, Flora.mesh(id), bh, xs, jr + SEL * 0.75, false)
@@ -862,6 +876,7 @@ static func suasana(root: Node3D, n: float) -> void:
 			arah = (d as DirectionalLight3D).global_basis.z
 			warna = (d as DirectionalLight3D).light_color
 			break
+	env.tonemap_exposure = lerpf(0.95, 2.1 if str(root.get_meta("luar")) == Maps.HUTAN else 1.75, n)   # mata menyesuaikan gelap: malam tetap terbaca
 	var ps := Langit.perbarui(lg, env, arah, warna, n, hujan)
 	Tanah.suasana(ps[0], ps[1], hujan)
 

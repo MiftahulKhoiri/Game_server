@@ -2,7 +2,8 @@ extends SceneTree
 ## Berkas antara (jadikan.py) -> assets/orang/data_{m,f,a,b}.res: kamus larik mesh siap rakit. godot --headless --path client -s <berkas ini>
 func _initialize() -> void:
 	var a := "/tmp/k/antara/"
-	for jk in ["m", "f", "a", "b"]:
+	for jk in ["m", "f", "a", "b", "ametis"]:
+		if not FileAccess.file_exists(a + jk + ".json"): continue
 		var ix: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(a + jk + ".json"))
 		var b := FileAccess.get_file_as_bytes(a + jk + ".bin")
 		var pot := {}

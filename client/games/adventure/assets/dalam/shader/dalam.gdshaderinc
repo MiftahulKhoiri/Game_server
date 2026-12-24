@@ -36,6 +36,7 @@ bool pudar(vec3 p, vec3 cam, vec3 maju, vec2 frag) {
 	float r = length(q - maju * s);
 	float lubang = mix(0.25, 1.15, clamp(s / jauh, 0.0, 1.0));
 	float k = (1.0 - smoothstep(lubang, lubang + 0.45, r)) * (1.0 - smoothstep(jauh - 1.1, jauh - 0.55, s)) * step(0.35, p.y);
+	k = max(k, 1.0 - smoothstep(0.45, 0.95, length(q)));  // terlalu dekat kamera
 	float b = fract(52.9829189 * fract(dot(frag, vec2(0.06711056, 0.00583715))));
 	return k > 0.0 && k > b * 0.97;
 }

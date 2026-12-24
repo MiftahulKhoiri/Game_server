@@ -33,3 +33,5 @@ MULAI ULANG: bash /home/claude/kerja/bahan/karakter/siapkan.sh (memulihkan /tmp/
 - visual/resep.gd ditulis (pahlawan, 27 warga, Malzareth). Berikut: sambungkan di models.gd, model_rig.gd, hero_actions.gd
 - TERSAMBUNG ke Models/model_rig (pakai_orang), gerak_orang.gd, kait monster.gd; warga tampil semua (uji_model.gd APA=warga). Berikut: celana_bawah, warna lebih kalem, uji e2e, kreator
 - 17.21 dilanjutkan setelah jeda; (1) e2e+kreator sedang dikerjakan
+- e2e: 1185 ok; sisa milik agen lain + 6 sudah kusesuaikan (belum diulang). SEDANG: ametis.py (rangka bersama dari model pemilik) -> assets/orang/ametis.res
+- AMETIS jalan di Models.create('ametis') (20,6 rb segitiga, LOD 5,2 rb). Tinggal cek pose, foto bukti

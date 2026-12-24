@@ -40,8 +40,11 @@ const SLOT_NAME := {"weapon": "Senjata", "armor": "Zirah", "helmet": "Helm", "bo
 const STYLE_NAME := {"pedang": "Pedang", "kapak": "Kapak", "tombak": "Tombak", "busur": "Busur", "sihir": "Sihir"}
 const FACE_PARTS := [["face", "Bentuk wajah"], ["nose", "Hidung"], ["mouth", "Mulut"], ["brow", "Alis"], ["beard", "Jenggot dan kumis"]]
 const BODY_SLIDERS := [["height", "Tinggi"], ["width", "Lebar badan"], ["muscle", "Otot"], ["head", "Ukuran kepala"], ["torso", "Proporsi badan"]]
-const CAM_MIN := 1.4
-const CAM_MAX := 3.6
+const CAM_MIN := 0.55   # dekat wajah
+const CAM_MAX := 3.2
+const CAM_BADAN := 2.3
+## Bagian yang dilihat dekat wajah (kamera mendekat sendiri).
+const DEKAT_WAJAH := ["Rambut", "Warna Rambut", "Wajah", "Mata", "Kulit", "Topi", "Topi & Helm", "Helm"]
 
 var is_open := false
 
@@ -60,7 +63,8 @@ var _items: Dictionary = {}       # id -> definisi barang (seluruh katalog)
 var _welcome := false
 
 var _yaw := 0.0
-var _cam_dist := 2.5
+var _cam_dist := CAM_BADAN
+var _cam_kini := CAM_BADAN
 var _auto_spin := false
 var _rig: Node3D
 var _holder: Node3D
@@ -111,7 +115,7 @@ func _ready() -> void:
 	# --- kiri: pratinjau 3D ---
 	var left := VBoxContainer.new()
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left.size_flags_stretch_ratio = 0.85
+	left.size_flags_stretch_ratio = 0.92
 	left.add_theme_constant_override("separation", 8)
 	cols.add_child(left)
 	var title := _label("Karakter", 32)
@@ -129,15 +133,15 @@ func _ready() -> void:
 	left.add_child(vrow)
 	for pair: Array in [["Depan", 0.0], ["Samping", PI / 2.0], ["Belakang", PI]]:
 		var yaw: float = pair[1]
-		vrow.add_child(_button(str(pair[0]), func() -> void:
+		var vb := _button(str(pair[0]), func() -> void:
 			_auto_spin = false
-			_yaw = yaw, 22, true))
-	var zrow := HBoxContainer.new()
-	zrow.add_theme_constant_override("separation", 6)
-	left.add_child(zrow)
-	zrow.add_child(_button("Perbesar +", func() -> void: _zoom(-0.3), 22, true))
-	zrow.add_child(_button("Perkecil -", func() -> void: _zoom(0.3), 22, true))
-	zrow.add_child(_button("Putar 360", func() -> void: _auto_spin = not _auto_spin, 22, true))
+			_yaw = yaw, 19, true)
+		vb.size_flags_stretch_ratio = 1.5
+		vrow.add_child(vb)
+	for pair: Array in [["Wajah", func() -> void: _cam_dist = 0.8 if _cam_dist > 1.2 else CAM_BADAN], ["+", func() -> void: _zoom(-0.3)], ["-", func() -> void: _zoom(0.3)], ["Putar", func() -> void: _auto_spin = not _auto_spin]]:
+		vrow.add_child(_button(str(pair[0]), pair[1], 19, str(pair[0]).length() > 1))
+	for b: Node in vrow.get_children():
+		(b as Button).custom_minimum_size = Vector2(46, 50)
 
 	# --- kanan: tab ---
 	var right := VBoxContainer.new()
@@ -155,7 +159,7 @@ func _ready() -> void:
 	_tab_row.add_theme_constant_override("separation", 4)
 	right.add_child(_tab_row)
 	for t: String in TABS:
-		var b := _button(t, _set_tab.bind(t), 22, true)
+		var b := _button(t, _set_tab.bind(t), 19, true)
 		b.toggle_mode = true
 		_tab_row.add_child(b)
 	_sub_row = HFlowContainer.new()
@@ -317,37 +321,62 @@ func _build_viewport() -> SubViewport:
 	vp.own_world_3d = true
 	vp.size = Vector2i(560, 640)
 	vp.msaa_3d = Viewport.MSAA_2X
+	# Studio: lampu utama hangat berbayang dari kiri atas, pengisi kebiruan, dua cahaya tepi; latar gelap bergradasi.
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color("2a3346")
+	env.background_color = Color("12151d")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("d0d8e8")
-	env.ambient_light_energy = 0.65
+	env.ambient_light_color = Color("aab6d0")
+	env.ambient_light_energy = 0.42
 	var we := WorldEnvironment.new()
 	we.environment = env
 	vp.add_child(we)
-	var sun := DirectionalLight3D.new()
-	sun.rotation = Vector3(deg_to_rad(-35), deg_to_rad(-25), 0)
-	vp.add_child(sun)
-	var back := DirectionalLight3D.new()
-	back.rotation = Vector3(deg_to_rad(-20), deg_to_rad(160), 0)
-	back.light_energy = 0.45
-	vp.add_child(back)
+	for l: Array in [[Vector3(-34, 34, 0), Color("ffeeda"), 0.92, true], [Vector3(-8, -62, 0), Color("8fb0f0"), 0.26, false], [Vector3(-22, 152, 0), Color("ffc890"), 0.55, false], [Vector3(-18, -150, 0), Color("9cc4ff"), 0.45, false]]:
+		var d := DirectionalLight3D.new()
+		d.rotation_degrees = l[0]
+		d.light_color = l[1]
+		d.light_energy = l[2]
+		d.shadow_enabled = l[3]
+		d.directional_shadow_max_distance = 6.0
+		vp.add_child(d)
+	var latar := MeshInstance3D.new()
+	var quad := QuadMesh.new()
+	quad.size = Vector2(9, 6)
+	latar.mesh = quad
+	var lm := ShaderMaterial.new()
+	lm.shader = Shader.new()
+	lm.shader.code = "shader_type spatial; render_mode unshaded, shadows_disabled; void fragment() { float r = length((UV - vec2(0.5, 0.56)) * vec2(1.5, 1.7)); ALBEDO = mix(vec3(0.27, 0.29, 0.35), vec3(0.055, 0.065, 0.095), smoothstep(0.02, 0.62, r)); }"
+	latar.material_override = lm
+	latar.position = Vector3(0, 0.9, -2.2)
+	vp.add_child(latar)
 	var disc := MeshInstance3D.new()
 	var cyl := CylinderMesh.new()
-	cyl.top_radius = 0.8
-	cyl.bottom_radius = 0.85
-	cyl.height = 0.08
+	cyl.top_radius = 0.72
+	cyl.bottom_radius = 0.76
+	cyl.height = 0.05
+	cyl.radial_segments = 64
 	disc.mesh = cyl
 	var dm := StandardMaterial3D.new()
-	dm.albedo_color = Color("3a4a5a")
+	dm.albedo_color = Color("2b2f38")
+	dm.roughness = 0.45
 	disc.material_override = dm
-	disc.position.y = -0.04
+	disc.position.y = -0.025
 	vp.add_child(disc)
+	var cincin := MeshInstance3D.new()
+	var tor := TorusMesh.new()
+	tor.inner_radius = 0.70
+	tor.outer_radius = 0.725
+	tor.rings = 64
+	cincin.mesh = tor
+	var cm := StandardMaterial3D.new()
+	cm.albedo_color = Color("b08a3c")
+	cm.roughness = 0.35
+	cincin.material_override = cm
+	vp.add_child(cincin)
 	_holder = Node3D.new()
 	vp.add_child(_holder)
 	_cam = Camera3D.new()
-	_cam.fov = 34.0
+	_cam.fov = 28.0
 	vp.add_child(_cam)
 	_cam.current = true
 	_place_cam()
@@ -357,8 +386,10 @@ func _build_viewport() -> SubViewport:
 func _place_cam() -> void:
 	if _cam == null:
 		return
-	var h := 0.55 + (CAM_MAX - _cam_dist) * 0.06
-	_cam.look_at_from_position(Vector3(0, h + 0.15, _cam_dist), Vector3(0, h, 0))
+	# jauh = seluruh badan, dekat = wajah
+	var k := clampf((_cam_kini - 0.8) / (CAM_BADAN - 0.8), 0.0, 1.0)
+	var h := lerpf(0.90, 0.51, k)
+	_cam.look_at_from_position(Vector3(0, h + 0.10 * k, _cam_kini), Vector3(0, h, 0))
 
 
 func _zoom(d: float) -> void:
@@ -386,6 +417,9 @@ func _on_preview_input(ev: InputEvent) -> void:
 func _process(delta: float) -> void:
 	if not is_open or _rig == null:
 		return
+	if not is_equal_approx(_cam_kini, _cam_dist):
+		_cam_kini = lerpf(_cam_kini, _cam_dist, minf(1.0, delta * 7.0))
+		_place_cam()
 	if _auto_spin:
 		_yaw += delta * 0.9
 	_rig.rotation.y = lerp_angle(_rig.rotation.y, _yaw, minf(1.0, delta * 10.0))
@@ -518,9 +552,15 @@ func _set_sub(s: String) -> void:
 	_refresh_all()
 
 
+var _sub_kamera := ""
+
+
 func _refresh_all() -> void:
 	if not is_open:
 		return
+	if _tab + _sub != _sub_kamera:  # ganti bagian: kamera mendekat ke wajah atau mundur melihat seluruh badan
+		_sub_kamera = _tab + _sub
+		_cam_dist = 0.9 if _sub in DEKAT_WAJAH and _tab != "Karakter" else CAM_BADAN
 	var st: Dictionary = Session.player.state
 	_gold.text = "Emas: %d    Lv %d" % [int(st.get("gold", 0)), int(st.get("level", 1))]
 	for b: Node in _tab_row.get_children():
@@ -528,7 +568,7 @@ func _refresh_all() -> void:
 	for c in _sub_row.get_children():
 		c.queue_free()
 	for s: String in SUBTABS.get(_tab, []):
-		var sb := _button(s, _set_sub.bind(s), 18)
+		var sb := _button(s, _set_sub.bind(s), 17)
 		sb.toggle_mode = true
 		sb.custom_minimum_size = Vector2(0, 46)
 		sb.set_pressed_no_signal(s == _sub)
@@ -725,7 +765,8 @@ func _item_button(e: Dictionary, shop: bool) -> Button:
 		tag += "  Lv %d" % int(e.level)
 	b.text = "%s\n%s" % [str(e.name), tag]
 	b.clip_text = true
-	b.add_theme_font_size_override("font_size", 19)
+	b.add_theme_font_size_override("font_size", 17)
+	b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	var tc: Color = TIER_COLOR.get(str(e.get("tier", "common")), Color.WHITE)
 	b.add_theme_color_override("font_color", tc)
 	b.add_theme_color_override("font_pressed_color", tc)
@@ -1004,6 +1045,17 @@ func _button(text: String, cb: Callable, size := 24, expand := false) -> Button:
 	b.custom_minimum_size = Vector2(0, 58)
 	b.focus_mode = Control.FOCUS_NONE
 	b.add_theme_font_size_override("font_size", size)
+	for gaya: Array in [["normal", Color("252c3f"), Color("3a4560")], ["hover", Color("2e3750"), Color("5a6888")], ["pressed", Color("4a3a1c"), Color("d8b25a")], ["disabled", Color("1c2130"), Color("262d40")]]:
+		var g := StyleBoxFlat.new()
+		g.bg_color = gaya[1]
+		g.border_color = gaya[2]
+		g.set_border_width_all(1)
+		g.set_corner_radius_all(9)
+		g.set_content_margin_all(6)
+		g.content_margin_left = 9
+		g.content_margin_right = 9
+		b.add_theme_stylebox_override(gaya[0], g)
+	b.add_theme_color_override("font_pressed_color", Color("ffe2a0"))
 	if expand:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.pressed.connect(cb)

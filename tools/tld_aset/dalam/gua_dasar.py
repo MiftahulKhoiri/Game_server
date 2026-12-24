@@ -97,7 +97,6 @@ def gua(a,R,lantai,lap='gua',ceruk=(),v=.25,tinggi=3.1,lebar_naik=.55,maks=6.2,k
     V,inv=np.unique(np.round(V,5),axis=0,return_inverse=True);F=inv.ravel()[F];print('  MC',len(F),end=' ')
     # langit-langit jauh lebih kasar tidak apa: satu rasio
     V,F=ringankan(V,F,rasio);print('->',len(F),flush=True)
-    a.sdf=(f,xs,y,zs,v)
     return V,F
 def lantai_gua(a,R,isi,lap='gua_lantai',pinggir=1):
     """petak lantai + satu petak masuk ke bawah dinding"""

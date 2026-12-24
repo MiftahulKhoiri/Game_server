@@ -67,7 +67,10 @@ static func _berulang(k: String) -> bool:
 
 # --- rangka ---
 static func rangka(jk: String) -> Skeleton3D:
-	var r: Dictionary = data(jk).rangka
+	return _rangka_dari(data(jk).rangka, jk != "m")
+
+
+static func _rangka_dari(r: Dictionary, samakan: bool) -> Skeleton3D:
 	var sk := Skeleton3D.new()
 	sk.name = "Skeleton3D"
 	var g: Array[Transform3D] = []
@@ -82,7 +85,7 @@ static func rangka(jk: String) -> Skeleton3D:
 			sk.set_bone_parent(i, ind)
 		sk.set_bone_rest(i, g[i] if ind < 0 else g[ind].affine_inverse() * g[i])
 	sk.reset_bone_poses()
-	if jk != "m":
+	if samakan:
 		sk.motion_scale = g[1].origin.y / _pinggul_pria()
 	return sk
 
@@ -389,6 +392,10 @@ static func pasang(n: Node3D, r: Dictionary) -> void:
 	n.set_meta("jk", jk)
 	n.set_meta("resep", r)
 	var j := _jala_simpan(r)
+	_pasang_jala(sk, j)
+
+
+static func _pasang_jala(sk: Skeleton3D, j: Dictionary) -> void:
 	var kulit := sk.create_skin_from_rest_transforms()
 	for nm: String in ["Wajah", "Busana", "Jauh"]:
 		var mi := sk.get_node_or_null(nm) as MeshInstance3D
@@ -406,3 +413,56 @@ static func pasang(n: Node3D, r: Dictionary) -> void:
 		else:
 			mi.visibility_range_end = JAUH
 			mi.visibility_range_end_margin = 0.6
+
+
+# --- tokoh utuh (bukan rakitan): Ametis ---
+
+const TOKOH := ["ametis"]
+
+
+static func ada_tokoh(id: String) -> bool:
+	return id in TOKOH and ResourceLoader.exists(D + "data_%s.res" % id)
+
+
+static var _jala_tokoh: Dictionary = {}
+
+
+## Tokoh bermodel sendiri di rangka bersama; susunan node sama dengan rakit() sehingga semua gerak berlaku.
+static func rakit_tokoh(id: String) -> Node3D:
+	var d := data(id)
+	var pot: Dictionary = d.pot
+	if not _jala_tokoh.has(id):
+		var bd := _mat("tokoh_" + id, "tokoh", {"tex_a": _tek(id + "_a.webp"), "tex_n": _tek(id + "_n.webp"), "tex_o": _tek(id + "_o.webp")})
+		var wj := ArrayMesh.new()
+		wj.blend_shape_mode = Mesh.BLEND_SHAPE_MODE_RELATIVE
+		wj.add_blend_shape("kedip")
+		wj.add_blend_shape("bicara")
+		for k: Array in [["kepala", bd], ["kelopakR", null], ["kelopakL", null]]:
+			var t := Tumpukan.new()
+			t.tambah(pot[k[0]][0], Color(1, 1, 1), 0, pot[k[0]][0].P)
+			_permukaan(wj, t, k[1] if k[1] != null else _mat(id + k[0], "kelopak", {"tex": _tek("%s_%s.png" % [id, k[0]])}), _selisih(t.P.size(), [[pot[k[0]][0], 0]]))
+		var bs := ArrayMesh.new()
+		var jh := ArrayMesh.new()
+		var ungu := Color(0.72, 0.42, 1.0, 0.8)
+		for q: Array in [[bs, "badan", 0], [jh, "jauh", 0]]:
+			var t := Tumpukan.new()
+			t.tambah(pot[q[1]][0], Color(1, 1, 1), 0, pot[q[1]][0].P)
+			_permukaan(q[0], t, bd)
+			var g := Tumpukan.new()
+			var tk: Variant = pot.tongkat[0 if q[1] == "badan" else 1]
+			g.tambah(tk, ungu, int(data("f").lapis.senjata_c), tk.P)
+			_permukaan(q[0], g, bahan_busana())
+		_jala_tokoh[id] = {"wajah": wj, "busana": bs, "jauh": jh}
+	var n := Node3D.new()
+	n.name = "Orang"
+	var sk := _rangka_dari(d.rangka, true)
+	n.add_child(sk)
+	var ap := AnimationPlayer.new()
+	ap.name = "AnimationPlayer"
+	n.add_child(ap)
+	ap.root_node = NodePath("..")
+	ap.add_animation_library("", gerak())
+	n.set_meta("jk", id)
+	n.set_meta("resep", {"jk": id, "rambut": "panjang", "busana": [["jubah", ""], ["tongkat_kristal", ""]]})
+	_pasang_jala(sk, _jala_tokoh[id])
+	return n

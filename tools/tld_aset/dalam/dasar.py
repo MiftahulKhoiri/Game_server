@@ -228,10 +228,13 @@ class Adegan:
             cen=np.repeat(P.mean(1)[:,None],3,1)
             K=np.concatenate([P.reshape(-1,3),N.reshape(-1,3),U.reshape(-1,2),t.reshape(-1,3),w.reshape(-1,1),np.repeat(la,3)[:,None],ro.reshape(-1,3)],1)
             q=np.round(K*np.array([2e3]*3+[60]*3+[4e3]*2+[12]*3+[1,1]+[50]*3)).astype(np.int32)
-            _,i,inv=np.unique(q,axis=0,return_index=True,return_inverse=True);inv=inv.ravel()
+            hs=np.zeros(len(q),np.uint64)
+            for kol in range(q.shape[1]): hs=(hs^q[:,kol].astype(np.int64).astype(np.uint64))*np.uint64(0x9E3779B97F4A7C15);hs^=hs>>np.uint64(29)
+            _,i,inv=np.unique(hs,return_index=True,return_inverse=True);inv=inv.ravel();del q,hs
             C=np.stack([np.bincount(inv,cen.reshape(-1,3)[:,d])/np.bincount(inv) for d in range(3)],1)
             out[mat]=dict(K=K[i],F=inv.reshape(-1,3),C=C)
-        s.cycles(dunia)
+        G.clear();import gc;gc.collect()
+        s.cycles(dunia);s.b=[];s._br=None;gc.collect()
         for mat,o in out.items():
             md=mat.split('@')[0]
             if md in('lava','kaca','kaca2','mawar','pendar','kristal','lingkar','sinar','langit','air','jaring','kacajendela'): o['c']=o['K'][:,13:16];continue
