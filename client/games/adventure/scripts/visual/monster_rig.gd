@@ -27,6 +27,11 @@ func siapkan(ap: AnimationPlayer, m: Dictionary, skala: float) -> void:
 	meta = m
 	besar = skala
 	kind = "monster"
+	if has_node("body"):
+		pivots = {"body": get_node("body")}
+	for k: String in ["idle", "walk", "attack", "hurt", "die"]:
+		if ap.has_animation(k):
+			_anim_names[k] = k
 	ap.playback_default_blend_time = 0.16
 	ap.callback_mode_process = AnimationPlayer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	for k in ap.get_animation_list():
@@ -145,6 +150,9 @@ func _process(delta: float) -> void:
 	# makhluk jauh: gerak dihitung ±15 kali per detik
 	_tunda += delta
 	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	if cam != null and cam.is_position_behind(global_position + Vector3(0, 0.5, 0) - cam.global_basis.z * 3.0):
+		_tunda = minf(_tunda, 0.2)
+		return  # di belakang kamera: tidak perlu digerakkan
 	if cam != null and _tunda < LANGKAH_JAUH and cam.global_position.distance_squared_to(global_position) > JAUH * JAUH:
 		return
 	_ap.advance(_tunda)

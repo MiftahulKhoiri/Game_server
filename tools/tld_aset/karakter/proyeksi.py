@@ -34,7 +34,7 @@ def topeng(im, badan_=None):
     if badan_ is not None: g[badan_] = cv2.GC_FGD
     cv2.grabCut(cv2.cvtColor(im, cv2.COLOR_RGB2BGR), g, None, np.zeros((1, 65)), np.zeros((1, 65)), 4, cv2.GC_INIT_WITH_MASK); k = ((g == 1) | (g == 3)); 
     if badan_ is not None:        # lubang di dalam tubuh (kilau logam seterang latar) ditutup; celah lengan & kaki tetap
-        dekat = distance_transform_edt(~badan_); k |= badan_; lb, n = label(~k); sz = np.bincount(lb.ravel()); dk = np.array([dekat[lb == i].max() if i and sz[i] < 6000 else 99 for i in range(n + 1)]); k |= (dk < 26)[lb] & (lb > 0)
+        dekat = distance_transform_edt(~badan_); k |= badan_; lb, n = label(~k); sz = np.bincount(lb.ravel()); dk = np.array([dekat[lb == i].max() if i and sz[i] < 6000 else 99 for i in range(n + 1)]); k |= ((dk < 26) | ((sz < 700) & (dk < 60)))[lb] & (lb > 0)
         k = cv2.morphologyEx(k.astype("u1"), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))) > 0
     lb, n = label(k); s = np.bincount(lb.ravel()); s[0] = 0; k = lb == s.argmax()
     return cv2.morphologyEx(k.astype("u1"), cv2.MORPH_OPEN, np.ones((3, 3), "u1")) > 0
@@ -84,7 +84,7 @@ def buat(nama):
     H_, E_ = k["hand.l"], k["lowerarm.l"]; ax = u((H_ - E_)[:2]); m &= (((np.abs(X) - H_[0]) * ax[0] + (Y - H_[1]) * ax[1]) < .006) | (np.abs(X) < .33)
     if A.get("lengan_lebar"):          # lengan jubah melewati pergelangan; piksel kulit tangan dibuang
         hv = cv2.cvtColor(D, cv2.COLOR_RGB2HSV).astype(int); kl = (hv[..., 0] < 16) & (hv[..., 1] > 45) & (hv[..., 1] < 190) & (hv[..., 2] > 105); kl = cv2.dilate(cv2.morphologyEx(kl.astype("u1"), cv2.MORPH_OPEN, np.ones((3, 3), "u1")), np.ones((5, 5), "u1")) > 0
-        jl_ = (np.abs(X) - H_[0]) * ax[0] + (Y - H_[1]) * ax[1]; m2 = md & ~kl & (jl_ < .10) & (np.abs(X) > .33); m2 = cv2.morphologyEx(m2.astype("u1"), cv2.MORPH_OPEN, np.ones((9, 9), "u1")) > 0; m = np.where(np.abs(X) > .33, m2, m)
+        jl_ = (np.abs(X) - H_[0]) * ax[0] + (Y - H_[1]) * ax[1]; kl &= jl_ > -.075; m2 = md & ~kl & (jl_ < .10) & (np.abs(X) > .33); m2 = cv2.morphologyEx(m2.astype("u1"), cv2.MORPH_OPEN, np.ones((9, 9), "u1")) > 0; m = np.where(np.abs(X) > .33, m2 | (md & (jl_ < -.12)), m)
     lb, n = label(m); sz = np.bincount(lb.ravel()); m &= sz[lb] > 300
     # ---- sumbu kaki konsep sedikit berbeda: geser x menurut tinggi ----
     dsx = np.zeros(UK)

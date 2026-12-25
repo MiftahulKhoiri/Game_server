@@ -588,12 +588,12 @@ def jubah_punggung(U, lebar=1.0, panjang=1.0):
         for j, h in enumerate(hs):
             sam = smooth_(1 - v / .16); kn = -1 if j < 17 else 1
             fr = h * math.pi * 3.3 + .9 * math.sin(h * 4 + 1) + .5 * v; lp = (math.cos(fr) * (.014 + .030 * v) + math.cos(fr * 2.3 + 1) * .008 * v) * s
-            x = h * (lb * (.92 + .02 * v) + .075 * s * v) + math.sin(fr) * .010 * s * v
+            x = h * (lb * (.76 + .20 * smooth_(v / .22)) + .075 * s * v) + math.sin(fr) * .010 * s * v
             if v > belah: x += kn * .030 * s * ((v - belah) / (1 - belah)) ** 1.3 * (1 - abs(h)) ** 1.5
-            z = zb - .062 * s - .085 * s * v ** 1.2 + lp * (1 - .7 * sam) + .085 * abs(h) ** 2.4 * s * (1 - .75 * v)
+            z = zb - .098 * s - .040 * s * math.exp(-((v - .42) / .20) ** 2) - .070 * s * v ** 1.2 + lp * (1 - .7 * sam) + .085 * abs(h) ** 2.4 * s * (1 - .75 * v)
             y = y0 + (y1 - y0) * v - .010 * s * v * math.cos(fr) + (hem[j] if i == nv - 1 else 0)
             if sam > 0:          # baris atas menyampir di atas bahu
-                yt = U.ybh + (.092 - .050 * abs(h) ** 1.3) * s; zt = pt + (-.100 + .115 * abs(h) ** 1.4) * s; y = y * (1 - sam) + yt * sam; z = z * (1 - sam) + zt * sam
+                yt = U.ybh + (.092 - .050 * abs(h) ** 1.3) * s; zt = pt + (-.118 + .040 * abs(h) ** 1.4) * s; y = y * (1 - sam) + yt * sam; z = z * (1 - sam) + zt * sam
             G[i, j] = [x, y, z]
     n = np.cross(G[8, 3] - G[7, 3], G[7, 4] - G[7, 3]); P._balik = n[2] < 0
     q = P.kisi(G, 0, "kain", "jubah"); P._balik = None

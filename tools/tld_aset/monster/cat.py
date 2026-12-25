@@ -27,7 +27,7 @@ def buat(nm):
     # ratakan cahaya yang ikut terpanggang (punggung/bawah gelap): bagi dengan terang rata-rata setempat
     if K.get("rata",.7)>0:
         c_=.035; q_=np.floor(P0/c_).astype(np.int64); _u,ix,iv,ct=np.unique(q_,axis=0,return_index=True,return_inverse=True,return_counts=True); iv=iv.reshape(-1); lm=a@[.3,.59,.11]; ml=np.bincount(iv,lm)/ct; pc=np.stack([np.bincount(iv,P0[:,k])/ct for k in range(3)],1); dd,ii=cKDTree(pc).query(P0,k=min(14,len(pc)),workers=2); wg=np.exp(-(dd/.05)**2)*ct[ii]+1e-9; lo=(ml[ii]*wg).sum(1)/wg.sum(1)
-        det=np.clip((a@[.3,.59,.11])/np.maximum(lo,.02),.35,1.7); K['_det']=det
+        det=np.clip((a@[.3,.59,.11])/np.maximum(lo,.02),.35,1.7); K['_det']=det; K['_lo']=lo
         tg=np.clip(K.get("sasaran",.34),.05,.9); a=np.clip(a*((tg/np.maximum(lo,.03))**K.get("rata",.7))[:,None],0,1)
     g=a@[.3,.59,.11]; a=np.clip(g[:,None]+(a-g[:,None])*K.get("jenuh",1.12),0,1); a=np.clip((a-.5)*K.get("kontras",1.08)+.5+K.get("terang",0),0,1); g=a@[.3,.59,.11]; sat=(a.max(1)-a.min(1))/(a.max(1)+.05)
     if "tinta" in K: t=hx(K["tinta"][0]); kk=K["tinta"][1]; a=a*(1-kk)+(g[:,None]**.9*t*1.9)*kk

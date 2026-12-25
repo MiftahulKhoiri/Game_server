@@ -64,3 +64,5 @@ MULAI ULANG: bash /home/claude/kerja/bahan/karakter/siapkan.sh (memulihkan /tmp/
 - 10.35 dilanjutkan; urut.sh dinyalakan
 - 10.45 potret wanita diproyeksikan; kreator bertema 3.0; tab dirapatkan
 - 10.46 e2e: semua pemeriksaan ORANG lulus (1194 ok); sisa gagal = monster & peti. Menunggu pemanah_g/tombak_g/kapak_g
+- 11.10 gambar.py kini menyimpan .lat lalu gen/dekode.py (OOM ada di dekode); urut.sh diperbarui & dinyalakan ulang
+- 11.16 jubah tidak menembus, bahu bersih, kreator berlatar dinding batu (bukti kreator.png). Menunggu gambar

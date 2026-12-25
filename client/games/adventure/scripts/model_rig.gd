@@ -228,7 +228,36 @@ func _rot(name: String, x := 0.0, y := 0.0, z := 0.0) -> void:
 	(pivots[name] as Node3D).rotation = r + Vector3(x, y, z)
 
 
+## Hemat (3.0.0): tokoh jauh digerakkan ±15 kali per detik, yang di belakang kamera atau terlalu jauh tidak digerakkan.
+const GERAK_JAUH := 9.0
+const GERAK_HILANG := 48.0
+var _tunda_gerak := 0.0
+
+
+func _hemat_gerak(delta: float) -> void:
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	if cam == null or DisplayServer.get_name() == "headless":
+		return
+	var d := cam.global_position.distance_to(global_position)
+	# titik uji digeser 3 petak ke depan kamera supaya yang di tepi layar tetap bergerak
+	var tak_tampak := d > GERAK_HILANG or cam.is_position_behind(global_position + Vector3(0, 0.5, 0) - cam.global_basis.z * 3.0)
+	if d < GERAK_JAUH and not tak_tampak:
+		if anim_player.callback_mode_process != AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE:
+			anim_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
+			_tunda_gerak = 0.0
+		return
+	anim_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	_tunda_gerak += delta
+	if tak_tampak:
+		_tunda_gerak = minf(_tunda_gerak, 0.2)
+	elif _tunda_gerak >= 0.066:
+		anim_player.advance(_tunda_gerak)
+		_tunda_gerak = 0.0
+
+
 func _process(delta: float) -> void:
+	if anim_player != null:
+		_hemat_gerak(delta)
 	_t += delta
 	_attack = maxf(0.0, _attack - delta)
 	_hurt = maxf(0.0, _hurt - delta)

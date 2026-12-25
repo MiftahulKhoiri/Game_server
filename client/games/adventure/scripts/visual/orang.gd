@@ -12,6 +12,10 @@ const D := "res://games/adventure/assets/orang/"
 const GERAK := "res://games/adventure/assets/gerak/gerak.glb"
 ## Jarak ganti ke LOD (meter dunia permainan; 1 petak = 1 satuan).
 const JAUH := 11.0
+## Menurut mutu (Hemat, Seimbang, Tinggi): jarak ganti ke "Jauh", dan jarak tokoh tidak digambar lagi.
+const GANTI := [5.0, 7.0, 13.0]
+const HILANG := [24.0, 32.0, 48.0]
+const BAYANG_AKHIR := 11.0      # bayangan matahari hanya untuk tokoh sedekat ini dari kamera
 
 ## Lapisan tekstur bawaan tiap potongan.
 const LAPIS := {
@@ -368,7 +372,7 @@ static var _urut: Array = []
 static func _jala_simpan(r: Dictionary) -> Dictionary:
 	var k := var_to_str(r).hash()
 	if not _simpanan.has(k):
-		_simpanan[k] = jala(r)
+		_simpanan[k] = _lengkapi(jala(r))
 		_urut.append(k)
 		if _urut.size() > 60:
 			_simpanan.erase(_urut.pop_front())
@@ -409,9 +413,53 @@ static func pasang(n: Node3D, r: Dictionary) -> void:
 	_pasang_jala(sk, j)
 
 
+## Jala "jauh" diberi LOD otomatis, dan dibuatkan "bayang": satu permukaan ringan khusus untuk bayangan matahari.
+static func _lengkapi(j: Dictionary) -> Dictionary:
+	var jh: ArrayMesh = j.jauh
+	var im := ImporterMesh.new()
+	var gab := {"P": PackedVector3Array(), "N": PackedVector3Array(), "B": PackedInt32Array(), "W": PackedFloat32Array(), "I": PackedInt32Array()}
+	for i in jh.get_surface_count():
+		var a := jh.surface_get_arrays(i)
+		im.add_surface(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, jh.surface_get_material(i), str(i))
+		var n: int = gab.P.size()
+		for x: int in a[Mesh.ARRAY_INDEX]:
+			gab.I.append(x + n)
+		gab.P.append_array(a[Mesh.ARRAY_VERTEX])
+		gab.N.append_array(a[Mesh.ARRAY_NORMAL])
+		gab.B.append_array(a[Mesh.ARRAY_BONES])
+		gab.W.append_array(a[Mesh.ARRAY_WEIGHTS])
+	im.generate_lods(60.0, 25.0, [])
+	j.jauh = im.get_mesh()
+	var b := []
+	b.resize(Mesh.ARRAY_MAX)
+	b[Mesh.ARRAY_VERTEX] = gab.P
+	b[Mesh.ARRAY_NORMAL] = gab.N
+	b[Mesh.ARRAY_BONES] = gab.B
+	b[Mesh.ARRAY_WEIGHTS] = gab.W
+	b[Mesh.ARRAY_INDEX] = gab.I
+	if _mat_bayang == null:
+		_mat_bayang = StandardMaterial3D.new()
+		_mat_bayang.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var ib := ImporterMesh.new()
+	ib.add_surface(Mesh.PRIMITIVE_TRIANGLES, b, [], {}, _mat_bayang, "bayang")
+	ib.generate_lods(60.0, 25.0, [])
+	j["bayang"] = ib.get_mesh()
+	return j
+
+
+static var _mat_bayang: StandardMaterial3D
+
+
+static func _mutu() -> int:
+	var t := Engine.get_main_loop() as SceneTree
+	var ses: Node = t.root.get_node_or_null("Session") if t != null else null
+	return clampi(int(ses.get("quality")), 0, 2) if ses != null else 1
+
+
 static func _pasang_jala(sk: Skeleton3D, j: Dictionary) -> void:
 	var kulit := sk.create_skin_from_rest_transforms()
-	for nm: String in ["Wajah", "Busana", "Jauh"]:
+	var q := _mutu()
+	for nm: String in ["Wajah", "Busana", "Jauh", "Bayang"]:
 		var mi := sk.get_node_or_null(nm) as MeshInstance3D
 		if mi == null:
 			mi = MeshInstance3D.new()
@@ -421,11 +469,18 @@ static func _pasang_jala(sk: Skeleton3D, j: Dictionary) -> void:
 		mi.mesh = j[nm.to_lower()]
 		mi.skin = kulit
 		mi.extra_cull_margin = 0.6
-		if nm == "Jauh":
-			mi.visibility_range_begin = JAUH
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if nm == "Bayang":
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+			mi.lod_bias = 0.5
+			mi.visibility_range_end = BAYANG_AKHIR
+		elif nm == "Jauh":
+			mi.lod_bias = [0.35, 0.55, 1.0][q]
+			mi.visibility_range_begin = GANTI[q]
 			mi.visibility_range_begin_margin = 0.6
+			mi.visibility_range_end = HILANG[q]
 		else:
-			mi.visibility_range_end = JAUH
+			mi.visibility_range_end = GANTI[q]
 			mi.visibility_range_end_margin = 0.6
 
 
@@ -468,7 +523,7 @@ static func rakit_tokoh(id: String) -> Node3D:
 			var tk: Variant = pot.tongkat[0 if q[1] == "badan" else 1]
 			g.tambah(tk, ungu, int(data("f").lapis.senjata_c), tk.P)
 			_permukaan(q[0], g, bahan_busana())
-		_jala_tokoh[id] = {"wajah": wj, "busana": bs, "jauh": jh}
+		_jala_tokoh[id] = _lengkapi({"wajah": wj, "busana": bs, "jauh": jh})
 	var n := Node3D.new()
 	n.name = "Orang"
 	var sk := _rangka_dari(d.rangka, true)

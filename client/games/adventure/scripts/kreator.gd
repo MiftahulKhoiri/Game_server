@@ -341,7 +341,9 @@ func _build_viewport() -> SubViewport:
 	latar.mesh = quad
 	var lm := ShaderMaterial.new()
 	lm.shader = Shader.new()
-	lm.shader.code = "shader_type spatial; render_mode unshaded, shadows_disabled; void fragment() { float r = length((UV - vec2(0.5, 0.56)) * vec2(1.5, 1.7)); ALBEDO = mix(vec3(0.27, 0.29, 0.35), vec3(0.055, 0.065, 0.095), smoothstep(0.02, 0.62, r)); }"
+	# aula remang: dinding batu yang sama dengan layar lain, cahaya obor hangat di kiri-kanan, gelap ke tepi
+	lm.shader.code = "shader_type spatial; render_mode unshaded, shadows_disabled; uniform sampler2D batu : source_color; void fragment() { vec3 c = texture(batu, UV * vec2(1.15, 0.9)).rgb * 1.5; float k = 0.9 + 0.1 * sin(TIME * 7.0) * sin(TIME * 3.1); float o = exp(-pow(length((UV - vec2(0.36, 0.45)) * vec2(3.6, 3.0)), 2.0)) + exp(-pow(length((UV - vec2(0.64, 0.45)) * vec2(3.6, 3.0)), 2.0)); float r = smoothstep(0.62, 0.10, length((UV - vec2(0.5, 0.55)) * vec2(1.25, 1.2))); ALBEDO = c * (0.12 + 0.42 * r) + c * vec3(0.55, 0.26, 0.10) * o * k; }"
+	lm.set_shader_parameter("batu", load("res://games/adventure/assets/ui/latar.jpg"))
 	latar.material_override = lm
 	latar.position = Vector3(0, 0.9, -2.2)
 	vp.add_child(latar)

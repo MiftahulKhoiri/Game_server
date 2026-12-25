@@ -834,9 +834,9 @@ func _run() -> void:
 		rm.play_die()
 		rm.free()
 	# Hewan (Quaternius): hanya klip idle + jalan; serang/terkena/mati lewat gerak tambahan model_rig.
-	# v0.80.0: belalang_raksasa kini model belalang tanpa rangka (diperiksa di bawah, bergerak lewat model_rig "static").
+	# 3.0.0: belalang raksasa berrangka dengan klip sendiri (scripts/visual/monster.gd).
 	var bel: Node3D = Models.create("belalang_raksasa")
-	_check(Models.has_glb("belalang_raksasa") and bel.kind == "static" and bel.pivots.has("body"), "belalang memakai model GLB tanpa rangka, badan digerakkan model_rig")
+	_check(bel.anim_player != null and bel._anim_names.has("idle") and bel._anim_names.has("walk") and bel._anim_names.has("attack") and bel._anim_names.has("die") and bel.pivots.has("body"), "belalang berrangka dengan klip diam, jalan, serang, mati")
 	bel.free()
 	for mdl in ["tikus_sawah", "anak_ayam", "ular_sawah", "babi_hutan", "serigala_hutan"]:
 		var am: Node3D = Models.create(mdl)
@@ -3024,7 +3024,7 @@ func _run() -> void:
 				for si75 in mi75.mesh.get_surface_count():
 					mats75.append(mi75.get_surface_override_material(si75))
 			for mm75 in mats75:
-				if mm75 is StandardMaterial3D and (mm75 as StandardMaterial3D).emission_enabled and (mm75 as StandardMaterial3D).emission == M75.LAVA_GLOW:
+				if mm75 is StandardMaterial3D and (mm75 as StandardMaterial3D).emission_enabled and ((mm75 as StandardMaterial3D).emission == M75.LAVA_GLOW or (mm75 as StandardMaterial3D).emission_texture != null):  # 3.0.0: pendar retakan lewat tekstur
 					glow75 = true
 		_check(glow75, "model %s berpendar lava" % sk75)
 		m75.free()
@@ -3299,16 +3299,21 @@ func _run() -> void:
 	_check(At30.langit_terbuka(Maps.DEFAULT_MAP) and not At30.windy(Maps.ISTANA) and not At30.windy(Maps.TAKHTA) and not At30.windy("toko_ramuan"), "angin dan hujan hanya di langit terbuka (tidak di istana, takhta, ruangan)")
 	var Mu30: GDScript = load("res://games/adventure/scripts/visual/mutu.gd")
 	var mu30: Node = Mu30.new()
+	Mu30.muat()
+	var dk30: bool = Mu30._diukur
+	Mu30._diukur = true
 	var sk30: float = Mu30.skala()
 	mu30.nilai(20.0, 60.0)
-	_check(Mu30.tahap == 0, "satu jendela lambat belum menurunkan mutu")
-	mu30.nilai(20.0, 60.0)
-	_check(Mu30.tahap == 1 and Mu30.skala() < sk30, "dua jendela lambat menurunkan resolusi 3D")
-	for _i30 in 6:
+	_check(Mu30.skala() < sk30 and Mu30.hemat == 0, "FPS rendah: hanya resolusi 3D yang turun sedikit")
+	for _i30 in 12:
 		mu30.nilai(20.0, 60.0)
-	_check(Mu30.tahap == 3 and Mu30.jarak_bayang() == 0.0 and Mu30.lampu() <= 2, "terus lambat: tanpa bayangan, dua lampu")
+	_check(is_equal_approx(Mu30.skala(), 0.6) and Mu30.hemat == 2 and Mu30.jarak_bayang() == 0.0 and Mu30.lampu() <= 2, "terus rendah: skala 0,6, lalu bayangan dan lampu dikurangi")
+	for _i31 in 80:
+		mu30.nilai(60.0, 60.0)
+	_check(Mu30.hemat < 2, "lama lancar: naik lagi")
 	mu30.ulang(true)
-	_check(Mu30.tahap == 0, "pemain mengganti mutu: mulai dari awal")
+	_check(Mu30.hemat == 0 and is_equal_approx(Mu30.skala(), sk30), "pemain mengganti mutu: mulai dari awal")
+	Mu30._diukur = dk30
 	mu30.free()
 	print("== v0.68.3: kamera kembali ke belakang pahlawan")
 	Session.offline = true

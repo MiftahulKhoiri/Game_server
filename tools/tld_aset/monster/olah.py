@@ -20,7 +20,9 @@ from sendi import BUANG,LURUS
 if nm in LURUS:
     q=np.array(LURUS[nm]); V[:,0]-=np.interp(V[:,1],q[:,0],q[:,1]); GX=GX.copy(); GX[:,0]-=np.interp(GX[:,1],q[:,0],q[:,1])
 for q in BUANG.get(nm,[]):  # kotak sisa bayangan lantai dsb: (min,max)
-    k=((V>np.array(q[0]))&(V<np.array(q[1]))).all(1); F=F[~k[F].any(1)]
+    k=((V>np.array(q[0]))&(V<np.array(q[1]))).all(1); bg=k[F].any(1)
+    if len(q)>2: _n=np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]]); bg&=np.abs(_n[:,2])>.8*np.linalg.norm(_n,axis=1)  # hanya bidang datar
+    F=F[~bg]
 # buang pulau kecil jala rapat
 from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
 def pulau(nv,f):
@@ -47,7 +49,15 @@ if GS or os.environ.get("ISI"):
     from scipy import ndimage as nd; from skimage.measure import marching_cubes
     lo=V.min(0)-VOX*6; nn_=np.ceil((V.max(0)+VOX*6-lo)/VOX).astype(int); w_=np.zeros(nn_,bool)
     pt=[VL]+[V[F[fl]]@np.zeros(3) if False else (V[F[fl]]*np.array(q)[None,:,None]).sum(1) for q in ((1/3,)*3,(.6,.2,.2),(.2,.6,.2),(.2,.2,.6))]; g=((np.concatenate(pt)-lo)/VOX).astype(int); w_[g[:,0],g[:,1],g[:,2]]=1
-    IT=int(os.environ.get("TUTUP","3")); tb_=nd.binary_dilation(w_,iterations=IT); lr=nd.label(~tb_)[0]; padat=lr!=lr[0,0,0]; padat=nd.binary_erosion(padat,iterations=IT)|w_; log("isi %.4f"%(padat.sum()*VOX**3)); lp=nd.label(padat)[0]; cp=np.bincount(lp.ravel()); cp[0]=0; padat=np.isin(lp,np.nonzero(cp>.01*cp.max())[0]); fld=nd.gaussian_filter(padat.astype(np.float32),.8); v,f,_,_=marching_cubes(fld,.45); v=lo+(v+.5)*VOX; f=f[:,::-1] if np.einsum("ij,ij->i",v[f[:,0]],np.cross(v[f[:,1]],v[f[:,2]])).sum()<0 else f; log("isi padat",len(f))
+    lihatv=np.zeros(nn_,np.uint8); ix=np.stack(np.meshgrid(*[np.arange(q) for q in nn_],indexing="ij"),-1).reshape(-1,3); lv=lihatv.reshape(-1)
+    for a_ in range(0,len(ix),1500000):  # ruang luar = terlihat dari >=2 pandangan (tahan lubang jala)
+        pw=(lo+(ix[a_:a_+1500000]+.5)*VOX).astype(np.float32); ct=np.zeros(len(pw),np.uint8)
+        for d,zb in zip(ARAH,Z_):
+            k=np.nonzero(ct<2)[0]
+            if not len(k): break
+            q=proy(basis(d),pw[k]); xi=np.round(q[:,:2]).astype(int).clip(0,SK-1); ct[k]+=(q[:,2]<zb[xi[:,1],xi[:,0]]-.002)
+        lv[a_:a_+1500000]=ct
+    padat=(lihatv<2)|w_; padat=nd.binary_opening(padat,iterations=1)|w_; log("isi %.4f"%(padat.sum()*VOX**3)); lp=nd.label(padat)[0]; cp=np.bincount(lp.ravel()); cp[0]=0; padat=np.isin(lp,np.nonzero(cp>.01*cp.max())[0]); fld=nd.gaussian_filter(padat.astype(np.float32),.8); v,f,_,_=marching_cubes(fld,.45); v=lo+(v+.5)*VOX; f=f[:,::-1] if np.einsum("ij,ij->i",v[f[:,0]],np.cross(v[f[:,1]],v[f[:,2]])).sum()<0 else f; log("isi padat",len(f))
 else:
     o=objek(V,F,"m"); md=o.modifiers.new("r","REMESH"); md.mode="VOXEL"; md.voxel_size=VOX; md.adaptivity=0; bpy.ops.object.modifier_apply(modifier="r")
     me=o.data; v=np.empty(len(me.vertices)*3); me.vertices.foreach_get("co",v); v=v.reshape(-1,3); me.calc_loop_triangles(); f=np.empty(len(me.loop_triangles)*3,int); me.loop_triangles.foreach_get("vertices",f); f=f.reshape(-1,3); bpy.data.objects.remove(o)

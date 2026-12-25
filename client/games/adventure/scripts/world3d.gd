@@ -196,6 +196,7 @@ var _hutan_sig := -1           # tanda kemajuan terakhir (untuk pesan saat berub
 var _toast: Label
 var _status_tw: Tween
 var _mutu: Mutu
+static var _peta_terakhir := ""   # peta yang bahannya masih tersimpan (tetap ada saat kembali dari layar lain)
 var _tepi: OmniLight3D             # cahaya tepi pahlawan
 var _talk_button: Button
 var _buttons: Array[Button] = []
@@ -384,12 +385,15 @@ func _notification(what: int) -> void:
 # --- peta ---
 
 func _load_map(map_id: String) -> void:
+	if map_id != _peta_terakhir and _peta_terakhir != "" and DisplayServer.get_name() != "headless":
+		Mutu.lepaskan(Atmosphere.langit_terbuka(map_id))
+	_peta_terakhir = map_id
 	_map_id = map_id
 	if _terrain != null:
 		_terrain.queue_free()
 	if _npc_root != null:
 		_npc_root.queue_free()
-	_terrain = Mutu.saat_bangun(WorldBuild.build.bind(map_id))
+	_terrain = WorldBuild.build(map_id)
 	if _mutu != null:
 		_mutu.ulang()
 	add_child(_terrain)
@@ -2955,5 +2959,6 @@ func _apply_quality() -> void:
 	get_viewport().msaa_3d = Viewport.MSAA_2X if q >= 2 else Viewport.MSAA_DISABLED
 	# Resolusi 3D lebih rendah di HP beresolusi tinggi (UI tetap tajam): jauh lebih ringan bagi GPU.
 	get_viewport().scaling_3d_scale = Mutu.skala()
+	get_viewport().mesh_lod_threshold = [4.0, 2.0, 1.0][q]  # selisih bentuk LOD (piksel) yang masih tidak terlihat di layar HP
 	if _camera != null:
 		_camera.far = Mutu.jauh()

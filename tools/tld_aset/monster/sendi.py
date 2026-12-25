@@ -16,8 +16,8 @@ import json,os as _os
 _B=_os.environ.get("BAHAN","/home/claude/kerja/bahan/monster/")
 for _n,_gy in (("serigala",dict(berat=.2,tebal=.2)),("rubah",dict(berat=.1,tebal=.18)),("babi",dict(berat=.45,tebal=.27)),("beruang",dict(berat=.7,tebal=.28))):
     if _os.path.exists(_B+"olah/%s_tulang.json"%_n): _d=json.load(open(_B+"olah/%s_tulang.json"%_n)); SENDI[_n+"_tulang"]=dict(jenis="kaki4",bobot="jarak",gaya=_gy,L=_d)
-LURUS={"serigala":[(-.5,.047),(-.3,.062),(-.15,.078),(0,.055),(.15,.0),(.3,-.06),(.42,-.125),(.5,-.185)]}  # garis tengah badan (y,x) yang diluruskan ke x=0
-BUANG={"serigala":[((-.6,-.6,-.7),(.6,.9,-.3815))],"naga":[((-.6,-.152,-.7),(.6,.9,-.3115))],"goblin":[((.03,.0,-.60),(.145,.3,-.445)),((.14,.135,-.6),(.3,.3,-.42))]}
+LURUS={"orc":[(-1,-.022),(1,-.022)],"serigala":[(-.5,.047),(-.3,.062),(-.15,.078),(0,.055),(.15,.0),(.3,-.06),(.42,-.125),(.5,-.185)]}  # garis tengah badan (y,x) yang diluruskan ke x=0
+BUANG={"orc":[((-.5,-.3,-.446),(.5,.4,-.418),"datar"),((-.070,-.3,-.448),(.075,.4,-.41)),((-.5,.098,-.448),(.5,.4,-.41)),((.250,-.3,-.448),(.5,.4,-.41)),((-.5,-.3,-.448),(-.262,.4,-.41))],"serigala":[((-.6,-.6,-.7),(.6,.9,-.3815))],"naga":[((-.6,-.152,-.7),(.6,.9,-.3115))],"goblin":[((.03,.0,-.60),(.145,.3,-.445)),((.14,.135,-.6),(.3,.3,-.42))]}
 _G=lambda z,**k:{n:(tuple(np.array(q)+[0,0,z])) for n,q in k.items()}
 SENDI["goblin"]=dict(jenis="biped",geser=(0,0,.488),gaya=dict(bungkuk=10,berat=.25,turun=22,tebal=.12,genggam_r=70),L=_G(.488,panggul=(0,.03,.0),dada=(0,.05,.17),leher=(0,.03,.32),kepala=(0,-.02,.375),puncak=(0,-.02,.47),rahang=(0,-.03,.345),dagu=(0,-.15,.31),
   bahu=(.155,.06,.29),siku=(.235,.11,.15),tangan=(.345,.02,.045),jari=(.41,-.04,-.05),paha=(.075,.02,-.04),lutut=(.135,-.01,-.24),mata_kaki=(.165,.085,-.43),ujung_kaki=(.22,-.07,-.475)))
@@ -46,6 +46,18 @@ def _alfa(v):  # bahu & surai besar
     v=v.copy(); m=np.exp(-((v[:,1]+.16)/.15)**2)*np.clip((v[:,2]-.36)/.12,0,1); v[:,0]*=1+.26*m; v[:,2]+=.045*m*np.clip((v[:,2]-.45)/.1,0,1); return v
 SENDI["rubah"]=dict(SENDI["serigala"],jala="serigala",proporsi=_rubah,gaya=dict(berat=.05,tebal=.20,langkah=.8)); del SENDI["rubah"]["atur"]
 SENDI["serigala_besar"]=dict(SENDI["serigala"],jala="serigala",proporsi=_alfa,gaya=dict(berat=.3,tebal=.26,langkah=.85))
+SENDI["orc"]=dict(jenis="biped",geser=(0,0,.5),gaya=dict(bungkuk=5,berat=.7,turun=10,tebal=.13,genggam_r=60),L=_G(.5,panggul=(0,-.03,-.02),dada=(0,-.01,.17),leher=(0,.0,.29),kepala=(0,-.04,.345),puncak=(0,-.06,.45),rahang=(0,-.05,.335),dagu=(0,-.15,.30),
+  bahu=(.152,.0,.235),siku=(.222,.0,.10),tangan=(.288,-.075,-.005),jari=(.288,-.13,-.115),paha=(.085,-.03,-.08),lutut=(.125,-.075,-.24),mata_kaki=(.137,.025,-.42),ujung_kaki=(.165,-.12,-.478)))
+def _kepo(v): return _lem(v,.80,.83,0,1)*(v[:,1]<.03)
+def _o_buas(v): # beringas: punuk & bahu raksasa, lengan panjang
+    v=v.copy(); b=np.exp(-((v[:,2]-.75)/.11)**2)*(1-_kepo(v)); v[:,0]*=1+.24*b; v[:,1]=np.where(v[:,1]>-.02,-.02+(v[:,1]+.02)*(1+.75*b),v[:,1]*(1+.15*b)); l=np.clip((np.abs(v[:,0])-.20)/.05,0,1)*(v[:,2]>.35)*(v[:,2]<.72); v[:,0]*=1+.06*l; v[:,2]-=.05*l*np.clip((.72-v[:,2])/.15,0,1); h=_kepo(v); v[:,1]-=.05*h; v[:,2]-=.045*h; return v
+def _o_penjaga(v): # tebal & tegap
+    v=v.copy(); b=np.exp(-((v[:,2]-.66)/.17)**2)*(1-_kepo(v)); v[:,0]*=1+.13*b; v[:,1]=-.03+(v[:,1]+.03)*(1+.22*b); return v
+def _o_batu(v):  # bongkah batu: tanpa jambul, kepala tenggelam, badan kotak lebar, lengan & tinju besar, kaki pendek
+    v=v.copy(); j=v[:,2]>.925; v[j,2]=.925+(v[j,2]-.925)*.12; m=j&(v[:,1]>.0); v[m,1]*=.3; h=_kepo(v); b=np.exp(-((v[:,2]-.70)/.17)**2)*(1-h); v[:,0]*=1+.34*b; v[:,1]=-.03+(v[:,1]+.03)*(1+.42*b); l=np.clip((np.abs(v[:,0])-.19)/.14,0,1)*np.clip((v[:,2]-.34)/.05,0,1)*np.clip((.66-v[:,2])/.16,0,1); c=np.sign(v[:,0])*.33; v[:,0]+=(v[:,0]-c)*.38*l; v[:,1]+=(v[:,1]+.08)*.38*l; v[:,2]-=.03*l; v[:,2]=np.where(v[:,2]<.42,v[:,2]*.88,v[:,2]-.05); v[:,2]-=.03*h; v[:,1]-=.02*h; return v
+SENDI["orc_buas"]=dict(SENDI["orc"],jala="orc",proporsi=_o_buas,gaya=dict(bungkuk=20,berat=.6,turun=6,tebal=.16))
+SENDI["orc_penjaga"]=dict(SENDI["orc"],jala="orc",proporsi=_o_penjaga,gaya=dict(bungkuk=2,berat=.85,turun=8,tebal=.15,genggam_r=60))
+SENDI["orc_batu"]=dict(SENDI["orc"],jala="orc",proporsi=_o_batu,gaya=dict(bungkuk=8,berat=1.2,turun=4,tebal=.18,genggam_r=60))
 # ---- turunan goblin: proporsi lain supaya siluetnya berbeda
 def _lem(v,z0,z1,lo,hi): t=np.clip((v[:,2]-z0)/(z1-z0),0,1); t=t*t*(3-2*t); return lo+(hi-lo)*t
 def _kep(v): # 1 di kepala/wajah: bagian ini tidak ikut dilebarkan bahu/perut
@@ -125,3 +137,12 @@ def _ogre_awal(P,a,g,nl,f):
 KULIT["ogre_rawa"]=dict(jala="goblin",kasar=.45,tajam=.8,sasaran=.30,awal=_ogre_awal)
 KULIT["iblis_lava"]=dict(jala="goblin",gaya="lava",tajam=.8,mata=[((.023,-.131,.392),.015,"ffc030",1.0,None,False),((-.044,-.139,.391),.013,"ffc030",1.0,None,False)])
 KULIT["iblis_bayangan"]=dict(jala="goblin",gaya="bayangan",tajam=.8,mata=[((.023,-.131,.392),.015,"d060ff",1.0,None,False),((-.044,-.139,.391),.013,"d060ff",1.0,None,False)])
+
+def _orc_awal(kulit_):
+    def f_(P,a,g,nl,f):  # hilangkan goresan merah, warnai kulit saja
+        fbm,sm,hx,rt=f; K_=f_.K; z=P[:,2]; gl=sm(.075,.025,K_.get('_lo',np.ones(len(P)))); det=np.clip(K_.get('_det',np.ones(len(P))),.6,1.4)[:,None]; ds=np.where((z>.03)[:,None],hx(kulit_),np.where((z>-.27)[:,None],hx('4a3020'),hx('3a2a1c'))); ds=np.where((z>.40)[:,None],hx('15110e'),ds); a=a*(1-gl[:,None])+ds*(.62+.38*det)*(.8+.4*fbm(P,16,5)[:,None])*gl[:,None]; g=a@[.3,.59,.11]; mr=np.clip((a[:,0]-a[:,1]*1.55)*6,0,1)*(1-gl); a=a*(1-mr[:,None])+g[:,None]*hx("7a6a48")*1.7*mr[:,None]; kl=sm(.10,.22,(np.maximum(a[:,0],a[:,1])-a[:,2])/(a.max(1)+.03))*sm(1.45,1.22,a[:,0]/(a[:,1]+.02)); t=hx(kulit_)*(.30+1.75*g[:,None])*(.85+.3*fbm(P,10,3)[:,None]); return a*(1-.72*kl[:,None])+t*.72*kl[:,None]
+    return f_
+_MO=lambda c:[((.026,-.137,.372),.0115,c,1.0)]
+_O=dict(jala="orc",mata=_MO("ff3a18"),kasar=.60,tajam=.8,rata=.6,sasaran=.30)
+KULIT["orc"]=dict(_O,awal=_orc_awal("6a6a40")); KULIT["orc_gua"]=dict(_O,awal=_orc_awal("6b5a44"),sasaran=.27); KULIT["orc_merah"]=dict(_O,awal=_orc_awal("7c4432")); KULIT["orc_gelap"]=dict(_O,mata=_MO("c060ff"),awal=_orc_awal("4a4058"),gaya="kutuk",urat="8a38ff")
+KULIT["orc_batu"]=dict(_O,mata=_MO("ffa030"),gaya="batu",sasaran=.34); KULIT["orc_lava"]=dict(_O,mata=_MO("ffc030"),gaya="lava"); KULIT["panglima"]=dict(_O,mata=_MO("ff7a18"),gaya="batu",sasaran=.24)

@@ -25,6 +25,23 @@ const G_TANDUK := ["tanduk_iblis", "kepala", Vector3(-0.004, 0.930, 0.030), Vect
 const G_DURI_L := ["duri_batu", "bahu.l", Vector3(0.200, 0.835, -0.055), Vector3(0, 0, 0), Vector3(0.10, 0.10, 0.10), "R", Color(0.24, 0.2, 0.19)]
 const G_DURI_R := ["duri_batu", "bahu.r", Vector3(-0.200, 0.835, -0.055), Vector3(0, 180, 0), Vector3(0.10, 0.10, 0.10), "R", Color(0.24, 0.2, 0.19)]
 
+const BESI_TUA := Color(0.55, 0.52, 0.5)
+const EMAS := Color(1.35, 1.0, 0.5)
+const O_HELM := ["helm", "kepala", Vector3(0, 0.905, 0.060), Vector3(4, 0, 0), Vector3(0.083, 0.080, 0.090), "R", BESI_TUA]
+const O_BAHU_L := ["pauldron", "bahu.l", Vector3(0.165, 0.760, 0.0), Vector3(0, 0, -10), Vector3(0.105, 0.10, 0.115), "R", BESI_TUA]
+const O_BAHU_R := ["pauldron", "bahu.r", Vector3(-0.165, 0.760, 0.0), Vector3(0, 180, 10), Vector3(0.105, 0.10, 0.115), "R", BESI_TUA]
+const O_KAPAK := ["kapak", "tangan.r", Vector3(0, 0.06, 0.0), Vector3(0, 0, 0), 0.95]
+const O_PENTUNG := ["pentung", "tangan.r", Vector3(0, 0.06, 0.0), Vector3(0, 0, 0), 0.9]
+const O_GOLOK := ["golok", "tangan.r", Vector3(0, 0.06, 0.0), Vector3(0, 0, 0), 1.0]
+const O_PEDANG := ["pedang", "tangan.r", Vector3(0, 0.06, 0.0), Vector3(0, 0, 0), 0.9]
+const O_PALU := ["palu", "tangan.r", Vector3(0, 0.06, 0.0), Vector3(0, 0, 0), 0.78]
+const B_DURI_L := ["duri_batu", "bahu.l", Vector3(0.200, 0.760, 0.01), Vector3(0, 0, 0), Vector3(0.105, 0.09, 0.12), "R", Color(0.7, 0.7, 0.66)]
+const B_DURI_R := ["duri_batu", "bahu.r", Vector3(-0.200, 0.760, 0.01), Vector3(0, 180, 0), Vector3(0.105, 0.09, 0.12), "R", Color(0.7, 0.7, 0.66)]
+const B_MAHKOTA := ["mahkota", "kepala", Vector3(0, 0.835, 0.075), Vector3(4, 0, 0), Vector3(0.080, 0.075, 0.088), "R"]
+const B_HELM := ["helm", "kepala", Vector3(0, 0.825, 0.078), Vector3(4, 0, 0), Vector3(0.088, 0.085, 0.095), "R", EMAS]
+const B_BAHU_L := ["pauldron", "bahu.l", Vector3(0.215, 0.720, 0.0), Vector3(0, 0, -10), Vector3(0.135, 0.12, 0.15), "R", Color(0.42, 0.4, 0.4)]
+const B_BAHU_R := ["pauldron", "bahu.r", Vector3(-0.215, 0.720, 0.0), Vector3(0, 180, 10), Vector3(0.135, 0.12, 0.15), "R", Color(0.42, 0.4, 0.4)]
+
 ## id -> resep. jala = berkas GLB; t = tinggi (petak) atau p = panjang (petak); kulit = nama tekstur (bawaan: jala);
 ## warna = pengali; pendar = [warna, kuat]; alat = [[nama, tulang], ...]; bos, naga = perilaku.
 const DAFTAR := {
@@ -58,6 +75,17 @@ const DAFTAR := {
 	"ogre_rawa": {"jala": "ogre", "t": 1.30, "kulit": "ogre_rawa", "alat": [G_PENTUNG]},
 	"golem_lava": {"jala": "iblis", "t": 1.40, "kulit": "iblis_lava", "pendar": [Color.WHITE, 1.5], "alat": [G_TANDUK, G_DURI_L, G_DURI_R]},
 	"iblis_bayangan": {"jala": "iblis", "t": 1.55, "kulit": "iblis_bayangan", "pendar": [Color.WHITE, 1.9], "tepi": 0.35, "alat": [G_TANDUK, G_DURI_L, G_DURI_R]},
+	"orc_gua": {"jala": "orc", "t": 1.30, "kulit": "orc_gua", "pendar": [Color.WHITE, 1.4], "alat": [O_PENTUNG]},
+	"orc_penyerbu": {"jala": "orc", "t": 1.35, "kulit": "orc_merah", "pendar": [Color.WHITE, 1.4], "alat": [O_GOLOK]},
+	"orc_penjaga": {"jala": "orc_penjaga", "t": 1.40, "kulit": "orc", "pendar": [Color.WHITE, 1.4], "alat": [O_KAPAK, O_HELM, O_BAHU_L, O_BAHU_R]},
+	"orc_buas": {"jala": "orc_buas", "t": 1.45, "kulit": "orc_merah", "pendar": [Color.WHITE, 1.4]},
+	"orc_kegelapan": {"jala": "orc_penjaga", "t": 1.5, "kulit": "orc_gelap", "pendar": [Color.WHITE, 1.9], "tepi": 0.35, "alat": [O_PEDANG, O_HELM, O_BAHU_L, O_BAHU_R]},
+	"ogre_batu": {"jala": "orc_batu", "t": 1.35, "pendar": [Color.WHITE, 1.5], "alat": [O_PALU]},
+	"orc_batu_lava": {"jala": "orc_batu", "t": 1.40, "kulit": "orc_lava", "pendar": [Color.WHITE, 1.4], "alat": [O_PALU]},
+	"kepala_goblin_1": {"jala": "orc_batu", "t": 1.8, "pendar": [Color.WHITE, 1.6], "alat": [O_PALU, B_DURI_L, B_DURI_R], "bos": true},
+	"kepala_goblin_2": {"jala": "orc_batu", "t": 2.1, "pendar": [Color.WHITE, 1.6], "warna": Color(0.86, 0.9, 1.0), "alat": [O_KAPAK, B_BAHU_L, B_BAHU_R], "bos": true},
+	"kepala_goblin_3": {"jala": "orc_batu", "t": 2.45, "pendar": [Color.WHITE, 1.6], "warna": Color(1.0, 0.86, 0.76), "alat": [O_PALU, B_DURI_L, B_DURI_R, B_MAHKOTA], "bos": true},
+	"raja_goblin": {"jala": "orc_batu", "t": 2.5, "kulit": "panglima", "warna": Color(0.62, 0.58, 0.6), "pendar": [Color.WHITE, 1.8], "alat": [O_PALU, B_HELM, B_BAHU_L, B_BAHU_R], "bos": true},
 	"golem_kerikil": {"jala": "kerangka", "t": 1.0, "pendar": [Color(0.5, 0.8, 1.0), 1.8], "alat": [["pedang", "tangan.r", Vector3(0, 0.05, 0.0), Vector3(0, 0, 0), 0.7], ["helm", "kepala", Vector3(0, 0.945, -0.004), Vector3(-6, 0, 0), Vector3(0.058, 0.060, 0.064), "R"]]},
 	"rubah_tulang": {"jala": "rubah_tulang", "t": 0.62, "pendar": [Color(1, 0.4, 0.25), 1.6]},
 	"babi_tulang": {"jala": "babi_tulang", "t": 0.72, "pendar": [Color(1, 0.4, 0.25), 1.6]},
@@ -135,7 +163,9 @@ static func buat(id: String, map_id := "") -> Node3D:
 		var mi := n as MeshInstance3D
 		for i in mi.mesh.get_surface_count():
 			mi.set_surface_override_material(i, mat)
-		mi.lod_bias = 1.0
+		var q: int = load("res://games/adventure/scripts/visual/orang.gd")._mutu()
+		mi.lod_bias = [0.4, 0.6, 1.0][q]
+		mi.visibility_range_end = [26.0, 36.0, 55.0][q]
 		mi.extra_cull_margin = 0.6 * float(meta(str(r.jala)).get("panjang", 1.0))
 	for a: Array in r.get("alat", []):
 		_pasang_alat(inst, a)

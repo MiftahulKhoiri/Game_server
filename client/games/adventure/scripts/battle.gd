@@ -458,15 +458,32 @@ func _lunge(rig: Node3D, base_x: float, toward: float) -> void:
 	tween.tween_property(rig, "position:x", base_x, 0.22).set_ease(Tween.EASE_IN_OUT)
 
 
-## Kilatan warna sesaat pada seluruh model (lapisan transparan di atas bahan aslinya).
+static var _tepi: Shader = null
+
+
+## Kilat kena pukul: hanya tepi siluet yang menyala, badan tetap terlihat bahannya.
+static func _shader_tepi() -> Shader:
+	if _tepi == null:
+		_tepi = Shader.new()
+		_tepi.code = """shader_type spatial;
+render_mode unshaded, blend_add, depth_draw_never, shadows_disabled;
+uniform vec4 warna : source_color = vec4(1.0);
+void fragment() {
+	float f = pow(1.0 - clamp(abs(dot(NORMAL, VIEW)), 0.0, 1.0), 3.0);
+	ALBEDO = warna.rgb;
+	ALPHA = f * 0.75;
+}
+"""
+	return _tepi
+
+
+## Kilatan warna sesaat di tepi model (lapisan di atas bahan aslinya).
 func _flash_rig(rig: Node3D, color: Color) -> void:
 	if rig == null or not is_instance_valid(rig):
 		return
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	mat.albedo_color = Color(color, 0.17)
+	var mat := ShaderMaterial.new()
+	mat.shader = _shader_tepi()
+	mat.set_shader_parameter("warna", color)
 	var meshes := rig.find_children("*", "MeshInstance3D", true, false)
 	for m: Node in meshes:
 		(m as MeshInstance3D).material_overlay = mat
@@ -799,7 +816,7 @@ func _build_arena() -> SubViewportContainer:
 	sun.rotation = Vector3(deg_to_rad(-48), deg_to_rad(-30), 0)
 	sun.light_energy = WorldBuild.light_energy_for(map_id) + 0.15
 	sun.light_color = WorldBuild.light_color_for(map_id)
-	sun.shadow_enabled = Session.quality >= 1 and Mutu.tahap < 3
+	sun.shadow_enabled = Session.quality >= 1 and Mutu.hemat < 2
 	sun.directional_shadow_max_distance = 14.0
 	vp.add_child(sun)
 	# Waktu dan cuaca dunia berlaku juga di arena (kecuali gua).
