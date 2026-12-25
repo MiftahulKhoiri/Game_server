@@ -21,6 +21,10 @@ const G_MAHKOTA := ["mahkota", "kepala", Vector3(-0.005, 0.862, 0.040), Vector3(
 const G_BAHU_L := ["pauldron", "bahu.l", Vector3(0.175, 0.775, -0.055), Vector3(0, 0, -12), Vector3(0.088, 0.086, 0.092), "R"]
 const G_BAHU_R := ["pauldron", "bahu.r", Vector3(-0.175, 0.775, -0.055), Vector3(0, 180, 12), Vector3(0.088, 0.086, 0.092), "R"]
 
+const G_TANDUK := ["tanduk_iblis", "kepala", Vector3(-0.004, 0.930, 0.030), Vector3(0, 0, 0), Vector3(0.098, 0.105, 0.098), "R", Color(0.34, 0.27, 0.24)]
+const G_DURI_L := ["duri_batu", "bahu.l", Vector3(0.200, 0.835, -0.055), Vector3(0, 0, 0), Vector3(0.10, 0.10, 0.10), "R", Color(0.24, 0.2, 0.19)]
+const G_DURI_R := ["duri_batu", "bahu.r", Vector3(-0.200, 0.835, -0.055), Vector3(0, 180, 0), Vector3(0.10, 0.10, 0.10), "R", Color(0.24, 0.2, 0.19)]
+
 ## id -> resep. jala = berkas GLB; t = tinggi (petak) atau p = panjang (petak); kulit = nama tekstur (bawaan: jala);
 ## warna = pengali; pendar = [warna, kuat]; alat = [[nama, tulang], ...]; bos, naga = perilaku.
 const DAFTAR := {
@@ -41,6 +45,19 @@ const DAFTAR := {
 	"goblin_lava": {"jala": "goblin", "t": 0.84, "kulit": "goblin_lava", "pendar": [Color.WHITE, 1.3], "alat": [G_GOLOK]},
 	"goblin_pemburu_lava": {"jala": "goblin_kurus", "t": 0.96, "kulit": "goblin_lava", "pendar": [Color.WHITE, 1.3], "alat": [G_TOMBAK]},
 	"goblin_penjaga_lava": {"jala": "goblin_kuat", "t": 0.94, "kulit": "goblin_lava", "pendar": [Color.WHITE, 1.3], "alat": [G_KAPAK, G_HELM, G_BAHU_L, G_BAHU_R]},
+	"serigala_hutan": {"jala": "serigala", "t": 0.86, "pendar": [Color.WHITE, 1.2]},
+	"serigala_hitam": {"jala": "serigala", "t": 0.95, "kulit": "serigala_hitam", "tepi": 0.3},
+	"serigala_alfa": {"jala": "serigala_besar", "t": 1.12, "kulit": "serigala_alfa", "pendar": [Color.WHITE, 1.4]},
+	"rubah_hutan": {"jala": "rubah", "t": 0.60, "pendar": [Color.WHITE, 1.2]},
+	"serigala_lava": {"jala": "serigala", "t": 0.95, "kulit": "serigala_lava", "pendar": [Color.WHITE, 1.4]},
+	"serigala_batu": {"jala": "serigala", "t": 0.95, "kulit": "serigala_batu", "pendar": [Color.WHITE, 1.4]},
+	"serigala_bayangan": {"jala": "serigala_besar", "t": 1.05, "kulit": "serigala_bayangan", "pendar": [Color.WHITE, 1.8], "tepi": 0.35},
+	"rubah_lava": {"jala": "rubah", "t": 0.66, "kulit": "serigala_lava", "pendar": [Color.WHITE, 1.4]},
+	"rubah_batu": {"jala": "rubah", "t": 0.66, "kulit": "serigala_batu", "pendar": [Color.WHITE, 1.4]},
+	"rubah_bayangan": {"jala": "rubah", "t": 0.72, "kulit": "serigala_bayangan", "pendar": [Color.WHITE, 1.8], "tepi": 0.35},
+	"ogre_rawa": {"jala": "ogre", "t": 1.30, "kulit": "ogre_rawa", "alat": [G_PENTUNG]},
+	"golem_lava": {"jala": "iblis", "t": 1.40, "kulit": "iblis_lava", "pendar": [Color.WHITE, 1.5], "alat": [G_TANDUK, G_DURI_L, G_DURI_R]},
+	"iblis_bayangan": {"jala": "iblis", "t": 1.55, "kulit": "iblis_bayangan", "pendar": [Color.WHITE, 1.9], "tepi": 0.35, "alat": [G_TANDUK, G_DURI_L, G_DURI_R]},
 	"golem_kerikil": {"jala": "kerangka", "t": 1.0, "pendar": [Color(0.5, 0.8, 1.0), 1.8], "alat": [["pedang", "tangan.r", Vector3(0, 0.05, 0.0), Vector3(0, 0, 0), 0.7], ["helm", "kepala", Vector3(0, 0.945, -0.004), Vector3(-6, 0, 0), Vector3(0.058, 0.060, 0.064), "R"]]},
 	"rubah_tulang": {"jala": "rubah_tulang", "t": 0.62, "pendar": [Color(1, 0.4, 0.25), 1.6]},
 	"babi_tulang": {"jala": "babi_tulang", "t": 0.72, "pendar": [Color(1, 0.4, 0.25), 1.6]},
@@ -204,6 +221,6 @@ static func _pasang_alat(inst: Node3D, a: Array) -> void:
 		var bi: int = (sk[0] as Skeleton3D).find_bone(str(a[1]))
 		if bi >= 0:
 			n.transform = (sk[0] as Skeleton3D).get_bone_global_rest(bi).affine_inverse() * n.transform
-	var m := bahan({"jala": "senjata"})
+	var m := bahan({"jala": "senjata", "warna": a[6]} if a.size() > 6 else {"jala": "senjata"})
 	for q in n.find_children("*", "MeshInstance3D", true, false):
 		(q as MeshInstance3D).set_surface_override_material(0, m)

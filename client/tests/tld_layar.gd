@@ -92,6 +92,14 @@ func run(tree: SceneTree, w: Node, snap: Callable) -> void:
 			"kepala":
 				var kp = load("res://games/adventure/scripts/%s.gd" % a[1])
 				foto = kp != null
+			"isi":  # ransel berisi untuk memotret tas/toko/tempa
+				var inv: Array = []
+				for id in ["ramuan", "ramuan_kekuatan", "roti", "sup_ayam", "daging_bakar", "taring_goblin", "koin_kuno", "permata_merah", "berlian", "kayu", "bongkah_batu", "serat", "pedang_legenda", "kapak_besar", "helm_ksatria", "zirah_berat"]:
+					inv.append({"id": id, "qty": 7})
+				ses.player.state.inventory = inv
+				ses.player.state.gold = 5000
+				ses.player.state.equipment = {"weapon": "pedang_legenda", "armor": "zirah_berat", "helmet": "helm_ksatria"}
+				foto = false
 			"tunggu":
 				await tree.create_timer(float(a[1])).timeout
 				foto = false

@@ -2,12 +2,18 @@
 
 importer="2d_array_texture"
 type="CompressedTexture2DArray"
-uid="uid://x4v8u22cmnc2"
-valid=false
+uid="uid://c02dbql402f4x"
+path.s3tc="res://.godot/imported/busana_a.webp-310f3ed9edc5f9045d1606963e187e73.s3tc.ctexarray"
+path.etc2="res://.godot/imported/busana_a.webp-310f3ed9edc5f9045d1606963e187e73.etc2.ctexarray"
+metadata={
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
+}
 
 [deps]
 
 source_file="res://games/adventure/assets/orang/tek/busana_a.webp"
+dest_files=["res://.godot/imported/busana_a.webp-310f3ed9edc5f9045d1606963e187e73.s3tc.ctexarray", "res://.godot/imported/busana_a.webp-310f3ed9edc5f9045d1606963e187e73.etc2.ctexarray"]
 
 [params]
 

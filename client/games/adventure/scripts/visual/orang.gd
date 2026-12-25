@@ -127,7 +127,7 @@ static func _bahan_kulit(r: Dictionary) -> ShaderMaterial:
 	var t := "kulit_" + ("pria" if pria else "wanita") + ("_" + um if um != "" else "")
 	var rw: Color = r.get("rambut_warna", Color("2a1c12"))
 	var lebar := (r.get("busana", []) as Array).any(func(x: Array) -> bool: return x[0] in ["topi_jerami", "topi_petualang"])
-	var isi := {"tex": _tek(t + ".png"), "tex_n": _tek(t + "_n.png"), "kulit": r.get("kulit", Color("e0ac86")), "terang": 1.16 if bool(r.get("tutup", false)) else 1.0, "bayang": 0.75 if lebar else (0.4 if bool(r.get("tutup", false)) else 0.25), "bibir_kuat": float(r.get("lipstik", 0.0)), "jenggot": rw if pria else (r.get("kulit", Color("e0ac86")) as Color) * Color(1.02, 0.66, 0.62), "jenggot_kuat": float(r.get("cukur", 0.0)) if pria else 0.55,
+	var isi := {"tex": _tek(t + ".png"), "tex_n": _tek(t + "_n.png"), "kulit": r.get("kulit", Color("e0ac86")), "terang": (1.16 if bool(r.get("tutup", false)) else 1.0) * (1.0 if pria else 0.93), "bayang": 0.75 if lebar else (0.4 if bool(r.get("tutup", false)) else 0.25), "bibir_kuat": float(r.get("lipstik", 0.0)), "jenggot": rw if pria else (r.get("kulit", Color("e0ac86")) as Color) * Color(1.02, 0.66, 0.62), "jenggot_kuat": float(r.get("cukur", 0.0)) if pria else 0.55,
 		"rambut": rw, "kulit_kepala": 0.0 if str(r.get("rambut", "")) == "" else 0.9}
 	return _mat("kulit" + var_to_str(isi.values().slice(2)) + t, "kulit", isi)
 

@@ -427,7 +427,7 @@ func _ukur_musuh() -> void:
 		for b in sk.get_bone_count():
 			y = maxf(y, (sk.global_transform * sk.get_bone_global_pose(b)).origin.y)
 	if y * 1.06 > _tinggi:
-		_tinggi = minf(y * 1.08, 4.5)
+		_tinggi = minf(y * 1.22, 4.5)
 		_ex = ENEMY_X + clampf((_tinggi - 1.2) * 0.38, 0.0, 1.3)
 		_enemy_rig.position.x = _ex
 
@@ -466,7 +466,7 @@ func _flash_rig(rig: Node3D, color: Color) -> void:
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	mat.albedo_color = Color(color, 0.32)
+	mat.albedo_color = Color(color, 0.17)
 	var meshes := rig.find_children("*", "MeshInstance3D", true, false)
 	for m: Node in meshes:
 		(m as MeshInstance3D).material_overlay = mat

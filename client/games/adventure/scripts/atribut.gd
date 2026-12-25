@@ -56,7 +56,7 @@ func _ready() -> void:
 	theme = Tema.tema()
 	_build_ui()
 	_show_page(0)
-	var res: Dictionary = await Sambung.api().shop_get()  # katalog semua barang
+	var res: Dictionary = await Sambung.api().item_catalog()  # katalog semua barang
 	if not res.ok:
 		_message.text = str(res.error)
 		return

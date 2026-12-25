@@ -8,6 +8,7 @@ extends CanvasLayer
 ## dilepas lewat server (equip/unequip); pembelian lewat server dengan id permintaan (tidak ganda).
 ## Klien hanya mengirim id: harga, level, saldo, dan kepemilikan diperiksa server.
 
+const Tema := preload("res://games/adventure/scripts/visual/tema.gd")
 const Sambung := preload("res://games/adventure/scripts/lokal/sambung.gd")
 
 signal closed
@@ -100,13 +101,7 @@ func _ready() -> void:
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	preload("res://games/adventure/scripts/layar.gd").kolom(margin, 1500.0, 16, 12)
 	var panel := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color("1a1f2e")
-	sb.border_color = Color("c8a24a")
-	sb.set_border_width_all(3)
-	sb.set_corner_radius_all(20)
-	sb.set_content_margin_all(14)
-	panel.add_theme_stylebox_override("panel", sb)
+	panel.add_theme_stylebox_override("panel", Tema.kotak("panel"))
 	margin.add_child(panel)
 	var cols := HBoxContainer.new()
 	cols.add_theme_constant_override("separation", 14)
@@ -119,12 +114,12 @@ func _ready() -> void:
 	left.add_theme_constant_override("separation", 8)
 	cols.add_child(left)
 	var title := _label("Karakter", 32)
-	title.add_theme_color_override("font_color", Color("ffd27a"))
+	title.add_theme_color_override("font_color", Color("f0d28c"))
 	left.add_child(title)
 	var vc := SubViewportContainer.new()
 	vc.stretch = true
 	vc.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	vc.custom_minimum_size = Vector2(360, 300)
+	vc.custom_minimum_size = Vector2(320, 300)
 	vc.gui_input.connect(_on_preview_input)
 	left.add_child(vc)
 	vc.add_child(_build_viewport())
@@ -135,11 +130,11 @@ func _ready() -> void:
 		var yaw: float = pair[1]
 		var vb := _button(str(pair[0]), func() -> void:
 			_auto_spin = false
-			_yaw = yaw, 19, true)
+			_yaw = yaw, 16, true)
 		vb.size_flags_stretch_ratio = 1.5
 		vrow.add_child(vb)
 	for pair: Array in [["Wajah", func() -> void: _cam_dist = 0.8 if _cam_dist > 1.2 else CAM_BADAN], ["+", func() -> void: _zoom(-0.3)], ["-", func() -> void: _zoom(0.3)], ["Putar", func() -> void: _auto_spin = not _auto_spin]]:
-		vrow.add_child(_button(str(pair[0]), pair[1], 19, str(pair[0]).length() > 1))
+		vrow.add_child(_button(str(pair[0]), pair[1], 16, str(pair[0]).length() > 1))
 	for b: Node in vrow.get_children():
 		(b as Button).custom_minimum_size = Vector2(46, 50)
 
@@ -156,10 +151,10 @@ func _ready() -> void:
 	top.add_child(_gold)
 	top.add_child(_button("Tutup", request_close, 24))
 	_tab_row = HBoxContainer.new()
-	_tab_row.add_theme_constant_override("separation", 4)
+	_tab_row.add_theme_constant_override("separation", 2)
 	right.add_child(_tab_row)
 	for t: String in TABS:
-		var b := _button(t, _set_tab.bind(t), 19, true)
+		var b := _button(t, _set_tab.bind(t), 15, true)
 		b.toggle_mode = true
 		_tab_row.add_child(b)
 	_sub_row = HFlowContainer.new()
@@ -188,7 +183,7 @@ func _ready() -> void:
 	_btn_save = _button("Simpan Penampilan", func() -> void: _save(), 24, true)
 	brow.add_child(_btn_save)
 	_status = _label("", 21)
-	_status.add_theme_color_override("font_color", Color("ffd27a"))
+	_status.add_theme_color_override("font_color", Color("f0d28c"))
 	right.add_child(_status)
 	_build_confirm()
 	_draft_timer = Timer.new()
@@ -196,6 +191,7 @@ func _ready() -> void:
 	_draft_timer.wait_time = 0.4
 	_draft_timer.timeout.connect(_write_draft_now)
 	add_child(_draft_timer)
+	Tema.pasang(self)
 
 
 # --- buka / tutup ---
@@ -568,7 +564,7 @@ func _refresh_all() -> void:
 	for c in _sub_row.get_children():
 		c.queue_free()
 	for s: String in SUBTABS.get(_tab, []):
-		var sb := _button(s, _set_sub.bind(s), 17)
+		var sb := _button(s, _set_sub.bind(s), 15)
 		sb.toggle_mode = true
 		sb.custom_minimum_size = Vector2(0, 46)
 		sb.set_pressed_no_signal(s == _sub)
@@ -625,7 +621,7 @@ func _show_penampilan() -> void:
 			_options("Jenis kelamin pahlawan", "gender", Vector2(260, 90), 28)
 			var gnote := _label("Berlaku untuk semua pahlawan (Ksatria, Pendekar Kapak, Pemanah, Pendekar Tombak, Penyihir). Perempuan: wajah, bulu mata, bibir, rambut, dan bentuk tubuh perempuan.", 19)
 			gnote.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			gnote.add_theme_color_override("font_color", Color("9aa8b8"))
+			gnote.add_theme_color_override("font_color", Color("b3a58c"))
 			_content.add_child(gnote)
 		"Rambut":
 			_show_items(_cos_list("rambut"))
@@ -647,7 +643,7 @@ func _show_penampilan() -> void:
 				_slider(str(p[1]), str(p[0]))
 			var note := _label("Ukuran tubuh hanya tampilan: rangka, animasi, dan aturan pertarungan tetap sama.", 18)
 			note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			note.add_theme_color_override("font_color", Color("9aa8b8"))
+			note.add_theme_color_override("font_color", Color("b3a58c"))
 			_content.add_child(note)
 
 
@@ -772,7 +768,7 @@ func _item_button(e: Dictionary, shop: bool) -> Button:
 	b.add_theme_color_override("font_pressed_color", tc)
 	b.add_theme_color_override("font_hover_color", tc.lightened(0.2))
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color("26304a") if str(_selected.get("id", "")) != str(e.id) else Color("3a4a70")
+	sb.bg_color = Color("2a221c") if str(_selected.get("id", "")) != str(e.id) else Color("5a4020")
 	sb.border_color = tc if _in_use(e) else tc.darkened(0.5)
 	sb.set_border_width_all(3 if _in_use(e) else 2)
 	sb.set_corner_radius_all(12)
@@ -993,13 +989,7 @@ func _name_of(id: String) -> String:
 
 func _build_confirm() -> void:
 	_confirm = PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color("101624")
-	sb.border_color = Color("ffd25a")
-	sb.set_border_width_all(3)
-	sb.set_corner_radius_all(18)
-	sb.set_content_margin_all(24)
-	_confirm.add_theme_stylebox_override("panel", sb)
+	_confirm.add_theme_stylebox_override("panel", Tema.kotak("panel"))
 	_confirm.visible = false
 	add_child(_confirm)
 	_confirm.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
@@ -1036,6 +1026,8 @@ func _label(text: String, size: int) -> Label:
 	var l := Label.new()
 	l.text = text
 	l.add_theme_font_size_override("font_size", size)
+	if size >= 30:
+		Tema.judul(l)
 	return l
 
 
@@ -1045,16 +1037,6 @@ func _button(text: String, cb: Callable, size := 24, expand := false) -> Button:
 	b.custom_minimum_size = Vector2(0, 58)
 	b.focus_mode = Control.FOCUS_NONE
 	b.add_theme_font_size_override("font_size", size)
-	for gaya: Array in [["normal", Color("252c3f"), Color("3a4560")], ["hover", Color("2e3750"), Color("5a6888")], ["pressed", Color("4a3a1c"), Color("d8b25a")], ["disabled", Color("1c2130"), Color("262d40")]]:
-		var g := StyleBoxFlat.new()
-		g.bg_color = gaya[1]
-		g.border_color = gaya[2]
-		g.set_border_width_all(1)
-		g.set_corner_radius_all(9)
-		g.set_content_margin_all(6)
-		g.content_margin_left = 9
-		g.content_margin_right = 9
-		b.add_theme_stylebox_override(gaya[0], g)
 	b.add_theme_color_override("font_pressed_color", Color("ffe2a0"))
 	if expand:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL

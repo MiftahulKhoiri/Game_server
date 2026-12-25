@@ -203,7 +203,7 @@ def buat(jk):
     for n, (p, tr) in RAMBUT.items():
         r = b.pakai(K + "/dl/" + p)
         if n in ("lurus", "gelombang", "kepang"):          # poni yang menutup mata & separuh muka dibuang
-            r = rapikan_(r, lambda c, f: not (c[2] > h[2] + .055 * s and abs(c[0]) < .060 * s and b.mulut - .05 * s < c[1] < b.mulut + .098 * s))
+            r = rapikan_(r, lambda c, f: not (c[2] > h[2] + .055 * s and abs(c[0]) < .070 * s and b.mulut - .10 * s < c[1] < b.mulut + .098 * s))
         for m1 in ("muka_bulat", "muka_persegi", "muka_lancip"):
             r.morf[m1] = b.morf(r, MORF[m1])
         T, _ = segitiga(r.f); r.v = r.v + normal(r.v, T) * .0045

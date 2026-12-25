@@ -79,4 +79,16 @@ for i,(r,z0,x) in enumerate(((1.0,0,0),(.86,-.34,.30),(.72,-.62,.52))):
     for q in range(b,len(g.v)): g.v[q]=g.v[q]+np.array([x,0,0])
 for a in (-.7,0,.7): g.poros([(.35,a*.8,.52),(.62,a*1.1,.98)],[.13,.01],0,6)
 g.jadi("pauldron")
-z_=np.load(B+"olah/tengkorak_beruang.npz")
+
+# tanduk domba melingkar & duri batu (iblis), satuan jari-jari kepala
+g=G()
+for s in (1,-1):
+    P=[];R=[]
+    for i in range(15): t=i/14; a=-.5+t*4.3; r=.62*(1-.42*t); P.append((s*(.80+.55*t+.10*np.sin(a)),.25+r*np.sin(a)*1.0,.35+r*np.cos(a)-.25*t)); R.append(.27*(1-t)**.75+.012)
+    g.poros(P,R,3,9,sudut=.05)
+    tanduk(g,(s*.35,-.75,.62),(s*.10,-.35,.30),(0,.05,.30),.10,3,6)
+g.jadi("tanduk_iblis")
+g=G(); rg=np.random.default_rng(11)
+for i in range(9):
+    a=rg.random()*6.28; d=np.array([.55+.5*np.cos(a),.75*np.sin(a),.55+.35*rg.random()]); q=np.array([.55*np.cos(a),.6*np.sin(a),.15]); L=.65+.6*rg.random(); g.poros([q,q+d*L*.45,q+d*L*.8,q+d*L],[.27,.24,.12,.01],3,5,sudut=.12)
+g.jadi("duri_batu")

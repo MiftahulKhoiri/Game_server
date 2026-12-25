@@ -71,7 +71,8 @@ def kisi(nama, fs, kol, uk, mode, kosong, q):
     br = (len(fs) + kol - 1) // kol; im = Image.new(mode, (kol * uk, br * uk), kosong)
     for i, f in enumerate(fs):
         if f and os.path.exists(f): im.paste(Image.open(f).convert(mode).resize((uk, uk), Image.LANCZOS), (i % kol * uk, i // kol * uk))
-    p = f"{OUT}/tek/{nama}.webp"; im.save(p, quality=q, method=4, exact=True)
+    p = f"{OUT}/tek/{nama}.webp"; im.save(p + ".tmp", "WEBP", quality=q, method=4, exact=True); os.replace(p + ".tmp", p)
+    if os.path.exists(p + ".import") and "valid=false" in open(p + ".import").read(): os.remove(p + ".import")          # impor sebelumnya gagal: ulangi
     if os.path.exists(p + ".import"):
         import re
         t = open(p + ".import").read(); t = re.sub(r"slices/horizontal=\d+", f"slices/horizontal={kol}", t); t = re.sub(r"slices/vertical=\d+", f"slices/vertical={br}", t); open(p + ".import", "w").write(t)

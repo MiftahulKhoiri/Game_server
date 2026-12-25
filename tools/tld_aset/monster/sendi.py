@@ -35,7 +35,7 @@ SENDI["naga_ramping"]=dict(SENDI["naga"],jala="naga",proporsi=_naga_ramping,gaya
 if _os.path.exists(_B+"olah/kerangka_L.json"): SENDI["kerangka"]=dict(jenis="biped",bobot="jarak",gaya=dict(bungkuk=8,berat=.15,turun=4,tebal=.07,genggam_r=70),L=json.load(open(_B+"olah/kerangka_L.json")))
 def _rahang_srg(v,W,bn,r,J):
     j=bn.index("rahang"); k=bn.index("kepala"); z=v[:,2]-.383; m=(v[:,1]<-.375)&(z<np.interp(v[:,1],[-.5,-.375],[.186,.178])); u=(v[:,1]<-.33)&~m; W[m]=0; W[m,j]=1; W[u,j]=0; W[u,k]+=1e-3; return W
-SENDI["serigala"]=dict(jenis="kaki4",geser=(0,0,.383),gaya=dict(berat=.15,tebal=.24,langkah=.8),atur=_rahang_srg,halus=2,L=_G(.383,panggul=(0,.30,.12),dada=(0,-.10,.13),leher=(0,-.17,.15),kepala=(0,-.29,.265),moncong=(0,-.48,.215),rahang=(0,-.365,.19),dagu=(0,-.45,.155),
+SENDI["serigala"]=dict(jenis="kaki4",mata=[(-.392,.262+.383,.0100,(1,-1.0,.12),False)],geser=(0,0,.383),gaya=dict(berat=.15,tebal=.24,langkah=.8),atur=_rahang_srg,halus=2,L=_G(.383,panggul=(0,.30,.12),dada=(0,-.10,.13),leher=(0,-.17,.15),kepala=(0,-.29,.265),moncong=(0,-.48,.215),rahang=(0,-.365,.19),dagu=(0,-.45,.155),
   dp_bahu=(.075,-.09,.02),dp_siku=(.08,-.075,-.10),dp_pergelangan=(.07,-.105,-.26),dp_ujung=(.074,-.17,-.375),dp_bahu_r=(-.085,-.13,.02),dp_siku_r=(-.088,-.115,-.10),dp_pergelangan_r=(-.087,-.148,-.26),dp_ujung_r=(-.081,-.215,-.375),
   bl_paha=(.09,.27,.03),bl_lutut=(.11,.255,-.10),bl_tumit=(.108,.385,-.24),bl_ujung=(.114,.285,-.375),bl_paha_r=(-.10,.19,.03),bl_lutut_r=(-.13,.165,-.10),bl_tumit_r=(-.145,.285,-.24),bl_ujung_r=(-.185,.205,-.375)))
 SENDI["serigala"]["L"]["ekor"]=[tuple(np.array(q)+[0,0,.383]) for q in ((-.01,.40,.07),(-.02,.425,-.06),(-.03,.43,-.16),(-.04,.44,-.25),(-.04,.46,-.31))]
@@ -48,12 +48,23 @@ SENDI["rubah"]=dict(SENDI["serigala"],jala="serigala",proporsi=_rubah,gaya=dict(
 SENDI["serigala_besar"]=dict(SENDI["serigala"],jala="serigala",proporsi=_alfa,gaya=dict(berat=.3,tebal=.26,langkah=.85))
 # ---- turunan goblin: proporsi lain supaya siluetnya berbeda
 def _lem(v,z0,z1,lo,hi): t=np.clip((v[:,2]-z0)/(z1-z0),0,1); t=t*t*(3-2*t); return lo+(hi-lo)*t
+def _kep(v): # 1 di kepala/wajah: bagian ini tidak ikut dilebarkan bahu/perut
+    return np.maximum(_lem(v,.80,.845,0,1),np.clip((-.035-v[:,1])/.03,0,1)*np.clip((v[:,2]-.765)/.02,0,1)*(np.abs(v[:,0])<.12))
 def _kekar(v):  # penjaga: bahu lebar, badan tebal, kepala kecil, kaki pendek
-    v=v.copy(); b=np.exp(-((v[:,2]-.72)/.16)**2)*(np.abs(v[:,0])<.30); v[:,0]*=1+.24*b; v[:,1]=(v[:,1]-.04)*(1+.30*b)+.04; k=_lem(v,.80,.86,1,.90); v[:,0]*=k; v[:,1]=(v[:,1]+.02)*k-.02; v[:,2]=np.where(v[:,2]<.45,v[:,2]*.92,v[:,2]-.036); return v
+    v=v.copy(); b=np.exp(-((v[:,2]-.72)/.16)**2)*(np.abs(v[:,0])<.30)*(1-_kep(v)); v[:,0]*=1+.24*b; v[:,1]=(v[:,1]-.04)*(1+.30*b)+.04; k=_lem(v,.80,.86,1,.90); v[:,0]*=k; v[:,1]=(v[:,1]+.02)*k-.02; v[:,2]=np.where(v[:,2]<.45,v[:,2]*.92,v[:,2]-.036); return v
 def _raja(v):   # raja: raksasa berperut, lengan & bahu besar, kepala condong
-    v=v.copy(); p=np.exp(-((v[:,2]-.56)/.12)**2)*(np.abs(v[:,0])<.19); v[:,1]=np.where(v[:,1]<.04,(v[:,1]-.04)*(1+.75*p)+.04,v[:,1]); v[:,0]*=1+.22*p; b=np.exp(-((v[:,2]-.74)/.13)**2); v[:,0]*=1+.30*b; v[:,1]=(v[:,1]-.05)*(1+.38*b)+.05; k=_lem(v,.82,.88,1,.84); v[:,0]*=k; v[:,1]=(v[:,1]+.03)*k-.03; v[:,2]=np.where(v[:,2]<.45,v[:,2]*.86,v[:,2]-.063); return v
+    v=v.copy(); p=np.exp(-((v[:,2]-.56)/.12)**2)*(np.abs(v[:,0])<.19); v[:,1]=np.where(v[:,1]<.04,(v[:,1]-.04)*(1+.75*p)+.04,v[:,1]); v[:,0]*=1+.22*p; b=np.exp(-((v[:,2]-.74)/.13)**2)*(1-_kep(v)); v[:,0]*=1+.30*b; v[:,1]=(v[:,1]-.05)*(1+.38*b)+.05; k=_lem(v,.82,.88,1,.84); v[:,0]*=k; v[:,1]=(v[:,1]+.03)*k-.03; v[:,2]=np.where(v[:,2]<.45,v[:,2]*.86,v[:,2]-.063); return v
 def _kurus(v):  # pemburu: tinggi kurus, telinga panjang
     v=v.copy(); v[:,0]*=_lem(v,.40,.60,1,.90); v[:,1]=(v[:,1]-.04)*.88+.04; v[:,2]=np.where(v[:,2]<.45,v[:,2]*1.16,v[:,2]+.072); t=(v[:,2]>.93)&(np.abs(v[:,0])>.055); v[t,2]+=(np.abs(v[t,0])-.055)*.45; return v
+def _telinga(v,k): # kecilkan telinga
+    t=(v[:,2]>.835)&(np.abs(v[:,0])>.052); v[t,0]=np.sign(v[t,0])*(.052+(np.abs(v[t,0])-.052)*k); v[t,2]=np.where(v[t,2]>.88,.88+(v[t,2]-.88)*(.45+.55*k),v[t,2]); return v
+def _ogre(v):   # gendut raksasa: perut bulat besar, kepala kecil tenggelam, kaki tiang pendek
+    v=_telinga(v.copy(),.45); hh=1-_kep(v); r=np.abs(v[:,0])<.20; p=hh*np.exp(-((v[:,2]-.58)/.135)**2)*r; v[:,1]=np.where(v[:,1]<.05,(v[:,1]-.05)*(1+1.55*p)+.05,(v[:,1]-.05)*(1+.5*p)+.05); v[:,0]*=1+.62*p; b=np.exp(-((v[:,2]-.75)/.11)**2)*(1-p)*hh; v[:,0]*=1+.26*b; v[:,1]=(v[:,1]-.05)*(1+.45*b)+.05
+    kk=np.clip((.42-v[:,2])/.1,0,1); cx=np.sign(v[:,0])*.13; v[:,0]=v[:,0]*(1-kk)+(cx*1.12+(v[:,0]-cx)*1.45)*kk; v[:,1]=.03+(v[:,1]-.03)*(1+.35*kk); k=_lem(v,.81,.87,1,.80); v[:,0]*=k; v[:,1]=(v[:,1]+.02)*k-.02; v[:,2]=np.where(v[:,2]<.45,v[:,2]*.80,v[:,2]-.09); v[:,2]-=.035*_lem(v,.70,.76,0,1); return v
+def _iblis(v):  # dada segitiga terbalik, pinggang ramping, lengan panjang besar
+    v=_telinga(v.copy(),.05); b=np.exp(-((v[:,2]-.75)/.10)**2)*(1-_kep(v)); v[:,0]*=1+.34*b; v[:,1]=(v[:,1]-.05)*(1+.40*b)+.05; w=np.exp(-((v[:,2]-.55)/.07)**2)*(np.abs(v[:,0])<.18); v[:,0]*=1-.10*w; l=np.clip((np.abs(v[:,0])-.24)/.05,0,1)*(v[:,2]>.30); v[:,0]*=1+.10*l; v[:,2]-=.05*l; v[:,1]=(v[:,1]-.04)*(1+.18*l)+.04; v[:,2]=np.where(v[:,2]<.45,v[:,2]*1.10,v[:,2]+.045); return v
+SENDI["ogre"]=dict(SENDI["goblin"],jala="goblin",proporsi=_ogre,gaya=dict(bungkuk=6,berat=1.1,turun=8,tebal=.22,lebar=.05,genggam_r=70))
+SENDI["iblis"]=dict(SENDI["goblin"],jala="goblin",proporsi=_iblis,gaya=dict(bungkuk=16,berat=.6,turun=16,tebal=.15))
 SENDI["goblin_kuat"]=dict(SENDI["goblin"],jala="goblin",proporsi=_kekar,gaya=dict(bungkuk=6,berat=.45,turun=20,tebal=.14,lebar=.02,genggam_r=70))
 SENDI["goblin_raja"]=dict(SENDI["goblin"],jala="goblin",proporsi=_raja,gaya=dict(bungkuk=12,berat=.9,turun=14,tebal=.18,lebar=.03,genggam_r=70))
 SENDI["goblin_kurus"]=dict(SENDI["goblin"],jala="goblin",proporsi=_kurus,gaya=dict(bungkuk=16,berat=.12,turun=24,tebal=.11,langkah=.7,genggam_r=70))
@@ -69,7 +80,7 @@ KULIT["goblin_kuat"]=dict(jala="goblin",jenuh=.80,sasaran=.28,kasar=.62,tajam=.8
 KULIT["goblin_kurus"]=dict(jala="goblin",jenuh=.80,sasaran=.28,kasar=.62,tajam=.8,tinta=("4a6a58",.45))
 KULIT["goblin_raja"]=dict(jala="goblin",jenuh=.80,sasaran=.28,kasar=.6,tajam=.9,tinta=("3f5a24",.40),kontras=1.15)
 KULIT["goblin_merah"]=dict(jala="goblin",jenuh=.80,sasaran=.28,kasar=.62,tajam=.8,tinta=("8a4a30",.50))
-KULIT["goblin_lava"]=dict(jala="goblin",gaya="lava",tajam=.8,mata=[((.030,-.150,.402),.012,"ffd040",.9)])
+KULIT["goblin_lava"]=dict(jala="goblin",gaya="lava",tajam=.8,mata=[((.023,-.131,.392),.013,"ffc030",.9,None,False),((-.044,-.139,.391),.011,"ffc030",.9,None,False)])
 KULIT["goblin_kutuk"]=dict(jala="goblin",gaya="kutuk",tajam=.8)
 
 def _naga_awal(P,a,g,nl,f):
@@ -83,15 +94,34 @@ KULIT["naga"]=dict(jala="naga",kasar=.52,tajam=.9,rata=.6,sasaran=.29,kontras=1.
 _selaput=lambda P,a:np.clip((a[:,0]-a[:,2]-.10)*6,0,1)*np.clip((np.abs(P[:,0])-.07)*30,0,1)
 
 KULIT["naga_kutuk"]=dict(KULIT["naga"],gaya="kutuk",urat="8a38ff",iris="b040ff",iris_kuat=.9,rongga="3a0c10",selaput=_selaput,sasaran=.36)
-KULIT["naga_lava"]=dict(KULIT["naga"],gaya="lava",selaput=lambda P,a:np.clip((a[:,0]-a[:,2]-.10)*6,0,1)*np.clip((np.abs(P[:,0])-.07)*30,0,1),iris="ffe060",rongga="ff7a20",rongga_pendar="ff5a10")
+KULIT["naga_lava"]=dict(KULIT["naga"],gaya="lava",selaput=lambda P,a:np.clip((a[:,0]-a[:,2]-.10)*6,0,1)*np.clip((np.abs(P[:,0])-.07)*30,0,1),iris="ffe060",rongga="4a140a",lidah="6a2010",rongga_pendar="c83406")
 KULIT["naga_bayangan"]=dict(KULIT["naga"],gaya="bayangan",iris="d070ff",iris_kuat=.9,rongga="2a0c30",selaput=_selaput)
 KULIT["naga_api"]=dict(KULIT["naga"],tinta=("c8571c",.62),sasaran=.36,iris="ffe040",rongga_pendar="c03a08")
 
-def _bulu_rubah(P,a,g,nl,f):
-    fbm,sm,hx,rt=f; z=P[:,2]+.383; n=.02*fbm(P,30,4)-.01; o=hx("b5561c")*(.40+1.7*g[:,None]); kaki=sm(.20,.13,z+n)*(P[:,1]<.40); perut=np.maximum(sm(.36,.30,z+n)*sm(.16,.22,z),sm(-.30,-.36,P[:,1]+n)*sm(.60,.55,z)); perut=np.maximum(perut,sm(-.02,-.10,P[:,1]+.2)*sm(.42,.36,z+n)*sm(.2,.26,z)); ujung=sm(.17,.12,z+n)*(P[:,1]>.40); w=hx("e6dccb")*(.45+1.1*g[:,None]); h=hx("1c1512")*(.5+1.8*g[:,None]); tl=sm(.72,.75,z); r=o*(1-perut[:,None])+w*perut[:,None]; r=r*(1-kaki[:,None])+h*kaki[:,None]; r=r*(1-ujung[:,None])+w*ujung[:,None]; r=r*(1-.8*tl[:,None])+h*.8*tl[:,None]; k=np.where((P[:,1]<-.44)&(g<.12),0,1)[:,None]; return a*(1-k)+np.clip(r,0,1)*k
-KULIT["serigala"]=dict(jala="serigala",kasar=.85,tajam=1.0,rata=.45,sasaran=.36,jenuh=1.0)
-KULIT["serigala_hitam"]=dict(jala="serigala",kasar=.75,tajam=1.1,rata=.6,sasaran=.16,jenuh=.7,tinta=("3a3a44",.55))
-KULIT["serigala_alfa"]=dict(jala="serigala",kasar=.8,tajam=1.1,rata=.45,sasaran=.30,jenuh=.75,tinta=("6a6c78",.35),kontras=1.2)
-KULIT["rubah"]=dict(jala="serigala",kasar=.82,tajam=1.0,rata=.5,sasaran=.40,awal=_bulu_rubah)
+def _mantel(warna):
+    """mantel bulu menurut letak badan (z dari tanah): punggung, sisi, perut, kaki, moncong, ekor; rincian gelap-terang dari gambar"""
+    def f_(P,a,g,nl,f):
+        fbm,sm,hx,rt=f; K_=f_.K; det=K_.get("_det",np.ones(len(P)))[:,None]; x,y=P[:,0],P[:,1]; z=P[:,2]+.383; n=(fbm(P*[1,.35,1],34,4)-.5)*.07; H=lambda k:hx(warna[k]); ek=sm(.385,.42,y)*sm(.50,.44,z)
+        t=sm(.33,.62,z+n)*(1-.35*sm(-.30,-.38,y)); r=H("sisi")*(1-t[:,None])+H("punggung")*t[:,None]
+        pr=np.maximum(sm(.335,.275,z+n)*sm(.12,.20,z)*(y<.30),sm(-.21,-.27,y+n*.5)*sm(.56,.47,z+n)); pr=np.maximum(pr,sm(-.375,-.41,y+n*.3)*sm(.605,.575,z)); pr=np.maximum(pr,.55*sm(-.30,-.34,y)*sm(.64,.59,z)*sm(.05,.09,np.abs(x)))*(1-ek); r=r*(1-pr[:,None])+H("perut")*pr[:,None]
+        kk=sm(warna.get("kz",.24)+.03,warna.get("kz",.24)-.06,z+n)*(1-ek); r=r*(1-kk[:,None])+H("kaki")*kk[:,None]; u=ek*sm(.19,.13,z+n); r=r*(1-ek[:,None]*(1-u[:,None])*.7)+H("ekor")*(ek*(1-u))[:,None]*.7; r=r*(1-u[:,None])+H("ujung")*u[:,None]; tl=sm(.70,.735,z)*(nl[:,1]>-.2); r=r*(1-.75*tl[:,None])+H("telinga")*.75*tl[:,None]
+        hid=((y<-.452)&(z>.565)&(z<.625)).astype(float); mul=((y<-.36)&(z<.585)&(z>.50)&((a[:,0]>a[:,1]*1.45)|(g<.10))).astype(float); r=r*(.82+.18*det)*(.94+.12*fbm(P,9,8)[:,None]); k=np.maximum(mul,0)[:,None]; a=np.where((g<.17)[:,None],hx('5a1a1a')*(.45+2.6*g[:,None]),a); r=r*(1-hid[:,None])+hx("141110")*hid[:,None]; return np.clip(r*(1-k)+a*k,0,1)
+    return f_
+_SRG=dict(punggung="2e2923",sisi="5c5243",perut="8f826b",kaki="75644a",ekor="3a332a",ujung="191511",telinga="352a20")
+_HTM=dict(punggung="16161a",sisi="26262b",perut="3a3a3e",kaki="242428",ekor="17171a",ujung="0e0e10",telinga="17171a")
+_ALF=dict(punggung="1c1d23",sisi="3e4047",perut="7c7e84",kaki="4a4c53",ekor="24262c",ujung="101114",telinga="1a1b20")
+_RBH=dict(punggung="54290f",sisi="78401a",perut="ab9b83",kaki="18100e",ekor="683616",ujung="b5aa96",telinga="17100d",kz=.20)
+_BL=(.0050,.62,(0,.92,-.38))
+KULIT["serigala"]=dict(jala="serigala",kasar=.86,tajam=.8,rata=.6,sasaran=.36,awal=_mantel(_SRG),bulu=_BL,iris="d89020",iris_kuat=.35)
+KULIT["serigala_hitam"]=dict(KULIT["serigala"],awal=_mantel(_HTM),iris="ff9a20",iris_kuat=.8,kasar=.7)
+KULIT["serigala_alfa"]=dict(KULIT["serigala"],awal=_mantel(_ALF),iris="ffc040",iris_kuat=.7)
+KULIT["rubah"]=dict(KULIT["serigala"],awal=_mantel(_RBH),iris="e08a18",iris_kuat=.35)
 for _k in ("serigala",):
-    for _g in ("lava","batu","bayangan"): KULIT[_k+"_"+_g]=dict(KULIT[_k],gaya=_g)
+    for _g in ("lava","batu","bayangan"): KULIT[_k+"_"+_g]=dict(KULIT[_k],gaya=_g,iris={"lava":"ffd040","batu":"ffb040","bayangan":"d070ff"}[_g],iris_kuat=1.0,rongga="ff6a18" if _g=="lava" else "2a1216")
+
+def _ogre_awal(P,a,g,nl,f):
+    fbm,sm,hx,rt=f; z=P[:,2]+.488; kulit=np.clip((a[:,1]-np.maximum(a[:,0]*.96,a[:,2]))*9+.35,0,1); c=hx("4a5a3a")*(1-fbm(P,5,2)[:,None])+hx("7a7a52")*fbm(P,5,2)[:,None]; c=c*(.35+1.7*g[:,None]); per=sm(.02,-.06,P[:,1])*sm(.50,.56,z)*sm(.70,.62,z); c=c*(1-.45*per[:,None])+hx("a09a6a")*(.4+1.4*g[:,None])*.45*per[:,None]
+    lm=sm(.52,.66,fbm(P,11,7)+.32*nl[:,2]); c=c*(1-lm[:,None])+hx("2e3a16")*(.6+.9*fbm(P,80,3)[:,None])*lm[:,None]; d,_=rt(P,.035,9); bt=sm(.35,.62,d)*sm(.5,.6,fbm(P,7,11)); c=c*(1+.35*bt[:,None]); return a*(1-kulit[:,None])*.9+c*kulit[:,None]
+KULIT["ogre_rawa"]=dict(jala="goblin",kasar=.45,tajam=.8,sasaran=.30,awal=_ogre_awal)
+KULIT["iblis_lava"]=dict(jala="goblin",gaya="lava",tajam=.8,mata=[((.023,-.131,.392),.015,"ffc030",1.0,None,False),((-.044,-.139,.391),.013,"ffc030",1.0,None,False)])
+KULIT["iblis_bayangan"]=dict(jala="goblin",gaya="bayangan",tajam=.8,mata=[((.023,-.131,.392),.015,"d060ff",1.0,None,False),((-.044,-.139,.391),.013,"d060ff",1.0,None,False)])

@@ -24,3 +24,5 @@ Selesai: konsep naga, goblin. Sedang: konsep lain.
 - rangka.py punya "proporsi" (varian bentuk) & "mulut" (potong bibir + rongga + gigi). cat.py: gaya lava/batu/bayangan/kutuk + selaput.
 - SENDI model berikut: lihat sketsa. Antrean jalan.sh: serigala laten -> dst.
 - 06:25: naga dipoles (mata 3D celah, sisik, retakan kutuk halus), kerangka (golem_kerikil) selesai. serigala.npz jadi -> olah berikutnya. Antrean sisa: orc babi beruang kelelawar tikus kancil ayam iblis_lava. Varian: rubah<-serigala, orc_batu/orc_*<-orc, ogre<-raja goblin/orc. Malzareth & prajurit_kutukan = badan KARAKTER.
+- 06:55: serigala x7 & rubah x4 masuk game. Berikut: orc (tunggu tri), dst.
+- 10:50 (25 Des): ogre_rawa, golem_lava, iblis_bayangan jadi (varian goblin). Lava ditipiskan, bulu searah, mulut bergradasi. Tersisa: orc_* (orc_gua, orc_penjaga, orc_buas, orc_penyerbu, orc_kegelapan), ogre_batu + orc_batu_lava, kepala_goblin_1..3, raja_goblin(Panglima), babi_*, beruang_*, kelelawar_* x3, tikus, kancil, anak_ayam, iblis_biru, prajurit_kutukan/malzareth (KARAKTER).

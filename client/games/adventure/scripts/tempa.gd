@@ -80,7 +80,7 @@ func open() -> void:
 		var res: Dictionary = await Sambung.api().progress_get()
 		if res.ok:
 			_recipes = res.data.get("recipes", [])
-		var shop: Dictionary = await Sambung.api().shop_get()
+		var shop: Dictionary = await Sambung.api().item_catalog()
 		if shop.ok:
 			for d: Dictionary in shop.data.get("items", []):
 				_catalog[str(d.id)] = d

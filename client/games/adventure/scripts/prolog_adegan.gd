@@ -162,7 +162,7 @@ func _go(i: int) -> void:
 	_caption.text = CAPTIONS[i]
 	var night := i > 0
 	Atmo.rain = 0.0
-	Atmo.hour_override = 21.3 if night else 17.35
+	Atmo.hour_override = 21.3 if night else 17.65
 	Atmo.apply(_env, _moon, _dasar, Maps.DEFAULT_MAP)
 	WorldBuild.set_night(_desa, Atmo.night())
 	_env.ambient_light_energy *= 1.25 if night else 1.0

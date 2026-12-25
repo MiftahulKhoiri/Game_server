@@ -1256,7 +1256,7 @@ func _apply_transform() -> void:
 	var laju := float(_player.move_speed) if "move_speed" in _player else 0.0
 	_camera.fov = lerpf(_camera.fov, 52.0 + 4.0 * clampf((laju - SPEED) / SPEED, 0.0, 1.0) + (2.0 if _dash_t > 0.0 else 0.0), minf(1.0, dt * 4.0))
 	_fokus()
-	# Cahaya tepi lembut di belakang-atas pahlawan: siluetnya terbaca di malam, hujan, dan gua.
+	# Cahaya lembut dari sisi kamera, agak menyamping: siluetnya terbaca di malam, hujan, dan gua.
 	if _tepi == null:
 		_tepi = OmniLight3D.new()
 		_tepi.shadow_enabled = false
@@ -1265,10 +1265,10 @@ func _apply_transform() -> void:
 		_tepi.light_specular = 0.6
 		add_child(_tepi)
 	var gelap := Atmosphere.night() if Atmosphere.outdoors(_map_id) else 0.55
-	_tepi.light_energy = lerpf(0.25, 1.5, maxf(gelap, Atmosphere.rain * 0.45 if Atmosphere.langit_terbuka(_map_id) else 0.0))
+	_tepi.light_energy = lerpf(0.2, 1.9, maxf(gelap, Atmosphere.rain * 0.45 if Atmosphere.langit_terbuka(_map_id) else 0.0))
 	_tepi.light_color = Color("fff0d8").lerp(Color("b4c8ff"), gelap)
 	var depan := Vector3(-arah.x, 0.0, -arah.z).normalized()
-	_tepi.position = Vector3(_pos.x, 1.75 + jy, _pos.y) + depan * 0.75 + depan.cross(Vector3.UP) * 0.45
+	_tepi.position = Vector3(_pos.x, 1.65 + jy, _pos.y) - depan * 0.95 + depan.cross(Vector3.UP) * 0.7
 	for a: MeshInstance3D in [_aura_guard, _aura_boost]:
 		if a != null:
 			a.position = Vector3(_pos.x, 0.55, _pos.y)

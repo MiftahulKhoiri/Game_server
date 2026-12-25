@@ -46,3 +46,17 @@ sayap, aksesori, helai rambut dahi, semua lukisan tekstur busana, shader orang, 
 | `assets/fonts/Cinzel.ttf` | huruf judul (tebal 760, dari huruf variabel) | Cinzel, SIL OFL 1.1 (`OFL_Cinzel.txt`) |
 | `assets/fonts/AlegreyaSans-*.ttf` | huruf isi | Alegreya Sans, SIL OFL 1.1 (`OFL_AlegreyaSans.txt`) |
 | `scripts/visual/` hujan, riak, daun_angin, titik_lembut, genangan, percik, asap_efek, tebas, cincin, selubung, kilat, kristal_efek, peta_perkamen `.gdshader` | cuaca & efek | tulisan sendiri |
+
+## Musuh & makhluk (assets/monster/, 3.0.0)
+
+Dibuat sendiri dengan `tools/tld_aset/monster/` (Blender bpy + numpy). Rangka, klip gerak, tekstur turunan, senjata, ular, dan badan kerangka: buatan sendiri.
+
+| Bahan | Sumber | Lisensi |
+|---|---|---|
+| tengkorak serigala & rubah tulang (Wolf skull) | WirtualneMuzeaMalopolski, https://sketchfab.com/3d-models/f9430188e21f4e40a46d9e97875d6b2a (lewat Objaverse) | CC0 |
+| tengkorak beruang & babi tulang (Brown Bear skull) | uod_museums, https://sketchfab.com/3d-models/e01dc94d20df4b888c7a6979bffb45a9 (lewat Objaverse) | CC0 |
+| tengkorak prajurit kerangka (Chimpanzee skull) | uod_museums, https://sketchfab.com/3d-models/6ef86b9a368d4058b67f0c99a7880fb4 (lewat Objaverse) | CC0 |
+| belalang raksasa (Chorthippus biguttulus) | disc3d, https://sketchfab.com/3d-models/c6477f41cdea42e89acd2b9352562c42 (lewat Objaverse) | CC0 |
+| Gambar konsep goblin, serigala, orc, dll. | dihasilkan sendiri di mesin kerja dengan model FLUX.2-klein-4B (Black Forest Labs) | model Apache-2.0 |
+| Gambar konsep naga | dihasilkan dengan FLUX.1-schnell (Space publik Black Forest Labs) | model Apache-2.0 |
+| Gambar -> bentuk 3D | TRELLIS-image-large (Microsoft), dijalankan sendiri; DINOv2 (Meta); FlexiCubes (NVIDIA) | MIT; Apache-2.0; Apache-2.0 |

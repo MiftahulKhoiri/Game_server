@@ -18,14 +18,14 @@ def mulut(v,f,uv,vn,m,GRP):
     def tambah(P,T,uvt,bn,arah):
         b=sum(len(q) for q in V); P=np.array(P,float); T=np.array(T,int); n=np.cross(P[T[:,1]]-P[T[:,0]],P[T[:,2]]-P[T[:,0]]); vnn=np.zeros_like(P); [np.add.at(vnn,T[:,q],n) for q in range(3)]; vnn/=np.linalg.norm(vnn,axis=1,keepdims=True)+1e-12
         if arah is not None and (vnn@np.array(arah,float)).mean()<0: T=T[:,::-1]; vnn=-vnn
-        V.append(P);F.append(T+b);N.append(vnn);U.append(np.tile(np.array(uvt,float)[None,None],(len(T),3,1))); nama.update({b+i:bn for i in range(len(P))})
+        V.append(P);F.append(T+b);N.append(vnn);U.append(np.stack([np.clip((P[T][:,:,1]-g[0,0])/np.ptp(g[:,0]),.02,.98)*.29,np.full((len(T),3),.9945)],-1) if uvt is None else np.tile(np.array(uvt,float)[None,None],(len(T),3,1))); nama.update({b+i:bn for i in range(len(P))})
     for bn,sg in (("kepala",1),("rahang",-1)):
         P=[];Q=[]
         for y in ys:
             w=lebar(y)*.93; h=m["dalam"]*sg*np.sin(np.pi*np.clip((y-g[0,0])/np.ptp(g[:,0]),.12,.9)); P+=[(-w,y,ty(y)-sg*.001),(-w*.6,y,ty(y)+h*.8),(0,y,ty(y)+h),(w*.6,y,ty(y)+h*.8),(w,y,ty(y)-sg*.001)]
         for i in range(8):
             for j in range(4): a=i*5+j; Q+=[(a,a+5,a+6),(a,a+6,a+1)]
-        tambah(P,Q,(.2,.9945),bn,(0,0,-sg))
+        tambah(P,Q,None,bn,(0,0,-sg))
         ng=m.get("gigi",9); r=m.get("besar",.006)
         for s_ in (1,-1):
             for i in range(ng):
@@ -36,7 +36,7 @@ def mulut(v,f,uv,vn,m,GRP):
     for i,y in enumerate(L_): w=lb*.45*(1-.75*(i/6)**2); z_=ty(y)-m["dalam"]*.35; P+=[(-w,y,z_-.002),(0,y,z_+.003),(w,y,z_-.002)]
     for i in range(6):
         for j in range(2): a=i*3+j; Q+=[(a,a+3,a+4),(a,a+4,a+1)]
-    tambah(P,Q,(.3,.9945),"rahang",(0,0,1)); GRP.update(nama); return np.concatenate(V),np.concatenate(F),np.concatenate(U),np.concatenate(N)
+    tambah(P,Q,(.35,.9945),"rahang",(0,0,1)); GRP.update(nama); return np.concatenate(V),np.concatenate(F),np.concatenate(U),np.concatenate(N)
 def mata3d(v,f,uv,vn,daftar,GRP):
     """bola mata + manik celah + kelopak; daftar: (y,z,jari,arah buka (x,y,z), celah?)"""
     from mathutils.bvhtree import BVHTree
@@ -51,7 +51,7 @@ def mata3d(v,f,uv,vn,daftar,GRP):
         b=sum(len(q) for q in V); Q=(P*np.array(sk))@Rr.T*r+c; nq=(P/np.array(sk))@Rr.T; V.append(Q);N.append(nq/np.linalg.norm(nq,axis=1,keepdims=True));F.append(T+b);U.append(np.tile(np.array(uvt,float)[None,None],(len(T),3,1))); GRP.update({b+i:"kepala" for i in range(len(P))})
     for y,z,r,ar,cl in daftar:
         for s in (1,-1):
-            h=bv.ray_cast(Vector((s*.5,y,z)),Vector((-s,0,0))); x=h[0][0] if h[0] is not None else s*.03; c=np.array([x-s*r*.45,y,z]); d=np.array(ar,float)*[s,1,1]; d/=np.linalg.norm(d); up=np.array([0,0,1.])-d*d[2]; up/=np.linalg.norm(up); sd=np.cross(up,d); Rr=np.stack([sd,up,d],1)
+            h=bv.ray_cast(Vector((s*.5,y,z)),Vector((-s,0,0))); x=h[0][0] if h[0] is not None else s*.03; c=np.array([x-s*r*.60,y,z]); d=np.array(ar,float)*[s,1,1]; d/=np.linalg.norm(d); up=np.array([0,0,1.])-d*d[2]; up/=np.linalg.norm(up); sd=np.cross(up,d); Rr=np.stack([sd,up,d],1)
             bola(c,r,(1,1,1),(.77,.9945)); bola(c+d*r*.62,r,(.17 if cl else .38,.62 if cl else .38,.44),(.92,.9945),Rr=Rr)
             k=np.argmin(np.linalg.norm(v-(c+np.array([0,r*2.2,r*.6])),axis=1)); bola(c,r*1.24,(1.12,1.0,1.0),vu[k],pilih=lambda q:~((q[:,2]>.10)&(np.abs(q[:,1]*1.35+.12+q[:,0]*.0)<.62)),nn=16,mm=12,Rr=Rr)
     return np.concatenate(V),np.concatenate(F),np.concatenate(U),np.concatenate(N)
