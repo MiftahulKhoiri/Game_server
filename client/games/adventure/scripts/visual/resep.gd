@@ -58,9 +58,9 @@ const TINGKAT := {"pedang_besi": [Color("ccd2da"), 0.0], "pedang_baja": [Color("
 const BUSANA := {
 	"ksatria": [["busana_ksatria", "", "kain"], ["sabaton", "sr_besi", "logam"], ["sarung", "sg_besi", "logam"]],
 	"penyihir": [["busana_penyihir", "", "kain"], ["sabaton", "sr_kulit", "gelap"]],
-	"pemanah": [["busana_pemanah", "", "kain"], ["sabaton", "sr_kulit", "kulit"]],
+	"pemanah": [["busana_pemanah", "", "kain"], ["sabaton", "sr_kulit", Color("3e2218")]],
 	"pendekar_tombak": [["busana_tombak", "", "kain"], ["sabaton", "sr_kulit", "gelap"], ["sarung", "sg_kulit", "kulit"]],
-	"pendekar_kapak": [["busana_kapak", "", "kain"], ["sabaton", "sr_kulit", "kulit"]],
+	"pendekar_kapak": [["busana_kapak", "", "kain"], ["sabaton", "sr_kulit", Color("44281a")]],
 }
 ## Pelindung di atas busana: seluruh zirah berganti tingkat [potongan, lapisan].
 const BUSANA_ZIRAH := {"zirah_besi": ["busana_ksatria", "bs_ksatria2", "sr_besi", Color("98a1ae")], "zirah_berat": ["busana_ksatria", "bs_ksatria3", "sr_besi", Color("5a616d")], "zirah_legenda": ["busana_ksatria", "bs_x", "sr_besi", Color("c8a04c")],

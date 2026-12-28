@@ -27,6 +27,10 @@ def ke_gambar(P, sk=UK / 768):
     d = JRK - P[..., 2]; return np.stack([384 + P[..., 0] / d * FK, 384 - (P[..., 1] - PUS) / d * FK], -1) * sk
 
 
+BUANG_SELA = True
+hsv_s = lambda im: cv2.cvtColor(im, cv2.COLOR_RGB2HSV)[..., 1].astype(int)
+
+
 def topeng(im, badan_=None):
     """Orang terpisah dari latar polos (bidang halus + GrabCut)."""
     h, w = im.shape[:2]; lab = cv2.cvtColor(im, cv2.COLOR_RGB2LAB).astype("f4"); yy, xx = np.mgrid[0:h, 0:w] / float(h); X = np.stack([np.ones_like(xx), xx, yy, xx * yy, xx ** 2, yy ** 2], -1); tm = np.zeros((h, w), bool); tm[:12] = tm[-12:] = 1; tm[:, :12] = tm[:, -12:] = 1
@@ -36,6 +40,9 @@ def topeng(im, badan_=None):
     if badan_ is not None:        # lubang di dalam tubuh (kilau logam seterang latar) ditutup; celah lengan & kaki tetap
         dekat = distance_transform_edt(~badan_); k |= badan_; lb, n = label(~k); sz = np.bincount(lb.ravel()); dk = np.array([dekat[lb == i].max() if i and sz[i] < 6000 else 99 for i in range(n + 1)]); k |= ((dk < 26) | ((sz < 700) & (dk < 60)))[lb] & (lb > 0)
         k = cv2.morphologyEx(k.astype("u1"), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))) > 0
+        # sela kaki: piksel sewarna latar di luar badan bukan busana
+        yy2, xx2 = np.mgrid[0:h, 0:w]; sela = (yy2 > 455) & (np.abs(xx2 - 384) < 130) & (distance_transform_edt(~badan_) > 2.5) & (hsv_s(im) < 34) & (im.min(-1) > 135)
+        if BUANG_SELA: k &= ~(cv2.dilate(cv2.morphologyEx(sela.astype("u1"), cv2.MORPH_OPEN, np.ones((3, 3), "u1")), np.ones((5, 5), "u1")) > 0)
     lb, n = label(k); s = np.bincount(lb.ravel()); s[0] = 0; k = lb == s.argmax()
     return cv2.morphologyEx(k.astype("u1"), cv2.MORPH_OPEN, np.ones((3, 3), "u1")) > 0
 
@@ -65,7 +72,8 @@ def tempel_tepi(im, m):
 
 
 def buat(nama):
-    global PUS
+    global PUS, BUANG_SELA
+    BUANG_SELA = nama != "ksatria"
     A = ATUR[nama]; jd = A.get("jk", "m"); PUS = .90 if jd == "m" else .86; f = f"{KON}{nama}_m_1.png"; fb = f"{KON}{nama}_m_b_1.png"; ganda = f"{KON}{nama}_g_1.png"
     if os.path.exists(ganda):          # lembar depan | belakang (1152x768, tiap paruh = potongan 96..672 dari foto acuan)
         Z = np.asarray(Image.open(ganda).convert("RGB")); lebar = lambda q: cv2.copyMakeBorder(q, 0, 0, 96, 96, cv2.BORDER_REPLICATE); D, Bk = lebar(Z[:, :576]).copy(), lebar(Z[:, 576:]).copy()

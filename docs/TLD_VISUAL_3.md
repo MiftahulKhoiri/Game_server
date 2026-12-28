@@ -67,3 +67,19 @@ Berkas orang lain: minta lewat SendMessage (alamat di /tmp/ALAMAT_AGEN.md).
 - Mesin 2 inti dipakai bersama: pakai `timeout`/`nice`, jangan meninggalkan proses. Kerja berat boleh di Pi 5 (awas suhu < 80 °C).
 - Uji yang harus tetap lulus: `scripts/client-test.sh`, `scripts/tld-offline-test.sh` (uji yang memeriksa bentuk visual lama boleh disesuaikan pemilik berkasnya
   tanpa melemahkan pemeriksaan aturan).
+
+## Kinerja terukur (25 Des 2026, komputer uji, 1600x720, `client/tests/tld_ukur.gd`)
+Segitiga dan gambar sudah termasuk bayangan; kolom HUD terpisah. Titik: Desa A (22,30), Desa B alun-alun (22,8), Istana (10,20). VRAM = semua memori gambar.
+
+| Mutu (skala render) | Segitiga A / B / Istana | Gambar A / B / Istana | HUD | VRAM desa / istana |
+|---|---|---|---|---|
+| Hemat (0,70) | 110 / 116 / 142 rb | 160 / 192 / 102 | 65-73 | 365 / 299 MB |
+| Seimbang (0,85) | 255 / 261 / 216 rb | 204 / 251 / 223 | 65-68 | 347 / 311 MB |
+| Tinggi (1,00) | 426 / 543 / 259 rb | 256 / 314 / 535 | 65-68 | 378 / 321 MB |
+
+Sebelum tugas ini Seimbang: Desa A 355 rb, Desa B 449 rb segitiga; VRAM 411 MB dan menumpuk sampai 514 MB setelah berpindah peta. Gambar di
+Istana berubah menurut musuh acak (113-396 pada Seimbang); kelelawar model lama memakai 13 panggilan gambar per ekor.
+Macet terpanjang saat pindah peta (komputer, `tld_waktu_muat.gd`): hutan 773 -> 475, gunung 1.530 -> 565-683, istana 3.282 -> 336, perbatasan
+1.468 -> 650-1.094, desa 402 -> 355-410 ms. Angka macet naik-turun menurut beban mesin: ukuran ulang saat mesin sibuk 1.276 (hutan), 580 (istana), 1.565 (perbatasan), 970 ms (desa).
+Hemat dan Tinggi diukur sebelum atlas busana final. Paket adventure hasil ekspor percobaan: 490 MB. FPS di HP belum pernah diukur. `data/muat.json` dibuat ulang dengan `tools/tld_aset/tampilan/daftar_muat.sh`.
+

@@ -14,6 +14,7 @@ const Heroes = preload("res://games/adventure/scripts/heroes.gd")
 const Perf = preload("res://scripts/perf.gd")
 const HeroFx = preload("res://games/adventure/scripts/hero_fx.gd")
 const Mutu = preload("res://games/adventure/scripts/visual/mutu.gd")
+const Muat = preload("res://games/adventure/scripts/visual/muat.gd")
 const Tema := preload("res://games/adventure/scripts/visual/tema.gd")
 const Maps = preload("res://games/adventure/scripts/maps.gd")
 const Monster = preload("res://games/adventure/scripts/visual/monster.gd")
@@ -576,7 +577,7 @@ func _finish(status: String) -> void:
 
 
 func _on_continue() -> void:
-	get_tree().change_scene_to_file(WORLD_SCENE)
+	Muat.ke_dunia(get_tree())
 
 
 # --- tampilan ---

@@ -4,6 +4,7 @@ extends Control
 ## (dibayar di awal) lalu berjalan menurut jam server, juga saat game ditutup; hasilnya diambil di sini.
 ## Dibuka dengan mengajak bicara pelatih (Session.train_kind = "pahlawan" / "prajurit").
 
+const Muat = preload("res://games/adventure/scripts/visual/muat.gd")
 const Tema := preload("res://games/adventure/scripts/visual/tema.gd")
 const Sambung := preload("res://games/adventure/scripts/lokal/sambung.gd")
 const Heroes = preload("res://games/adventure/scripts/heroes.gd")
@@ -171,7 +172,7 @@ func _act(call: Callable, ok_text: String) -> void:
 
 
 func _on_back() -> void:
-	get_tree().change_scene_to_file(WORLD_SCENE)
+	Muat.ke_dunia(get_tree())
 
 
 # --- tampilan ---

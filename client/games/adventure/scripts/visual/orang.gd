@@ -35,7 +35,7 @@ const LAPIS := {
 	"celemek": "kecil_c", "kerah_tinggi": "kecil_c",
 }
 ## Penguat terang kain konsep saat diwarnai (hasil/gain.json dari proyeksi.py).
-const GAIN := {"busana_penyihir": 6.88, "busana_ksatria": 4.17}
+const GAIN := {"busana_penyihir": 6.88, "busana_ksatria": 4.17, "busana_pemanah": 2.53, "busana_tombak": 6.99}
 const TEK_JENGGOT := {"kumis": "kumis", "jenggot_tebal": "jenggot", "jenggot_kambing": "jenggot", "jenggot_penyihir": "jenggot"}
 
 static var _data: Dictionary = {}
@@ -271,7 +271,7 @@ static func _tambah_busana(t: Tumpukan, d: Dictionary, r: Dictionary, lod: int) 
 		if n.begins_with("busana_"):      # pendar -1 = warna asli konsep
 			mode = 1.0 if b.size() > 3 and float(b[3]) < 0.0 else 2.0 + float(GAIN.get(n, 1.6))
 		var lp := str(b[1]) if str(b[1]) != "" else str(LAPIS.get(n, "k_linen"))
-		t.tambah(q, c, int(d.lapis[lp]), _bentuk(q, morf), false, mode)
+		t.tambah(q, c, int(d.lapis.get(lp, d.lapis.z_besi)), _bentuk(q, morf), false, mode)
 
 
 static func _permukaan(m: ArrayMesh, t: Tumpukan, mat: Material, bs := []) -> void:

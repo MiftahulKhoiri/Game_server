@@ -3,6 +3,7 @@ extends Control
 ## pendamping lalu pasang (maks 3) di belakang pemain; pendamping ikut menyerang saat bertarung.
 ## Semua aturan dijalankan SERVER (docs/API.md); layar ini hanya menampilkan dan mengirim permintaan.
 
+const Muat = preload("res://games/adventure/scripts/visual/muat.gd")
 const Tema := preload("res://games/adventure/scripts/visual/tema.gd")
 const Sambung := preload("res://games/adventure/scripts/lokal/sambung.gd")
 const WORLD_SCENE := "res://games/adventure/scenes/world3d.tscn"
@@ -172,7 +173,7 @@ func _on_formation(i: int) -> void:
 
 
 func _on_back() -> void:
-	get_tree().change_scene_to_file(WORLD_SCENE)
+	Muat.ke_dunia(get_tree())
 
 
 # --- tampilan ---

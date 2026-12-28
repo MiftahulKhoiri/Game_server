@@ -5,6 +5,7 @@ extends Control
 ## Ikon barang dimuat dari res://games/adventure/assets/items/<id>.png bila ada, kalau tidak
 ## dipakai kotak berwarna sesuai jenis barang.
 
+const Muat = preload("res://games/adventure/scripts/visual/muat.gd")
 const Tema := preload("res://games/adventure/scripts/visual/tema.gd")
 const Sambung := preload("res://games/adventure/scripts/lokal/sambung.gd")
 const WORLD_SCENE := "res://games/adventure/scenes/world3d.tscn"
@@ -105,7 +106,7 @@ func _on_eat(id: String) -> void:
 
 
 func _on_back() -> void:
-	get_tree().change_scene_to_file(WORLD_SCENE)
+	Muat.ke_dunia(get_tree())
 
 
 # --- tampilan ---

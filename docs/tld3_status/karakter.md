@@ -66,3 +66,7 @@ MULAI ULANG: bash /home/claude/kerja/bahan/karakter/siapkan.sh (memulihkan /tmp/
 - 10.46 e2e: semua pemeriksaan ORANG lulus (1194 ok); sisa gagal = monster & peti. Menunggu pemanah_g/tombak_g/kapak_g
 - 11.10 gambar.py kini menyimpan .lat lalu gen/dekode.py (OOM ada di dekode); urut.sh diperbarui & dinyalakan ulang
 - 11.16 jubah tidak menembus, bahu bersih, kreator berlatar dinding batu (bukti kreator.png). Menunggu gambar
+- 15.56 pemanah_g & tombak_g jadi, diproyeksikan; warga batal
+- atlas: 56 lapis, normal 512. Langkah akhir: flock /tmp/berat.lock bash uji/akhir.sh (kapak+kemas+lembar bukti)
+- 16.12 kapak terpasang; membetulkan sela kaki & foto ulang (akhir.sh)
+- 16.23 SELESAI. e2e kode 0 (1208 ok). Bukti: pahlawan_semua.png, warga_potret.png, kreator.png, ametis_*.png. Sisa: ikon rambut kreator masih wajah lama; segitiga di atas anggaran (pahlawan 18-22 rb, warga ±15 rb); tld-offline-test belum diulang; busana konsep warga batal

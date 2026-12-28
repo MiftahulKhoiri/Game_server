@@ -42,6 +42,8 @@ func _punya_tekstur(n: Node) -> bool:
 func _bahan_pahlawan_ok(n: Node) -> bool:
 	var dilihat := 0
 	for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+		if mi.name == "Bayang":
+			continue  # jala khusus bayangan matahari
 		if mi.mesh == null or mi.mesh.get_surface_count() == 0:
 			return false
 		for i in mi.mesh.get_surface_count():
@@ -1704,7 +1706,7 @@ func _run() -> void:
 	Session.quality = pf_q
 	wt._apply_quality()
 	_check(pf_low == [6, 10, 30] and pf_high == [10, 26], "profil kualitas: Hemat 30 FPS, musuh & efek lebih sedikit (%s / %s)" % [pf_low, pf_high])
-	_check(is_equal_approx(pf_low_view[0], 60.0) and is_equal_approx(pf_low_view[1], 0.6) and not pf_low_view[2], "Hemat: jarak pandang 60, resolusi 3D 60%, tanpa bayangan")
+	_check(is_equal_approx(pf_low_view[0], 60.0) and is_equal_approx(pf_low_view[1], 0.7) and not pf_low_view[2], "Hemat: jarak pandang 60, resolusi 3D 70%, tanpa bayangan")
 	_check(PerfS.roam_cap(0) == 0 and PerfS.roam_cap(1) >= 1, "batas musuh tidak pernah nol bila peta punya musuh")
 	var pf_show: bool = Session.show_perf
 	Session.show_perf = true
@@ -2423,7 +2425,7 @@ func _run() -> void:
 	Session.player.state = saved_v43
 	var chest_cls: GDScript = load("res://games/adventure/scripts/chest.gd")
 	var shop_cls: GDScript = load("res://games/adventure/scripts/shop.gd")
-	_check(chest_cls.SIZE < 1.0 and chest_cls.SIZE > 0.4, "peti harta diperkecil (skala %.2f)" % chest_cls.SIZE)
+	_check(chest_cls.SIZE <= 1.1 and chest_cls.SIZE > 0.4, "peti harta seukuran nyata, model 3.0.0 (skala %.2f)" % chest_cls.SIZE)
 	_check(shop_cls.barter_cost(15) == 1 and shop_cls.barter_cost(240) == 1 and shop_cls.barter_cost(540) == 2 and shop_cls.DIAMOND_GOLD == 500, "tukar berlian: biaya = harga/500 dibulatkan ke atas, minimal 1")
 	wtk._go_to_map("toko_ramuan", Vector2i(4, 6))
 	var back_door: Dictionary = Maps.exit_at("toko_ramuan", 4, 7)
@@ -2740,9 +2742,9 @@ func _run() -> void:
 	var gob_lit := false
 	for mi in gob_v691.find_children("*", "MeshInstance3D", true, false):
 		var sm := (mi as MeshInstance3D).get_surface_override_material(0) as StandardMaterial3D
-		if sm != null and sm.emission_enabled and sm.rim_enabled:
+		if sm != null and sm.albedo_texture != null and sm.normal_enabled:
 			gob_lit = true
-	_check(gob_lit, "goblin diberi cahaya tepi + pancaran supaya tidak gelap")
+	_check(gob_lit, "goblin 3.0.0 berbahan PBR (warna + normal)")
 	gob_v691.free()
 
 	print("== v0.70.0: Gua Goblin besar, tiga jalan, singgasana orc, sungai, asap, radar persegi")
@@ -3916,12 +3918,12 @@ func _check_attachments(KModels: GDScript) -> void:
 	for mi: MeshInstance3D in rig.find_children("*", "MeshInstance3D", true, false):
 		for i in mi.mesh.get_surface_count():
 			no_mat += int(mi.get_active_material(i) == null)
-			dekat += int(mi.name != "Jauh")
+			dekat += int(mi.name not in ["Jauh", "Bayang"])
 	var kulit := (rig.orang.get_node("Skeleton3D/Wajah") as MeshInstance3D).get_active_material(0) as ShaderMaterial
 	_check(no_mat == 0 and dekat <= 6 and (rig.orang.get_node("Skeleton3D/Jauh") as MeshInstance3D).mesh.get_surface_count() <= 3, "bahan lengkap; %d panggilan gambar dekat" % dekat)
 	_check(Color(kulit.get_shader_parameter("kulit")).is_equal_approx(Color("7a4a2c")), "kulit memakai warna pilihan")
 	KModels.dress(rig, 0, {}, {})
-	_check(sk.find_children("*", "MeshInstance3D", true, false).size() == 3 and not _busana(rig).has("sayap_malaikat"), "lepas semua: potongan lama dibuang")
+	_check(sk.find_children("*", "MeshInstance3D", true, false).size() == 4 and not _busana(rig).has("sayap_malaikat"), "lepas semua: potongan lama dibuang")
 	# Ikut animasi: berjalan dan menyerang menggerakkan tangan bersama senjatanya, tanpa nilai rusak.
 	KModels.dress(rig, 0, eq, look)
 	rig.set("moving", true)

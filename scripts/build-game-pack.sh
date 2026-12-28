@@ -61,6 +61,10 @@ for e in sorted(os.listdir(client)):
 for g in sorted(os.listdir(os.path.join(client, "games"))):
     if g != gid:
         excl.append("games/%s/*" % g)
+# Sumber aset yang tidak dipakai saat bermain (satu jalur per baris): tools/gamepack/kecuali/<id>.txt
+kec = os.path.join("tools", "gamepack", "kecuali", gid + ".txt")
+if os.path.exists(kec):
+    excl += [l.strip() for l in open(kec, encoding="utf-8") if l.strip()]
 head = re.sub(r'^name=".*"$', 'name="GamePack"', head, flags=re.M)
 head = re.sub(r'^include_filter=".*"$', 'include_filter="games/%s/*.json"' % gid, head, flags=re.M)
 head = re.sub(r'^exclude_filter=".*"$', 'exclude_filter="%s"' % ", ".join(excl), head, flags=re.M)

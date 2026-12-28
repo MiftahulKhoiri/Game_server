@@ -2,6 +2,7 @@ extends Control
 ## Layar bicara dengan NPC. Misi, kemajuan, dan hadiah semuanya diurus SERVER
 ## (docs/API.md); layar ini hanya menampilkan dan mengirim "terima" / "ambil hadiah".
 
+const Muat = preload("res://games/adventure/scripts/visual/muat.gd")
 const Tema := preload("res://games/adventure/scripts/visual/tema.gd")
 const Sambung := preload("res://games/adventure/scripts/lokal/sambung.gd")
 const WARGA_DIALOG = preload("res://games/adventure/scripts/warga_dialog.gd")
@@ -275,7 +276,7 @@ func _on_action(kind: String) -> void:
 
 func _on_back() -> void:
 	Sound.npc_stop()
-	get_tree().change_scene_to_file(WORLD_SCENE)
+	Muat.ke_dunia(get_tree())
 
 
 # --- tampilan ---

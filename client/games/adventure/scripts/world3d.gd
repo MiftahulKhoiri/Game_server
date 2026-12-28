@@ -10,6 +10,7 @@ const Movement = preload("res://games/adventure/scripts/movement.gd")
 const WorldBuild = preload("res://games/adventure/scripts/world_build.gd")
 const Tema = preload("res://games/adventure/scripts/visual/tema.gd")
 const Monster = preload("res://games/adventure/scripts/visual/monster.gd")
+const Muat = preload("res://games/adventure/scripts/visual/muat.gd")
 const Mutu = preload("res://games/adventure/scripts/visual/mutu.gd")
 const Luar = preload("res://games/adventure/scripts/visual/luar.gd")
 const Models = preload("res://games/adventure/scripts/models.gd")
@@ -919,6 +920,42 @@ func _add_shadow(parent: Node3D, radius: float) -> MeshInstance3D:
 
 ## Pindah ke peta lain; posisi baru disimpan seperti gerakan biasa.
 func _go_to_map(map_id: String, at: Vector2i) -> void:
+	if DisplayServer.get_name() == "headless":
+		_pindah_peta(map_id, at)
+		return
+	if _pindah:
+		return
+	# 3.0.0: peta lama dilepas dulu, berkas peta baru dimuat di utas lain di belakang layar muat.
+	_pindah = true
+	var kunci := _locked
+	_locked = true
+	_set_moving(false)
+	var layar: CanvasLayer = await Muat.siapkan_peta(get_tree(), map_id, func() -> void:
+		set_process(false)
+		_roamers = []
+		_warga = []
+		_npc_models = {}
+		_doors = []
+		_lights = []
+		for n: Node in [_terrain, _npc_root]:
+			if n != null and is_instance_valid(n):
+				n.queue_free()
+		_terrain = null
+		_npc_root = null)
+	if not is_inside_tree():
+		layar.queue_free()
+		return
+	_pindah_peta(map_id, at)
+	set_process(true)
+	_locked = kunci
+	_pindah = false
+	Muat.selesai(get_tree(), layar)
+
+
+var _pindah := false
+
+
+func _pindah_peta(map_id: String, at: Vector2i) -> void:
 	var st: Dictionary = Session.player.state
 	st.map = map_id
 	_load_map(map_id)

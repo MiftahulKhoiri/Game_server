@@ -6,6 +6,7 @@ extends Control
 ##                alamat server, dan pembaruan aplikasi (APK) ada di Pengaturan launcher.
 ## Seluruh antarmuka dibuat lewat kode agar mudah ditinjau di Pull Request.
 
+const Muat = preload("res://games/adventure/scripts/visual/muat.gd")
 const Tema := preload("res://games/adventure/scripts/visual/tema.gd")
 const Version = preload("res://scripts/version.gd")
 const JudulLatar = preload("res://games/adventure/scripts/judul_latar.gd")
@@ -644,7 +645,7 @@ func _main(s: String) -> void:
 		_home_msg(why, RED)
 		return
 	Session.save_config()
-	get_tree().change_scene_to_file(WORLD_SCENE)
+	Muat.ke_dunia(get_tree())
 
 
 ## Akun ini belum punya simpanan di HP: ambil dari server (cadangan, atau progres versi 1.x). Server tidak terjangkau:
