@@ -233,7 +233,7 @@ func (s State) Validate() error {
 	if !s.validWorld() {
 		return errors.New("data penjelajahan tidak sah")
 	}
-	if _, ok := HeroByID(s.Hero); !ok {
+	if h, ok := HeroByID(s.Hero); !ok || h.AllyOnly {
 		return ErrUnknownHero
 	}
 	if err := s.validateAllies(); err != nil {

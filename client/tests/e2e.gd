@@ -3,8 +3,8 @@ extends SceneTree
 ## (butuh server Go yang hidup di GAME_URL, bawaan http://127.0.0.1:8099). Layar game berbicara ke server langsung (meta
 ## tld_server); E2E_LOKAL=1: ke mesin lokal The Last Dragon 2.0.0. Main offline penuh: tests/tld_offline_test.gd.
 
-const Maps = preload("res://games/adventure/scripts/maps.gd")
-const Movement = preload("res://games/adventure/scripts/movement.gd")
+const Maps = preload("res://games/the_last_dragon_2/scripts/maps.gd")
+const Movement = preload("res://games/the_last_dragon_2/scripts/movement.gd")
 const Version = preload("res://scripts/version.gd")
 ## v0.77.0: server menolak posisi yang tidak bisa dicapai secepat itu (9 petak/detik + 8 petak). Uji yang
 ## memindahkan pemain lewat simpan posisi menunggu sebanyak ini dulu (cukup untuk ±100 petak / 2-3 peta).
@@ -30,24 +30,36 @@ func _punya_tekstur(n: Node) -> bool:
 			var m := mi.get_active_material(i)
 			if m is BaseMaterial3D and (m as BaseMaterial3D).albedo_texture != null:
 				return true
+			if m is ShaderMaterial and ((m as ShaderMaterial).get_shader_parameter("tex") != null or (m as ShaderMaterial).get_shader_parameter("tex_a") != null):
+				return true
 	for c in n.get_children():
 		if _punya_tekstur(c):
 			return true
 	return false
 
 
-## Semua permukaan mesh pahlawan memakai bahan override toon + cahaya tepi.
+## Pahlawan 3.0 (visual/orang.gd): semua permukaan memakai bahan PBR orang (kulit, alis, mata, rambut, busana) dan tekstur ada.
 func _bahan_pahlawan_ok(n: Node) -> bool:
-	if n is MeshInstance3D:
-		var mi := n as MeshInstance3D
-		for i in mi.mesh.get_surface_count():
-			var m := mi.get_surface_override_material(i) as StandardMaterial3D
-			if m == null or m.diffuse_mode != BaseMaterial3D.DIFFUSE_TOON or not m.rim_enabled:
-				return false
-	for c in n.get_children():
-		if not _bahan_pahlawan_ok(c):
+	var dilihat := 0
+	for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+		if mi.name == "Bayang":
+			continue  # jala khusus bayangan matahari
+		if mi.mesh == null or mi.mesh.get_surface_count() == 0:
 			return false
-	return true
+		for i in mi.mesh.get_surface_count():
+			var m := mi.get_active_material(i) as ShaderMaterial
+			if m == null or not m.shader.resource_path.begins_with("res://games/the_last_dragon_2/assets/orang/bahan/"):
+				return false
+			dilihat += 1
+	return dilihat >= 5
+
+
+## Potongan busana yang terpasang pada orang rakitan (nama -> [lapisan, warna, pendar]).
+func _busana(rig: Node) -> Dictionary:
+	var out := {}
+	for b: Array in ((rig.get("orang") as Node).get_meta("resep") as Dictionary).busana:
+		out[str(b[0])] = [b[1], b[2], float(b[3]) if b.size() > 3 else 0.0]
+	return out
 
 
 func _check(cond: bool, label: String) -> void:
@@ -87,7 +99,7 @@ func _run() -> void:
 	# Jam dunia bersama (v0.59.0) mengikuti jam server; supaya uji tidak bergantung kapan dijalankan,
 	# dunia dimulai pagi (jam 8, seperti sebelum v0.59.0) pada hari biasa tanpa serbuan/pasar, dan cuaca
 	# cerah kecuali diuji.
-	var AtmoT = load("res://games/adventure/scripts/atmosphere.gd")
+	var AtmoT = load("res://games/the_last_dragon_2/scripts/atmosphere.gd")
 	AtmoT.clock_offset = (3000000.0 * 720.0 + 240.0) - Time.get_unix_time_from_system()
 	AtmoT.clock_locked = true
 	AtmoT.weather_override = 0
@@ -95,7 +107,7 @@ func _run() -> void:
 	# memakai ukuran dasar 1280x720 mendatar ("keep", sejak v0.68.0); tata letak layar lain diuji tersendiri (v0.60.0).
 	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
 	print("== peta")
-	var WB: GDScript = load("res://games/adventure/scripts/world_build.gd")
+	var WB: GDScript = load("res://games/the_last_dragon_2/scripts/world_build.gd")
 	for y in Maps.height(Maps.DEFAULT_MAP):
 		_check(Maps.rows(Maps.DEFAULT_MAP)[y].length() == 85, "baris peta %d lebar 85" % y)
 	_check(Maps.walkable(Maps.DEFAULT_MAP, Maps.SPAWN.x, Maps.SPAWN.y), "titik awal bisa dilewati")
@@ -184,7 +196,7 @@ func _run() -> void:
 	print("== beranda The Last Dragon (tanpa Masuk/Daftar, 1.5.0)")
 	Api.token = ""
 	Session.login_notice = ""
-	var login: Control = load("res://games/adventure/scenes/login.tscn").instantiate()
+	var login: Control = load("res://games/the_last_dragon_2/scenes/login.tscn").instantiate()
 	root.add_child(login)
 	await create_timer(0.6).timeout
 	_check(login._page == "home" and login._pages.home.visible and login._pages.keys() == ["home", "settings"], "beranda: hanya halaman Beranda dan Pengaturan")
@@ -227,7 +239,7 @@ func _run() -> void:
 
 	print("== beranda setelah daftar di launcher: langsung bisa Mulai / Lanjutkan")
 	Session.saved_name = name
-	var hm: Control = load("res://games/adventure/scenes/login.tscn").instantiate()
+	var hm: Control = load("res://games/the_last_dragon_2/scenes/login.tscn").instantiate()
 	root.add_child(hm)
 	await create_timer(0.6).timeout
 	_check(_home_buttons(hm) == ["Semua Game", "Mulai sebagai " + name, "Pengaturan"], "akun baru: tombol Mulai, tanpa login lagi (%s)" % [_home_buttons(hm)])
@@ -284,7 +296,7 @@ func _run() -> void:
 		lokal.book = Api.book
 		lokal._verified_url = Api._verified_url
 		lokal.geser_jam = 2160000240.0 - Time.get_unix_time_from_system()  # sama dengan GAME_WORLD_START server uji
-		load("res://games/adventure/scripts/lokal/sambung.gd").pastikan().api_lokal = lokal
+		load("res://games/the_last_dragon_2/scripts/lokal/sambung.gd").pastikan().api_lokal = lokal
 		Api = lokal
 		print("  (panggilan permainan dijawab mesin lokal)")
 	else:
@@ -293,7 +305,7 @@ func _run() -> void:
 	print("== world: gerak lalu simpan otomatis")
 	Session.offline = false
 	Session.safe_steps = 100000  # cegah pertemuan acak mengganggu uji gerak
-	var world: Node2D = load("res://games/adventure/scenes/world.tscn").instantiate()
+	var world: Node2D = load("res://games/the_last_dragon_2/scenes/world.tscn").instantiate()
 	root.add_child(world)
 	await process_frame
 	world._try_move(Vector2i.RIGHT)  # (5,5) -> (6,5)
@@ -335,7 +347,7 @@ func _run() -> void:
 		Session.battle = start.data.battle
 		_check(Vector2i(Session.player.state.x, Session.player.state.y) == pos_before, "merge tidak mengubah posisi lokal")
 		_check(typeof(Session.player.state.hp) == TYPE_INT, "hasil merge memakai int")
-		var scene: Control = load("res://games/adventure/scenes/battle.tscn").instantiate()
+		var scene: Control = load("res://games/the_last_dragon_2/scenes/battle.tscn").instantiate()
 		root.add_child(scene)
 		await process_frame
 		_check(scene._enemy_name.text == str(Session.battle.enemy_name), "layar pertarungan menampilkan nama musuh")
@@ -418,7 +430,7 @@ func _run() -> void:
 	var shop_list: Dictionary = await Api.shop_get()
 	_check(shop_list.ok and shop_list.data.items.size() > 0, "daftar toko")
 	var gold_before: int = Session.player.state.gold
-	var shop_scene: Control = load("res://games/adventure/scenes/shop.tscn").instantiate()
+	var shop_scene: Control = load("res://games/the_last_dragon_2/scenes/shop.tscn").instantiate()
 	root.add_child(shop_scene)
 	await create_timer(0.8).timeout
 	_check(shop_scene._list.get_child_count() > 2, "layar toko menampilkan barang")
@@ -452,7 +464,7 @@ func _run() -> void:
 	_check(not uneq_empty.ok and uneq_empty.status == 422, "melepas slot kosong ditolak 422")
 	var eq_alien: Dictionary = await Api.inventory_equip("naga")
 	_check(not eq_alien.ok and eq_alien.status == 404, "barang asing 404")
-	var bag_scene: Control = load("res://games/adventure/scenes/inventory.tscn").instantiate()
+	var bag_scene: Control = load("res://games/the_last_dragon_2/scenes/inventory.tscn").instantiate()
 	root.add_child(bag_scene)
 	await create_timer(0.8).timeout
 	_check(bag_scene._list.get_child_count() >= 4, "layar tas menampilkan perlengkapan dan barang")
@@ -511,8 +523,8 @@ func _run() -> void:
 	await process_frame
 
 	print("== misi dan cerita utama The Last Dragon")
-	var WD = load("res://games/adventure/scripts/warga_dialog.gd")
-	var StoryMod = load("res://games/adventure/scripts/story.gd")
+	var WD = load("res://games/the_last_dragon_2/scripts/warga_dialog.gd")
+	var StoryMod = load("res://games/the_last_dragon_2/scripts/story.gd")
 	var q0: Dictionary = await Api.quests_get()
 	_check(q0.ok and q0.data.quests.size() > 0 and q0.data.quests[0].id == "kebun_babi" and q0.data.quests[0].status == "locked", "misi sampingan terkunci sebelum prolog cerita")
 	var early: Dictionary = await Api.quest_accept("kebun_babi")
@@ -534,7 +546,7 @@ func _run() -> void:
 		Session.set_player(sv_chief.data)
 	Session.talk_npc = "warga:kepala_suku"
 	Session.talk_counts["warga:kepala_suku"] = 1
-	var dialog_chief: Control = load("res://games/adventure/scenes/dialog.tscn").instantiate()
+	var dialog_chief: Control = load("res://games/the_last_dragon_2/scenes/dialog.tscn").instantiate()
 	root.add_child(dialog_chief)
 	await create_timer(1.0).timeout
 	_check(Session.story() == 1 and dialog_chief._text.text.contains("Elara telah dibawa pergi"), "bicara dengan Kepala Desa: prolog selesai, kalimat kuncinya tampil (%d)" % Session.story())
@@ -545,7 +557,7 @@ func _run() -> void:
 	var again: Dictionary = await Api.story_talk("kepala_suku")
 	_check(not again.ok and again.status == 422, "langkah cerita tidak bisa diulang")
 	Session.talk_npc = "nenek_penjual"
-	var dialog: Control = load("res://games/adventure/scenes/dialog.tscn").instantiate()
+	var dialog: Control = load("res://games/the_last_dragon_2/scenes/dialog.tscn").instantiate()
 	root.add_child(dialog)
 	await create_timer(0.8).timeout
 	_check(dialog._action.visible and dialog._action.text == "Terima misi", "dialog Nenek menawarkan misi sampingan")
@@ -600,7 +612,7 @@ func _run() -> void:
 	_check(dialog_ok, "semua warga di peta punya dialog")
 	Session.talk_npc = "warga:bu_sari"
 	Session.talk_counts["warga:bu_sari"] = 1
-	var dialog3: Control = load("res://games/adventure/scenes/dialog.tscn").instantiate()
+	var dialog3: Control = load("res://games/the_last_dragon_2/scenes/dialog.tscn").instantiate()
 	root.add_child(dialog3)
 	await create_timer(0.8).timeout
 	_check(dialog3._name_label.text == "Bu Sari  ·  Juru Masak  ·  Kenalan" and not dialog3._action.visible and dialog3._text.text.ends_with(WD.line("bu_sari", 0, 0)), "bicara dengan Bu Sari: nama, peran, keakraban, dan kalimat bab prolog, tanpa tombol misi")
@@ -626,7 +638,7 @@ func _run() -> void:
 	Session.player.state.x = 22
 	Session.player.state.y = 48
 	Session.safe_steps = 100000
-	var world2: Node2D = load("res://games/adventure/scenes/world.tscn").instantiate()
+	var world2: Node2D = load("res://games/the_last_dragon_2/scenes/world.tscn").instantiate()
 	root.add_child(world2)
 	await process_frame
 	await create_timer(LEGAL_MOVE_WAIT).timeout  # posisi (22,48) dipasang lokal: beri waktu "berjalan" ke sana
@@ -663,7 +675,7 @@ func _run() -> void:
 	var boss: Dictionary = await Api.battle_start(true)
 	_check(not boss.ok and boss.status == 422, "bos tetap tidak bisa dipanggil setelah lompatan ditolak")
 	if boss.ok:
-		var bscene: Control = load("res://games/adventure/scenes/battle.tscn").instantiate()
+		var bscene: Control = load("res://games/the_last_dragon_2/scenes/battle.tscn").instantiate()
 		Session.merge_server_player(boss.data.player)
 		Session.battle = boss.data.battle
 		root.add_child(bscene)
@@ -682,9 +694,9 @@ func _run() -> void:
 	_check(Session.player.state.x == 1, "merge dengan adopt_position memakai posisi server")
 
 	print("== dunia 3D: gerak, tabrakan, model")
-	var Movement = load("res://games/adventure/scripts/movement.gd")
-	var WorldBuild = load("res://games/adventure/scripts/world_build.gd")
-	var Models = load("res://games/adventure/scripts/models.gd")
+	var Movement = load("res://games/the_last_dragon_2/scripts/movement.gd")
+	var WorldBuild = load("res://games/the_last_dragon_2/scripts/world_build.gd")
+	var Models = load("res://games/the_last_dragon_2/scripts/models.gd")
 	# Titik tengah petak awal bebas tabrakan; tembok/air memblokir.
 	_check(not Movement.collides(Maps.DEFAULT_MAP, Vector2(5.5, 5.5)), "tengah petak awal bebas tabrakan")
 	_check(Movement.collides(Maps.DEFAULT_MAP, Vector2(-0.5, 5.5)), "di luar peta menabrak")
@@ -733,35 +745,32 @@ func _run() -> void:
 		if not _punya_tekstur(hn) or not _bahan_pahlawan_ok(hn):
 			hero_bad.append(hid)
 		hn.free()
-	_check(hero_bad.is_empty(), "model pahlawan bertekstur dengan bahan toon + cahaya tepi %s" % str(hero_bad))
+	_check(hero_bad.is_empty(), "model pahlawan bertekstur dengan bahan PBR orang 3.0 %s" % str(hero_bad))
 	# Roadmap no. 14-18: pakaian dan perlengkapan terlihat di model.
 	var dk: Node3D = Models.create("ksatria")
 	Models.dress(dk, 1, {"weapon": "pedang_rune", "armor": "zirah_besi", "helmet": "helm_besi"})
-	var helm_bawaan := dk.find_child("Knight_Helmet", true, false) as Node3D
-	var helm_baru := dk.find_child("helm", true, false)
-	var bahu := dk.find_children("bahu", "", true, false)
-	var pedang := dk.find_child("1H_Sword", true, false) as MeshInstance3D
-	var jubah := dk.find_child("Knight_Cape", true, false) as MeshInstance3D
-	var pm := pedang.get_surface_override_material(0) as StandardMaterial3D if pedang != null else null
-	var jm := jubah.get_surface_override_material(0) as StandardMaterial3D if jubah != null else null
-	_check(helm_bawaan != null and not helm_bawaan.visible and helm_baru != null, "helm dipakai: helm bawaan disembunyikan, helm baru terpasang")
-	_check(bahu.size() == 2, "zirah besi memasang 2 bantalan bahu (%d)" % bahu.size())
-	_check(pm != null and pm.emission_enabled, "pedang rune berpendar")
-	_check(jm != null and jm.albedo_color.r > jm.albedo_color.b, "pakaian Merah Kerajaan mewarnai jubah")
+	var dp := _busana(dk)
+	_check(dp.has("helm_besi") and bool((dk.orang.get_meta("resep") as Dictionary).tutup), "helm dipakai: helm besi terpasang dan rambut dirapatkan di bawahnya")
+	_check(str(dp.busana_ksatria[0]) == "bs_ksatria2", "zirah besi menggantikan zirah bawaan")
+	_check(float(dp.pedang_panjang[2]) > 0.0, "pedang rune berpendar")
+	_check((dp.jubah[1] as Color).r > (dp.jubah[1] as Color).b, "pakaian Merah Kerajaan mewarnai jubah")
 	Models.dress(dk, 0, {"weapon": "", "armor": "", "helmet": ""})
-	_check(helm_bawaan.visible and dk.find_child("helm", true, false) == null and not pm.emission_enabled
-		and dk.find_children("bahu", "", true, false).is_empty(), "lepas semua: kembali ke tampilan asli")
-	_check(jm.albedo_color.is_equal_approx(jm.get_meta("base_col")), "pakaian Asli memakai warna tekstur asli")
+	dp = _busana(dk)
+	_check(str(dp.busana_ksatria[0]) == "" and not dp.has("helm_besi") and float(dp.pedang_panjang[2]) == 0.0, "lepas semua: kembali ke tampilan asli")
+	var asli: Node3D = Models.create("ksatria")
+	_check(str(_busana(asli)) == str(dp), "pakaian Asli memakai warna asli kelas")
+	asli.free()
 	dk.free()
 	# Roadmap no. 6-7, 13: klip jalan mengikuti kecepatan, lari condong, aksi ambil.
 	var rk: Node3D = Models.create("pemanah")
 	rk.moving = true
 	rk.move_speed = 1.0
 	rk._process(0.016)
+	_check(rk.anim_player.current_animation == "jalan", "pelan: klip jalan")
 	var pelan: float = rk.anim_player.speed_scale
 	rk.move_speed = 3.3
 	rk._process(0.016)
-	_check(pelan < 1.0 and rk.anim_player.speed_scale > 2.0 and rk.is_running(), "klip jalan mengikuti kecepatan (%.2f -> %.2f), lari terdeteksi" % [pelan, rk.anim_player.speed_scale])
+	_check(pelan < 2.2 and rk.anim_player.current_animation == "lari" and rk.is_running(), "klip jalan mengikuti kecepatan (%.2f -> %.2f), lari terdeteksi" % [pelan, rk.anim_player.speed_scale])
 	_check(rk._actions != null and float(rk._actions.get("lean")) > 0.5, "lari: badan condong ke depan")
 	rk.moving = false
 	rk._process(0.016)
@@ -773,14 +782,14 @@ func _run() -> void:
 	var q_ay_ok := false
 	for q_mi in q_ay.find_children("*", "MeshInstance3D", true, false):
 		var q_am := (q_mi as MeshInstance3D).get_surface_override_material(0) as StandardMaterial3D
-		if q_am != null and q_am.albedo_color.b < 0.5 and q_am.albedo_color.r > 0.8:
+		if q_am != null and ((q_am.albedo_color.b < 0.5 and q_am.albedo_color.r > 0.8) or q_am.albedo_texture != null):  # TLD 2: ayam bertekstur bulu
 			q_ay_ok = true
-	_check(q_ay_ok, "anak ayam berwarna kuning, bukan putih polos")
+	_check(q_ay_ok, "ayam berwarna (tekstur bulu atau kuning), bukan putih polos")
 	q_ay.free()
 	var q_orw: Node3D = Models.create("ogre_rawa")
 	_check(q_orw != null and q_orw.name == "ogre_rawa", "model Ogre Rawa ada")
 	q_orw.free()
-	var q_RoamerC = load("res://games/adventure/scripts/roamer.gd")
+	var q_RoamerC = load("res://games/the_last_dragon_2/scripts/roamer.gd")
 	var q_pm_map := Maps.PERBATASAN
 	var q_mspot := Vector2.ZERO
 	for q_my in range(6, 20):
@@ -827,9 +836,9 @@ func _run() -> void:
 		rm.play_die()
 		rm.free()
 	# Hewan (Quaternius): hanya klip idle + jalan; serang/terkena/mati lewat gerak tambahan model_rig.
-	# v0.80.0: belalang_raksasa kini model belalang tanpa rangka (diperiksa di bawah, bergerak lewat model_rig "static").
+	# 3.0.0: belalang raksasa berrangka dengan klip sendiri (scripts/visual/monster.gd).
 	var bel: Node3D = Models.create("belalang_raksasa")
-	_check(Models.has_glb("belalang_raksasa") and bel.kind == "static" and bel.pivots.has("body"), "belalang memakai model GLB tanpa rangka, badan digerakkan model_rig")
+	_check(bel.anim_player != null and bel._anim_names.has("idle") and bel._anim_names.has("walk") and bel._anim_names.has("attack") and bel._anim_names.has("die") and bel.pivots.has("body"), "belalang berrangka dengan klip diam, jalan, serang, mati")
 	bel.free()
 	for mdl in ["tikus_sawah", "anak_ayam", "ular_sawah", "babi_hutan", "serigala_hutan"]:
 		var am: Node3D = Models.create(mdl)
@@ -842,7 +851,7 @@ func _run() -> void:
 
 	Session.offline = true
 	Session.player = {"name": "Uji", "state": {"map": Maps.DEFAULT_MAP, "x": 5, "y": 5, "fx": 5.5, "fz": 5.5, "yaw": 0.0, "hp": 30, "max_hp": 30, "level": 1, "xp": 0, "gold": 0, "inventory": [], "equipment": {"weapon": "", "armor": ""}}, "version": 1}
-	var w3: Node = load("res://games/adventure/scenes/world3d.tscn").instantiate()
+	var w3: Node = load("res://games/the_last_dragon_2/scenes/world3d.tscn").instantiate()
 	root.add_child(w3)
 	await process_frame
 	await process_frame
@@ -852,7 +861,7 @@ func _run() -> void:
 	_check(Session.player.state.x == 7 and absf(float(Session.player.state.fx) - 7.5) < 0.001, "posisi 3D tersalin ke data pemain (petak 7, fx 7.5)")
 
 	# Dunia hidup: siang-malam, hujan, NPC.
-	const Atmo = preload("res://games/adventure/scripts/atmosphere.gd")
+	const Atmo = preload("res://games/the_last_dragon_2/scripts/atmosphere.gd")
 	var env_a: Environment = w3._env.environment
 	Atmo.hour_override = 12.0
 	Atmo.rain = 0.0
@@ -992,10 +1001,8 @@ func _run() -> void:
 	_check(not sekar.sleeping and sekar.model.pose == "duduk", "pagi: penyihir bangun dan duduk lagi")
 	var rina = by_id.get("rina")
 	var dika = by_id.get("dika")
-	var rb := (rina.model.find_child("Rogue_Body", true, false) as MeshInstance3D).get_surface_override_material(0) as StandardMaterial3D
-	var db := (dika.model.find_child("Rogue_Body", true, false) as MeshInstance3D).get_surface_override_material(0) as StandardMaterial3D
-	_check(not rb.albedo_color.is_equal_approx(db.albedo_color), "variasi baju: Rina dan Dika (model sama) berbeda warna")
-	var HA = load("res://games/adventure/scripts/hero_actions.gd")
+	_check(str(_busana(rina.model)) != str(_busana(dika.model)) and rina.model.orang.get_meta("resep").jk != dika.model.orang.get_meta("resep").jk, "variasi baju: Rina dan Dika (model sama) berbeda baju dan tubuh")
+	var HA = load("res://games/the_last_dragon_2/scripts/hero_actions.gd")
 	# Roadmap no. 135, 145: stamina dan layar tempa di pandai besi.
 	_check(w3._tempa != null and not w3._tempa.is_open, "layar tempa tersedia (tertutup)")
 	var g_karta = by_id.get("mpu_karta")
@@ -1010,7 +1017,7 @@ func _run() -> void:
 	_check(not w3._tired and w3.stamina > 90.0, "berjalan/diam: stamina pulih")
 	_check(HA.ACTIONS.has("bicara") and HA.ACTIONS.has("palu") and HA.POSES.has("duduk") and HA.POSES.has("tidur"), "gerakan bicara, menempa, duduk, tidur tersedia")
 	# Roadmap no. 45-60: jadwal, pergi bekerja, obrolan, takut monster, optimasi.
-	var WargaC = load("res://games/adventure/scripts/warga.gd")
+	var WargaC = load("res://games/the_last_dragon_2/scripts/warga.gd")
 	var defs := {}
 	for d: Dictionary in Maps.WARGA:
 		defs[str(d.id)] = d
@@ -1081,7 +1088,7 @@ func _run() -> void:
 	_check(dekat_w != null and jauh_w != null and jauh_w.steps * 3 <= dekat_w.steps, "optimasi: warga jauh diperbarui jarang (%s vs %s langkah) (no. 60)" % [str(jauh_w.steps if jauh_w else -1), str(dekat_w.steps if dekat_w else -1)])
 	Atmo.hour_override = -1.0
 	# Roadmap no. 111-128: bangunan, pasar, ruangan baru.
-	var b_medan: Node3D = load("res://games/adventure/scripts/world_build.gd").build(Maps.DEFAULT_MAP)
+	var b_medan: Node3D = load("res://games/the_last_dragon_2/scripts/world_build.gd").build(Maps.DEFAULT_MAP)
 	var b_jenis: Array = b_medan.get_meta("bangunan", [])
 	var b_kurang: Array = []
 	for b_k in ["pandai_besi", "kuil", "bangsawan", "lumbung", "markas", "penginapan", "rumah_pemain", "kepala_suku", "toko", "rumah_sakit"]:
@@ -1091,22 +1098,31 @@ func _run() -> void:
 	_check(int(b_medan.get_meta("pasar", 0)) >= 6, "pasar desa: lapak dan barang dagangan (%d)" % int(b_medan.get_meta("pasar", 0)))
 	b_medan.free()
 	for b_map in [Maps.PENGINAPAN, Maps.RUMAH_PEMAIN]:
-		var b_in: Node3D = load("res://games/adventure/scripts/world_build.gd").build(b_map)
-		_check(b_in != null and b_in.get_child_count() > 20, "ruangan %s tergambar dengan perabot" % b_map)
+		var b_in: Node3D = load("res://games/the_last_dragon_2/scripts/world_build.gd").build(b_map)
+		var b_tri := 0  # 3.0.0: perabot dipanggang menjadi beberapa mesh besar, jadi yang dihitung segitiganya
+		for b_mi: MeshInstance3D in b_in.find_children("*", "MeshInstance3D", true, false):
+			b_tri += b_mi.mesh.get_faces().size() / 3
+		_check(b_in != null and b_tri > 8000, "ruangan %s tergambar dengan perabot (%d segitiga)" % [b_map, b_tri])
 		b_in.free()
 		var b_ex: Dictionary = Maps.EXITS[b_map][0]
 		_check(Maps.walkable(b_map, b_ex.pos.x, b_ex.pos.y) and Maps.walkable(b_map, 4, 4), "ruangan %s: pintu keluar dan lantai bisa dilewati" % b_map)
 	_check(str(Maps.exit_at(Maps.DEFAULT_MAP, 15, 39).get("to", "")) == Maps.RUMAH_PEMAIN and str(Maps.exit_at(Maps.DEFAULT_MAP, 29, 39).get("to", "")) == Maps.PENGINAPAN, "pintu rumah pemain dan penginapan di Desa Awal")
 	# Roadmap no. 89-110: air hidup, pasir tepi air, ilalang, semak, jamur, angin, kabut pagi.
-	var d_WB = load("res://games/adventure/scripts/world_build.gd")
+	var d_WB = load("res://games/the_last_dragon_2/scripts/world_build.gd")
 	var d_medan_desa: Node3D = d_WB.build(Maps.DEFAULT_MAP)
 	var d_hias: Dictionary = d_medan_desa.get_meta("hiasan", {})
 	_check(int(d_hias.get("pasir", 0)) > 10 and int(d_hias.get("ilalang", 0)) > 5 and int(d_hias.get("semak", 0)) > 5, "Desa Awal: tepi pasir, ilalang, dan semak (%s)" % str(d_hias))
 	var d_air_ok := false
-	for d_mmi in d_medan_desa.find_children("*", "MultiMeshInstance3D", true, false):
-		var d_mmx := d_mmi as MultiMeshInstance3D
-		if d_mmx.material_override is ShaderMaterial and str((d_mmx.material_override as ShaderMaterial).shader.code).contains("riak"):
-			d_air_ok = d_mmx.multimesh.get_instance_transform(0).origin.y > -0.06
+	# 3.0.0: air = mesh "Air*" per petak-besar; harus di atas dasar parit di semua titik petak '~' yang diperiksa.
+	var d_tanah: GDScript = load("res://games/the_last_dragon_2/scripts/visual/tanah.gd")
+	for d_a in d_medan_desa.get_children():
+		if d_a is MeshInstance3D and d_a.material_override is ShaderMaterial and str((d_a.material_override as ShaderMaterial).shader.code).contains("riak"):
+			var d_y: float = (d_a as MeshInstance3D).mesh.get_aabb().position.y
+			d_air_ok = true
+			for d_p in Maps.tiles_of(Maps.DEFAULT_MAP, "~"):
+				if d_tanah.tinggi(Maps.DEFAULT_MAP, d_p.x + 0.5, d_p.y + 0.5) >= d_y:
+					d_air_ok = false
+			break
 	_check(d_air_ok, "air memakai shader riak dan berada di atas alas (tidak tertutup)")
 	d_medan_desa.free()
 	var d_medan_hutan: Node3D = d_WB.build(Maps.HUTAN)
@@ -1146,7 +1162,7 @@ func _run() -> void:
 	w3._toggle_menu()
 	w3._menu.profile_requested.emit()
 	_check(w3._profile.is_open and not w3._menu.is_open, "Profil terbuka dari menu")
-	_check(w3._profile._tabs.size() == 5 and w3._profile._preview_rig != null, "Profil memuat 5 pahlawan dengan pratinjau 3D")
+	_check((w3._profile._tabs as Array).filter(func(b: Variant) -> bool: return not (b is Control) or (b as Control).visible).size() == 5 and w3._profile._preview_rig != null, "Profil memuat 5 pahlawan dengan pratinjau 3D")
 	w3._profile._select(2)
 	_check(w3._profile._preview_rig.name == "pemanah", "pratinjau 3D mengikuti pilihan")
 	w3._profile._on_use()
@@ -1197,7 +1213,7 @@ func _run() -> void:
 		_check(Movement.tile_blocked(str(c.map), c.pos.x, c.pos.y), "peti %s menghalangi jalan" % c.id)
 	var wt_hero := str(Session.player.state.get("hero", "ksatria"))
 	Session.player.state.hero = "ksatria"  # tes tombol aksi di bawah memakai kombo pedang
-	var wt: Node = load("res://games/adventure/scenes/world3d.tscn").instantiate()
+	var wt: Node = load("res://games/the_last_dragon_2/scenes/world3d.tscn").instantiate()
 	Session.offline = true
 	get_root().add_child(wt)
 	await process_frame
@@ -1253,7 +1269,7 @@ func _run() -> void:
 		if e.to == "desa_awal":
 			spawn_ok = Maps.walkable("desa_awal", e.at.x, e.at.y)
 	_check(spawn_ok, "pemain yang kembali dari Perbatasan muncul di jalan depan gapura")
-	var pal_world: Node3D = load("res://games/adventure/scripts/world_build.gd").build("desa_awal")
+	var pal_world: Node3D = load("res://games/the_last_dragon_2/scripts/world_build.gd").build("desa_awal")
 	_check(pal_world != null and pal_world.get_child_count() > 20, "dunia Desa Awal dengan pagar dan gapura terbangun")
 	var has_sign := false
 	for ch3 in pal_world.get_children():
@@ -1262,7 +1278,7 @@ func _run() -> void:
 	_check(has_sign, "gapura punya papan nama DESA AWAL")
 	pal_world.free()
 	print("== HUD: warna nyawa, nama, koin, tombol Bicara di atas NPC")
-	var HB: Script = load("res://games/adventure/scripts/hud_bars.gd")
+	var HB: Script = load("res://games/the_last_dragon_2/scripts/hud_bars.gd")
 	var c_full: Color = HB.hp_color(1.0)
 	var c_half: Color = HB.hp_color(0.5)
 	var c_low: Color = HB.hp_color(0.1)
@@ -1280,8 +1296,8 @@ func _run() -> void:
 	var hb_v45: Control = HB.new()
 	hb_v45.set_identity("bagus", 47, 3)
 	_check(hb_v45.diamonds == 3, "HUD menyimpan jumlah berlian")
-	_check(HB.DIA_Y < HB.COIN_Y and HB.DIA_Y > HB.EN_Y + HB.EN_H, "berlian di atas koin emas dan di bawah bar energi")
-	_check(HB.COIN_Y - HB.DIA_Y >= 30.0 and HB.DIA_Y - (HB.EN_Y + HB.EN_H / 2.0) >= 34.0, "jarak antar baris cukup (ikon tidak bertumpuk)")
+	_check(HB.DIA_Y > HB.EN_Y + HB.EN_H and (HB.DIA_X - HB.BAR_X >= 80.0 or HB.COIN_Y - HB.DIA_Y >= 30.0), "berlian di bawah bar energi, tidak menumpuk koin emas (3.0.0: sejajar)")
+	_check(HB.DIA_Y - (HB.EN_Y + HB.EN_H) >= 20.0, "jarak antar baris cukup (ikon tidak bertumpuk)")
 	_check(HB.BAR_X + HB.BAR_W <= 280.0, "bar HUD tidak menyentuh jam di sebelahnya")
 	hb_v45.free()
 	var inv_v45: Array = Session.player.state.inventory
@@ -1289,7 +1305,7 @@ func _run() -> void:
 	Session.player.state.inventory = [{"id": "berlian", "qty": 4}]
 	_check(Session.item_count("berlian") == 4 and Session.item_count("ramuan") == 0, "Session.item_count menghitung isi ransel")
 	Session.player.state.inventory = inv_backup_v45
-	var WBv45: Script = load("res://games/adventure/scripts/world_build.gd")
+	var WBv45: Script = load("res://games/the_last_dragon_2/scripts/world_build.gd")
 	var rows_v45: Array[String] = ["....", ".FFF", ".F..", ".F.."]
 	_check(WBv45._tile_f(rows_v45, 1, 1) and not WBv45._tile_f(rows_v45, 0, 0) and not WBv45._tile_f(rows_v45, 9, 9), "_tile_f mengenali petak pagar kandang")
 	var posts_v45: Array[Transform3D] = []
@@ -1305,7 +1321,7 @@ func _run() -> void:
 	var rails_c_v45: Array[Transform3D] = []
 	WBv45._add_pagar_kandang(rows_v45, 1, 1, Vector3(1.5, 0, 1.5), posts_v45, rails_c_v45)
 	_check(rails_c_v45.size() == 4, "tikungan pagar kandang punya palang ke dua arah")
-	var PUv45: Script = load("res://games/adventure/scripts/pengaturan_umum.gd")
+	var PUv45: Script = load("res://games/the_last_dragon_2/scripts/pengaturan_umum.gd")
 	var pu_v45: Control = PUv45.new()
 	root.add_child(pu_v45)
 	await process_frame
@@ -1392,10 +1408,10 @@ func _run() -> void:
 	_check((wt._pos - p0).length() > 0.5 and not wt._guard, "ketuk Perisai dua kali cepat = menghindar (perisai turun)")
 
 	print("== v0.57: gaya senjata, kombo, peluru, darah, penyihir (roadmap no. 154-170)")
-	var SHeroes = load("res://games/adventure/scripts/heroes.gd")
-	var SHeroActions = load("res://games/adventure/scripts/hero_actions.gd")
-	var SModels = load("res://games/adventure/scripts/models.gd")
-	var SHeroFx = load("res://games/adventure/scripts/hero_fx.gd")
+	var SHeroes = load("res://games/the_last_dragon_2/scripts/heroes.gd")
+	var SHeroActions = load("res://games/the_last_dragon_2/scripts/hero_actions.gd")
+	var SModels = load("res://games/the_last_dragon_2/scripts/models.gd")
+	var SHeroFx = load("res://games/the_last_dragon_2/scripts/hero_fx.gd")
 	_check(wt.combo_list() == wt.COMBO, "Ksatria (pedang) memakai kombo lama")
 	var sty_ok := true
 	for sty_h: Dictionary in SHeroes.LIST:
@@ -1406,7 +1422,7 @@ func _run() -> void:
 		for sty_sp: Dictionary in sty_list:
 			if not SHeroActions.ACTIONS.has(str(sty_sp.anim)):
 				sty_ok = false
-	_check(sty_ok and SHeroes.LIST.size() == 5, "5 pahlawan, tiap gaya punya 3 jurus kombo dengan gerakan yang dikenal")
+	_check(sty_ok and SHeroes.LIST.filter(func(h: Dictionary) -> bool: return not h.get("ally_only", false)).size() == 5, "5 pahlawan, tiap gaya punya 3 jurus kombo dengan gerakan yang dikenal")
 	_check(SHeroes.get_hero("penyihir").style == "sihir" and SHeroes.get_hero("pemanah").style == "busur", "Penyihir = sihir, Pemanah = busur")
 	Session.player.state.hero = "pemanah"
 	_check(float(wt.combo_list()[0].reach) >= 5.0 and str(wt.combo_list()[0].get("proj", "")) == "panah", "busur menembak panah jarak jauh")
@@ -1426,22 +1442,22 @@ func _run() -> void:
 	var mage: Node3D = SModels.create("penyihir")
 	get_root().add_child(mage)
 	SModels.dress(mage, 0, {})
-	_check(mage.find_children("tongkat", "", true, false).size() == 1, "Penyihir (model sendiri, v0.80.0) memegang tongkat sihir")
+	_check(_busana(mage).has("tongkat_kristal"), "Penyihir memegang tongkat sihir")
 	SModels.dress(mage, 0, {"weapon": "pedang_rune"})
-	_check(mage.find_children("tongkat", "", true, false).size() == 1, "ganti senjata tidak menumpuk tongkat")
+	_check((mage.orang.get_meta("resep").busana as Array).filter(func(x: Array) -> bool: return str(x[0]).begins_with("tongkat")).size() == 1 and mage.find_children("Busana", "MeshInstance3D", true, false).size() == 1, "ganti senjata tidak menumpuk tongkat")
 	# v0.80.0 (roadmap no. 5, 69, 119, 158): model penyihir sendiri, wajah khas pahlawan, belalang, kuil.
-	_check(not SModels.HERO_GLB.has("penyihir") and SModels.has_glb("penyihir") and mage.find_children("Rogue_Head_Hooded", "", true, false).size() == 1, "Penyihir memakai model sendiri (kerudung ungu), bukan Mage Nenek Penjual")
-	_check(mage.find_children("wajah", "", true, false).size() == 1, "Penyihir punya janggut panjang (wajah khas)")
-	var face_ok := true
-	for fid: String in ["ksatria", "pendekar_kapak", "pemanah", "pendekar_tombak"]:
+	_check((mage.orang.get_meta("resep").jenggot as Array).has("jenggot_penyihir"), "Penyihir punya janggut panjang (wajah khas)")
+	var ciri := {}
+	for fid: String in ["ksatria", "pendekar_kapak", "pemanah", "pendekar_tombak", "penyihir"]:
 		var fm: Node3D = SModels.create(fid)
 		get_root().add_child(fm)
 		SModels.dress(fm, 0, {})
-		face_ok = face_ok and fm.find_children("wajah", "", true, false).size() == 1
+		var fr: Dictionary = fm.orang.get_meta("resep")
+		ciri[str([fr.jk, fr.rambut, fr.rambut_warna, fr.jenggot, fr.morf, fr.alis])] = true
 		SModels.dress(fm, 0, {"helmet": "helm_besi"})
-		face_ok = face_ok and fm.find_children("wajah", "", true, false).size() == 1
+		_check(fm.find_children("Wajah", "MeshInstance3D", true, false).size() == 1, "%s: wajah tidak menumpuk saat ganti perlengkapan" % fid)
 		fm.queue_free()
-	_check(face_ok, "tiap pahlawan punya ciri wajah sendiri, tidak menumpuk saat ganti perlengkapan")
+	_check(ciri.size() == 5, "tiap pahlawan punya ciri wajah sendiri")
 	# v0.81.0 (roadmap no. 31): variasi wajah warga — tiap warga manusia berwajah, tetap sama tiap dibuat, beragam.
 	var wf_ok := true
 	var wf_seen := {}
@@ -1456,27 +1472,28 @@ func _run() -> void:
 		wf_n += 1
 	_check(wf_ok and wf_n >= 20, "semua warga manusia (%d) punya wajah tetap" % wf_n)
 	_check(wf_seen.size() >= 12, "wajah warga beragam (%d bentuk wajah berbeda)" % wf_seen.size())
-	var wf_nodes_ok := true
-	for wf_id: String in ["pak_saleh", "rina", "bu_sari", "kepala_suku"]:
-		for wf_def2: Dictionary in Maps.WARGA:
-			if wf_def2.id == wf_id:
-				var wm: Node3D = SModels.create_warga(wf_def2)
-				get_root().add_child(wm)
-				var wfn: Array = wm.find_children("wajah", "", true, false)
-				# v0.82.2: bagian wajah digabung jadi 1 mesh (warna titik), tetap dengan batas jarak gambar.
-				wf_nodes_ok = wf_nodes_ok and wfn.size() == 1 and (wfn[0] as Node).get_child_count() >= 1
-				for wfp in (wfn[0] as Node).get_children() if wfn.size() == 1 else []:
-					wf_nodes_ok = wf_nodes_ok and (wfp as GeometryInstance3D).visibility_range_end == SModels.WARGA_FACE_FAR
-				wm.queue_free()
-				break
-	_check(wf_nodes_ok, "model warga memakai ciri wajahnya (tidak digambar dari jauh)")
+	var wf_rupa := {}
+	for wf_def2: Dictionary in Maps.WARGA:
+		if not SModels.FACE_KIND.has(str(wf_def2.model)):
+			continue
+		var wm: Node3D = SModels.create_warga(wf_def2)
+		if wm.get("orang") != null:
+			var wr: Dictionary = (wm.orang.get_meta("resep") as Dictionary).duplicate()
+			wf_rupa[str(wf_def2.id)] = str(wr)
+			if str(wf_def2.id) == "pak_saleh":
+				_check(_busana(wm).has("kacamata"), "Pak Saleh memakai kacamata di model")
+		wm.free()
+	var wf_unik := {}
+	for k_: String in wf_rupa:
+		wf_unik[wf_rupa[k_]] = true
+	_check(wf_unik.size() == wf_rupa.size() and wf_rupa.size() >= 20, "%d warga berwajah dan berpakaian berbeda satu sama lain" % wf_unik.size())
 	var wf_saleh: Dictionary = {}
 	for wf_d3: Dictionary in Maps.WARGA:
 		if wf_d3.id == "pak_saleh":
 			wf_saleh = SModels.warga_face_of(wf_d3)
 	_check(wf_saleh.has("glasses"), "Pak Saleh (penjaga bank) berkacamata")
 	_check(SModels.has_glb("belalang_raksasa"), "Belalang Raksasa punya model belalang")
-	_check(ResourceLoader.exists("res://games/adventure/assets/models/alam/kuil_quaternius.glb") and str((load("res://games/adventure/scripts/world_build.gd") as GDScript).get_script_constant_map().BANGUNAN_MODEL.kuil) == "kuil_quaternius", "kuil desa memakai model kuil sendiri (bukan gereja Rumah Sehat)")
+	_check(ResourceLoader.exists("res://games/the_last_dragon_2/assets/models/alam/kuil_quaternius.glb") and str((load("res://games/the_last_dragon_2/scripts/world_build.gd") as GDScript).get_script_constant_map().BANGUNAN_MODEL.kuil) == "kuil_quaternius", "kuil desa memakai model kuil sendiri (bukan gereja Rumah Sehat)")
 	mage.queue_free()
 	var bl0: int = wt.get_child_count()
 	SHeroFx.blood(wt, Vector3(0, 1, 0), 6)
@@ -1613,20 +1630,20 @@ func _run() -> void:
 	await process_frame
 	wt._layout_hud()
 	var ui_vs: Vector2 = wt.get_viewport().get_visible_rect().size
-	var ui_menu_x: float = (wt._hud_items.filter(func(it: Array) -> bool: return (it[0] as Object).get_script() == preload("res://games/adventure/scripts/menu_bubble.gd"))[0][0] as Control).position.x
+	var ui_menu_x: float = (wt._hud_items.filter(func(it: Array) -> bool: return (it[0] as Object).get_script() == preload("res://games/the_last_dragon_2/scripts/menu_bubble.gd"))[0][0] as Control).position.x
 	_check(ui_vs.x >= 1280.0 and ui_menu_x > 574.0 + (ui_vs.x - 720.0) - 1.0 and wt._btn_tangan.position.x >= tg0 - 0.5, "layar mendatar: tombol Menu dan tombol aksi menempel ke kanan (%.0f)" % ui_vs.x)
 	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
 	await process_frame
 	wt._layout_hud()
 	_check(absf(wt._btn_tangan.position.x - tg0) < 0.5, "tata letak kembali ke ukuran dasar")
-	var ks: Node = load("res://games/adventure/scripts/kontrol_settings.gd").new()
+	var ks: Node = load("res://games/the_last_dragon_2/scripts/kontrol_settings.gd").new()
 	root.add_child(ks)
 	await process_frame
 	ks._size_buttons[0].emit_signal("pressed")
 	_check(Session.ui_size == 0, "pengaturan Kontrol: ukuran Kecil")
 	ks._size_buttons[1].emit_signal("pressed")
 	ks.queue_free()
-	var lg: Node = load("res://games/adventure/scenes/login.tscn").instantiate()
+	var lg: Node = load("res://games/the_last_dragon_2/scenes/login.tscn").instantiate()
 	root.add_child(lg)
 	await process_frame
 	_check(lg.home_footer != null and lg.home_footer.text.contains(str(ProjectSettings.get_setting("application/config/version"))), "beranda menampilkan versi aplikasi")
@@ -1689,7 +1706,7 @@ func _run() -> void:
 	Session.quality = pf_q
 	wt._apply_quality()
 	_check(pf_low == [6, 10, 30] and pf_high == [10, 26], "profil kualitas: Hemat 30 FPS, musuh & efek lebih sedikit (%s / %s)" % [pf_low, pf_high])
-	_check(is_equal_approx(pf_low_view[0], 60.0) and is_equal_approx(pf_low_view[1], 0.6) and not pf_low_view[2], "Hemat: jarak pandang 60, resolusi 3D 60%, tanpa bayangan")
+	_check(is_equal_approx(pf_low_view[0], 60.0) and is_equal_approx(pf_low_view[1], 0.7) and not pf_low_view[2], "Hemat: jarak pandang 60, resolusi 3D 70%, tanpa bayangan")
 	_check(PerfS.roam_cap(0) == 0 and PerfS.roam_cap(1) >= 1, "batas musuh tidak pernah nol bila peta punya musuh")
 	var pf_show: bool = Session.show_perf
 	Session.show_perf = true
@@ -1726,7 +1743,7 @@ func _run() -> void:
 	_check(pf_objs[7] <= pf_objs[3] * 1.08 + 200, "uji ketahanan: jumlah objek tidak bocor (%d -> %d)" % [pf_objs[3], pf_objs[7]])
 	_check(pf_orph[7] <= pf_orph[3] + 1, "uji ketahanan: tidak ada node yatim yang menumpuk (%d -> %d)" % [pf_orph[3], pf_orph[7]])
 	var pf_o0: int = int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
-	var pf_hero: Node = load("res://games/adventure/scripts/models.gd").create("ksatria")
+	var pf_hero: Node = load("res://games/the_last_dragon_2/scripts/models.gd").create("ksatria")
 	pf_hero.free()
 	_check(int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)) == pf_o0, "membuat lalu membuang model pahlawan tidak meninggalkan node yatim")
 
@@ -1742,7 +1759,7 @@ func _run() -> void:
 		a5_chest.set_open(true, false)
 		_check(a5_chest._lid.rotation.x != 0.0, "tutup peti tetap bisa membuka setelah digabung")
 		a5_chest.set_open(false, false)
-	var AtN = load("res://games/adventure/scripts/atmosphere.gd")
+	var AtN = load("res://games/the_last_dragon_2/scripts/atmosphere.gd")
 	var a5_hour: float = AtN.hour_override
 	AtN.hour_override = 1.0
 	wt._update_lamps()
@@ -1781,7 +1798,7 @@ func _run() -> void:
 	# Layar bicara: nama + peran panjang tidak boleh mendorong layar melebar (laporan dari HP, v0.66.0).
 	var dl_prev: String = Session.talk_npc
 	Session.talk_npc = "warga:kapten_kem"
-	var dl: Control = load("res://games/adventure/scenes/dialog.tscn").instantiate()
+	var dl: Control = load("res://games/the_last_dragon_2/scenes/dialog.tscn").instantiate()
 	get_root().add_child(dl)
 	await process_frame
 	dl._name_label.text = "Kapten Rimba  ·  Penjaga Kem Hutan Lebat yang Sangat Panjang Sekali"
@@ -1794,7 +1811,7 @@ func _run() -> void:
 	await process_frame
 
 	print("== v0.59: dunia yang hidup (roadmap no. 186-200)")
-	var AtL = load("res://games/adventure/scripts/atmosphere.gd")
+	var AtL = load("res://games/the_last_dragon_2/scripts/atmosphere.gd")
 	var lf: Node = wt._life
 	var lf_ok := true
 	for lf_s: Dictionary in Maps.RAHASIA:
@@ -1814,7 +1831,7 @@ func _run() -> void:
 	var lf_kinds := {}
 	for lf_k: Dictionary in Maps.RAID_KINDS:
 		lf_kinds[lf_k.id] = true
-		var lf_m: Node3D = load("res://games/adventure/scripts/models.gd").create(str(lf_k.id))
+		var lf_m: Node3D = load("res://games/the_last_dragon_2/scripts/models.gd").create(str(lf_k.id))
 		_check(lf_m != null and lf_m.find_children("*", "MeshInstance3D", true, false).size() > 0, "model penyerbu %s ada" % lf_k.id)
 		lf_m.free()
 	_check(lf_kinds.has("serigala_tulang_penyerbu") and lf_kinds.has("rubah_tulang_penyerbu"), "binatang tulang dari hutan ikut menyerbu desa")
@@ -1876,7 +1893,7 @@ func _run() -> void:
 	_check(not lf.raid_on and wt._roamers.size() == lf_r0, "serbuan berakhir: penyerbu mundur")
 	AtL.event_override = "pasar"
 	lf._update_banner()
-	_check(lf.banner_text.begins_with("Hari Pasar") and Session.shop_discount("toko") >= 10, "Hari Pasar: papan dan potongan toko")
+	_check(lf.banner_text.begins_with("Hari Pasar") and load("res://games/the_last_dragon_2/scripts/ujian.gd").shop_discount("toko") >= 10, "Hari Pasar: papan dan potongan toko")
 	AtL.event_override = ""
 	_check(not wt._kind_time_ok({"waktu": "malam"}, Maps.HUTAN) or AtL.is_night(), "musuh malam tidak muncul siang hari")
 	AtL.hour_override = 22.0
@@ -1919,7 +1936,7 @@ func _run() -> void:
 		Session.player.state.xp = 10
 		Session.player.state.level = 1
 		Session.offline = true
-		var wr: Node = load("res://games/adventure/scenes/world3d.tscn").instantiate()
+		var wr: Node = load("res://games/the_last_dragon_2/scenes/world3d.tscn").instantiate()
 		get_root().add_child(wr)
 		await process_frame
 		if mid == Maps.DEFAULT_MAP:
@@ -1988,7 +2005,7 @@ func _run() -> void:
 
 
 	print("== desa malam: menara lampu, lampu gapura dan rumah, rumah kepala suku, warga pulang")
-	var Wg: GDScript = load("res://games/adventure/scripts/warga.gd")
+	var Wg: GDScript = load("res://games/the_last_dragon_2/scripts/warga.gd")
 	var terrain: Node3D = WB.build(Maps.DEFAULT_MAP)
 	_check(terrain.has_meta("malam"), "desa punya lampu malam")
 	var lamp_reg: Dictionary = terrain.get_meta("malam")
@@ -2089,7 +2106,7 @@ func _run() -> void:
 	Session.player.state.y = 20
 	Session.player.state.fx = 0.0
 	Session.player.state.fz = 0.0
-	var wn: Node = load("res://games/adventure/scenes/world3d.tscn").instantiate()
+	var wn: Node = load("res://games/the_last_dragon_2/scenes/world3d.tscn").instantiate()
 	get_root().add_child(wn)
 	await process_frame
 	var inside_n := 0
@@ -2138,7 +2155,7 @@ func _run() -> void:
 	_check(saved_f.ok, "posisi di hutan Perbatasan tersimpan")
 	if saved_f.ok:
 		Session.set_player(saved_f.data)
-		var wf: Node = load("res://games/adventure/scenes/world3d.tscn").instantiate()
+		var wf: Node = load("res://games/the_last_dragon_2/scenes/world3d.tscn").instantiate()
 		get_root().add_child(wf)
 		await process_frame
 		await process_frame
@@ -2193,7 +2210,7 @@ func _run() -> void:
 
 	print("== jam, suara, atribut, pendamping")
 	var saved_misc: Dictionary = Session.player.state.duplicate(true)
-	var wc: Node = load("res://games/adventure/scenes/world3d.tscn").instantiate()
+	var wc: Node = load("res://games/the_last_dragon_2/scenes/world3d.tscn").instantiate()
 	get_root().add_child(wc)
 	await process_frame
 	await process_frame
@@ -2248,7 +2265,7 @@ func _run() -> void:
 		_check(not buy1.ok and buy1.status == 422, "emas kurang (%d): beli pendamping ditolak 422" % gold_now)
 	var bad_party: Dictionary = await Api.set_party(["ksatria", "ksatria"])
 	_check(not bad_party.ok and bad_party.status == 422, "pendamping dobel / belum dibeli ditolak 422")
-	var atr: Node = load("res://games/adventure/scenes/atribut.tscn").instantiate()
+	var atr: Node = load("res://games/the_last_dragon_2/scenes/atribut.tscn").instantiate()
 	get_root().add_child(atr)
 	var ta := Time.get_ticks_msec()
 	while atr._catalog.is_empty() and Time.get_ticks_msec() - ta < 4000:
@@ -2258,7 +2275,7 @@ func _run() -> void:
 	_check(atr._equip_list.get_child_count() >= 3, "tab Perlengkapan menampilkan statistik dan slot (%d baris)" % atr._equip_list.get_child_count())
 	atr._show_page(1)
 	await process_frame
-	_check(atr._page_ally.visible and not atr._page_equip.visible and atr._hero_tabs.size() == 5 and atr._ally_btn.text != "", "tab Pendamping menampilkan 5 pahlawan dan tombol beli/pasang (%s)" % atr._ally_btn.text)
+	_check(atr._page_ally.visible and not atr._page_equip.visible and atr._hero_tabs.size() == load("res://games/the_last_dragon_2/scripts/heroes.gd").LIST.size() and atr._ally_btn.text != "", "tab Pendamping menampilkan 5 pahlawan + Ametis dan tombol beli/pasang (%s)" % atr._ally_btn.text)
 	# Pasang prajurit: pengatur jumlah (v0.49.1)
 	Session.player.state["soldiers"] = 3
 	Session.player.state["soldiers_rest"] = 1
@@ -2286,7 +2303,7 @@ func _run() -> void:
 
 	print("== energi, makanan, toko per-jenis, penjaga")
 	var saved_toko_v39: Dictionary = Session.player.state.duplicate(true)
-	var wtk: Node = load("res://games/adventure/scenes/world3d.tscn").instantiate()
+	var wtk: Node = load("res://games/the_last_dragon_2/scenes/world3d.tscn").instantiate()
 	get_root().add_child(wtk)
 	await process_frame
 	await process_frame
@@ -2306,10 +2323,11 @@ func _run() -> void:
 	var stack_v41: Array[Node] = [wtk._terrain]
 	while not stack_v41.is_empty():
 		var nd_v41: Node = stack_v41.pop_back()
-		if nd_v41.has_meta("tiang"):  # ikon atap (plang.gd)
+		# 3.0.0: ikon atap diganti papan nama kayu bertulisan di depan tiap bangunan (luar.gd)
+		if nd_v41 is Label3D and nd_v41.text != "" and str(nd_v41.get_meta("plang", "")) in ["toko", "dapur", "peralatan", "rumah_sakit", "aula"]:
 			ikon_n_v41 += 1
 		stack_v41.append_array(nd_v41.get_children())
-	_check(ikon_n_v41 == 5, "lima bangunan (empat toko dan aula) punya ikon atap dan plang (%d)" % ikon_n_v41)
+	_check(ikon_n_v41 == 5, "lima bangunan (empat toko dan aula) punya papan nama (%d)" % ikon_n_v41)
 	for pair: Array in [["toko_ramuan", Vector2i(16, 2), "toko"], ["rumah_makan", Vector2i(22, 2), "makan"], ["rumah_sehat", Vector2i(28, 2), "rawat"], ["toko_peralatan", Vector2i(4, 2), "peralatan"]]:
 		var rid: String = pair[0]
 		var door_in: Dictionary = Maps.exit_at(Maps.DEFAULT_MAP, pair[1].x, pair[1].y)
@@ -2387,7 +2405,7 @@ func _run() -> void:
 	var norm_v43: Dictionary = Session._normalize_state({"hero_levels": {"pemanah": 99}, "soldier_level": 7, "training": [{"kind": "prajurit", "to_level": 3, "ready_at": 5}]})
 	_check(norm_v43.hero_levels.pemanah == 20 and norm_v43.soldier_level == 7 and norm_v43.training.size() == 1 and norm_v43.training[0].ready_at == 5, "state latihan dinormalkan (level dibatasi 20)")
 	Session.train_kind = "pahlawan"
-	var tr_v43: Control = load("res://games/adventure/scenes/train.tscn").instantiate()
+	var tr_v43: Control = load("res://games/the_last_dragon_2/scenes/train.tscn").instantiate()
 	get_root().add_child(tr_v43)
 	await process_frame
 	await process_frame
@@ -2396,7 +2414,7 @@ func _run() -> void:
 	tr_v43.queue_free()
 	await process_frame
 	Session.train_kind = "prajurit"
-	var tr2_v43: Control = load("res://games/adventure/scenes/train.tscn").instantiate()
+	var tr2_v43: Control = load("res://games/the_last_dragon_2/scenes/train.tscn").instantiate()
 	get_root().add_child(tr2_v43)
 	await process_frame
 	await process_frame
@@ -2405,14 +2423,14 @@ func _run() -> void:
 	await process_frame
 	Session.train_kind = "pahlawan"
 	Session.player.state = saved_v43
-	var chest_cls: GDScript = load("res://games/adventure/scripts/chest.gd")
-	var shop_cls: GDScript = load("res://games/adventure/scripts/shop.gd")
-	_check(chest_cls.SIZE < 1.0 and chest_cls.SIZE > 0.4, "peti harta diperkecil (skala %.2f)" % chest_cls.SIZE)
+	var chest_cls: GDScript = load("res://games/the_last_dragon_2/scripts/chest.gd")
+	var shop_cls: GDScript = load("res://games/the_last_dragon_2/scripts/shop.gd")
+	_check(chest_cls.SIZE <= 1.1 and chest_cls.SIZE > 0.4, "peti harta seukuran nyata, model 3.0.0 (skala %.2f)" % chest_cls.SIZE)
 	_check(shop_cls.barter_cost(15) == 1 and shop_cls.barter_cost(240) == 1 and shop_cls.barter_cost(540) == 2 and shop_cls.DIAMOND_GOLD == 500, "tukar berlian: biaya = harga/500 dibulatkan ke atas, minimal 1")
 	wtk._go_to_map("toko_ramuan", Vector2i(4, 6))
 	var back_door: Dictionary = Maps.exit_at("toko_ramuan", 4, 7)
 	wtk._go_to_map("toko_ramuan", Vector2i(4, 6))
-	var atmo_i = load("res://games/adventure/scripts/atmosphere.gd")
+	var atmo_i = load("res://games/the_last_dragon_2/scripts/atmosphere.gd")
 	_check(not atmo_i.outdoors("toko_ramuan") and atmo_i.outdoors(Maps.DEFAULT_MAP) and wtk._env.environment != null, "di dalam ruangan tanpa cuaca dan waktu luar")
 	wtk._go_to_map(Maps.DEFAULT_MAP, back_door.at)
 	await process_frame
@@ -2456,14 +2474,14 @@ func _run() -> void:
 		Session.merge_server_player(sol_ok_v42.data)
 		_check(int(Session.player.state.soldiers) >= 1, "prajurit tersimpan di state pemain")
 	Session.recruit_kind = "prajurit"
-	var rec_v42: Control = load("res://games/adventure/scenes/recruit.tscn").instantiate()
+	var rec_v42: Control = load("res://games/the_last_dragon_2/scenes/recruit.tscn").instantiate()
 	get_root().add_child(rec_v42)
 	await process_frame
 	await process_frame
 	_check(rec_v42.is_inside_tree(), "layar rekrut prajurit terbuka")
 	rec_v42.queue_free()
 	Session.recruit_kind = "pahlawan"
-	var rec2_v42: Control = load("res://games/adventure/scenes/recruit.tscn").instantiate()
+	var rec2_v42: Control = load("res://games/the_last_dragon_2/scenes/recruit.tscn").instantiate()
 	get_root().add_child(rec2_v42)
 	await process_frame
 	await process_frame
@@ -2476,7 +2494,7 @@ func _run() -> void:
 	_check(not no_shop_v39.ok and no_shop_v39.status == 404, "toko tak dikenal ditolak 404")
 	Session.shop_id = "makan"
 	Session.shop_keeper = "Bu Wati"
-	var food_shop_v39: Control = load("res://games/adventure/scenes/shop.tscn").instantiate()
+	var food_shop_v39: Control = load("res://games/the_last_dragon_2/scenes/shop.tscn").instantiate()
 	get_root().add_child(food_shop_v39)
 	var tf_v39 := Time.get_ticks_msec()
 	while food_shop_v39._catalog.is_empty() and Time.get_ticks_msec() - tf_v39 < 4000:
@@ -2524,7 +2542,7 @@ func _run() -> void:
 	for ex_v46: Dictionary in Maps.EXITS[Maps.HUTAN]:
 		_check(Maps.walkable(ex_v46.to, ex_v46.at.x, ex_v46.at.y), "tujuan pintu hutan %s dapat dipijak" % str(ex_v46.pos))
 	for kid_v46: String in ["kancil_hutan", "rubah_hutan", "ular_belang", "babi_bertaring", "serigala_hitam", "beruang_hutan", "goblin_hutan_1", "goblin_hutan_2", "goblin_hutan_3"]:
-		_check(load("res://games/adventure/scripts/models.gd").VARIANTS.has(kid_v46), "model musuh %s terdaftar" % kid_v46)
+		_check(load("res://games/the_last_dragon_2/scripts/models.gd").VARIANTS.has(kid_v46), "model musuh %s terdaftar" % kid_v46)
 	_check(Maps.ROAMERS[Maps.HUTAN].kinds.size() == 7 and int(Maps.ROAMERS[Maps.HUTAN].n) >= 10, "hutan punya tujuh jenis binatang berkeliaran (termasuk Kelelawar Terkutuk)")
 	var ps_v46: Dictionary = Session._normalize_state({"hutan": {"wave": 9, "kills": 500}})
 	_check(ps_v46.hutan.wave == 3 and ps_v46.hutan.kills == 100, "kemajuan hutan dibatasi 3 / 100")
@@ -2532,7 +2550,7 @@ func _run() -> void:
 	Session.merge_server_player({"state": {"hutan": {"wave": 1, "kills": 42}}})
 	_check(Session.hutan_wave() == 1 and Session.hutan_kills() == 42, "state hutan dari server digabung ke Session")
 	Session.player.state["hutan"] = saved_h_v46
-	var CPv46: Script = load("res://games/adventure/scripts/companions.gd")
+	var CPv46: Script = load("res://games/the_last_dragon_2/scripts/companions.gd")
 	_check(CPv46.CHARGE_SPEED > CPv46.MAX_SPEED and CPv46.ENGAGE_DIST > 3.0, "pendamping maju lebih cepat saat musuh mengejar")
 
 	print("== v0.47.3: pemuat patch (editor/uji tidak menarik patch)")
@@ -2540,11 +2558,11 @@ func _run() -> void:
 	_check(ResourceLoader.exists("res://scripts/patcher.gd"), "skrip pemuat patch ada")
 
 	print("== v0.47: kem hutan, jalan menyambung, bos di dunia, papan misi")
-	var HHv47: Script = load("res://games/adventure/scripts/hutan_hud.gd")
+	var HHv47: Script = load("res://games/the_last_dragon_2/scripts/hutan_hud.gd")
 	_check(absf(HHv47.arrow_angle(Vector2(10, 10), Vector2(10, 0), 0.0)) < 0.01, "panah ke utara saat kamera menghadap utara menunjuk lurus ke atas")
 	_check(absf(HHv47.arrow_angle(Vector2(10, 10), Vector2(20, 10), 0.0) - PI / 2.0) < 0.01, "panah ke timur menunjuk ke kanan")
 	_check(absf(HHv47.arrow_angle(Vector2(10, 10), Vector2(20, 10), PI / 2.0) - PI) < 0.01, "kamera diputar: panah ikut berputar")
-	var WDv47: Script = load("res://games/adventure/scripts/warga_dialog.gd")
+	var WDv47: Script = load("res://games/the_last_dragon_2/scripts/warga_dialog.gd")
 	_check(WDv47.display_name("kapten_kem") == "Kapten Rimba", "Kapten Rimba punya nama dialog")
 	_check(WDv47.kapten_line(0, 0, 0).contains("15 binatang") and WDv47.kapten_line(0, 12, 1).contains("12") and WDv47.kapten_line(1, 20, 1).contains("20 dari 30"), "Kapten menjelaskan tugas bertahap (Bab 1 sejak 1.3.0: 15/30/45) dan kemajuan binatang")
 	_check(WDv47.kapten_line(1, 100, 0).contains("Level 2"), "Kapten menyebut Goblin berikutnya bila binatang habis")
@@ -2572,7 +2590,7 @@ func _run() -> void:
 	Session.player.state.level = 4
 	Session.player.state["hutan"] = {"wave": 1, "kills": 100}
 	Session.offline = true
-	var wh_v47: Node = load("res://games/adventure/scenes/world3d.tscn").instantiate()
+	var wh_v47: Node = load("res://games/the_last_dragon_2/scenes/world3d.tscn").instantiate()
 	get_root().add_child(wh_v47)
 	await process_frame
 	await process_frame
@@ -2623,7 +2641,7 @@ func _run() -> void:
 	Session.player.state.level = 6
 	Session.player.state["trials"] = {"gua_goblin": {"wave": 0, "kills": 25}}
 	Session.offline = true
-	var wg_v65: Node = load("res://games/adventure/scenes/world3d.tscn").instantiate()
+	var wg_v65: Node = load("res://games/the_last_dragon_2/scenes/world3d.tscn").instantiate()
 	get_root().add_child(wg_v65)
 	await process_frame
 	await process_frame
@@ -2706,7 +2724,7 @@ func _run() -> void:
 	_check(Session.hutan_started() and Session._hutan({"briefed": true}).briefed, "briefed dibaca dari server")
 	st0_v49["hutan"] = saved_h_v49
 	_check(WDv47.kapten_line(0, 0, 0, false).contains("Radar Musuh") and not WDv47.kapten_line(0, 0, 0, true).is_empty(), "Kapten memberi radar saat pertemuan pertama")
-	var RMv49: Script = load("res://games/adventure/scripts/radar_musuh.gd")
+	var RMv49: Script = load("res://games/the_last_dragon_2/scripts/radar_musuh.gd")
 	var b_up_v49: Dictionary = RMv49.blip(Vector2(50, 50), Vector2(50, 40), 0.0, 85.0)
 	var b_right_v49: Dictionary = RMv49.blip(Vector2(50, 50), Vector2(60, 50), 0.0, 85.0)
 	_check(absf(b_up_v49.at.x) < 0.01 and b_up_v49.at.y < -10.0 and not b_up_v49.clamped, "titik radar: musuh di utara tampil di atas")
@@ -2718,15 +2736,15 @@ func _run() -> void:
 	rm_v691.set_roads(Maps.HUTAN, Maps.rows(Maps.HUTAN))
 	_check(rm_v691.roads.size() > 50, "radar: petak jalan Hutan Lebat terbaca untuk rute")
 	rm_v691.free()
-	var W691: Script = load("res://games/adventure/scripts/world3d.gd")
-	_check(W691._model_bulk(load("res://games/adventure/scripts/models.gd").create("beruang_hutan")) > W691._model_bulk(load("res://games/adventure/scripts/models.gd").create("kancil_hutan")), "ukuran badan beruang > kancil")
-	var gob_v691: Node3D = load("res://games/adventure/scripts/models.gd").create("goblin")
+	var W691: Script = load("res://games/the_last_dragon_2/scripts/world3d.gd")
+	_check(W691._model_bulk(load("res://games/the_last_dragon_2/scripts/models.gd").create("beruang_hutan")) > W691._model_bulk(load("res://games/the_last_dragon_2/scripts/models.gd").create("kancil_hutan")), "ukuran badan beruang > kancil")
+	var gob_v691: Node3D = load("res://games/the_last_dragon_2/scripts/models.gd").create("goblin")
 	var gob_lit := false
 	for mi in gob_v691.find_children("*", "MeshInstance3D", true, false):
 		var sm := (mi as MeshInstance3D).get_surface_override_material(0) as StandardMaterial3D
-		if sm != null and sm.emission_enabled and sm.rim_enabled:
+		if sm != null and sm.albedo_texture != null and sm.normal_enabled:
 			gob_lit = true
-	_check(gob_lit, "goblin diberi cahaya tepi + pancaran supaya tidak gelap")
+	_check(gob_lit, "goblin 3.0.0 berbahan PBR (warna + normal)")
 	gob_v691.free()
 
 	print("== v0.70.0: Gua Goblin besar, tiga jalan, singgasana orc, sungai, asap, radar persegi")
@@ -2783,9 +2801,9 @@ func _run() -> void:
 	for ex_g2_70: Dictionary in Maps.EXITS[Maps.HUTAN] + Maps.EXITS[Maps.GUNUNG]:
 		if ex_g2_70.to == gg_70:
 			_check(Maps.walkable(gg_70, ex_g2_70.at.x, ex_g2_70.at.y), "masuk ke gua dari %s di petak lantai" % str(ex_g2_70.pos))
-	var Atmo70: Script = load("res://games/adventure/scripts/atmosphere.gd")
+	var Atmo70: Script = load("res://games/the_last_dragon_2/scripts/atmosphere.gd")
 	_check(not Atmo70.outdoors(gg_70) and Atmo70.misty(gg_70) and not Atmo70.misty(Maps.HUTAN), "Gua Goblin: tanpa hujan/siang-malam, berasap tipis")
-	var WB70: Script = load("res://games/adventure/scripts/world_build.gd")
+	var WB70: Script = load("res://games/the_last_dragon_2/scripts/world_build.gd")
 	var torches_70: Array[Vector3] = WB70.cave_torch_spots(Maps.rows(gg_70))
 	_check(torches_70.size() >= 40, "obor gua banyak (%d)" % torches_70.size())
 	var rm70: Control = RMv49.new()
@@ -2796,7 +2814,7 @@ func _run() -> void:
 	rm70.free()
 
 	print("== v0.71.0: bos Gua Goblin memburu pemain ke seluruh gua")
-	var RoamerS71: Script = load("res://games/adventure/scripts/roamer.gd")
+	var RoamerS71: Script = load("res://games/the_last_dragon_2/scripts/roamer.gd")
 	var path71: Array[Vector2i] = RoamerS71.find_path(Maps.GUA_GOBLIN, Vector2i(30, 59), Vector2i(4, 4))
 	_check(path71.size() > 60 and path71[-1] == Vector2i(4, 4), "jalur lorong dari singgasana ke ujung lorong buntu barat laut (%d petak)" % path71.size())
 	var tg71: Dictionary = Maps.TRIALS[Maps.GUA_GOBLIN]
@@ -2828,7 +2846,7 @@ func _run() -> void:
 	_check(not gua72.has("beruang_hutan") and not gua72.has("rubah_hutan") and gua72.has("goblin") and gua72.has("rubah_tulang") and gua72.has("ular_tulang") and gua72.has("babi_tulang") and gua72.has("serigala_tulang") and gua72.has("beruang_tulang") and not gua72.has("ogre_batu"), "Gua Goblin: goblin + binatang tulang (tanpa binatang hutan), belum ada orc batu")
 	_check(gun72.has("serigala_lava") and gun72.has("beruang_lava") and not gun72.has("serigala_hitam") and gun72.has("goblin_pemburu") and gun72.has("ogre_batu") and not gun72.has("naga_api"), "Gunung Berapi: binatang lava + goblin + orc batu")
 	_check(ist72.has("rubah_bayangan") and not ist72.has("rubah_hutan") and ist72.has("goblin") and ist72.has("ogre_batu") and ist72.has("naga_bayangan") and ist72.has("naga_api"), "Istana Kegelapan: binatang bayangan + goblin + orc batu + dua naga kecil")
-	var M72: Script = load("res://games/adventure/scripts/models.gd")
+	var M72: Script = load("res://games/the_last_dragon_2/scripts/models.gd")
 	for id72: String in ["rubah_tulang", "ular_tulang", "babi_tulang", "serigala_tulang", "beruang_tulang", "ular_lava", "beruang_lava", "serigala_batu", "babi_bayangan", "ular_bayangan", "naga_bayangan", "naga_api", "kepala_goblin_1", "ogre_gunung_3"]:
 		var n72: Node3D = M72.create(id72)
 		_check(n72 != null and n72.find_children("*", "MeshInstance3D", true, false).size() > 0, "model %s dibuat" % id72)
@@ -2874,7 +2892,7 @@ func _run() -> void:
 	Session.player.state.y = 2
 	Session.player.state["hutan"] = {"wave": 0, "kills": 0, "briefed": false}
 	Session.offline = true
-	var wr_v49: Node = load("res://games/adventure/scenes/world3d.tscn").instantiate()
+	var wr_v49: Node = load("res://games/the_last_dragon_2/scenes/world3d.tscn").instantiate()
 	get_root().add_child(wr_v49)
 	await process_frame
 	await process_frame
@@ -2996,7 +3014,7 @@ func _run() -> void:
 	for k75b: Dictionary in cfg75.kinds:
 		ids75.append(str(k75b.id))
 	_check(int(cfg75.n) == 50 and ids75.has("serigala_lava") and ids75.has("goblin") and ids75.has("ogre_batu") and not ids75.has("ogre_rawa"), "50 musuh: binatang tengkorak lava + goblin + orc batu")
-	var M75: Script = load("res://games/adventure/scripts/models.gd")
+	var M75: Script = load("res://games/the_last_dragon_2/scripts/models.gd")
 	for id75: String in ["goblin", "goblin_pemburu", "goblin_penjaga", "ogre_batu"]:
 		var sk75: String = M75.skin(id75, gn75)
 		_check(sk75 != id75 and bool(M75.VARIANTS[sk75].lava) and M75.skin(id75, Maps.GUA_GOBLIN) == id75, "%s bermodel merah lava hanya di gunung" % id75)
@@ -3008,7 +3026,7 @@ func _run() -> void:
 				for si75 in mi75.mesh.get_surface_count():
 					mats75.append(mi75.get_surface_override_material(si75))
 			for mm75 in mats75:
-				if mm75 is StandardMaterial3D and (mm75 as StandardMaterial3D).emission_enabled and (mm75 as StandardMaterial3D).emission == M75.LAVA_GLOW:
+				if mm75 is StandardMaterial3D and (mm75 as StandardMaterial3D).emission_enabled and ((mm75 as StandardMaterial3D).emission == M75.LAVA_GLOW or (mm75 as StandardMaterial3D).emission_texture != null):  # 3.0.0: pendar retakan lewat tekstur
 					glow75 = true
 		_check(glow75, "model %s berpendar lava" % sk75)
 		m75.free()
@@ -3020,7 +3038,7 @@ func _run() -> void:
 	Session.player.state.level = 12
 	Session.offline = true
 	var t0_75 := Time.get_ticks_msec()
-	var w75: Node = load("res://games/adventure/scenes/world3d.tscn").instantiate()
+	var w75: Node = load("res://games/the_last_dragon_2/scenes/world3d.tscn").instantiate()
 	get_root().add_child(w75)
 	await process_frame
 	await process_frame
@@ -3042,11 +3060,11 @@ func _run() -> void:
 	Session.player.state = saved75
 
 	print("== v0.76.0: Naga Lava lebih besar, menyembur api, memburu ke seluruh lereng; prajurit gugur satu per satu; angin")
-	var M76: Script = load("res://games/adventure/scripts/models.gd")
+	var M76: Script = load("res://games/the_last_dragon_2/scripts/models.gd")
 	_check(float(M76.VARIANTS.ogre_gunung_1.size) >= 1.0 and float(M76.VARIANTS.ogre_gunung_3.size) > float(M76.VARIANTS.ogre_gunung_1.size), "Naga Lava diperbesar")
 	var tg76: Dictionary = Maps.TRIALS[Maps.GUNUNG]
 	_check(bool(tg76.get("hunt", false)) and float(tg76.boss_speed[2]) > float(tg76.boss_speed[0]), "Naga Lava memburu ke seluruh lereng, makin cepat tiap tahap")
-	var R76: Script = load("res://games/adventure/scripts/roamer.gd")
+	var R76: Script = load("res://games/the_last_dragon_2/scripts/roamer.gd")
 	var t0_76 := Time.get_ticks_msec()
 	var path76: Array[Vector2i] = R76.find_path(Maps.GUNUNG, Vector2i(160, 39), Vector2i(22, 2))
 	var ms76 := Time.get_ticks_msec() - t0_76
@@ -3066,12 +3084,12 @@ func _run() -> void:
 	_check(caught76, "Naga Lava menyusul pemain di pintu masuk lereng (%.0f d)" % tt76)
 	var fx_root76 := Node3D.new()
 	get_root().add_child(fx_root76)
-	var FX76: Script = load("res://games/adventure/scripts/hero_fx.gd")
+	var FX76: Script = load("res://games/the_last_dragon_2/scripts/hero_fx.gd")
 	FX76.fire_breath(fx_root76, Vector3(0, 1.2, 0), Vector3(4, 0.5, 0))
 	var fire76 := fx_root76.find_children("*", "CPUParticles3D", true, false)
 	_check(fire76.size() >= 1 and (fire76[0] as CPUParticles3D).emitting and fx_root76.find_children("*", "OmniLight3D", true, false).size() == 1, "semburan api naga: kobaran api + cahaya")
 	fx_root76.queue_free()
-	var Atmo76: Script = load("res://games/adventure/scripts/atmosphere.gd")
+	var Atmo76: Script = load("res://games/the_last_dragon_2/scripts/atmosphere.gd")
 	_check(Atmo76.windy(Maps.GUNUNG) and Atmo76.windy(Maps.HUTAN) and not Atmo76.windy(Maps.GUA_GOBLIN) and Atmo76.embers(Maps.GUNUNG) and not Atmo76.embers(Maps.HUTAN), "angin di luar ruangan, bara api terbawa angin di gunung")
 	var g_lo76 := 99.0
 	var g_hi76 := -1.0
@@ -3088,7 +3106,7 @@ func _run() -> void:
 	Session.player.state["soldiers"] = 4
 	Session.player.state["soldiers_rest"] = 0
 	Session.offline = true
-	var w76: Node = load("res://games/adventure/scenes/world3d.tscn").instantiate()
+	var w76: Node = load("res://games/the_last_dragon_2/scenes/world3d.tscn").instantiate()
 	get_root().add_child(w76)
 	await process_frame
 	await process_frame
@@ -3116,7 +3134,7 @@ func _run() -> void:
 	Session.player.state = saved76
 
 	print("== v0.67: cerita The Last Dragon (peta Bab 4, model, Batu Sihir, narasi)")
-	var Mdl67 = load("res://games/adventure/scripts/models.gd")
+	var Mdl67 = load("res://games/the_last_dragon_2/scripts/models.gd")
 	for mid67: String in ["aldragor", "kelelawar_hutan", "malzareth", "raja_goblin", "kelelawar_istana", "prajurit_kutukan", "orc_kegelapan", "iblis_bayangan", "orc_gua", "iblis_biru"]:
 		var m67: Node3D = Mdl67.create(mid67)
 		_check(m67 != null and m67.name == mid67, "model %s dibuat" % mid67)
@@ -3153,12 +3171,12 @@ func _run() -> void:
 	Session.player.state.fz = 2.5
 	Session.player.state["story"] = 9
 	Session.offline = true
-	var wi67: Node = load("res://games/adventure/scenes/world3d.tscn").instantiate()
+	var wi67: Node = load("res://games/the_last_dragon_2/scenes/world3d.tscn").instantiate()
 	get_root().add_child(wi67)
 	await process_frame
 	await process_frame
 	_check(wi67._map_id == Maps.ISTANA and wi67._terrain != null and wi67._roamers.size() > 0, "Istana Kegelapan dimuat dengan penjaga berkeliaran (%d)" % wi67._roamers.size())
-	var lava67: bool = wi67._terrain.find_children("*", "MultiMeshInstance3D", true, false).any(func(n: Node) -> bool: return (n as MultiMeshInstance3D).material_override is ShaderMaterial and str(((n as MultiMeshInstance3D).material_override as ShaderMaterial).shader.code).contains("0.62, 0.12"))
+	var lava67: bool = wi67._terrain.find_children("*", "GeometryInstance3D", true, false).any(func(n: Node) -> bool: return (n as GeometryInstance3D).material_override is ShaderMaterial and str(((n as GeometryInstance3D).material_override as ShaderMaterial).shader.code).contains("0.62, 0.12"))
 	_check(lava67, "kolam lava digambar di Istana Kegelapan")
 	# Paket 1.3.0: hiasan Bab 4 (istana_dekor.gd).
 	_check(wi67._terrain.find_child("SiluetIstana", true, false) != null, "1.3.0: siluet benteng & menara Istana Kegelapan di cakrawala")
@@ -3170,7 +3188,7 @@ func _run() -> void:
 	Session.player.state.fx = 10.5
 	Session.player.state.fz = 2.5
 	Session.player.state["story"] = 10
-	var wt67: Node = load("res://games/adventure/scenes/world3d.tscn").instantiate()
+	var wt67: Node = load("res://games/the_last_dragon_2/scenes/world3d.tscn").instantiate()
 	get_root().add_child(wt67)
 	await process_frame
 	await process_frame
@@ -3188,7 +3206,7 @@ func _run() -> void:
 	Session.player.state.fx = 9.5
 	Session.player.state.fz = 13.3
 	Session.player.state["story"] = 7
-	var wg67: Node = load("res://games/adventure/scenes/world3d.tscn").instantiate()
+	var wg67: Node = load("res://games/the_last_dragon_2/scenes/world3d.tscn").instantiate()
 	get_root().add_child(wg67)
 	await process_frame
 	await process_frame
@@ -3212,7 +3230,7 @@ func _run() -> void:
 	_check(wg67._story.adegan != null and wg67._story.showing and wg67._locked and wg67._story.adegan.shot == 0, "1.3.0: adegan prolog diputar dan menahan gerak")
 	wg67._story.adegan.finish()
 	await process_frame
-	_check(wg67._story.adegan == null and wg67._story.showing and wg67._story.shown_title == "The Last Dragon", "1.3.0: setelah adegan (atau Lewati) layar teks prolog tampil")
+	_check(wg67._story.adegan == null and wg67._story.showing and wg67._story.shown_title == "The Last Dragon 2", "1.3.0: setelah adegan (atau Lewati) layar teks prolog tampil")
 	wg67._story._on_next()
 	_check(not wg67._story.showing and not wg67._locked, "1.3.0: prolog ditutup, pemain bebas")
 	Session.story_popups = false
@@ -3222,30 +3240,30 @@ func _run() -> void:
 
 	print("== paket adventure 1.3.0: Bab 1 singkat, tokoh cerita, Gunung Berapi, kamera tidak menembus dinding")
 	_check(Maps.stage_need("hutan_lebat", 0) == 15 and Maps.stage_need("hutan_lebat", 2) == 45 and Maps.stage_need("gua_goblin", 2) == 100, "Bab 1 Hutan 15/30/45 binatang, Gua/Gunung tetap 25/75/100")
-	var M13: GDScript = load("res://games/adventure/scripts/models.gd")
+	var M13: GDScript = load("res://games/the_last_dragon_2/scripts/models.gd")
 	var el13: Dictionary = {}
 	for wd13: Dictionary in Maps.WARGA:
 		if str(wd13.id) == "elara":
 			el13 = wd13
 	var elara13: Node3D = M13.create_warga(el13)
-	_check(elara13.find_child("topi", true, false) != null and elara13.find_child("jubah_panjang", true, false) != null, "Elara bermahkota dan bergaun (bukan model warga biasa)")
+	_check(_busana(elara13).has("tiara") and _busana(elara13).has("rok_panjang"), "Elara bermahkota dan bergaun (bukan model warga biasa)")
 	elara13.free()
 	var kd13: Node3D = M13.create_warga(Maps.WARGA.filter(func(w: Dictionary) -> bool: return str(w.id) == "kepala_suku")[0])
-	_check(kd13.find_child("jubah", true, false) != null and kd13.find_child("senjata", true, false) != null, "Kepala Desa bermantel dan bertongkat")
+	_check(_busana(kd13).has("jubah") and _busana(kd13).has("tongkat_tetua"), "Kepala Desa bermantel dan bertongkat")
 	kd13.free()
 	var mz13: Node3D = M13.create("malzareth")
-	_check(mz13.find_child("jubah_panjang", true, false) != null and mz13.find_child("senjata", true, false) != null, "Malzareth berjubah panjang dan bertongkat kristal")
+	_check(_busana(mz13).has("jubah") and _busana(mz13).has("tongkat_malzareth"), "Malzareth berjubah panjang dan bertongkat kristal")
 	mz13.free()
-	var g13: Node3D = load("res://games/adventure/scripts/world_build.gd").build(Maps.GUNUNG)
+	var g13: Node3D = load("res://games/the_last_dragon_2/scripts/world_build.gd").build(Maps.GUNUNG)
 	_check(int(g13.get_meta("retak_lava", 0)) > 50 and g13.find_child("GunungJauh", true, false) != null, "Gunung Berapi: retakan lava (%d) dan kerucut gunung berapi di cakrawala" % int(g13.get_meta("retak_lava", 0)))
 	g13.free()
-	var CC13: GDScript = load("res://games/adventure/scripts/cam_clear.gd")
+	var CC13: GDScript = load("res://games/the_last_dragon_2/scripts/cam_clear.gd")
 	var dir13 := Vector3(-1.0, 0.3, 0.0).normalized()
 	_check(CC13.jarak(Maps.TAKHTA, Vector3(2.5, 1.0, 5.5), dir13, 6.0) < 6.0 and is_equal_approx(CC13.jarak(Maps.TAKHTA, Vector3(10.5, 1.0, 5.5), Vector3(0, 0.5, 1).normalized(), 3.0), 3.0), "kamera berhenti sebelum tembok, bebas di ruang terbuka")
 
 	print("== paket adventure 1.4.0: serangan udara & Sambaran Petir")
 	Session.offline = true
-	var wu14: Node = load("res://games/adventure/scenes/world3d.tscn").instantiate()
+	var wu14: Node = load("res://games/the_last_dragon_2/scenes/world3d.tscn").instantiate()
 	get_root().add_child(wu14)
 	await process_frame
 	await process_frame
@@ -3267,7 +3285,7 @@ func _run() -> void:
 	wu14._do_kaki()
 	_check(float(wu14._cd.udara) > 2.0, "Lompat lalu Kaki = Tendangan Terbang")
 	await create_timer(0.4).timeout
-	var HF14: GDScript = load("res://games/adventure/scripts/hero_fx.gd")
+	var HF14: GDScript = load("res://games/the_last_dragon_2/scripts/hero_fx.gd")
 	HF14.lightning(wu14, Vector3(x14, 0, z14))
 	_check(wu14.find_child("Petir", false, false) != null, "Sambaran Petir digambar (kilat bercabang + cahaya)")
 	await create_timer(0.6).timeout
@@ -3278,9 +3296,30 @@ func _run() -> void:
 	wu14.queue_free()
 	await process_frame
 
+	print("== paket adventure 3.0.0: cuaca di langit terbuka, pengatur mutu")
+	var At30: GDScript = load("res://games/the_last_dragon_2/scripts/atmosphere.gd")
+	_check(At30.langit_terbuka(Maps.DEFAULT_MAP) and not At30.windy(Maps.ISTANA) and not At30.windy(Maps.TAKHTA) and not At30.windy("toko_ramuan"), "angin dan hujan hanya di langit terbuka (tidak di istana, takhta, ruangan)")
+	var Mu30: GDScript = load("res://games/the_last_dragon_2/scripts/visual/mutu.gd")
+	var mu30: Node = Mu30.new()
+	Mu30.muat()
+	var dk30: bool = Mu30._diukur
+	Mu30._diukur = true
+	var sk30: float = Mu30.skala()
+	mu30.nilai(20.0, 60.0)
+	_check(Mu30.skala() < sk30 and Mu30.hemat == 0, "FPS rendah: hanya resolusi 3D yang turun sedikit")
+	for _i30 in 12:
+		mu30.nilai(20.0, 60.0)
+	_check(is_equal_approx(Mu30.skala(), 0.6) and Mu30.hemat == 2 and Mu30.jarak_bayang() == 0.0 and Mu30.lampu() <= 2, "terus rendah: skala 0,6, lalu bayangan dan lampu dikurangi")
+	for _i31 in 80:
+		mu30.nilai(60.0, 60.0)
+	_check(Mu30.hemat < 2, "lama lancar: naik lagi")
+	mu30.ulang(true)
+	_check(Mu30.hemat == 0 and is_equal_approx(Mu30.skala(), sk30), "pemain mengganti mutu: mulai dari awal")
+	Mu30._diukur = dk30
+	mu30.free()
 	print("== v0.68.3: kamera kembali ke belakang pahlawan")
 	Session.offline = true
-	var wcam: Node = load("res://games/adventure/scenes/world3d.tscn").instantiate()
+	var wcam: Node = load("res://games/the_last_dragon_2/scenes/world3d.tscn").instantiate()
 	get_root().add_child(wcam)
 	await process_frame
 	wcam._yaw = 0.5
@@ -3312,7 +3351,7 @@ func _run() -> void:
 	Session.offline = false
 
 	print("== v0.69.0: gerak bertarung musuh")
-	var RoamerT = load("res://games/adventure/scripts/roamer.gd")
+	var RoamerT = load("res://games/the_last_dragon_2/scripts/roamer.gd")
 	var rf = RoamerT.new({"id": "serigala_hitam", "name": "Serigala", "lv": 4}, Maps.HUTAN, Vector2(30.5, 6.5), 7)
 	rf.fight = true
 	var me_f := Vector2(32.0, 6.5)
@@ -3344,7 +3383,7 @@ func _run() -> void:
 ## sudah membuka peti (punya sedikit emas).
 func _test_kreator(login_name: String, pw: String) -> void:
 	print("== Character Creator, toko, perlengkapan (v0.82.0)")
-	var KModels: GDScript = load("res://games/adventure/scripts/models.gd")
+	var KModels: GDScript = load("res://games/the_last_dragon_2/scripts/models.gd")
 	var me: Dictionary = await Api.get_me()
 	_check(me.ok, "ambil data pemain untuk Character Creator")
 	if not me.ok:
@@ -3358,7 +3397,7 @@ func _test_kreator(login_name: String, pw: String) -> void:
 	_check(wr.ok and (wr.data.cosmetics as Array).size() >= 30 and (wr.data.gear as Array).size() >= 20 and (wr.data.tiers as Array).size() == 6, "katalog kosmetik & perlengkapan dari server (6 kelangkaan)")
 	if wr.ok:
 		Session.set_wardrobe_catalog(wr.data)
-	var KT: GDScript = load("res://games/adventure/scripts/kreator.gd")
+	var KT: GDScript = load("res://games/the_last_dragon_2/scripts/kreator.gd")
 	var kr: CanvasLayer = KT.new()
 	root.add_child(kr)
 	await process_frame
@@ -3382,7 +3421,7 @@ func _test_kreator(login_name: String, pw: String) -> void:
 	kr._redress()
 	await process_frame
 	_check(str(kr._draft.get("hair", "")) == "rambut_panjang", "memilih rambut panjang (gratis) langsung terpakai")
-	_check(kr._rig.find_child("*rambut*", true, false) != null and kr._rig.find_child("*wajah2*", true, false) != null, "rambut dan mata/hidung/mulut tergambar di model")
+	_check(str(kr._rig.orang.get_meta("resep").rambut) == "panjang" and float(kr._rig.orang.get_meta("resep").morf.get("mata_sipit", 0.0)) > 0.0 and (kr._rig.orang.get_meta("resep").jenggot as Array).has("kumis") and Color(kr._rig.orang.get_meta("resep").mata).is_equal_approx(Color("3a78c8")), "rambut dan mata/hidung/mulut tergambar di model")
 	var mod: Node = kr._rig.find_child("BentukTubuh", true, false)
 	_check(mod != null and (mod.get("scales") as Dictionary).has("head") and kr._rig.scale.y > (kr._rig.get_meta("base_scale") as Vector3).y, "ukuran tubuh: lebih tinggi, otot & kepala lewat pengubah tulang")
 	var sk := kr._rig.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
@@ -3507,7 +3546,7 @@ func _test_kreator(login_name: String, pw: String) -> void:
 		kr._select(boots)
 		await kr._use_selected()
 		_check(str(Session.player.state.equipment.get("boots", "")) == "sepatu_biasa", "memakai sepatu dari layar Perlengkapan")
-		_check(kr._rig.find_child("*sepatu_l*", true, false) != null, "sepatu terlihat di kaki model")
+		_check(_busana(kr._rig).has("sepatu_rendah"), "sepatu terlihat di kaki model")
 		kr._select(boots)
 		await kr._use_selected()
 		_check(str(Session.player.state.equipment.get("boots", "")) == "", "melepas sepatu")
@@ -3521,7 +3560,7 @@ func _test_kreator(login_name: String, pw: String) -> void:
 			wings = e
 	kr._select(wings)
 	await process_frame
-	_check(kr._rig.find_child("*sayap*", true, false) != null and kr._btn_buy.visible, "Toko: sayap dipratinjau di model sebelum dibeli, tombol Beli tampil")
+	_check(_busana(kr._rig).has("sayap_malaikat") and kr._btn_buy.visible, "Toko: sayap dipratinjau di model sebelum dibeli, tombol Beli tampil")
 	kr._on_buy()
 	_check(kr._confirm.visible, "Beli meminta konfirmasi dengan saldo")
 	kr.request_close()
@@ -3536,12 +3575,11 @@ func _test_kreator(login_name: String, pw: String) -> void:
 	var kn: Node3D = KModels.create("ksatria")
 	root.add_child(kn)
 	KModels.dress(kn, 0, {"weapon": "pedang_panjang", "offhand": "perisai_besi", "boots": "sepatu_besi"}, {})
-	_check(kn.find_child("*senjata*", true, false) != null and kn.find_child("*perisai*", true, false) != null, "pedang panjang dan perisai terpasang di tangan model")
-	var hidden := true
-	for mi: Node in kn.find_children("*", "MeshInstance3D", true, false):
-		if str(mi.name) == "1H_Sword" or str(mi.name) == "Badge_Shield":
-			hidden = hidden and not (mi as MeshInstance3D).visible
-	_check(hidden, "senjata dan perisai bawaan disembunyikan saat diganti")
+	var kp := _busana(kn)
+	_check(kp.has("pedang_panjang") and kp.has("perisai_besi") and str(kp.sepatu_tinggi[0]) == "st_besi", "pedang panjang, perisai, dan sepatu besi terpasang di model")
+	KModels.dress(kn, 0, {"weapon": "kapak_tangan", "offhand": "perisai_kayu"}, {})
+	kp = _busana(kn)
+	_check(kp.has("kapak_tangan") and kp.has("perisai_kayu") and not kp.has("pedang_panjang") and not kp.has("perisai_besi"), "senjata dan perisai bawaan hilang saat diganti")
 	kn.queue_free()
 	Session.set_player(saved_player)
 	Session.offline = saved_offline
@@ -3571,6 +3609,16 @@ func _visual_sig(rig: Node3D) -> String:
 				colr += str((m as StandardMaterial3D).albedo_color) + str((m as StandardMaterial3D).emission_enabled)
 			elif m is ShaderMaterial:
 				colr += str((m as ShaderMaterial).get_shader_parameter("skin"))
+			if mi.mesh is ArrayMesh:  # orang 3.0: bentuk, warna, dan lapisan tiap permukaan
+				var sa := mi.mesh.surface_get_arrays(i)
+				var jml := Vector3.ZERO
+				for vv: Vector3 in sa[Mesh.ARRAY_VERTEX]:
+					jml += vv.abs()
+				colr += str(jml.snappedf(0.001)) + str(hash(sa[Mesh.ARRAY_COLOR])) + str(hash(sa[Mesh.ARRAY_TEX_UV2]))
+				var am := mi.mesh.surface_get_material(i) as ShaderMaterial
+				if am != null:
+					for pn: String in ["kulit", "bibir_kuat", "jenggot_kuat", "kulit_kepala", "rambut", "tex"]:
+						colr += str(am.get_shader_parameter(pn))
 		parts.append("%s|%s|%s|%s|%s" % [rig.get_path_to(mi), mi.transform.origin.snappedf(0.0001), mi.scale.snappedf(0.0001), mi.get_aabb().size.snappedf(0.0001), colr])
 	parts.sort()
 	var bm := rig.find_child("BentukTubuh", true, false)
@@ -3684,13 +3732,14 @@ func _test_body_shape(KModels: GDScript, body_look: Dictionary) -> Node3D:
 			ok = ok and bsk.get_bone_pose_scale(bsk.find_bone(b)).is_equal_approx(first[b])
 		_check(ok, "modifier dipanggil %dx berturut-turut: skala %d tulang sama dengan hasil pemanggilan pertama" % [target, bones.size()])
 	# Pose berubah (animasi menulis skala lain) lalu modifier dipanggil 100x: hasil = skala baru x pengali, sekali.
-	var hi_i := bsk.find_bone("hips")
+	var tl: String = bones[0]
+	var hi_i := bsk.find_bone(tl)
 	bsk.set_bone_pose_scale(hi_i, Vector3(1.2, 1.0, 1.2))
 	bm.call("_process_modification")
 	var once := bsk.get_bone_pose_scale(hi_i)
 	for _k in 100:
 		bm.call("_process_modification")
-	_check(once.is_equal_approx(Vector3(1.2, 1.0, 1.2) * (bm.scales["hips"] as Vector3)) and bsk.get_bone_pose_scale(hi_i).is_equal_approx(once), "pose animasi berubah: modifier memakai pose baru sekali saja (%s)" % once)
+	_check(once.is_equal_approx(Vector3(1.2, 1.0, 1.2) * (bm.scales[tl] as Vector3)) and bsk.get_bone_pose_scale(hi_i).is_equal_approx(once), "pose animasi berubah: modifier memakai pose baru sekali saja (%s)" % once)
 	for _f in 3:
 		await process_frame
 	return br
@@ -3810,7 +3859,7 @@ func _test_drafts(KT: GDScript, login_name: String, pw: String) -> void:
 
 ## v0.82.2 (C): tempelan di tulang yang benar, posisi/tembus, bahan, dan ikut animasi.
 func _check_attachments(KModels: GDScript) -> void:
-	var LB: GDScript = load("res://games/adventure/scripts/look_build.gd")
+	var O: GDScript = load("res://games/the_last_dragon_2/scripts/visual/orang.gd")
 	var rig: Node3D = KModels.create("ksatria")
 	root.add_child(rig)
 	var look := {"made": true, "hair": "rambut_panjang", "hair_color": "#a8321e", "skin_color": "#7a4a2c", "eyes": "besar", "nose": "mancung",
@@ -3819,91 +3868,84 @@ func _check_attachments(KModels: GDScript) -> void:
 	var eq := {"weapon": "pedang_panjang", "offhand": "perisai_besi", "boots": "sepatu_armor", "helmet": "helm_ksatria", "armor": "zirah_berat"}
 	KModels.dress(rig, 0, eq, look)
 	var sk := rig.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
-	var want := {"rambut": "head", "wajah": "head", "wajah2": "head", "helm": "head", "jubah": "chest", "sayap": "chest", "kalung": "chest",
-		"sabuk": "hips", "kantong": "hips", "sepatu_l": "foot.l", "sepatu_r": "foot.r", "sarung_l": "hand.l", "sarung_r": "hand.r", "senjata": "handslot.r",
-		"perisai": "handslot.l", "ornamen_l": "upperarm.l", "ornamen_r": "upperarm.r", "cincin": "hand.r"}
-	var found := {}
+	# Tiap potongan harus terikat ke tulang yang benar (bobot terbesar) dan berada di tempatnya pada pose diam.
+	var want := {"helm_ksatria": ["head"], "jubah": ["jubah1.m", "jubah2.m", "jubah3.m", "jubah1.l", "jubah2.l", "jubah3.l", "jubah1.r", "jubah2.r", "jubah3.r", "chest"], "sayap_malaikat": ["chest"], "kalung": ["chest"], "sabuk": ["hips", "spine"], "kantong": ["hips"],
+		"sepatu_tinggi": ["foot.l", "foot.r", "toes.l", "toes.r", "lowerleg.l", "lowerleg.r"], "pedang_panjang": ["handslot.r"], "perisai_besi": ["lowerarm.l"], "ornamen_bahu": ["upperarm.l", "upperarm.r", "clavicle.l", "clavicle.r"], "cincin": ["index1.r"], "zirah_berat": [], "manset_besi": ["lowerarm.l", "lowerarm.r", "hand.l", "hand.r"]}
+	var pakai := _busana(rig)
+	var missing: Array = want.keys().filter(func(k: String) -> bool: return not pakai.has(k))
 	var wrong: Array = []
 	var boxes := {}
-	for c: Node in sk.get_children():
-		if not (c is BoneAttachment3D) or not c.has_meta("Perlengkapan"):
+	var d: Dictionary = O.data("m")
+	for n: String in pakai:
+		if not d.pot.has(n):
+			missing.append(n)
 			continue
-		var ba := c as BoneAttachment3D
-		var part := ba.get_child(0) as Node3D
-		var pname := str(part.name)
-		found[pname] = true
-		if want.has(pname) and want[pname] != ba.bone_name:
-			wrong.append("%s@%s" % [pname, ba.bone_name])
-		var bi := sk.find_bone(ba.bone_name)
-		boxes[pname] = KModels._aabb_of(part, sk.get_bone_global_rest(bi) * part.transform)
-	var missing: Array = want.keys().filter(func(k: String) -> bool: return not found.has(k))
-	_check(wrong.is_empty() and missing.is_empty(), "setiap bagian menempel di tulang yang benar (salah %s, hilang %s)" % [wrong, missing])
-	var list: Array = []
-	KModels._meshes(sk, Transform3D.IDENTITY, list)
-	var bx: Dictionary = LB.boxes(list)
-	var head: AABB = bx.Head
-	var body: AABB = bx.Body
-	var foot_l := sk.get_bone_global_rest(sk.find_bone("foot.l")).origin
-	var hand_r := sk.get_bone_global_rest(sk.find_bone("handslot.r")).origin
-	var hb: AABB = boxes.rambut
-	var helm: AABB = boxes.helm
-	_check(hb.end.y < helm.end.y and hb.size.x <= helm.size.x + 0.001, "rambut di bawah helm tidak menembus helm (atas %.3f < %.3f, lebar %.3f <= %.3f)" % [hb.end.y, helm.end.y, hb.size.x, helm.size.x])
-	var face: AABB = boxes.wajah2
-	_check(face.end.z >= head.end.z - 0.02 and face.get_center().y > head.position.y and face.get_center().y < head.end.y, "mata/hidung/mulut di depan wajah, di dalam tinggi kepala")
-	_check((boxes.sepatu_l as AABB).grow(0.03).has_point(foot_l), "sepatu kiri di kaki kiri")
-	_check((boxes.senjata as AABB).grow(0.05).has_point(hand_r), "senjata di genggaman tangan kanan")
-	_check((boxes.jubah as AABB).get_center().z < body.position.z + 0.02, "jubah di punggung, tidak menembus ke depan badan")
-	_check((boxes.sayap as AABB).end.z < body.position.z, "sayap seluruhnya di belakang badan (%.3f < %.3f)" % [(boxes.sayap as AABB).end.z, body.position.z])
-	_check((boxes.kalung as AABB).end.z > body.end.z, "liontin kalung di depan dada (tidak tenggelam di zirah)")
-	# Bahan: semua bagian buatan punya bahan; kulit memakai shader kulit dengan warna pilihan; dikembalikan saat dilepas.
+		var q: Dictionary = d.pot[n][0]
+		var berat := {}
+		for k in (q.B as PackedInt32Array).size():
+			berat[q.B[k]] = float(berat.get(q.B[k], 0.0)) + q.W[k]
+		var top := -1
+		for b: int in berat:
+			if top < 0 or berat[b] > berat[top]:
+				top = b
+		if want.has(n) and not (want[n] as Array).is_empty() and not (want[n] as Array).has(sk.get_bone_name(top)):
+			wrong.append("%s@%s" % [n, sk.get_bone_name(top)])
+		var bx := AABB(q.P[0], Vector3.ZERO)
+		for v: Vector3 in q.P:
+			bx = bx.expand(v)
+		boxes[n] = bx
+	_check(wrong.is_empty() and missing.is_empty(), "setiap potongan terikat ke tulang yang benar (salah %s, hilang %s)" % [wrong, missing])
+	var letak := func(b: String) -> Vector3: return sk.get_bone_global_rest(sk.find_bone(b)).origin
+	var kepala: AABB = AABB((d.pot.kepala[0].P as PackedVector3Array)[0], Vector3.ZERO)
+	for v: Vector3 in d.pot.kepala[0].P:
+		if v.y > letak.call("head").y:
+			kepala = kepala.expand(v)
+	var rb: PackedVector3Array = O._rapatkan(d.pot.r_panjang[0].P, letak.call("head"), float(d.rangka.tinggi))
+	var tembus := 0
+	var helm: AABB = boxes.helm_ksatria
+	for v: Vector3 in rb:
+		if v.y > letak.call("head").y + 0.09 and not helm.has_point(v):
+			tembus += 1
+	_check(tembus == 0, "rambut di bawah helm tidak menembus helm (%d titik di luar)" % tembus)
+	_check((boxes.sepatu_tinggi as AABB).has_point(letak.call("foot.l")) and (boxes.sepatu_tinggi as AABB).position.y < 0.01, "sepatu membungkus kaki dan menapak tanah")
+	_check((boxes.pedang_panjang as AABB).grow(0.05).has_point(letak.call("handslot.r")), "senjata di genggaman tangan kanan")
+	_check((boxes.jubah as AABB).get_center().z < letak.call("chest").z, "jubah di punggung, tidak menembus ke depan badan")
+	_check((boxes.sayap_malaikat as AABB).end.z < letak.call("chest").z, "sayap seluruhnya di belakang badan")
+	_check((boxes.kalung as AABB).end.z > letak.call("chest").z + 0.05, "liontin kalung di depan dada")
+	# Bahan: tiap permukaan berbahan; kulit memakai warna pilihan; satu orang = paling banyak 5 panggilan gambar dekat, 3 jauh.
 	var no_mat := 0
-	var parts_n := 0
-	for c: Node in sk.get_children():
-		if c is BoneAttachment3D and c.has_meta("Perlengkapan"):
-			for mi: Node in c.find_children("*", "MeshInstance3D", true, false):
-				parts_n += 1
-				if (mi as MeshInstance3D).material_override == null:
-					no_mat += 1
-	var skin_ok := true
-	for mi: Node in rig.find_children("*_Head", "MeshInstance3D", true, false) + rig.find_children("*_Arm*", "MeshInstance3D", true, false):
-		var m := (mi as MeshInstance3D).get_surface_override_material(0)
-		skin_ok = skin_ok and m is ShaderMaterial and (m as ShaderMaterial).get_shader_parameter("skin") == Color("7a4a2c")
-	_check(no_mat == 0 and skin_ok, "bahan: %d mesh tempelan berbahan, kepala & lengan memakai shader kulit pilihan" % parts_n)
-	LB.merge_parts = false
-	KModels.dress(rig, 0, eq, look)
-	var unmerged := 0
-	for c: Node in sk.get_children():
-		if c is BoneAttachment3D and c.has_meta("Perlengkapan"):
-			unmerged += c.find_children("*", "MeshInstance3D", true, false).size()
-	LB.merge_parts = true
-	KModels.dress(rig, 0, eq, look)
-	_check(parts_n * 2 <= unmerged, "bagian satu tempelan digabung: %d mesh tempelan (tanpa penggabungan %d)" % [parts_n, unmerged])
+	var dekat := 0
+	for mi: MeshInstance3D in rig.find_children("*", "MeshInstance3D", true, false):
+		for i in mi.mesh.get_surface_count():
+			no_mat += int(mi.get_active_material(i) == null)
+			dekat += int(mi.name not in ["Jauh", "Bayang"])
+	var kulit := (rig.orang.get_node("Skeleton3D/Wajah") as MeshInstance3D).get_active_material(0) as ShaderMaterial
+	_check(no_mat == 0 and dekat <= 6 and (rig.orang.get_node("Skeleton3D/Jauh") as MeshInstance3D).mesh.get_surface_count() <= 3, "bahan lengkap; %d panggilan gambar dekat" % dekat)
+	_check(Color(kulit.get_shader_parameter("kulit")).is_equal_approx(Color("7a4a2c")), "kulit memakai warna pilihan")
 	KModels.dress(rig, 0, {}, {})
-	var restored := true
-	for mi: Node in rig.find_children("*_Head", "MeshInstance3D", true, false):
-		restored = restored and (mi as MeshInstance3D).get_surface_override_material(0) is StandardMaterial3D
-	_check(restored and sk.get_children().filter(func(n: Node) -> bool: return n.has_meta("Perlengkapan")).size() <= 2, "lepas semua: bahan asli kembali, tempelan lama dibuang")
-	# Ikut animasi: setelah berjalan dan menyerang, setiap tempelan berada di pose tulangnya.
+	_check(sk.find_children("*", "MeshInstance3D", true, false).size() == 4 and not _busana(rig).has("sayap_malaikat"), "lepas semua: potongan lama dibuang")
+	# Ikut animasi: berjalan dan menyerang menggerakkan tangan bersama senjatanya, tanpa nilai rusak.
 	KModels.dress(rig, 0, eq, look)
 	rig.set("moving", true)
 	rig.set("move_speed", 1.5)
+	var hs := sk.find_bone("handslot.r")
+	var jejak := 0.0
+	var lalu := Vector3.ZERO
 	for f in 90:
 		if f == 45:
 			rig.call("play_attack")
 		await process_frame
-	var max_err := 0.0
-	for c: Node in sk.get_children():
-		if c is BoneAttachment3D and c.has_meta("Perlengkapan"):
-			var ba := c as BoneAttachment3D
-			var want_xf := sk.global_transform * sk.get_bone_global_pose(sk.find_bone(ba.bone_name))
-			max_err = maxf(max_err, ba.global_transform.origin.distance_to(want_xf.origin))
-	_check(max_err < 0.01, "semua tempelan ikut tulangnya saat berjalan & menyerang (selisih %.4f)" % max_err)
+		var g := sk.get_bone_global_pose(hs)
+		if f > 0:
+			jejak += g.origin.distance_to(lalu)
+		lalu = g.origin
+	_check(is_finite(jejak) and jejak > 0.3, "senjata ikut tangan saat berjalan & menyerang (jejak %.2f m)" % jejak)
 	rig.queue_free()
 
 
 ## v0.82.2 (D): pembuatan mesh/bahan berulang dan buka-tutup Character Creator tidak membocorkan memori.
 func _test_leaks(KModels: GDScript, KT: GDScript) -> void:
-	var LB: GDScript = load("res://games/adventure/scripts/look_build.gd")
+	var LB: GDScript = load("res://games/the_last_dragon_2/scripts/look_build.gd")
 	var rig: Node3D = KModels.create("pemanah")
 	root.add_child(rig)
 	var looks := [
@@ -3918,7 +3960,7 @@ func _test_leaks(KModels: GDScript, KT: GDScript) -> void:
 		await process_frame
 	var mon := func() -> Array:
 		return [Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT),
-			Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT), Performance.get_monitor(Performance.OBJECT_COUNT), LB.material_count()]
+			Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT), Performance.get_monitor(Performance.OBJECT_COUNT), (load("res://games/the_last_dragon_2/scripts/visual/orang.gd")._bahan as Dictionary).size()]
 	var before: Array = mon.call()
 	for i in 400:
 		var lk: Array = looks[i % looks.size()]
@@ -3967,16 +4009,13 @@ func _test_gender(KModels: GDScript, KT: GDScript) -> void:
 		var r: Node3D = KModels.create(hid)
 		root.add_child(r)
 		KModels.dress(r, 0, {}, fem)
-		var body: Node = r.find_child("BentukTubuh", true, false)
-		var narrow: bool = body != null and ((body.get("scales") as Dictionary).get("chest", Vector3.ONE) as Vector3).x < 1.0
-		var face_ok: bool = r.find_child("*wajah2*", true, false) != null  # bulu mata + bibir
-		var hair_ok: bool = r.find_child("*rambut*", true, false) != null or hid == "penyihir"  # Penyihir berkerudung
-		var smaller: bool = r.scale.y < (r.get_meta("base_scale") as Vector3).y
-		all_ok = all_ok and narrow and face_ok and hair_ok and smaller
-		if hid == "pendekar_kapak":
-			var hm := r.find_children("Barbarian_Head", "MeshInstance3D", true, false)
-			var sm: Material = (hm[0] as MeshInstance3D).get_surface_override_material(0) if not hm.is_empty() else null
-			_check(sm is ShaderMaterial and bool((sm as ShaderMaterial).get_shader_parameter("grey_swap")), "Pendekar Kapak perempuan: janggut bawaan model diganti warna kulit")
+		var rs: Dictionary = r.orang.get_meta("resep")
+		var sk2 := r.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+		var pria: Skeleton3D = load("res://games/the_last_dragon_2/scripts/visual/orang.gd").rangka("m")
+		var bahu := sk2.get_bone_global_rest(sk2.find_bone("upperarm.l")).origin.x < pria.get_bone_global_rest(pria.find_bone("upperarm.l")).origin.x
+		var pendek := sk2.get_bone_global_rest(sk2.find_bone("head")).origin.y < pria.get_bone_global_rest(pria.find_bone("head")).origin.y
+		pria.free()
+		all_ok = all_ok and rs.jk == "f" and bahu and pendek and float(rs.lipstik) > 0.2 and str(rs.rambut) != "" and (rs.jenggot as Array).is_empty()
 		r.queue_free()
 	_check(all_ok, "kelima pahlawan bisa perempuan: bahu & tinggi menyesuaikan, bulu mata/bibir, rambut panjang")
 	# Server: jenis kelamin tersimpan; perempuan tidak berjenggot walau klien mengirim jenggot.

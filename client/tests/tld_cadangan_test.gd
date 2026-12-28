@@ -1,8 +1,8 @@
 extends SceneTree
 ## Cadangan server The Last Dragon: simpanan sebesar mungkin harus muat 64 KiB dan pulih identik.
-const Cadangan := preload("res://games/adventure/scripts/lokal/cadangan.gd")
-const Simpanan := preload("res://games/adventure/scripts/lokal/simpanan.gd")
-const Mesin := preload("res://games/adventure/scripts/lokal/mesin.gd")
+const Cadangan := preload("res://games/the_last_dragon_2/scripts/lokal/cadangan.gd")
+const Simpanan := preload("res://games/the_last_dragon_2/scripts/lokal/simpanan.gd")
+const Mesin := preload("res://games/the_last_dragon_2/scripts/lokal/mesin.gd")
 
 var gagal := 0
 

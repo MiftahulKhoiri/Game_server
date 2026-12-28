@@ -2,7 +2,7 @@ extends "res://scripts/api.gd"
 ## Dipakai e2e.gd dengan E2E_LOKAL=1: panggilan permainan dijawab mesin lokal (satu mesin per pemain), panggilan akun
 ## tetap ke server Go. Alamat selain server uji (uji "jaringan putus" / "server lambat") tetap lewat HTTP asli.
 
-const ApiLokal := preload("res://games/adventure/scripts/lokal/api_lokal.gd")
+const ApiLokal := preload("res://games/the_last_dragon_2/scripts/lokal/api_lokal.gd")
 
 var url_baik := ""
 var geser_jam := 0.0
@@ -21,7 +21,7 @@ func _call(method: HTTPClient.Method, path: String, body: Variant, auth: bool) -
 			return me
 		var id := str(me.data.id)
 		if not _mesin.has(id):
-			var m: RefCounted = load("res://games/adventure/scripts/lokal/mesin.gd").new()
+			var m: RefCounted = load("res://games/the_last_dragon_2/scripts/lokal/mesin.gd").new()
 			m.jam = func() -> float: return Time.get_unix_time_from_system() + geser_jam
 			m.siapkan(me.data, null, {})
 			_mesin[id] = m

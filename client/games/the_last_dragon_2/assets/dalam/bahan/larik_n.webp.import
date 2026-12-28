@@ -1,0 +1,30 @@
+[remap]
+
+importer="2d_array_texture"
+type="CompressedTexture2DArray"
+uid="uid://b310lkjk3m5np"
+path.s3tc="res://.godot/imported/larik_n.webp-34bb31c18d624c98187f3e89c7d8434c.s3tc.ctexarray"
+path.etc2="res://.godot/imported/larik_n.webp-34bb31c18d624c98187f3e89c7d8434c.etc2.ctexarray"
+metadata={
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
+}
+
+[deps]
+
+source_file="res://games/the_last_dragon_2/assets/dalam/bahan/larik_n.webp"
+dest_files=["res://.godot/imported/larik_n.webp-34bb31c18d624c98187f3e89c7d8434c.s3tc.ctexarray", "res://.godot/imported/larik_n.webp-34bb31c18d624c98187f3e89c7d8434c.etc2.ctexarray"]
+
+[params]
+
+compress/mode=2
+compress/high_quality=false
+compress/lossy_quality=0.9
+compress/uastc_level=0
+compress/rdo_quality_loss=0.0
+compress/hdr_compression=1
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+slices/horizontal=6
+slices/vertical=4

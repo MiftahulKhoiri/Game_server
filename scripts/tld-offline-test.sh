@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Uji The Last Dragon offline (adventure 2.0.0): permainan di HP, simpanan, pindahan dari server, konflik, tulis terputus.
+# Uji The Last Dragon offline 2: permainan di HP, simpanan, pindahan dari server, konflik, tulis terputus.
 # Tiap "HP" = folder data sendiri (XDG_DATA_HOME), tiap fase = proses Godot baru (benar-benar tutup lalu buka lagi).
 # Server Go sementara di port sendiri; tidak menyentuh server atau data pemain asli.
 # Pakai:  GODOT=/path/ke/godot scripts/tld-offline-test.sh       (MESIN=tiruan: mesin pengganti sederhana)
@@ -43,7 +43,7 @@ mkdir -p "$TMP/b"
 for i in $(seq 1 12); do
 	TEST_PHASE=tulis_terus TEST_TMP="$TMP" XDG_DATA_HOME="$TMP/b" "$GODOT" --headless --path client -s res://tests/tld_offline_test.gd >"$TMP/tulis.log" 2>&1 &
 	P=$!
-	for _ in $(seq 1 100); do grep -q '^MENULIS' "$TMP/tulis.log" && break; sleep 0.05; done
+	for _ in $(seq 1 600); do grep -q '^MENULIS' "$TMP/tulis.log" && break; sleep 0.05; done
 	sleep "0.$(( (i * 37) % 60 + 10 ))"
 	kill -9 "$P"; wait "$P" 2>/dev/null || true
 	tail -1 "$TMP/tulis.log" | grep -oE '[0-9]+' >"$TMP/rev_terakhir" || echo 0 >"$TMP/rev_terakhir"
@@ -53,6 +53,9 @@ done
 nyala
 fase daftar c
 python3 -I scripts/lib/tld_uji_db.py "$TMP/game.db" kaya "$TMP/lama.json"
+fase terpisah t
+python3 -I scripts/lib/tld_uji_db.py "$TMP/game.db" hapus_cadangan
+python3 -I scripts/lib/tld_uji_db.py "$TMP/game.db" sama "$TMP/lama.json"
 fase pindah c
 python3 -I scripts/lib/tld_uji_db.py "$TMP/game.db" sama "$TMP/lama.json"
 # 4. HP kedua: ambil cadangan, main, lalu HP pertama konflik.

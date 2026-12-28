@@ -22,8 +22,8 @@ func TestHeroDefaults(t *testing.T) {
 		}
 		seen[h.ID] = true
 	}
-	if len(Heroes) != 5 {
-		t.Errorf("harus ada 5 pahlawan, dapat %d", len(Heroes))
+	if len(Heroes) != 6 {
+		t.Errorf("harus ada 6 pahlawan, dapat %d", len(Heroes))
 	}
 }
 

@@ -1,0 +1,13 @@
+{
+	"id": "the_last_dragon_2",
+	"name": "The Last Dragon 2",
+	"description": "Petualangan RPG 3D dengan tampilan realistis: pahlawan, naga, monster, desa, misi, dan bos. Bisa dimainkan tanpa internet dan tanpa akun. Progres terpisah dari The Last Dragon pertama.",
+	"category": "Petualangan",
+	"version": "1.0.0",
+	"entry_scene": "res://games/the_last_dragon_2/scenes/login.tscn",
+	"min_launcher_version": "0.89.0",
+	"icon": "res://games/the_last_dragon_2/assets/icon/last_dragon_512.png",
+	"icon_color": "#7a2f1d",
+	"background_music": "platform",
+	"enabled": true
+}

@@ -20,12 +20,12 @@ import (
 )
 
 // Ekspor data statis untuk mesin lokal The Last Dragon (docs/TLD_OFFLINE.md): peta, barang, musuh, cerita, bentuk
-// JSON (skema), konstanta, dan pesan galat. GDScript di client/games/adventure/scripts/lokal/ memakai hasilnya,
+// JSON (skema), konstanta, dan pesan galat. GDScript di client/games/the_last_dragon_2/scripts/lokal/ memakai hasilnya,
 // jadi tidak ada angka yang diketik dua kali. `go test ./internal/game` GAGAL bila hasil ekspor sudah tidak sama
 // dengan sumber Go; perbarui dengan: TLD_EKSPOR=1 go test ./internal/game -run TestEksporLokal
 const (
-	eksporData  = "../../client/games/adventure/data/lokal/data.json"
-	eksporKonst = "../../client/games/adventure/scripts/lokal/konst.gd"
+	eksporData  = "../../client/games/the_last_dragon_2/data/lokal/data.json"
+	eksporKonst = "../../client/games/the_last_dragon_2/scripts/lokal/konst.gd"
 )
 
 func TestEksporLokal(t *testing.T) {

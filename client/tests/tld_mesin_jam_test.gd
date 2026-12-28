@@ -2,8 +2,8 @@ extends SceneTree
 ## Uji mesin lokal di luar rekaman server: jam HP yang diubah, simpan/muat lewat JSON, pindahan pertarungan dari
 ## tampilan server, jalur daring, dan mode bawaan (tanpa batas jeda). Pakai: scripts/tld-lokal-test.sh
 
-const Mesin = preload("res://games/adventure/scripts/lokal/mesin.gd")
-const Bentuk = preload("res://games/adventure/scripts/lokal/bentuk.gd")
+const Mesin = preload("res://games/the_last_dragon_2/scripts/lokal/mesin.gd")
+const Bentuk = preload("res://games/the_last_dragon_2/scripts/lokal/bentuk.gd")
 const MENIT := 60.0
 const JAM := 3600.0
 const HARI := 86400.0

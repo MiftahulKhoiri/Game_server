@@ -3,9 +3,9 @@ extends SceneTree
 ## status, jawaban, undian acak, versi, state, dan pertarungan setelah SETIAP permintaan.
 ## Pakai: scripts/tld-lokal-test.sh, atau  godot --headless --path client -s res://tests/tld_mesin_test.gd -- rekaman.jsonl
 
-const Mesin = preload("res://games/adventure/scripts/lokal/mesin.gd")
-const Bentuk = preload("res://games/adventure/scripts/lokal/bentuk.gd")
-const Gerak = preload("res://games/adventure/scripts/lokal/gerak.gd")
+const Mesin = preload("res://games/the_last_dragon_2/scripts/lokal/mesin.gd")
+const Bentuk = preload("res://games/the_last_dragon_2/scripts/lokal/bentuk.gd")
+const Gerak = preload("res://games/the_last_dragon_2/scripts/lokal/gerak.gd")
 const MAKS_TAMPIL := 15
 
 

@@ -1,11 +1,11 @@
 extends SceneTree
-## Uji The Last Dragon offline (adventure 2.0.0). Dijalankan per fase oleh scripts/tld-offline-test.sh (TEST_PHASE).
+## Uji The Last Dragon 2 offline. Dijalankan per fase oleh scripts/tld-offline-test.sh (TEST_PHASE).
 
-const Sambung := preload("res://games/adventure/scripts/lokal/sambung.gd")
-const Simpanan := preload("res://games/adventure/scripts/lokal/simpanan.gd")
-const Cadangan := preload("res://games/adventure/scripts/lokal/cadangan.gd")
-const LOGIN := "res://games/adventure/scenes/login.tscn"
-const WORLD := "res://games/adventure/scenes/world3d.tscn"
+const Sambung := preload("res://games/the_last_dragon_2/scripts/lokal/sambung.gd")
+const Simpanan := preload("res://games/the_last_dragon_2/scripts/lokal/simpanan.gd")
+const Cadangan := preload("res://games/the_last_dragon_2/scripts/lokal/cadangan.gd")
+const LOGIN := "res://games/the_last_dragon_2/scenes/login.tscn"
+const WORLD := "res://games/the_last_dragon_2/scenes/world3d.tscn"
 const LAUNCHER := "res://launcher/scenes/main_menu.tscn"
 const NAMA := "Naga_Lama"
 const SANDI := "sandi-naga-12345"
@@ -59,6 +59,8 @@ class MesinTiruan extends RefCounted:
 
 
 func _initialize() -> void:
+	if OS.get_environment("TEST_PHASE") != "terpisah":
+		root.set_meta("tld_bawa_lama", true)  # uji alur progres lama; pemain tidak pernah lewat sini
 	await process_frame
 	Api = root.get_node("Api")
 	Session = root.get_node("Session")
@@ -263,7 +265,7 @@ func _tamu_main() -> void:
 			break
 		Session.merge_server_player(st.data.player)
 		Session.battle = st.data.battle
-		change_scene_to_file("res://games/adventure/scenes/battle.tscn")
+		change_scene_to_file("res://games/the_last_dragon_2/scenes/battle.tscn")
 		await _tunggu(func() -> bool: return current_scene != null and current_scene.scene_file_path.ends_with("battle.tscn"))
 		var b := current_scene
 		var t0 := Time.get_ticks_msec()
@@ -382,6 +384,16 @@ func _daftar() -> void:
 	Session.save_config()
 
 
+## Pemain yang progres The Last Dragon pertamanya kaya di server: game kedua mulai dari awal dan tidak mengubahnya.
+func _terpisah() -> void:
+	await _masuk()
+	var h := await _beranda(OS.get_environment("GAME_URL"))
+	h._on_continue()
+	_cek(await _di_dunia(), "The Last Dragon 2: masuk dunia")
+	var st: Dictionary = _sb().mesin.ekspor().player.state
+	_cek(int(st.level) == 1 and int(st.gold) < 1000 and _sb().data.asal == "baru", "mulai dari awal (level %d, emas %d)" % [int(st.level), int(st.gold)])
+
+
 func _pindah() -> void:
 	_cek(Api.token != "", "sesi tersimpan")
 	var lama: Array = _baca_json("lama.json")
@@ -398,7 +410,7 @@ func _pindah() -> void:
 	_cek(_sama(st, state_lama), "progres identik dengan server: %d kolom, level %d, emas %d" % [state_lama.size(), int(st.level), int(st.gold)])
 	_cek(_sb().data.asal == "lama" and not JSON.stringify(_sb().data).contains("naga@contoh.id"), "asal tercatat, email tidak ikut disimpan")
 	await GM.exit_to_launcher.call(false)
-	GM.active_game_id = "adventure"
+	GM.active_game_id = "the_last_dragon_2"
 	_sb().tutup()
 	var r: String = await _sb().cadangkan()
 	_cek(r == "" and int(_sb().data.cadangan.pada) > 0, "dicadangkan ke server (%s)" % r)
@@ -533,7 +545,7 @@ func _launcher() -> void:
 	await _pilih("Pakai yang di HP ini")  # HP lain sudah mencadangkan sejak fase konflik
 	await create_timer(0.3).timeout
 	for cara: String in ["semua_game", "tombol_kembali", "ganti_adegan"]:
-		GM.active_game_id = "adventure"
+		GM.active_game_id = "the_last_dragon_2"
 		var h := await _beranda(OS.get_environment("GAME_URL"))
 		var sebelum := _foto_api()
 		h._on_continue()

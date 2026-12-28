@@ -580,6 +580,19 @@ func (k *rekam) pasukan() {
 	for _, h := range game.Heroes {
 		beli(h.ID)
 	}
+	// Ametis: pendamping gratis, tidak bisa jadi pahlawan utama; ikut bertarung
+	k.do("POST", "/v1/players/me/hero", M{"hero": "ametis"})
+	pasang("ametis")
+	k.ke("hutan_lebat", 26, 5, 120)
+	k.ubah(kuat)
+	k.do("POST", "/v1/battle/start", nil)
+	for i := 0; i < 12 && k.bt != nil; i++ {
+		k.ms += 1900
+		k.aksi([]string{"serang", "tangkis", "skill1"}[i%3])
+	}
+	k.set(k.st, nil)
+	k.ubah(func(s *game.State) { s.AllyHP = game.HPMap{"ametis": 3} })
+	sembuh("ametis")
 	pasang("ksatria", "ksatria")
 	pasang("ksatria", "ngawur")
 	pasang("ksatria", "penyihir", "pemanah", "pendekar_kapak")

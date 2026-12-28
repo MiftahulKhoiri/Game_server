@@ -15,7 +15,7 @@ N="${N:-12000}"
 case "${1:-uji}" in
 ekspor)
 	TLD_EKSPOR=1 go test ./internal/game -count=1 -run TestEksporLokal
-	git diff --stat -- client/games/adventure/data/lokal client/games/adventure/scripts/lokal/konst.gd 2>/dev/null || true
+	git diff --stat -- client/games/the_last_dragon_2/data/lokal client/games/the_last_dragon_2/scripts/lokal/konst.gd 2>/dev/null || true
 	;;
 cakupan)
 	go build -cover -coverpkg=./internal/game,./internal/api,./internal/store,./tools/tld_banding -o "$KERJA/banding" ./tools/tld_banding

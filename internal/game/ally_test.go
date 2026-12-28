@@ -398,3 +398,28 @@ func TestManySoldiersOneLogLine(t *testing.T) {
 		t.Errorf("30 prajurit: %d kejadian, %d baris log, %d HP", events, lines, len(b.SoldierHP))
 	}
 }
+
+// Ametis (v3.0.0): pendamping gratis yang tidak bisa jadi pahlawan utama.
+func TestAmetisPendampingGratis(t *testing.T) {
+	st := NewState()
+	st.Gold = 0
+	if err := st.SetHero("ametis"); err != ErrUnknownHero {
+		t.Errorf("ametis tidak boleh jadi pahlawan utama, dapat %v", err)
+	}
+	if err := st.BuyAlly("ametis"); err != nil {
+		t.Fatalf("rekrut gratis gagal: %v", err)
+	}
+	if st.Gold != 0 || len(st.Party) != 1 || st.Party[0] != "ametis" {
+		t.Errorf("emas %d, barisan %v", st.Gold, st.Party)
+	}
+	if err := st.BuyAlly("ametis"); err != ErrAllyOwned {
+		t.Errorf("rekrut dua kali harus ditolak, dapat %v", err)
+	}
+	if err := st.Validate(); err != nil {
+		t.Errorf("keadaan harus sah: %v", err)
+	}
+	st.Hero = "ametis"
+	if st.Validate() == nil {
+		t.Error("keadaan dengan ametis sebagai pahlawan utama harus ditolak")
+	}
+}
