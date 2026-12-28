@@ -2,7 +2,7 @@
 
 Riwayat rilis sebelum v0.84.0 ada di pesan commit dan tag Git (`git log --oneline`).
 
-## The Last Dragon 2 1.0.0 — game terpisah, tampilan realistis (belum dirilis)
+## The Last Dragon 2 1.0.0 — game terpisah, tampilan realistis (29 Desember 2026)
 
 Game baru `the_last_dragon_2`, berdampingan dengan The Last Dragon pertama (`adventure`, tetap 2.0.0). Progres, folder simpanan, dan cadangan
 servernya terpisah; progres game pertama tidak dibawa dan tidak diubah. Berjalan tanpa game pertama terpasang. Aturan, cerita, misi, dan
@@ -20,7 +20,7 @@ Seluruh tampilan dibuat ulang. Aturan, cerita, misi, angka, peta petak, dan simp
   panah, tusukan kilat, bola api, Badai Kristal dan Tirai Ungu milik Ametis); tanpa darah.
 - **Prolog** diputar di Desa Awal yang sebenarnya, senja lalu malam terbakar.
 - **Mutu** Hemat / Seimbang / Tinggi dengan penurunan otomatis bila tersendat (`visual/mutu.gd`, dapat dimatikan di Pengaturan).
-- **Layar muat** saat masuk dan pindah peta; LOD, bayangan ringan, dan pelepasan bahan antarpeta. Paket 444 MB.
+- **Layar muat** saat masuk dan pindah peta; LOD, bayangan ringan, dan pelepasan bahan antarpeta. Paket 434 MB.
 - Belum diukur di HP: kelancaran dan pemakaian memori.
 
 ## The Last Dragon 2.0.0 — bisa dimainkan tanpa internet (24 Desember 2026)
