@@ -2,7 +2,7 @@
 
 Riwayat rilis sebelum v0.84.0 ada di pesan commit dan tag Git (`git log --oneline`).
 
-## Juragan Cargo 1.1.1 + APK 0.89.1 (belum dirilis)
+## Juragan Cargo 1.1.1 + APK dan server 0.89.1 (30 Desember 2026)
 
 - **Semua daftar mudah digeser**: jari boleh mulai di atas tombol atau kartu, tombol tidak ikut tertekan. Batang geser lebih tebal dan letak
   geseran diingat saat memilih. Berlaku juga di daftar game dan Pengaturan aplikasi (APK 0.89.1, `client/scripts/gulir.gd`).
