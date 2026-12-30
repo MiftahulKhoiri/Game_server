@@ -20,7 +20,7 @@ void fragment() {
 	vec3 n2 = texture(derau, u * 0.17).rgb;
 	vec3 asp = texture(aspal_d, u * 0.28).rgb * mix(0.80, 1.18, n1.r);
 	// jejak roda sedikit lebih halus dan gelap; tambalan
-	float jejak = smoothstep(0.55, 0.0, abs(ax - 1.05)) + smoothstep(0.55, 0.0, abs(ax - 2.65));
+	float jejak = smoothstep(0.55, 0.0, abs(ax - setengah * 0.5 + 0.8)) + smoothstep(0.55, 0.0, abs(ax - setengah * 0.5 - 0.8));
 	asp *= 1.0 - 0.13 * jejak;
 	float tambal = smoothstep(0.80, 0.83, texture(derau, u * vec2(0.05, 0.011) + 0.37).g);
 	asp *= mix(1.0, 0.72, tambal);

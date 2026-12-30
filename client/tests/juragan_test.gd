@@ -13,13 +13,14 @@ const Rute := preload("res://games/juragan_cargo/scripts/rute.gd")
 const Hud := preload("res://games/juragan_cargo/scripts/hud.gd")
 const SaveManager := preload("res://core/save_manager.gd")
 ## Bagian ini dijalankan untuk tiap peta (JC_PETA=pantai membatasi).
-const PER_PETA := ["rute", "cabang", "fisika", "lalu", "misipeta", "awalpeta"]
+const PER_PETA := ["rute", "lebar", "cabang", "fisika", "lalu", "waktu", "misipeta", "awalpeta"]
 const UJI := {
-	"desa": {"pusat": "pasar", "cabang": [["kelontong", "proyek_bagas"], ["pom", "gudang"], ["bata_gito", "gergaji"], ["warung_puncak", "kebun_apel"], ["proyek_asih", "kebun_sayur"]], "penuh": ["sembako_1", "bambu_1"]},
-	"pantai": {"pusat": "pasar_ikan", "cabang": [["kelontong_pesisir", "tpi"], ["pom", "pelabuhan"], ["rm_laut", "mercusuar"], ["koperasi", "tambak_garam"], ["rumah_ningsih", "kebun_kelapa"]], "penuh": ["ikan_1", "kelapa_1", "barang_2"]},
-	"kota": {"pusat": "pasar_induk", "cabang": [["swalayan", "kantor_paket"], ["pom", "elektronik"], ["mebel", "rumah_griya2"], ["rm_kota", "pabrik_minuman"], ["terminal_sayur", "gudang_kota"]], "penuh": ["paket_2", "minuman_1", "sayur_k1", "perabot_1"]},
+	"desa": {"pusat": "pasar", "cabang": [["kelontong", "proyek_bagas"], ["pom", "gudang"], ["bata_gito", "gergaji"], ["warung_puncak", "kebun_apel"], ["proyek_asih", "kebun_sayur"], ["gudang", "warung_puncak"], ["kebun_sayur", "pasar"]], "penuh": ["sembako_1", "bambu_1"]},
+	"pantai": {"pusat": "pasar_ikan", "cabang": [["kelontong_pesisir", "tpi"], ["pom", "pelabuhan"], ["rm_laut", "mercusuar"], ["koperasi", "tambak_garam"], ["rumah_ningsih", "kebun_kelapa"], ["pelabuhan", "mercusuar"], ["kebun_kelapa", "tpi"]], "penuh": ["ikan_1", "kelapa_1", "barang_2"]},
+	"kota": {"pusat": "pasar_induk", "cabang": [["swalayan", "kantor_paket"], ["pom", "elektronik"], ["mebel", "rumah_griya2"], ["rm_kota", "pabrik_minuman"], ["terminal_sayur", "gudang_kota"], ["pabrik_minuman", "pasar_induk"], ["gudang_kota", "proyek_ruko"]], "penuh": ["paket_2", "minuman_1", "sayur_k1", "perabot_1"]},
+	"gunung": {"pusat": "pasar", "cabang": [["pasar", "rumah_ijah"], ["pom", "kebun_kol"], ["saung", "kebun_teh"], ["warung_kabut", "peternakan"], ["gudang", "proyek_villa"], ["terminal", "kebun_teh"], ["peternakan", "koperasi"]], "penuh": ["kol_1", "teh_1", "susu_2", "pupuk_1"]},
 }
-const BAGIAN := ["data", "bayaran", "beli", "simpan", "rute", "sentuh", "cabang", "fisika", "muatan", "misi", "bensin", "lalu", "hewan", "modif", "mutu", "awal", "misipeta", "awalpeta", "tegur", "gantipeta", "halus", "platform"]
+const BAGIAN := ["data", "bayaran", "beli", "simpan", "rute", "lebar", "sentuh", "cabang", "fisika", "muatan", "misi", "waktu", "bonus", "pejalan", "migrasi", "terpal", "oleng", "variasi", "hujan", "klakson", "ikon", "bensin", "lalu", "hewan", "modif", "mutu", "awal", "misipeta", "awalpeta", "tegur", "gantipeta", "halus", "radio", "platform"]
 
 var _gagal := 0
 var _jumlah := 0
@@ -126,6 +127,21 @@ func _data() -> void:
 		panjang = maxi(panjang, t.length())
 		if "{" in Data.isi_teks(t, v):
 			sisa.append(t)
+	var kosong := []      # tiap misi: semua ucapan yang bisa muncul adalah kalimat, bukan kosong atau hanya id
+	var ucapan := 0
+	for m: Dictionary in mi.misi:
+		var tp: Dictionary = infs[m.peta].tempat
+		var semua: Array = dl.ambil[tp[m.dari].jenis] + dl.pesan[m.muatan]
+		for k in dl.tiba[tp[m.ke].jenis]:
+			semua += dl.tiba[tp[m.ke].jenis][k]
+		for t: String in semua:
+			ucapan += 1
+			var isi := Data.isi_teks(t, v)
+			if isi.split(" ", false).size() < 2 or not isi.right(1) in [".", "!", "?"] or isi.to_lower() in [m.id, m.dari, m.ke, m.muatan] or "_" in isi:
+				kosong.append("%s: '%s'" % [m.id, t])
+		if tp[m.dari].npc_nama == "" or tp[m.ke].npc_nama == "" or "_" in tp[m.dari].nama + tp[m.ke].nama:
+			kosong.append(m.id + ": nama")
+	_cek(kosong.is_empty() and mi.misi.size() == 92, "%d misi: %d ucapan ambil dan terima berupa kalimat utuh %s" % [mi.misi.size(), ucapan, kosong.slice(0, 5)])
 	_cek(sisa.is_empty() and panjang <= 130, "teks dialog terisi semua dan singkat (terpanjang %d huruf)" % panjang)
 	var Mu = load(J + "scripts/muatan.gd")
 	for k: Dictionary in Data.json("kendaraan").kendaraan:
@@ -153,14 +169,14 @@ func _semua_teks(d) -> Array:
 
 func _bayaran() -> void:
 	var m := Data.misi("apel_1")      # 10 peti, 230.000, 220 dtk, rapuh
-	_cek(Data.bayaran(m, 10, 0, 100.0, false).total == 276000, "utuh dan cepat: bonus 20 persen")
+	_cek(Data.bayaran(m, 10, 0, 100.0, false).total == 276000, "utuh, tidak jatuh, tepat waktu: bonus 20 persen")
 	_cek(Data.bayaran(m, 10, 0, 100.0, false).keadaan == "senang", "keadaan senang")
 	_cek(Data.bayaran(m, 7, 0, 100.0, false).total == 161000, "3 dari 10 hilang: dibayar 70 persen tanpa bonus")
 	_cek(Data.bayaran(m, 7, 2, 100.0, false).total == 184000 and Data.bayaran(m, 7, 2, 100.0, false).hilang == 3, "barang rusak dibayar separuh")
-	_cek(Data.bayaran(m, 10, 0, 500.0, false).total == 184000 and Data.bayaran(m, 10, 0, 500.0, false).keadaan == "terlambat", "terlambat: potong 20 persen")
+	_cek(Data.bayaran(m, 10, 0, 500.0, false).total == 230000 and Data.bayaran(m, 10, 0, 500.0, false).keadaan == "terlambat", "terlambat: bayaran pokok tetap penuh")
 	_cek(Data.bayaran(m, 0, 0, 100.0, false).total == 0, "semua hilang: nol, tidak minus")
 	var s := Data.misi("sembako_1")
-	_cek(Data.bayaran(s, 8, 0, 60.0, true).total == 127500 and Data.bayaran(s, 8, 0, 60.0, true).keadaan == "basah", "sembako basah: potong 15 persen")
+	_cek(Data.bayaran(s, 8, 0, 60.0, true).total == 135000 and Data.bayaran(s, 8, 0, 60.0, true).keadaan == "basah", "sembako basah: potongan kecil 10 persen")
 	_cek(Data.bayaran(m, 10, 0, 100.0, true).keadaan == "senang", "apel tidak terpengaruh hujan")
 	_cek(Data.alasan_tidak_bisa(Data.misi("bata_berat"), Data.kendaraan("tupai")) != "" and Data.alasan_tidak_bisa(Data.misi("bata_berat"), Data.kendaraan("kerbau")) == "", "syarat kapasitas misi berat")
 	_cek(Data.rupiah(1234500) == "Rp1.234.500", "format rupiah")
@@ -304,6 +320,104 @@ func _rute() -> void:
 	await process_frame
 
 
+# --- Lebar jalan --------------------------------------------------------------------------------------------
+
+## Lebar minimum tiap jalan, permukaan utuh, dan tidak ada bangunan, pagar, tiang, tanah, atau hewan di badan jalan.
+func _lebar() -> void:
+	var maks := 0.0
+	for d: Dictionary in Data.json("kendaraan").kendaraan:
+		maks = maxf(maks, (load(J + "assets/model/%s_bodi.res" % d.id) as ArrayMesh).get_aabb().size.x)
+	var g := _sesi()
+	var w: Node3D = g.dunia
+	await _fisik(5)
+	var sempit := []
+	for i in w.jalan.size():
+		var sela: float = w.jalan[i].lebar - 2.0 * maks
+		if sela < (3.2 if i == 0 else 1.6):
+			sempit.append("jalan %d lebar %.1f" % [i, w.jalan[i].lebar])
+	_cek(sempit.is_empty() and maks > 2.5, "dua kendaraan terlebar (%.2f m dengan spion) berpapasan di semua jalan; utama %.1f m %s" % [maks, w.jalan[0].lebar, sempit])
+	var ruang: PhysicsDirectSpaceState3D = w.get_world_3d().direct_space_state
+	var bolong := []
+	var halang := []
+	var b: Array = w.info.batas
+	const U := 0.5
+	var nx := int((b[2] - b[0]) / U) + 1
+	var nz := int((b[3] - b[1]) / U) + 1
+	var raster := PackedFloat32Array()
+	raster.resize(nx * nz)
+	raster.fill(-999.0)
+	var titik := 0
+	for i in w.jalan.size():
+		var j = w.jalan[i]
+		var hw: float = j.lebar * 0.5
+		var s := 6.0 if not j.tutup else 0.0
+		while s < j.panjang - (1.0 if not j.tutup else 0.0):
+			var c: Vector3 = j.di(s)
+			var a: Vector3 = j.arah(s)
+			var k := Vector3(-a.z, 0, a.x).normalized()
+			var bundar := false
+			for e: Array in w.info.get("simpul", []):      # pulau bundaran memang bukan jalan
+				var ju = w.jalan[int(e[0][0])]
+				if not ju.bundar.is_empty() and absf(ju.beda(e[0][1], ju.bundar[0])) < 1.0 and c.distance_to(ju.di(e[0][1])) < 13.0:
+					bundar = true
+			if not bundar:
+				var lt := -hw + 0.15
+				while lt < hw:
+					var o := c + k * lt
+					var cel := int((o.z - b[1]) / U) * nx + int((o.x - b[0]) / U)
+					raster[cel] = c.y if raster[cel] < -900.0 else minf(raster[cel], c.y)
+					lt += 0.4
+				if int(s / 0.4) % 8 == 0:
+					for f in [-0.96, -0.6, -0.2, 0.2, 0.6, 0.96]:
+						var o: Vector3 = c + k * (hw * f)
+						if _di_jalan_lain(w, i, o, 2.6):      # mulut simpang: diperiksa sebagai bagian jalan yang lain
+							continue
+						var q := PhysicsRayQueryParameters3D.create(o + Vector3.UP * 3.4, o + Vector3.DOWN * 2.0, 1)
+						var h := ruang.intersect_ray(q)
+						titik += 1
+						var pm: String = "" if h.is_empty() else h.collider.get_meta("permukaan", "")
+						if not (pm in ["aspal", "tanah"] or pm == "beton" and absf(h.position.y - c.y) < 0.1) or absf(h.position.y - c.y) > 0.32:
+							bolong.append("jalan %d s=%.0f sisi %.1f: %s" % [i, s, hw * f, "kosong" if h.is_empty() else "%s %.2f m" % [h.collider.get_meta("permukaan", "?"), h.position.y - c.y]])
+					var bx := BoxShape3D.new()
+					bx.size = Vector3(j.lebar - 0.1, 2.6, 3.0)
+					var p := PhysicsShapeQueryParameters3D.new()
+					p.shape = bx
+					p.transform = Transform3D(Basis.looking_at(a, Vector3.UP), c + Vector3.UP * 1.95)
+					p.collision_mask = 1
+					var kena := [] if _di_jalan_lain(w, i, c, hw + 1.5) else ruang.collide_shape(p, 1)
+					if not kena.is_empty():
+						halang.append("jalan %d s=%.0f %s" % [i, s, kena[0]])
+			s += 0.4
+	_cek(bolong.is_empty() and titik > 1500, "permukaan jalan utuh sampai ke tepi, tanah tidak menembus (%d titik) %s" % [titik, bolong.slice(0, 5)])
+	_cek(halang.is_empty(), "tidak ada benda padat di badan jalan %s" % [halang.slice(0, 6)])
+	# benda yang terlihat tetapi tanpa tabrakan: periksa semua titik mesh bangunan, tiang, pagar, dan tumbuhan
+	var masuk := {}
+	var semua := 0
+	for mi: MeshInstance3D in w.peta.find_children("*", "MeshInstance3D", true, false):
+		var kel: String = mi.get_meta("kel", "")
+		if not kel in ["besar", "kecil", "rumah", "dekat"]:
+			continue
+		var atas := 1.0 if kel == "dekat" else 3.7      # dahan boleh menaungi jalan
+		for v: Vector3 in mi.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			semua += 1
+			var ix := int((v.x - b[0]) / U)
+			var iz := int((v.z - b[1]) / U)
+			if ix < 0 or iz < 0 or ix >= nx or iz >= nz:
+				continue
+			var y := raster[iz * nx + ix]
+			if y > -900.0 and v.y - y > 0.26 and v.y - y < atas and _di_jalan_lain(w, -1, v, -0.06):
+				var kunci := "%s (%d, %d)" % [kel, int(v.x / 4.0) * 4, int(v.z / 4.0) * 4]
+				masuk[kunci] = [masuk.get(kunci, [0])[0] + 1, v.snappedf(0.1), snappedf(v.y - y, 0.01)]
+	_cek(masuk.is_empty() and semua > 100000, "tidak ada bangunan, pagar, tiang, atau batang pohon di badan jalan (%d titik mesh) %s" % [semua, str(masuk).left(500)])
+	var hewan := []
+	for e: Dictionary in g.hewan.ekor:
+		var pj: Array = w.cari_jalan(e.p)
+		if pj[2] < w.jalan[pj[0]].lebar * 0.5 + 0.4:
+			hewan.append("%s %s" % [e.jenis, e.p])
+	_cek(hewan.is_empty(), "hewan tidak berdiri di badan jalan %s" % [hewan.slice(0, 5)])
+	await _tutup(g)
+
+
 # --- Sentuhan ---------------------------------------------------------------------------------------------
 
 ## Jarak terpendek di jaringan kota, dihitung dengan cara lain (Floyd-Warshall antar simpul).
@@ -338,6 +452,18 @@ func _jarak_jaringan(w: Node3D, a: Array, b: Array) -> float:
 					if int(y[0]) == b[0]:
 						hasil = minf(hasil, _di_jalan(w, a[0], a[1], x[1]) + f[i][k] + _di_jalan(w, b[0], y[1], b[1]))
 	return hasil
+
+
+## Titik berada di badan jalan selain jalan ke-i (lebih = tambahan lebar tiap sisi).
+func _di_jalan_lain(w: Node3D, i: int, o: Vector3, lebih: float) -> bool:
+	for n in w.jalan.size():
+		if n == i:
+			continue
+		var j = w.jalan[n]
+		var s: float = j.terdekat(o)
+		if j.jarak_ke(o, s) < j.lebar * 0.5 + lebih and absf(j.di(s).y - o.y) < 4.2:
+			return true
+	return false
 
 
 func _di_jalan(w: Node3D, j: int, a: float, b: float) -> float:
@@ -770,7 +896,7 @@ func _misi() -> void:
 			g._selesai()
 			g._bongkar()
 	_cek(hasil.size() == 1 and g.sp.uang == uang0 + int(hasil[0].total) and g.sp.antaran == 1, "dibayar tepat sekali: %s (%s)" % [Data.rupiah(hasil[0].total), hasil[0].keadaan])
-	_cek(hasil[0].total == Data.bayaran(Data.misi("galon_1"), 8, 0, 60.0, false).total, "bayaran sesuai aturan (utuh + cepat)")
+	_cek(hasil[0].total == Data.bayaran(Data.misi("galon_1"), 8, 0, 60.0, false).total, "bayaran sesuai aturan (utuh + tepat waktu)")
 	_cek(g.muatan.di_bak() == 0 and g.k.massa_muatan == 0.0, "bak kosong lagi")
 	uang0 = g.sp.uang
 	g.pilih_misi("apel_1")
@@ -829,6 +955,154 @@ func _misipeta() -> void:
 	await _tutup(g)
 
 
+## Batas waktu tiap misi longgar: dihitung dari rute, lalu dibuktikan dengan truk bermuatan penuh yang berjalan paling
+## kencang 25 km/jam dan berhenti 20 detik di tiap lampu. JC_SEMUA=1: semua misi disetir, bukan hanya yang paling mepet.
+func _waktu() -> void:
+	var w := Dunia.new()
+	root.add_child(w)
+	w.muat(pt)
+	var kurang := []
+	var daftar := []
+	for m: Dictionary in Data.misi_peta(pt):
+		var r := Rute.new()
+		r.atur(w)
+		var ta: Dictionary = w.tempat(m.dari)
+		r.perbarui(m.ke, w.tempat(m.ke), [int(ta.jalan), float(ta.s), 0.0])
+		if float(m.waktu) < r.waktu_santai(w.info):
+			kurang.append("%s %d < %d" % [m.id, m.waktu, r.waktu_santai(w.info)])
+		daftar.append([r.jarak / float(m.waktu), m, r])
+	_cek(kurang.is_empty(), "%d misi: batas waktu tidak lebih ketat dari perhitungan santai %s" % [daftar.size(), kurang])
+	daftar.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
+	var buruk := []
+	var mepet := [9.0, ""]
+	var d := Data.kendaraan("kudanil")
+	var uji: Array = daftar if OS.get_environment("JC_SEMUA") == "1" else daftar.slice(0, 3)
+	for q: Array in uji:
+		var m: Dictionary = q[1]
+		var r = q[2]
+		var ta: Dictionary = w.tempat(m.dari)
+		var ja = w.jalan[int(ta.jalan)]
+		var k := _mobil(d, w, Transform3D(ja.basis_di(ta.s, r.ruas[0][3]), ja.lajur(ta.s, r.ruas[0][3])))
+		k.atur_muatan(d.muatan_maks, Vector3(0, d.bak.lantai + 0.35, (d.bak.depan + d.bak.belakang) * 0.5))
+		await _fisik(30)
+		var sp := Sopir.new()
+		sp.maks = 25.0 / 3.6
+		sp.ikuti(r.titik(2.0, 1.3))
+		var dt: float = 30.0 + 20.0 * r.lampu_dilewati(w.info)      # keluar lapak dan parkir + menunggu semua lampu merah
+		while not sp.sampai and dt < 900.0 and sp.tersangkut < 8.0:
+			sp.langkah(k, 1.0 / 60.0)
+			await physics_frame
+			dt += 1.0 / 60.0
+		var sisa: float = (float(m.waktu) - dt) / float(m.waktu)
+		print("    santai %s: %.0f m, %.0f dtk dari batas %d (sisa %d%%)" % [m.id, r.jarak, dt, m.waktu, sisa * 100.0])
+		if not sp.sampai or sisa < 0.15:
+			buruk.append("%s %.0f/%d" % [m.id, dt, m.waktu])
+			if not sp.sampai:
+				print("    berhenti di ", k.global_position, " titik ke ", sp.ke, "/", sp.lintasan.size(), " ", sp.lintasan[sp.ke], " roda ", k.di_tanah, " laju ", k.laju, " stir ", k.stir, " gas ", k.gas, " awal ", ta.s, " ruas ", r.ruas)
+		if sisa < mepet[0]:
+			mepet = [sisa, m.id]
+		k.queue_free()
+		await process_frame
+	_cek(buruk.is_empty(), "%d misi disetir truk penuh maks 25 km/jam: semua tepat waktu, paling mepet %s masih sisa %d%% %s" % [uji.size(), mepet[1], mepet[0] * 100.0, buruk])
+	w.queue_free()
+	await process_frame
+
+
+## Bonus rapi: utuh, tidak ada yang jatuh, tepat waktu. Ketiganya wajib; lebih cepat tidak menambah apa pun.
+func _bonus() -> void:
+	var m := Data.misi("apel_1")
+	var n := int(m.jumlah)
+	var w := float(m.waktu)
+	var a := Data.bayaran(m, n, 0, w * 0.6, false)
+	_cek(a.bonus == int(m.bayar * 0.2) and a.syarat == {"utuh": true, "tidak_jatuh": true, "tepat": true} and a.keadaan == "senang", "tiga syarat tercapai: bonus %s" % Data.rupiah(a.bonus))
+	_cek(Data.bayaran(m, n, 0, 5.0, false).total == a.total, "tiba jauh lebih cepat: bayaran sama, tidak ada tambahan")
+	var b := Data.bayaran(m, n, 0, w, false)
+	_cek(b.total == a.total and b.syarat.tepat, "tepat di batas %s: masih dapat bonus" % Data.menit(w))
+	b = Data.bayaran(m, n, 0, w + 0.1, false)
+	_cek(b.bonus == 0 and not b.syarat.tepat and b.syarat.utuh and b.syarat.tidak_jatuh and b.keadaan == "terlambat", "lewat batas: tanpa bonus, dua tanda lain tetap tercapai")
+	_cek(b.total == int(m.bayar) and b.potong == 0 and b.pokok == int(m.bayar) and Data.bayaran(m, n, 0, w * 5.0, false).total == int(m.bayar), "terlambat dengan barang utuh, selama apa pun: pokok penuh %s, bonus 0, potong 0" % Data.rupiah(b.total))
+	var galak := []
+	var jt := 0
+	for t in Data.json("dialog").tiba:
+		for q: String in Data.json("dialog").tiba[t].terlambat:
+			jt += 1
+			for kata in ["potong", "kurang", "terlambat", "lain kali"]:
+				if kata in q.to_lower():
+					galak.append(q)
+	_cek(galak.is_empty() and jt > 70, "%d ucapan saat datang lewat waktu semuanya menenangkan, tanpa potongan %s" % [jt, galak])
+	b = Data.bayaran(m, n - 1, 0, 60.0, false)
+	_cek(b.bonus == 0 and not b.syarat.tidak_jatuh and b.total == int(roundf(m.bayar * (n - 1.0) / n / 500.0)) * 500, "satu barang hilang: tanpa bonus, sisanya dibayar penuh (%s)" % Data.rupiah(b.total))
+	b = Data.bayaran(m, n - 1, 1, 60.0, false)
+	_cek(b.bonus == 0 and not b.syarat.utuh and b.syarat.tidak_jatuh, "satu barang rusak: tanpa bonus")
+	b = Data.bayaran(m, n, 0, 60.0, false, 1)
+	_cek(b.bonus == 0 and b.syarat.utuh and not b.syarat.tidak_jatuh and b.total == int(m.bayar) and b.keadaan == "utuh", "sempat jatuh lalu dimuat kembali: dibayar penuh tanpa bonus")
+	# dalam permainan sungguhan: tanda di layar hasil
+	for kasus in ["rapi", "jatuh"]:
+		var g := _sesi()
+		g.pilih_misi("sayur_1")
+		_parkir(g, "kebun_sayur")
+		await _sampai(func() -> bool: return g.dialog.visible)
+		g.dialog.pilih(0)
+		await _sampai(func() -> bool: return g.keadaan == "ke_tujuan")
+		if kasus == "jatuh":
+			g.muatan.jatuhkan(1)
+			await _fisik(30)
+			_cek(g.muatan.muat_kembali(60.0) == 1, "barang yang jatuh dimuat kembali")
+		_parkir(g, "toko_sayur")
+		await _sampai(func() -> bool: return g.dialog.visible)
+		g.dialog.lewati()
+		var h: Dictionary = g.hasil()
+		_cek(g.dialog._syarat.visible and g.dialog.syarat.size() == 3 and (h.bonus > 0) == (kasus == "rapi") and g.dialog.syarat[1][1] == (kasus == "rapi"), "layar hasil (%s): tiga syarat %s, bonus %s" % [kasus, g.dialog.syarat, Data.rupiah(h.bonus)])
+		await _tutup(g)
+	var cepat := []
+	for t: String in _semua_teks(Data.json("dialog")):
+		for kata in ["cepat sekali", "secepat", "kilat sungguhan", "lebih cepat", "cepat dan", "dan cepat"]:
+			if kata in t.to_lower():
+				cepat.append(t)
+	_cek(cepat.is_empty(), "dialog memuji rapi dan tepat waktu, bukan mengebut %s" % [cepat])
+
+
+## Orang selalu menghindar: truk melaju di bahu jalan tepat ke arah pejalan, dan ke warga yang berdiri.
+func _pejalan() -> void:
+	for p: String in ["desa", "kota", "gunung"]:
+		pt = p
+		var g := _sesi(100000, "gajah")
+		await _fisik(20)
+		var orang: Array = g.keramaian.pejalan.map(func(e: Dictionary) -> Node3D: return e.w) + g.keramaian.diam + g.keramaian.npc
+		var kena := 0
+		var dekat := 99.0
+		var n := 0
+		for w: Node3D in orang.slice(0, 5) + g.keramaian.diam.slice(0, 3) + g.keramaian.npc.slice(0, 3):
+			for laju in [8.0, 16.0]:
+				var pos := w.position
+				var pj: Array = g.dunia.cari_jalan(pos)
+				var arah: Vector3 = g.dunia.jalan[pj[0]].arah(pj[1])
+				arah = Vector3(arah.x, 0, arah.z).normalized()
+				g.k.freeze = true
+				g.k.set_physics_process(false)
+				n += 1
+				for i in 150:      # kendaraan digeser lurus menembus tempat orang itu berdiri
+					var o: Vector3 = pos - arah * (22.0 - i * laju / 60.0)
+					g.k.global_transform = Transform3D(Basis.looking_at(arah, Vector3.UP), o)
+					g.k.laju = laju
+					await process_frame
+					for x: Node3D in orang:
+						var l: Vector3 = g.k.global_transform.affine_inverse() * x.position
+						if absf(l.z) < g.k.data.ukuran[2] * 0.5 and absf(l.y) < 2.5:
+							dekat = minf(dekat, absf(l.x) - g.k.data.ukuran[0] * 0.5)
+							if absf(l.x) < g.k.data.ukuran[0] * 0.5:
+								kena += 1
+				g.k.global_position = pos + Vector3(0, 0, 300)
+				g.k.laju = 0.0
+				for i in 200:
+					await process_frame
+				if w in g.keramaian.diam and w.position.distance_to(pos) > 0.1:
+					kena += 1000
+		_cek(kena == 0 and n >= 10, "%s: %d kali truk melaju tepat ke arah pejalan dan warga, semua menepi lalu kembali (jarak terdekat ke bodi %.2f m, tersentuh %d)" % [p, n, dekat, kena])
+		await _tutup(g)
+	pt = "desa"
+
+
 ## Menerobos lampu merah hanya ditegur, tidak didenda.
 func _tegur() -> void:
 	pt = "kota"
@@ -871,6 +1145,14 @@ func _awalpeta() -> void:
 	for e: Dictionary in g.k.get_world_3d().direct_space_state.intersect_shape(_kotak_uji(g.k), 8):
 		tubuh.append(e.collider.get_meta("permukaan", "?"))
 	_cek(tubuh.is_empty(), "titik mulai kosong dari bangunan dan kendaraan %s" % [tubuh])
+	var kena := []
+	for d: Dictionary in Data.json("kendaraan").kendaraan:      # kamera luar harus di luar garasi, juga untuk truk panjang
+		var t0: Transform3D = g.dunia.awal()
+		var lihat: Vector3 = t0.origin - t0.basis.z * clampf(float(d.kamera.jauh) - 7.2, 0.0, 3.4) + Vector3.UP * float(d.kamera.tinggi) * 0.58
+		var qk := PhysicsRayQueryParameters3D.create(lihat, lihat + (t0.basis.z * 0.985 + Vector3.UP * 0.17) * float(d.kamera.jauh), 1, [g.k.get_rid()])
+		if not g.k.get_world_3d().direct_space_state.intersect_ray(qk).is_empty():
+			kena.append(d.id)
+	_cek(kena.is_empty(), "kamera di belakang kendaraan bebas saat mulai %s" % [kena])
 	var q := PhysicsRayQueryParameters3D.create(g.k.global_position + Vector3.UP * 0.9 + hdp * 5.0, g.k.global_position + Vector3.UP * 0.9 + hdp * 11.0)
 	_cek(g.k.get_world_3d().direct_space_state.intersect_ray(q).is_empty(), "jalan keluar garasi tidak terhalang")
 	# semua titik parkir kosong dan datar
@@ -904,6 +1186,433 @@ func _gantipeta() -> void:
 		if ResourceLoader.has_cached(J + "peta/%s/dunia.scn" % p):
 			lain += 1
 	_cek(lain == 0, "peta yang ditinggalkan sudah dilepas dari memori")
+
+
+## Simpanan pemain versi 1.0.0 (bentuk persis dari kode 1.0.0) terbaca utuh di versi ini.
+func _migrasi() -> void:
+	_hapus_simpanan()
+	var lama := {"uang": 1234500, "milik": ["badak", "tupai", "gajah"], "dipakai": "gajah", "warna": {"badak": "hitam", "gajah": "marun"}, "bensin": {"badak": 33.5, "gajah": 101.2}, "antaran": 57, "jarak_km": 88.42,
+		"selesai": {"sayur_1": 4, "ikan_truk": 2, "perabot_1": 1}, "modif": {"gajah": {"corak": 4, "warna2": "0c3f94", "stiker": "ANAK DESA", "bendera": true, "punya": ["corak_4", "stiker_4", "bendera"]}, "badak": {"lampu_atap": true, "punya": ["lampu_atap"]}},
+		"tingkat": {"gajah": {"mesin": 2, "bak": 1}, "badak": {"ban": 3}}, "kondisi": {"gajah": 71.25}, "hadiah": {"hari": "2026-12-28", "ke": 3},
+		"atur": {"grafis": 1, "mutu_auto": 2, "skala_auto": 0.88, "fps": true, "petunjuk": true, "terang_malam": 1.5, "suara": 0.4, "mesin": 1.0, "kontrol": "tombol", "transmisi": "manual", "cuaca": "hujan", "lalu_lintas": false, "penunjuk": false, "peka": 1.45, "tuas": true}}
+	SaveManager.save("juragan_cargo", lama, 1)
+	var gm := GmUji.new()
+	var sp := Simpanan.new(gm)
+	_cek(sp.muat() and sp.uang == 1234500 and sp.milik == ["badak", "tupai", "gajah"] and sp.dipakai == "gajah" and sp.antaran == 57 and is_equal_approx(sp.jarak_km, 88.42), "1.0.0: uang, kendaraan, dan jumlah antaran utuh")
+	_cek(sp.warna_di("gajah") == "marun" and sp.warna_di("badak") == "hitam" and is_equal_approx(sp.bensin_di("gajah"), 101.2) and is_equal_approx(sp.kondisi_di("gajah"), 71.25), "1.0.0: warna, bensin, kondisi utuh")
+	var g: Dictionary = sp.gaya_di("gajah")
+	_cek(int(g.corak) == 4 and g.stiker == "ANAK DESA" and g.bendera and sp.punya("gajah", "corak_4") and sp.punya("badak", "lampu_atap") and int(sp.tingkat_di("gajah").mesin) == 2 and int(sp.tingkat_di("badak").ban) == 3, "1.0.0: modifikasi dan tingkat utuh")
+	_cek(int(sp.selesai.get("sayur_1", 0)) == 4 and int(sp.selesai.get("ikan_truk", 0)) == 2 and sp.hadiah.hari == "2026-12-28" and int(sp.hadiah.ke) == 3, "1.0.0: misi selesai dan hadiah utuh")
+	var beda := []
+	for k in lama.atur:
+		if sp.atur[k] != lama.atur[k] and not (sp.atur[k] is float and is_equal_approx(sp.atur[k], lama.atur[k])):
+			beda.append(k)
+	_cek(beda.is_empty(), "1.0.0: semua pengaturan tetap %s" % [beda])
+	_cek(sp.atur.radio == true and is_equal_approx(sp.atur.oleng, 0.5) and not g.has("terpal") and not "rusa" in sp.milik and not "kudanil" in sp.milik, "pengaturan baru memakai bawaan, kendaraan lama tidak berubah")
+	_cek(sp.beli("kudanil") != "" and sp.uang == 1234500, "truk baru dibeli dengan uang biasa (uang kurang ditolak)")
+	sp.uang = 6000000
+	_cek(sp.beli("rusa") == "" and sp.uang == 800000 and sp.gaya_di("rusa").terpal == "segitiga", "Rusa Gunung terbeli, terpal segitiga bawaan")
+	var s2 := Simpanan.new(gm)
+	_cek(s2.muat() and s2.milik == ["badak", "tupai", "gajah", "rusa"] and int(s2.gaya_di("gajah").corak) == 4 and int(s2.tingkat_di("gajah").mesin) == 2, "simpan ulang di versi baru: isi lama tetap")
+	var hilang := []
+	for id in ["sayur_1", "sayur_2", "sembako_1", "galon_1", "apel_1", "bata_berat", "bambu_2", "bata_truk", "ikan_1", "garam_truk", "kelapa_truk", "semen_p", "minuman_truk", "paket_4", "perabot_truk", "semen_k_truk"]:
+		if Data.misi(id).is_empty():
+			hilang.append(id)
+	_cek(hilang.is_empty(), "misi 1.0.0 tetap ada %s" % [hilang])
+	gm.free()
+	_hapus_simpanan()
+
+
+## Terpal: tidak menembus muatan atau kabin untuk semua muatan misi, pilihan tersimpan, dibuka saat memuat.
+func _terpal() -> void:
+	var T = load(J + "scripts/terpal.gd")
+	var Mu = load(J + "scripts/muatan.gd")
+	var tembus := []
+	var kabin := []
+	var n := 0
+	for d: Dictionary in Data.json("kendaraan").kendaraan:
+		if d.kelas != "truk" or d.bak.get("tertutup", false):
+			continue
+		var isi := [["", 0]]
+		for w in Data.json("misi").muatan:
+			isi.append([w, 6])
+		for m: Dictionary in Data.json("misi").misi:
+			if Data.alasan_tidak_bisa(m, d) == "":
+				isi.append([m.muatan, int(m.jumlah)])
+		for q in isi:
+			var uk := Vector3.ZERO
+			var slot := []
+			if q[0] != "":
+				var u: Array = Data.muatan(q[0]).ukuran
+				uk = Vector3(u[0], u[1], u[2])
+				for e in Mu.susun(d.bak, uk, q[1]):
+					slot.append(e[0])
+			for j: String in T.JENIS:
+				var t = T.new()
+				t.siapkan(d.bak, j, slot, uk)
+				n += 1
+				for p: Vector3 in slot:
+					for c in [Vector3(-0.5, 1, -0.5), Vector3(0.5, 1, -0.5), Vector3(-0.5, 1, 0.5), Vector3(0.5, 1, 0.5)]:
+						var o: Vector3 = p + uk * c
+						if absf(o.x) > t.w or o.z < t.z0 or o.z > t.z1 or t.tinggi(o.x, o.z) < o.y + 0.005:
+							tembus.append("%s %s %s %d" % [d.nama, j, q[0], q[1]])
+				if q == isi[0] or q == isi[-1]:
+					var a: AABB = t.bangun().get_aabb()
+					if a.position.z < float(d.bak.depan) - 0.06 or a.position.y < float(d.bak.lantai) - 0.2 or a.size.y > 3.2:
+						kabin.append("%s %s %s" % [d.nama, j, a])
+	_cek(tembus.is_empty() and n > 300, "terpal tidak menembus muatan (%d susunan) %s" % [n, tembus.slice(0, 4)])
+	_cek(kabin.is_empty(), "terpal tidak mengenai kabin %s" % [kabin.slice(0, 3)])
+	_hapus_simpanan()
+	var gm := GmUji.new()
+	var sp := Simpanan.new(gm)
+	sp.uang = 20000000
+	sp.beli("rusa")
+	sp.beli("gajah")
+	_cek(sp.gaya_di("rusa").terpal == "segitiga" and sp.punya("rusa", "terpal_segitiga") and not sp.punya("gajah", "terpal_segitiga") and not sp.gaya_di("gajah").has("terpal"), "Rusa Gunung membawa terpal segitiga; Gajah membeli sendiri")
+	var u0: int = sp.uang
+	_cek(sp.beli_barang("gajah", "terpal_ikat", 120000) == "" and sp.uang == u0 - 120000, "beli terpal ikat untuk Gajah")
+	sp.pasang("gajah", {"terpal": "ikat", "terpal_warna": "d8641a", "terpal_motif": 2})
+	sp.pasang("rusa", {"terpal": ""})
+	sp.atur.oleng = 1.0
+	sp.simpan()
+	var s2 := Simpanan.new(gm)
+	s2.muat()
+	var g2: Dictionary = s2.gaya_di("gajah")
+	_cek(g2.terpal == "ikat" and g2.terpal_warna == "d8641a" and int(g2.terpal_motif) == 2 and s2.gaya_di("rusa").terpal == "" and is_equal_approx(s2.atur.oleng, 1.0), "pilihan terpal, warna, motif, tanpa terpal, dan goyang tersimpan")
+	gm.free()
+	_hapus_simpanan()
+	var g := _sesi(100000, "rusa")
+	_cek(g.tampilan._terpal != null and g.berterpal(), "terpal terpasang saat mulai")
+	g.pilih_misi("sayur_truk")
+	_parkir(g, "kebun_sayur")
+	await _sampai(func() -> bool: return g.dialog.visible)
+	g.dialog.lewati()
+	g.dialog.pilih(0)
+	await _fisik(5)
+	_cek(g.keadaan == "muat" and g.tampilan._terpal == null, "terpal dibuka selama memuat")
+	await _sampai(func() -> bool: return g.keadaan == "ke_tujuan")
+	await _fisik(3)
+	_cek(g.tampilan._terpal != null and g.muatan.di_bak() == 40, "terpal ditutup lagi, 40 keranjang di bawahnya")
+	g.dunia.suasana.atur_hujan(1.0, true)
+	await _fisik(60 * 8)
+	_cek(g.basah_dtk == 0.0, "terpal menahan hujan: muatan tetap kering (%.1f detik basah)" % g.basah_dtk)
+	await _tutup(g)
+	g = _sesi(100000, "kudanil")
+	g.pilih_misi("sembako_1")
+	_parkir(g, "gudang")
+	await _sampai(func() -> bool: return g.dialog.visible)
+	g.dialog.lewati()
+	g.dialog.pilih(0)
+	await _fisik(80)
+	_cek(g.tampilan._t_pintu > 0.9 and g.tampilan._pintu.size() == 2, "Kuda Nil: pintu boks terbuka saat memuat")
+	await _sampai(func() -> bool: return g.keadaan == "ke_tujuan")
+	g.dunia.suasana.atur_hujan(1.0, true)
+	await _fisik(60 * 6)
+	_cek(g.basah_dtk == 0.0 and g.tampilan._t_pintu < 0.05 and g.tampilan._terpal == null, "Kuda Nil: muatan kering saat hujan, pintu tertutup, tanpa terpal")
+	await _tutup(g)
+
+
+## Goyang oleng Kuat bermuatan penuh sambil membelok bergantian: tetap tegak, muatan utuh, jalannya sama dengan goyang mati.
+func _oleng() -> void:
+	var jejak := []
+	var sudut := []
+	for kuat in [1.0, 0.0]:
+		for id in ["rusa", "gajah", "kudanil"]:
+			var g := _sesi(100000, id)
+			g.sp.atur.oleng = kuat
+			g.terapkan_atur()
+			var j = g.dunia.jalur
+			g.k.taruh(j.di(1930.0), j.basis_di(1930.0))
+			var mu := Data.muatan("semen")
+			var jml := int(float(g.k.data.muatan_maks) / float(mu.massa))
+			g.muatan.isi(g.k, g.k.data.bak, "semen", mu, jml, g.berterpal())
+			await _fisik(40)
+			g.k.linear_velocity = -g.k.global_transform.basis.z * 10.0
+			g.k.gigi = 3
+			var tegak := 1.0
+			var maks := 0.0
+			for i in 60 * 9:
+				g.k.gas = 0.35
+				g.k.stir = 0.42 * signf(sin(i / 60.0 * TAU / 2.4))
+				await physics_frame
+				g.tampilan.tenang = 1.0
+				g.tampilan._goyang(g.k, 1.0 / 60.0)
+				tegak = minf(tegak, g.k.global_transform.basis.y.y)
+				maks = maxf(maks, absf(g.tampilan._miring))
+			sudut.append(rad_to_deg(maks))
+			jejak.append(g.k.global_position)
+			_cek(tegak > 0.93 and g.muatan.utuh() == jml and g.k.di_tanah >= 3, "%s goyang %s, muatan penuh %d sak, membelok bergantian: tetap tegak (%.3f), muatan utuh, ayunan %.1f derajat" % [g.k.data.nama, "Kuat" if kuat > 0 else "Mati", jml, tegak, rad_to_deg(maks)])
+			await _tutup(g)
+	_cek(sudut[0] > 3.0 and sudut[0] < 12.0 and sudut[3] == 0.0, "ayunan Kuat terlihat, Mati benar-benar diam")
+	var beda := 0.0
+	for i in 3:
+		beda = maxf(beda, jejak[i].distance_to(jejak[i + 3]))
+	_cek(beda < 0.6, "goyang hanya tampilan: jejak truk sama (selisih %.2f m)" % beda)
+	var g := _sesi(100000, "rusa")
+	g.k.taruh(g.dunia.parkir("pasar").origin, g.dunia.parkir("pasar").basis)
+	await _fisik(120)
+	_cek(g.tampilan.tenang < 0.5, "di dekat pasar ayunan mengecil sendiri (%.2f)" % g.tampilan.tenang)
+	await _tutup(g)
+	var teks := str(Data.json("dialog")) + FileAccess.get_file_as_string(J + "tools/lukisan.py")
+	var buruk := []
+	for k in ["ngebut terus", "tabrak", "balap", "zigzag", "judi", "rokok", "bir ", "mabuk", "bodoh", "sialan"]:
+		if teks.to_lower().contains(k):
+			buruk.append(k)
+	_cek(buruk.is_empty(), "dialog dan lukisan bak ramah anak %s" % [buruk])
+
+
+## Variasi (ban, pelek, bumper, lampu, klakson, hiasan) di ketujuh kendaraan: beli tepat sekali, terpasang, tersimpan,
+## ukurannya pas. Gaya terbaca lagi setelah simpan dan muat.
+func _variasi() -> void:
+	var V = load(J + "scripts/variasi.gd")
+	var m := Data.json("modif")
+	for d: Dictionary in Data.json("kendaraan").kendaraan:
+		var gm := GmUji.new()
+		root.add_child(gm)
+		var sp := Simpanan.new(gm)
+		sp.uang = 100000000
+		if not d.id in sp.milik:
+			sp.milik.append(d.id)
+		var t = load(J + "scripts/tampilan_kendaraan.gd").new()
+		root.add_child(t)
+		t.siapkan(d, Color.WHITE)
+		var buruk := []
+		var n := 0
+		var asli: AABB = t._roda_asli.get_aabb()
+		for bagian in ["ban", "pelek", "bumper", "klakson", "lampu"]:
+			for q: Dictionary in m[bagian]:
+				var isi: Dictionary = {bagian: q.jenis} if q.has("jenis") else {q.id: true}
+				var uang: int = sp.uang
+				if q.harga > 0:
+					if sp.beli_barang(d.id, q.id, int(q.harga)) != "" or sp.uang != uang - int(q.harga):
+						buruk.append("beli " + q.id)
+					if sp.beli_barang(d.id, q.id, int(q.harga)) == "" or sp.uang != uang - int(q.harga):
+						buruk.append("terbeli dua kali " + q.id)
+				sp.pasang(d.id, isi)
+				t.gaya(sp.gaya_di(d.id))
+				n += 1
+				if bagian in ["ban", "pelek"]:
+					var u: AABB = t._mroda[0].mesh.get_aabb()
+					if u.size.y > asli.size.y * 1.03 or u.size.z > asli.size.z * 1.03 or u.size.x > asli.size.x * 1.16:
+						buruk.append("roda terlalu besar %s %s" % [q.id, u.size])
+				elif bagian == "bumper" and q.jenis != "":
+					var v = V.new()
+					v.mulai()
+					v.bumper(d.depan, q.jenis)
+					var u: AABB = v.selesai().get_aabb()
+					var badan: AABB = t.bodi.mesh.get_aabb()
+					# menempel di moncong, tidak lebih dari 32 cm ke depan, tidak lebih lebar dari spion, tidak menyentuh tanah
+					if u.position.z > badan.position.z + 0.02 or u.position.z < badan.position.z - 0.32 or u.size.x > badan.size.x or u.position.y < 0.16 or u.end.y > 1.35:
+						buruk.append("bumper %s %s" % [q.id, u])
+		var fb: PackedVector3Array = t.bodi.mesh.get_faces()      # lampu atap dan corong bertumpu di atap, tidak melayang
+		for gt in [{"lampu_atap": true}, {"klakson": "truk"}, {"klakson": "telolet_1"}, {"klakson": "telolet_3"}]:
+			var fk: PackedVector3Array = V.new().badan(d, gt).get_faces()
+			var bawah := 9.0
+			for q in fk:
+				bawah = minf(bawah, q.y)
+			var kaki := {}
+			for q in fk:
+				if q.y < bawah + 0.02:
+					kaki[Vector2(snappedf(q.x, 0.02), snappedf(q.z, 0.02))] = q
+			var sisi := {}
+			for q: Vector3 in kaki.values():
+				var atap := -9.0
+				for i in range(0, fb.size(), 3):
+					var kn = Geometry3D.ray_intersects_triangle(Vector3(q.x, 5, q.z), Vector3.DOWN, fb[i], fb[i + 1], fb[i + 2])
+					if kn != null:
+						atap = maxf(atap, kn.y)
+				if atap >= q.y - 0.005:
+					sisi[signf(q.x)] = true
+			if not (sisi.has(1.0) and sisi.has(-1.0)):
+				buruk.append("melayang %s: kaki %.2f" % [gt, bawah])
+		var sp2 := Simpanan.new(gm)
+		sp2.muat()
+		var g: Dictionary = sp2.gaya_di(d.id)
+		if g.ban != "lebar" or g.pelek != "kipas" or g.bumper != "ceria" or g.klakson != "telolet_3" or not g.lampu_bawah or not sp2.punya(d.id, "pelek_bunga"):
+			buruk.append("tidak tersimpan %s" % [g])
+		t.gaya({})
+		if t._mroda[0].mesh != t._roda_asli or t._pendar != null:
+			buruk.append("tidak kembali ke bawaan")
+		_cek(buruk.is_empty(), "%s: %d variasi dibeli, terpasang, pas, dan tersimpan %s" % [d.nama, n, buruk])
+		t.queue_free()
+		gm.queue_free()
+		await process_frame
+	var sh := FileAccess.get_file_as_string(J + "shader/variasi.gdshader") + FileAccess.get_file_as_string(J + "shader/pendar_bawah.gdshader")
+	var cepat := []
+	for q in RegEx.create_from_string("TIME \\* ([0-9.]+)").search_all(sh):
+		var x := float(q.get_string(1))
+		if x / TAU > 1.0 or (x < 1.5 and x > 1.0):      # di dalam sin langsung, atau sebagai putaran per detik
+			cepat.append(q.get_string())
+	_cek(cepat.is_empty() and "TIME" in sh, "lampu hias berubah halus, paling cepat di bawah 2 kali per detik %s" % [cepat])
+
+
+## Hujan di perjalanan: ajakan, syarat berhenti dan menepi, animasi, batas waktu berhenti, muatan kering atau basah.
+func _hujan() -> void:
+	for kasus in ["pickup ditutup", "truk ditutup", "tidak ditutup", "tahan air", "boks", "sudah berterpal"]:
+		var kend: String = {"pickup ditutup": "badak", "truk ditutup": "banteng", "tidak ditutup": "badak", "tahan air": "badak", "boks": "kudanil", "sudah berterpal": "rusa"}[kasus]
+		var g := _sesi(1000000, kend)
+		await _fisik(20)
+		g.pilih_misi("galon_1" if kasus == "tahan air" else "sembako_1")
+		_parkir(g, g.misi.dari)
+		await _sampai(func() -> bool: return g.dialog.visible)
+		g.dialog.pilih(0)
+		await _sampai(func() -> bool: return g.keadaan == "ke_tujuan")
+		var j = g.dunia.jalur
+		g.k.taruh(j.lajur(300.0, 1, j.lebar * 0.5 - 0.6), j.basis_di(300.0))
+		await _fisik(40)
+		g.dunia.suasana.atur_hujan(0.9, true)
+		await _fisik(30)
+		if kasus in ["boks", "sudah berterpal"]:
+			await _fisik(60 * 20)
+			_cek(g.basah_dtk == 0.0 and g._aksi_terpal() == "" and g.waktu_tambah == 0.0 and g.aman_hujan(), "%s: muatan aman, tidak perlu menepi" % kasus)
+		elif kasus in ["tidak ditutup", "tahan air"]:
+			_cek(g.waktu_tambah == 60.0 and g._aksi_terpal() == "Tutup terpal", "%s: ajakan muncul, batas waktu ditambah 60 detik" % kasus)
+			g.basah_dtk = 60.0
+			_cek(g.hasil().keadaan == "senang", "%s: satu menit kehujanan masih tidak apa-apa" % kasus)
+			g.basah_dtk = 95.0
+			var h: Dictionary = g.hasil()
+			if kasus == "tahan air":
+				_cek(h.keadaan == "senang" and h.potong == 0, "galon basah tidak apa-apa, bonus tetap ada")
+			else:
+				_cek(h.keadaan == "basah" and h.bonus == 0 and h.potong > 0 and h.total >= int(g.misi.bayar * 0.89), "sembako basah: bonus hilang, potongan kecil (%s dari %s)" % [Data.rupiah(h.total), Data.rupiah(g.misi.bayar)])
+		else:
+			g.k.linear_velocity = -g.k.global_transform.basis.z * 6.0
+			await _fisik(3)
+			_cek(not g.mulai_terpal() and g._pasang < 0.0, "%s: tidak bisa sambil berjalan" % kasus)
+			g.k.taruh(j.di(300.0), j.basis_di(300.0))
+			await _fisik(50)
+			_cek(not g.mulai_terpal(), "%s: tidak bisa di tengah jalan" % kasus)
+			g.k.taruh(j.lajur(300.0, 1, j.lebar * 0.5 - 0.6), j.basis_di(300.0))
+			await _fisik(50)
+			var w0: float = g.waktu
+			var b0: float = g.basah_dtk
+			_cek(g.mulai_terpal() and g.terkunci and g._supir != null and not g.hud.visible, "%s: berhenti di tepi, pemasangan dimulai" % kasus)
+			var n := 0
+			var maju := []
+			while g._pasang >= 0.0 and n < 60 * 15:
+				await physics_frame
+				n += 1
+				if n % 150 == 0:
+					maju.append(snappedf(g._batang_terpal.value, 0.01) if g._batang_terpal != null else 1.0)
+			_cek(n / 60.0 > 8.0 and n / 60.0 < 12.0, "%s: terpal dipasang bertahap selama %.1f detik %s" % [kasus, n / 60.0, maju])
+			_cek(absf(g.waktu - w0) < 0.1 and g.waktu_tambah == 60.0, "%s: batas waktu berhenti selama memasang (%.2f detik)" % [kasus, g.waktu - w0])
+			await _fisik(60 * 5)
+			_cek(g.tertutup and g.aman_hujan() and absf(g.basah_dtk - b0) < 0.1 and g.tampilan._terpal != null and g.hud.visible and not g.terkunci, "%s: tertutup, muatan tetap kering" % kasus)
+			_cek(g._aksi_terpal() == "", "%s: tidak ada tombol buka selama hujan" % kasus)
+			if kasus == "truk ditutup":
+				g.dunia.suasana.atur_hujan(0.0, true)
+				await _fisik(20)
+				_cek(g._aksi_terpal() == "Buka terpal" and g.mulai_terpal(), "hujan reda: terpal bisa dibuka lagi")
+				await _sampai(func() -> bool: return g._pasang < 0.0, 12.0)
+				_cek(not g.tertutup and g.tampilan._terpal == null, "terpal terbuka")
+			else:
+				_parkir(g, g.misi.ke)
+				await _sampai(func() -> bool: return g.dialog.visible)
+				var teks: Array = g.dialog._balon
+				_cek(teks.any(func(q: String) -> bool: return q in Data.json("dialog").kering.terpal) and g.hasil().bonus > 0, "penerima memuji muatan yang kering, bonus tetap ada: %s" % [teks[2]])
+		await _tutup(g)
+	var kali := 0
+	var S = load(J + "scripts/suasana.gd")
+	for i in 60:      # peluang hujan dalam antaran 4 menit
+		var s = S.new()
+		s._rng.seed = i
+		var t := 0.0
+		var kena := false
+		while t < 240.0:
+			s._t_cuaca -= 1.0
+			t += 1.0
+			if s._t_cuaca <= 0.0:
+				s._ganti_cuaca()
+			kena = kena or s.hujan_tuju > 0.0
+		kali += 1 if kena else 0
+		s.free()
+	_cek(kali > 15 and kali < 48, "hujan turun di %d dari 60 antaran 4 menit" % kali)
+
+
+## Klakson: tiap jenis punya suara, telolet tidak bertumpuk, orang sekitar melambai tanpa turun ke jalan, tanpa uang.
+func _klakson() -> void:
+	var g := _sesi(500000, "banteng")
+	var su = load(J + "scripts/suara.gd").new()
+	root.add_child(su)
+	await _fisik(10)
+	for q: Dictionary in Data.json("modif").klakson:
+		var f: String = J + "assets/suara/%s.ogg" % ("klakson" if q.jenis == "" else ("klakson_truk" if q.jenis == "truk" else q.jenis))
+		var ada := ResourceLoader.exists(f)
+		_cek(ada and load(f).get_length() < 3.0, "%s: suara ada, %.1f detik" % [q.nama, load(f).get_length() if ada else 0.0])
+	su.kendaraan = g.k
+	su.jenis_klakson = "telolet_2"
+	var bunyi := [0]
+	su.telolet.connect(func() -> void: bunyi[0] += 1)
+	su.telolet.connect(g._telolet)
+	var kr: Node3D = g.keramaian
+	var w: Node3D = kr.pejalan[0].w
+	var a = g.dunia.jalur
+	g.k.global_position = w.position + Vector3(0, 0.5, 9.0)
+	var uang: int = g.sp.uang
+	var j0: float = a.jarak_ke(w.position, a.terdekat(w.position))
+	su.klakson = true
+	for i in 60:
+		su._process(1.0 / 60.0)
+	_cek(bunyi[0] == 1 and su.berbunyi(), "ditahan 1 detik: satu lagu saja")
+	_cek(w.lambai > 2.0, "pejalan melambai (%.1f detik)" % w.lambai)
+	su.klakson = false
+	await _fisik(60)
+	_cek(a.jarak_ke(w.position, a.terdekat(w.position)) > j0 - 0.3 and g.sp.uang == uang, "pejalan tetap di tepi, tidak ada uang dari telolet")
+	su.queue_free()
+	await _tutup(g)
+
+
+## Semua pilihan di menu modifikasi, peningkatan, dan servis punya gambar yang benar-benar ada.
+func _ikon() -> void:
+	var L = load(J + "scripts/layar.gd").new()
+	var pm = load(J + "scripts/pamer.gd").new()
+	root.add_child(pm)
+	var lapis := CanvasLayer.new()
+	root.add_child(lapis)
+	lapis.add_child(L)
+	var sp := Simpanan.new(null)
+	sp.milik = Data.json("kendaraan").kendaraan.map(func(q: Dictionary) -> String: return q.id)
+	L.siapkan(sp, pm)
+	await process_frame
+	var kosong := []
+	var kecil := []
+	var n := 0
+	for id in ["badak", "rusa", "kudanil"]:
+		L.lihat = id
+		for t: Array in L.TAB:
+			if t[0] == "terpal" and Data.kendaraan(id).kelas != "truk":
+				continue
+			sp.pasang(id, {"corak": 2, "lampu_samping": true})
+			L.tab_modif = t[0]
+			L.buka("modifikasi")
+			await process_frame
+			await process_frame
+			for b in L.find_children("*", "Button", true, false):
+				if not b.is_visible_in_tree() or b.text in ["Kembali"] or b.text.begins_with("Uang") or b.text == "Beli":
+					continue
+				n += 1
+				if not b.has_meta("ikon") or not ResourceLoader.exists(J + "assets/ikon/var/%s.png" % b.get_meta("ikon", "-")):
+					kosong.append("%s/%s/%s" % [id, t[0], b.get_meta("ikon", b.text)])
+				if b.size.x < 58.0 or b.size.y < 56.0:
+					kecil.append("%s/%s %s" % [id, t[0], b.size])
+	_cek(kosong.is_empty() and n > 150, "%d tombol pilihan di menu modifikasi semuanya bergambar %s" % [n, kosong.slice(0, 8)])
+	_cek(kecil.is_empty(), "semua tombol cukup besar untuk jari %s" % [kecil.slice(0, 8)])
+	var lain := []
+	for q in ["mesin", "rem", "per", "roda", "bak", "servis", "bensin", "warna", "kunci", "centang"]:
+		if not ResourceLoader.exists(J + "assets/ikon/var/%s.png" % q):
+			lain.append(q)
+	L.buka("menu")
+	await process_frame
+	var mn := []
+	for b: Button in L.find_children("*", "Button", true, false):
+		if b.is_visible_in_tree() and b.icon == null:
+			mn.append(b.text)
+	_cek(mn.is_empty(), "semua tombol menu utama bergambar %s" % [mn])
+	_cek(lain.is_empty(), "ikon mesin, rem, per, ban, bak, servis, bensin ada %s" % [lain])
+	pm.lepas()
+	lapis.queue_free()
+	pm.queue_free()
+	await process_frame
 
 
 func _bensin() -> void:
@@ -1239,6 +1948,175 @@ func _halus() -> void:
 	await _tutup(g)
 
 
+## Banyaknya pemutar yang sedang memutar lagu radio di seluruh pohon.
+func _pemutar_musik(n: Node = root) -> int:
+	var j := 1 if n is AudioStreamPlayer and n.playing and n.stream != null and n.stream.resource_path.contains("/musik/") else 0
+	for c in n.get_children():
+		j += _pemutar_musik(c)
+	return j
+
+
+func _langkah(r: Node, detik: float) -> void:
+	for i in int(detik * 60.0):
+		r._process(1.0 / 60.0)
+
+
+func _radio() -> void:
+	var d: Dictionary = Data.json("radio")
+	var id := []
+	var rusak := []
+	var asli := 0
+	var besar := 0
+	for q in d.lagu:
+		id.append(q.id)
+		asli += 1 if q.jenis == "orisinal" else 0
+		var s = load(J + "assets/musik/" + q.id + ".ogg")
+		if not s is AudioStreamOggVorbis or s.get_length() < 60.0 or s.get_length() > 120.0 or q.judul == "":
+			rusak.append(q.id)
+	for f in DirAccess.get_files_at(J + "assets/musik"):
+		if f.ends_with(".ogg"):
+			besar += FileAccess.get_file_as_bytes(J + "assets/musik/" + f).size()
+			if not f.get_basename() in id:
+				rusak.append(f)
+	_cek(rusak.is_empty() and id.size() == 10, "semua lagu terbuka, 60-120 detik %s" % [rusak])
+	_cek(asli >= 6 and d.menu in id, "%d lagu orisinal" % asli)
+	_cek(besar < 15 * 1024 * 1024, "musik %.1f MB (batas 15)" % (besar / 1048576.0))
+	var hak := FileAccess.get_file_as_string(J + "ASSETS.md")
+	_cek(id.all(func(i: String) -> bool: return hak.contains("`" + i + "`")), "sumber semua lagu tercatat di ASSETS.md")
+	for p in ["desa", "pantai", "kota", "gunung"]:
+		_cek(d.lagu.any(func(q: Dictionary) -> bool: return q.cocok == p), "lagu pembuka peta " + p)
+
+	var r = load(J + "scripts/radio.gd").new()
+	root.add_child(r)
+	r.set_process(false)
+	_cek(r.pembuka("pantai", false) == "ombak" and r.pembuka("pantai", true) == "hujan" and r.pembuka("kota", true, "jakob") == "jakob" and r.pembuka("kota", false, "tidak_ada") == "kota", "lagu pembuka: peta, hujan, pilihan, pilihan rusak")
+	r.putar(id[0])
+	_langkah(r, 0.1)
+	var dengar := [r.id]
+	for i in id.size():
+		r.berikut()
+		_langkah(r, 1.2)
+		dengar.append(r.id)
+	_cek(dengar == id + [id[0]], "urutan lagu lengkap lalu kembali ke awal")
+	r.atur(true, 0.3, "acak")
+	var beda := {}
+	var kembar := 0
+	var lalu_id: String = r.id
+	for i in 30:
+		r.berikut()
+		_langkah(r, 1.2)
+		beda[r.id] = true
+		kembar += 1 if r.id == lalu_id else 0
+		lalu_id = r.id
+	_cek(beda.size() == id.size() and kembar == 0, "acak: semua lagu terdengar, tidak langsung berulang (%d, %d)" % [beda.size(), kembar])
+	r.atur(true, 0.3, "ulang")
+	_cek(r._p.stream.loop, "ulang satu: lagu mengulang mulus")
+	r.atur(true, 0.3, "urut")
+	_cek(not r._p.stream.loop, "berurutan: tidak mengulang")
+	var i0: String = r.id
+	r._p.seek(r._p.stream.get_length() - 1.5)
+	for i in 30:
+		await process_frame
+	_langkah(r, 2.5)
+	_cek(r.id == r._sesudah(i0), "akhir lagu: lanjut sendiri (%s ke %s)" % [i0, r.id])
+	r.pelan = false
+	_langkah(r, 4.0)
+	var penuh: float = r._p.volume_db
+	r.bicara = true
+	_langkah(r, 1.0)
+	var saat_bicara: float = r._p.volume_db
+	r.bicara = false
+	r.klakson = true
+	_langkah(r, 1.0)
+	var saat_klakson: float = r._p.volume_db
+	r.klakson = false
+	_langkah(r, 4.0)
+	_cek(saat_bicara < penuh - 8.0 and saat_klakson < penuh - 6.0 and absf(r._p.volume_db - penuh) < 0.3, "mengecil saat bicara (%.1f) dan klakson (%.1f), lalu kembali (%.1f dB)" % [saat_bicara, saat_klakson, penuh])
+	r.atur(false, 0.3, "urut")
+	_langkah(r, 1.0)
+	_cek(not r.bermain(), "radio mati: berhenti")
+	r.atur(true, 0.3, "urut")
+	_langkah(r, 1.0)
+	_cek(r.bermain(), "radio nyala lagi")
+	r.queue_free()
+	await process_frame
+
+	_hapus_simpanan()
+	var m = load(J + "main.tscn").instantiate()
+	root.add_child(m)
+	current_scene = m
+	m.sp.gm = null
+	for i in 60:
+		await process_frame
+	_cek(m.sp.atur.radio and m.radio.id == "pulang" and m.radio.pelan and _pemutar_musik() == 1, "menu: radio menyala lembut")
+	for p in ["desa", "pantai", "desa"]:
+		await m.mulai(p, "")
+		for i in 90:
+			await process_frame
+		_cek(m.radio.id == {"desa": "pagi", "pantai": "ombak"}[p] and not m.radio.pelan and _pemutar_musik() == 1, "peta %s: lagu %s, satu pemutar" % [p, m.radio.id])
+		if m.main_kini.hud._t_lagu <= 0.0:
+			_cek(false, "judul lagu tampil")
+		m.ke_menu()
+		for i in 60:
+			await process_frame
+		_cek(m.radio.id == "pulang" and _pemutar_musik() == 1, "kembali ke menu: satu pemutar")
+	m.sp.atur.cuaca = "hujan"
+	await m.mulai("kota", "")
+	for i in 60:
+		await process_frame
+	_cek(m.radio.id == "hujan", "hujan: lagu hujan")
+	var h: Control = m.main_kini.hud
+	h.lagu("", 0.0)
+	_tekan(h, 0, h.kotak_tombol("radio").get_center(), true)
+	_tekan(h, 0, h.kotak_tombol("radio").get_center(), false)
+	for i in 60:
+		await process_frame
+	_cek(m.radio.id == "dayung" and h._lagu == "Dayung Perahu" and h._t_lagu > 0.0, "ketuk tombol radio: lagu berikut + judul (%s)" % h._lagu)
+	m.main_kini._bicara("pom", ["Halo"], [])
+	_cek(m.radio.bicara, "percakapan: musik mengecil")
+	m.main_kini._tutup_bicara("pom")
+	_cek(not m.radio.bicara, "percakapan selesai: musik kembali")
+	h.tekan["klakson"] = true
+	for i in 3:
+		await process_frame
+	_cek(m.radio.klakson, "klakson: musik mengecil")
+	m.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	_cek(m.radio._p.stream_paused and m.radio.pelan and not m.radio.klakson, "aplikasi ditinggal: lagu berhenti di tempat")
+	m.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	_cek(not m.radio._p.stream_paused, "aplikasi dibuka: lagu lanjut")
+	m.layar._buka_radio()
+	m.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	_cek(m.layar.kini == "jeda", "radio dari jeda: tombol kembali ke jeda")
+	m.pilih_lagu("jakob")
+	m.sp.atur.radio_mode = "acak"
+	m.sp.atur.musik = 0.7
+	m.lanjut()
+	for i in 60:
+		await process_frame
+	_cek(m.radio.id == "jakob" and not m.radio.pelan, "pilih lagu di jeda langsung diputar")
+	m.sp.atur.radio = false
+	m.terapkan()
+	for i in 60:
+		await process_frame
+	_cek(_pemutar_musik() == 0, "radio dimatikan: hening")
+	m.main_kini._ketuk("radio")
+	for i in 60:
+		await process_frame
+	_cek(m.sp.atur.radio and _pemutar_musik() == 1, "ketuk tombol saat mati: radio menyala")
+	var s2 := Simpanan.new(null)
+	s2.dari_kamus(JSON.parse_string(JSON.stringify(m.sp.ke_kamus())))
+	_cek(s2.atur.radio and s2.atur.radio_lagu == "jakob" and s2.atur.radio_mode == "acak" and is_equal_approx(s2.atur.musik, 0.7), "pengaturan radio tersimpan")
+	s2.dari_kamus({"atur": {"musik": "x", "radio_mode": 5}})
+	_cek(is_equal_approx(s2.atur.musik, 0.7) , "pengaturan radio rusak diabaikan")
+	m.platform_before_exit()
+	await process_frame
+	_cek(_pemutar_musik() == 0 and not m.radio.bermain(), "keluar ke launcher: musik berhenti")
+	m.queue_free()
+	await process_frame
+	paused = false
+	_hapus_simpanan()
+
+
 func _platform() -> void:
 	var cn := []
 	for f in DirAccess.get_files_at(J + "scripts"):
@@ -1253,7 +2131,7 @@ func _platform() -> void:
 	await process_frame
 	await process_frame
 	_cek(m.layar.kini == "menu", "game terbuka di menu")
-	for n in ["toko", "garasi", "modifikasi", "servis", "hadiah", "peta", "lihat_peta", "pesanan", "atur", "tombol"]:
+	for n in ["toko", "garasi", "modifikasi", "servis", "hadiah", "peta", "lihat_peta", "pesanan", "radio", "atur", "tombol"]:
 		m.layar.buka(n)
 		await process_frame
 		_cek(m.layar.kini == n and m.layar._isi.get_child_count() > 0, "layar " + n)

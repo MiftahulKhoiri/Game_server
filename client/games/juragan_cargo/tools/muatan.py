@@ -206,7 +206,55 @@ def minuman():
             B((x, y, .30), (.032, .032, .02), "plastik#f0e8d0")
 
 
-for n, f in (("ikan", ikan), ("garam", garam), ("kelapa", kelapa), ("rumput_laut", rumput_laut), ("barang", barang), ("jaring", jaring_ikan), ("perabot", perabot), ("elektronik", elektronik), ("paket", paket), ("minuman", minuman), ("bambu", bambu), ("apel", apel), ("sayur", sayur), ("galon", lambda: galon((0, 0, 0))), ("kayu", kayu), ("bata", bata), ("sembako", sembako), ("semen", semen)):
+def kol():
+    """Karung jaring berisi kol bulat."""
+    for l in range(2):
+        for i in range(2):
+            for j in range(2):
+                c = (-.13 + i * .26 + R.uniform(-.02, .02), -.11 + j * .22 + R.uniform(-.02, .02), .12 + l * .19)
+                k.lathe([(0, -.12), (.10, -.07), (.135, .01), (.10, .09), (0, .125)], m("polos#" + R.choice(["a8c880", "98bc70", "b8d490"])), 9, 'Z', c)
+                for q in range(3):
+                    t = q * 2.1 + i
+                    B((c[0] + .085 * math.cos(t), c[1] + .085 * math.sin(t), c[2] + .05), (.15, .015, .15), "polos#7fae5a", 0, (.5, .3, t))
+    for x in (-.24, -.08, .08, .24):
+        B((x, 0, .20), (.009, .43, .39), "kain#d8483a")
+    for y in (-.2, -.07, .07, .2):
+        B((0, y, .20), (.49, .009, .39), "kain#d8483a")
+
+
+def kentang():
+    """Karung goni kentang terbuka di atas."""
+    k.box((0, 0, .15), (.52, .40, .30), m("kain#b8955c"), .09, 3)
+    for i in range(13):
+        k.lathe([(0, -.05), (.045, -.02), (.05, .02), (0, .055)], m("polos#" + R.choice(["c8a05a", "b88c48", "d4b070"])), 7, 'X', (R.uniform(-.18, .18), R.uniform(-.12, .12), .31 + R.uniform(-.01, .02)))
+    B((0, 0, .15), (.535, .03, .06), "polos#4a7a34")
+
+
+def teh():
+    """Karung daun teh ringan dengan pucuk hijau tampak."""
+    k.box((0, 0, .21), (.55, .44, .42), m("kain#a8b87a"), .12, 3)
+    B((0, 0, .421), (.30, .22, .004), "polos#2f7a4a")
+    for i in range(16):
+        B((R.uniform(-.14, .14), R.uniform(-.1, .1), .44), (.09, .02, .06), "polos#" + R.choice(["5a9a3a", "7ab84a"]), 0, (R.uniform(-.6, .6), R.uniform(-.6, .6), R.random() * 3))
+
+
+def susu():
+    """Kaleng susu logam bertutup."""
+    k.lathe([(0, 0), (.165, 0), (.175, .04), (.175, .36), (.11, .47), (.105, .54), (.13, .55), (.13, .60), (.03, .615), (0, .615)], m("logam#c8ccd0"), 16, 'Z', (0, 0, 0))
+    k.lathe([(.176, -.015), (.182, 0), (.176, .015)], m("logam#9aa0a6"), 16, 'Z', (0, 0, .10))
+    k.lathe([(.176, -.015), (.182, 0), (.176, .015)], m("logam#9aa0a6"), 16, 'Z', (0, 0, .32))
+    B((0, -.176, .21), (.14, .006, .12), "plastik#2a6ab0")
+    for s in (-1, 1):
+        k.tube([(s * .11, 0, .50), (s * .185, 0, .47), (s * .175, 0, .38)], .012, m("logam#9aa0a6"), 5)
+
+
+def pupuk():
+    k.box((0, 0, .09), (.60, .42, .18), m("kain#eceade"), .06, 3)
+    B((0, 0, .181), (.34, .24, .004), "polos#3f8a34")
+    B((0, 0, .184), (.18, .08, .004), "polos#f0e8c0")
+
+
+for n, f in (("kol", kol), ("kentang", kentang), ("teh", teh), ("susu", susu), ("pupuk", pupuk), ("ikan", ikan), ("garam", garam), ("kelapa", kelapa), ("rumput_laut", rumput_laut), ("barang", barang), ("jaring", jaring_ikan), ("perabot", perabot), ("elektronik", elektronik), ("paket", paket), ("minuman", minuman), ("bambu", bambu), ("apel", apel), ("sayur", sayur), ("galon", lambda: galon((0, 0, 0))), ("kayu", kayu), ("bata", bata), ("sembako", sembako), ("semen", semen)):
     if WHICH and n not in WHICH:
         continue
     reset()

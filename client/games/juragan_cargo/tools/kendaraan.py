@@ -20,7 +20,7 @@ from kd_shell import Shell, inner_lining
 args = sys.argv[sys.argv.index("--") + 1:]
 OUT = args[0]
 RENDER = args[args.index("--render") + 1] if "--render" in args else ""
-PICKUP = ["badak", "tupai", "kerbau", "banteng", "gajah"]
+PICKUP = ["badak", "tupai", "kerbau", "banteng", "gajah", "kudanil", "rusa"]
 LALU = ["hatch", "minibus", "truk"]
 WHICH = [a for a in args[1:] if a in PICKUP + LALU] or PICKUP + LALU
 
@@ -65,6 +65,8 @@ def pickup(name):
     c = m.C
     others = [kd_kabin.setir(m.KABIN), wheel(c["R"], c["WB"], gaya=m.KABIN["roda"])]
     others += kd_kabin.wiper(sh, *m.KABIN.get("wiper", (m.ST[3][8][2] + .045,)))
+    if hasattr(m, "tambahan"):      # bagian bergerak lain, mis. daun pintu boks
+        others += m.tambahan(sh)
     finish(name, parts, others)
     k = m.KABIN
     return c["TX"], c["AF"], c["AR"], c["R"], (.37 * k["sx"], .30 + k["dy"], 1.42 + k["dz"])

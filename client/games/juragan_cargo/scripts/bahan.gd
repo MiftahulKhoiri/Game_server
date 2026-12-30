@@ -24,6 +24,8 @@ const DUNIA := {
 	"paving": ["paving", 0.45, "ffffff", 0.92, 0.0, false, false],
 	"kaca_gedung": ["kaca_gedung", 0.083, "ffffff", 0.12, 0.2, false, false],
 	"keramik": ["keramik", 0.42, "ffffff", 0.35, 0.0, false, false],
+	"daun_teh": ["daun_teh", 0.5, "ffffff", 0.9, 0.0, false, false],
+	"kebun_petak": ["kebun_petak", 0.25, "ffffff", 0.95, 0.0, false, false],
 	"samping": ["samping", 0.104, "ffffff", 0.92, 0.0, false, false],
 	"warna": ["", 1.0, "ffffff", 0.85, 0.0, false, false],
 	"warna_licin": ["", 1.0, "ffffff", 0.35, 0.0, false, false],
@@ -42,6 +44,7 @@ const MOBIL := {
 	"besi": ["141517", 0.35, 0.5], "velg": ["a4a7ac", 0.85, 0.32], "ban": ["111112", 0.0, 0.9],
 	"interior": ["3a3c42", 0.0, 0.75], "interior_terang": ["8c8477", 0.0, 0.8], "jok": ["4a4240", 0.0, 0.9],
 	"lantai_bak": ["6a6d70", 0.55, 0.5], "boks": ["cfd2d4", 0.15, 0.45],
+	"terpal": ["1c5796", 0.0, 0.92], "terpal2": ["123a63", 0.0, 0.95], "tali": ["d8a83a", 0.0, 0.9],
 }
 const LAMPU := {
 	"lampu_depan": ["f2f2ea", "fff1d0"], "lampu_sorot": ["e8e8dc", "fff6e0"], "lampu_rem": ["8a0a0a", "ff1a10"],

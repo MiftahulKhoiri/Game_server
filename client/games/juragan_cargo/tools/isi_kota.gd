@@ -269,7 +269,7 @@ func _jalan_layang(ind: Node) -> void:
 				_balok(a, b, w * 2.0 + 0.3, h + 0.6, Vector3.DOWN * (0.12 + (h + 0.6) * 0.5))
 			else:
 				_balok(a, b, w * 2.0 + 0.3, 0.9, Vector3.DOWN * 0.57)
-				if absf(a.z) > 5.0 and i % 8 == 0:
+				if absf(a.z) > 8.4 and i % 8 == 0:
 					for g in [-0.55, 0.55]:
 						var q: Vector3 = a + kn * w * g
 						_balok(q - Vector3(0, 0, 0.45), q + Vector3(0, 0, 0.45), 0.9, h + 0.2, Vector3.DOWN * (h * 0.5 + 0.8))
@@ -295,7 +295,7 @@ func _tumbuhan() -> void:
 				var a: Vector3 = j.arah(s)
 				var pos: Vector3 = j.di(s) + Vector3(-a.z, 0, a.x).normalized() * float(sisi) * (j.lebar * 0.5 + TROT - 0.7)
 				pos.y = 5.0
-				if _di_layang(ji, s) or _dekat_simpul(pos, 21.0) or _depan_lapak(ji, s, sisi):
+				if _di_layang(ji, s) or _dekat_simpul(pos, 22.0) or _depan_lapak(ji, s, sisi):
 					continue
 				if _dekat(n, pos, 6.0):
 					continue
@@ -548,7 +548,7 @@ func _simpang() -> void:
 			data.append({"j": [e[0][0], e[1][0]], "s": [e[0][1], e[1][1]], "muka": muka, "geser": i * 4.7, "tiang": tiang})
 	p.akar.set_meta("lampu_lalin", data)
 	# penunjuk arah: [x, z, menghadap x, z, papan]
-	for r in [[215.0, 157.8, 1, 0, 1], [97.8, 100.0, 0, 1, 8], [-97.8, 60.0, 0, -1, 4], [-60.0, -157.8, -1, 0, 5], [60.0, -142.2, 1, 0, 4], [-210.0, 7.4, 1, 0, 1], [130.0, -7.4, -1, 0, 7], [8.0, 257.8, 1, 0, 2], [257.8, 60.0, 0, 1, 6], [257.8, -60.0, 0, -1, 7], [-257.8, 128.0, 0, 1, 9]]:
+	for r in [[215.0, 158.8, 1, 0, 1], [98.8, 100.0, 0, 1, 8], [-98.8, 60.0, 0, -1, 4], [-60.0, -158.8, -1, 0, 5], [60.0, -141.2, 1, 0, 4], [-210.0, 8.4, 1, 0, 1], [130.0, -8.4, -1, 0, 7], [11.0, 258.8, 1, 0, 2], [258.8, 60.0, 0, 1, 6], [258.8, -60.0, 0, -1, 7], [-258.8, 128.0, 0, 1, 9]]:
 		_papan(int(r[4]), Transform3D(Basis.looking_at(Vector3(r[2], 0, r[3]), Vector3.UP), Vector3(r[0], 5.05, r[1])), 3.0, 0.75, 2.7)
 
 
@@ -576,14 +576,14 @@ func _tepi_jalan(_ind: Node) -> void:
 			var naik := _di_layang(ji, s)
 			if naik:
 				pos = c + kanan * sisi * (j.lebar * 0.5 + 0.35)
-			if not _dekat_simpul(pos, 13.0):
+			if not _dekat_simpul(pos, 14.0):
 				taruh("lampu_kota", Transform3D(Basis.looking_at(-kanan * sisi, Vector3.UP), pos), "kecil", "")
 				if not naik:
 					_kotak_tiang(pos, 0.12)
 				lampu.append([pos.x - kanan.x * sisi * 2.0, pos.y + 6.7, pos.z - kanan.z * sisi * 2.0])
 			if ji in [3, 4, 5]:      # tiang listrik hanya di jalan kecil
 				var tl: Vector3 = c + kanan * (j.lebar * 0.5 + 2.3)
-				if n % 2 == 0 and not _dekat_simpul(tl, 12.0):
+				if n % 2 == 0 and not _dekat_simpul(tl, 13.0):
 					taruh("tiang_listrik", Transform3D(Basis.looking_at(a, Vector3.UP), tl), "besar", "")
 					_kotak_tiang(tl, 0.16)
 					kabel.append(tl)
@@ -605,10 +605,10 @@ func _tambahan(ind: Node) -> void:
 	for q: Dictionary in p.pads:
 		if q.t.get("jenis", "") == "taman":
 			_isi_taman(q, ind)
-	for h in [[0, -118.0, 158.4, 0, -1], [0, 122.0, -158.4, 0, 1], [1, -98.4, -122.0, 1, 0], [1, 98.4, 118.0, -1, 0], [2, 60.0, 8.0, 0, -1], [0, 258.4, -118.0, -1, 0]]:      # halte: jalan, x, z, hadap
+	for h in [[0, -118.0, 159.4, 0, -1], [0, 122.0, -159.4, 0, 1], [1, -99.4, -122.0, 1, 0], [1, 99.4, 118.0, -1, 0], [2, 60.0, 9.0, 0, -1], [0, 259.4, -118.0, -1, 0]]:      # halte: jalan, x, z, hadap
 		var t := Transform3D(Basis.looking_at(Vector3(h[3], 0, h[4]), Vector3.UP), Vector3(h[1], 5.12, h[2]))
 		taruh("halte", t, "besar", "mesh", "", ind)
-	for r in [[-140.0, 158.6, 0, -1, 0], [140.0, -158.4, 0, 1, 1], [98.6, -40.0, -1, 0, 2], [-98.6, 118.0, 1, 0, 1], [258.6, 40.0, -1, 0, 0]]:
+	for r in [[-140.0, 159.6, 0, -1, 0], [140.0, -159.4, 0, 1, 1], [99.6, -40.0, -1, 0, 2], [-99.6, 118.0, 1, 0, 1], [259.6, 40.0, -1, 0, 0]]:
 		taruh("reklame%d" % r[4], Transform3D(Basis.looking_at(Vector3(r[2], 0, r[3]), Vector3.UP) * Basis(Vector3.UP, PI * 0.5), Vector3(r[0], 5.1, r[1])), "besar", "")
 	_kampung_dalam()
 	_pedagang_jalan()
@@ -648,7 +648,7 @@ func _pedagang_jalan() -> void:
 			var kn := Vector3(-a.z, 0, a.x).normalized() * sisi
 			var o: Vector3 = j.di(s) + kn * (j.lebar * 0.5 + 1.75)
 			s += 61.0
-			if _dekat_simpul(o, 17.0) or _di_layang(ji, s - 61.0) or _depan_lapak(ji, s - 61.0, sisi) or _pot.any(func(q: Vector3) -> bool: return q.distance_to(o) < 3.2):
+			if _dekat_simpul(o, 18.0) or _di_layang(ji, s - 61.0) or _depan_lapak(ji, s - 61.0, sisi) or _pot.any(func(q: Vector3) -> bool: return q.distance_to(o) < 3.2):
 				continue
 			o.y = 5.14
 			taruh("pedagang%d" % (n % 3), _hadap(o, -kn), "kecil", "kotak")

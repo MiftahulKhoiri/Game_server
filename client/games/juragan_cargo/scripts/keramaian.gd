@@ -7,6 +7,8 @@ const Warga := preload("res://games/juragan_cargo/scripts/warga.gd")
 var dunia: Node3D
 var pemain: RigidBody3D
 var klakson := 0.0
+var npc: Array = []               # warga di lapak (dibuat permainan.gd)
+var _hindar: Dictionary = {}      # orang -> geseran sementara menjauhi kendaraan
 var diam: Array[Node3D] = []
 var pejalan: Array[Dictionary] = []
 var anak: Array[Dictionary] = []
@@ -86,7 +88,7 @@ func siapkan(d: Node3D, p: RigidBody3D, mutu: int) -> void:
 		var jl2 = dunia.jalan[int(pl[i][0])]
 		pejalan.append({"w": w, "j": jl2, "s": float(pl[i][1]), "awal": float(pl[i][1]), "arah": 1 if i % 2 == 0 else -1, "sisi": 1.0 if i % 3 else -1.0, "laju": _rng.randf_range(1.0, 1.4), "minggir": 0.0})
 		w.position = _tepi(jl2, pejalan[-1])
-	for q: Array in dunia.info.get("warga_jalan", []):      # pedagang dan pembelinya
+	for q: Array in dunia.info.get("warga_jalan", []):      # pedagang dan pembelinya, petani dan pemetik teh
 		if ringan and diam.size() % 2 == 1:
 			continue
 		_berdiri(q[4], Vector3(q[0], q[1], q[2]), q[3])
@@ -122,12 +124,69 @@ func _process(dt: float) -> void:
 		return
 	_t += dt
 	klakson = maxf(0.0, klakson - dt)
+	for w in _hindar:      # gerak biasa dihitung dari tempat asli, bukan tempat menghindar
+		w.position -= _hindar[w]
 	var kam := get_viewport().get_camera_3d()
 	var o: Vector3 = kam.global_position if kam != null else Vector3.ZERO
 	for w in diam:
 		_dekat(w, o)
 	_jalan_kaki(dt, o)
 	_main_bola(dt, o)
+	_menghindar(dt)
+
+
+## Telolet: orang di sekitar melambai dari tempatnya (tidak mendekat ke jalan); anak-anak paling dulu. Mengembalikan jumlahnya.
+func sambut() -> int:
+	var n := 0
+	for w: Node3D in diam + npc + pejalan.map(func(e: Dictionary) -> Node3D: return e.w) + anak.map(func(e: Dictionary) -> Node3D: return e.w):
+		if is_instance_valid(w) and pemain != null and w.position.distance_to(pemain.global_position) < 38.0:
+			w.lambai = 3.6 + (0.6 if w.nama.begins_with("anak") else 0.0)
+			n += 1
+	return n
+
+
+## Semua orang menepi dari jalur kendaraan pemain yang mendekat, dan tidak pernah tersentuh bodinya.
+func _menghindar(dt: float) -> void:
+	if pemain == null or not pemain.is_inside_tree():
+		return
+	var t := pemain.global_transform
+	var balik := t.affine_inverse()
+	var hw: float = pemain.data.ukuran[0] * 0.5 + 0.35      # termasuk spion
+	var hl: float = pemain.data.ukuran[2] * 0.5
+	var v: float = pemain.laju
+	var samping := Vector3(t.basis.x.x, 0, t.basis.x.z).normalized()
+	var orang: Array = diam.duplicate()
+	orang.append_array(npc)
+	for e in pejalan:
+		orang.append(e.w)
+	for e in anak:
+		orang.append(e.w)
+	for w: Node3D in orang:
+		if not is_instance_valid(w):
+			continue
+		var g: Vector3 = _hindar.get(w, Vector3.ZERO)
+		var b := w.position
+		if g == Vector3.ZERO and b.distance_squared_to(t.origin) > 1600.0:
+			continue
+		var l := balik * (b + g)
+		var sisi := 1.0 if l.x >= 0.0 else -1.0
+		var depan := -l.z * (1.0 if v >= 0.0 else -1.0)      # jarak di arah gerak
+		var tepi := hw + 0.9
+		if absf(v) > 0.8 and absf(l.x) < tepi and depan > -hl - 0.5 and depan < hl + 3.0 + absf(v) * 1.6 and absf(l.y) < 3.0:
+			g = g.move_toward(g + samping * (sisi * tepi - l.x), dt * 6.0)
+		else:
+			var kembali := g.move_toward(Vector3.ZERO, dt * 1.6)
+			var lk := balik * (b + kembali)
+			if absf(lk.x) > tepi + 0.1 or depan < -hl - 2.0 or depan > hl + 4.0 + absf(v) * 1.8:
+				g = kembali
+		l = balik * (b + g)
+		if absf(l.x) < hw + 0.3 and absf(l.z) < hl + 0.5 and absf(l.y) < 3.0:      # sudah sangat dekat: langsung di luar bodi
+			g += samping * (sisi * (hw + 0.3) - l.x)
+		if g.length_squared() < 0.0001:
+			_hindar.erase(w)
+		else:
+			_hindar[w] = g
+			w.position = b + g
 
 
 func _dekat(w: Node3D, o: Vector3) -> bool:

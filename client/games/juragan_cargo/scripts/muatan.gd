@@ -24,6 +24,7 @@ var _z0 := 0.0
 var _z1 := 2.0
 var _lantai := 1.0
 var _dinding := 0.35
+var _boks := false                      # bak tertutup: barang tidak bisa keluar
 var _massa_lalu := -1
 var _acak := RandomNumberGenerator.new()
 
@@ -54,7 +55,7 @@ static func susun(bak: Dictionary, uk: Vector3, jumlah: int) -> Array:
 	return o
 
 
-func isi(k: RigidBody3D, bak: Dictionary, idm: String, jns: Dictionary, jumlah: int) -> void:
+func isi(k: RigidBody3D, bak: Dictionary, idm: String, jns: Dictionary, jumlah: int, terpal := false) -> void:
 	kosongkan()
 	kendaraan = k
 	id = idm
@@ -65,6 +66,7 @@ func isi(k: RigidBody3D, bak: Dictionary, idm: String, jns: Dictionary, jumlah: 
 	_z1 = bak.belakang
 	_lantai = bak.lantai
 	_dinding = bak.dinding
+	_boks = bak.get("tertutup", false) or terpal
 	if _ukuran.z > _z1 - _z0:
 		_lantai += _dinding + 0.02
 		_dinding = 0.12
@@ -80,6 +82,8 @@ func isi(k: RigidBody3D, bak: Dictionary, idm: String, jns: Dictionary, jumlah: 
 	_mm.extra_cull_margin = 3.0
 	add_child(_mm)
 	_buat_tali(bak)
+	if _boks:      # di dalam boks atau di bawah terpal tidak perlu tali
+		_tali.mesh = null
 	_terapkan()
 
 
@@ -184,7 +188,7 @@ func langkah(dt: float) -> void:
 			p.y = alas
 			v.y = -v.y * 0.15 if v.y < -0.6 else 0.0
 		# dinding bak menahan bagian yang lebih rendah dari bibirnya
-		var tertahan := p.y < tepi - 0.03
+		var tertahan := p.y < tepi - 0.03 or _boks
 		if tertahan:
 			if absf(p.x) > _x - hx:
 				p.x = signf(p.x) * maxf(_x - hx, 0.0)
@@ -197,7 +201,7 @@ func langkah(dt: float) -> void:
 			v.z = absf(v.z) * 0.2
 		q.p = p
 		q.v = v
-		if not tertahan and (absf(p.x) > _x + 0.06 or p.z > maxf(_z1, _z0 + hz) + 0.06):
+		if not tertahan and not _boks and (absf(p.x) > _x + 0.06 or p.z > maxf(_z1, _z0 + hz) + 0.06):
 			_lepas(i)
 	# barang selapis tidak saling menembus
 	for i in barang.size():

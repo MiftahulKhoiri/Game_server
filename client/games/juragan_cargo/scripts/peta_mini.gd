@@ -9,13 +9,13 @@ const WARNA_JENIS := {
 	"tpi": Color("3a9ad8"), "pasar_ikan": Color("2fb8a8"), "toko_alat": Color("5a8ae0"), "rumah_makan": Color("e8783a"), "pelabuhan": Color("4a78c8"), "gudang_ikan": Color("a8c8d8"),
 	"tambak_garam": Color("e8ecec"), "koperasi": Color("4ab890"), "kebun_kelapa": Color("8aa83a"), "rumput_laut": Color("a85a5a"), "mercusuar": Color("e85040"), "rumah_nelayan": Color("d8a07a"),
 	"toko_mebel": Color("b8804a"), "toko_elektronik": Color("4a7ae8"), "kantor_paket": Color("f0701c"), "pabrik_minuman": Color("30a878"), "terminal_sayur": Color("5aa838"), "pasar_induk": Color("2fb8a8"),
-	"swalayan": Color("e84848"), "apotek": Color("40c890"), "sekolah": Color("6a9ae0"),
+	"swalayan": Color("e84848"), "apotek": Color("40c890"), "sekolah": Color("6a9ae0"), "kebun_teh": Color("3aa860"), "pabrik_teh": Color("88b848"), "peternakan": Color("c86a4a"), "kios_tani": Color("a8c83a"),
 }
 const HURUF := {"garasi": "G", "pom": "B", "toko_kelontong": "K", "toko_sayur": "S", "pasar": "P", "toko_bangunan": "T", "gudang": "U", "depot_air": "A",
 	"rumah_warga": "R", "rumah_dibangun": "D", "penggergajian": "W", "pabrik_bata": "M", "kebun_apel": "L", "kebun_sayur": "Y",
 	"tpi": "I", "pasar_ikan": "P", "toko_alat": "J", "rumah_makan": "N", "pelabuhan": "H", "gudang_ikan": "U", "tambak_garam": "M", "koperasi": "O", "kebun_kelapa": "K", "rumput_laut": "L",
 	"mercusuar": "C", "rumah_nelayan": "R",
-	"toko_mebel": "M", "toko_elektronik": "E", "kantor_paket": "Q", "pabrik_minuman": "F", "terminal_sayur": "Y", "pasar_induk": "P", "swalayan": "S", "apotek": "+", "sekolah": "Z"}
+	"toko_mebel": "M", "toko_elektronik": "E", "kantor_paket": "Q", "pabrik_minuman": "F", "terminal_sayur": "Y", "pasar_induk": "P", "swalayan": "S", "apotek": "+", "sekolah": "Z", "kebun_teh": "E", "pabrik_teh": "F", "peternakan": "C", "kios_tani": "V"}
 
 var info: Dictionary
 var garis: Array = []          # [PackedVector2Array, PackedByteArray, lebar jalan]
@@ -157,7 +157,7 @@ func _draw() -> void:
 			draw_texture_rect(gambar, Rect2(_ke(Vector2(b[0], b[1])), Vector2(b[2] - b[0], b[3] - b[1]) * skala), false)
 	else:
 		draw_circle(tg, r, Color(0.07, 0.11, 0.09, 0.78), true, -1.0, true)
-	var lb := maxf(4.0, 7.4 * skala)
+	var lb := maxf(4.0, float(info.get("lebar", 9.4)) * skala)
 	for lapis_g in 2:
 		for e in garis:
 			_gambar_jalan(e, lapis_g, r, tg)

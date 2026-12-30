@@ -2,6 +2,25 @@
 
 Riwayat rilis sebelum v0.84.0 ada di pesan commit dan tag Git (`git log --oneline`).
 
+## Juragan Cargo 1.1.0 (30 Desember 2026)
+
+- **Peta keempat: Pegunungan & Kebun Sayur** (3 km berkelok menanjak + 5 cabang, 25 misi): kebun berteras, kebun teh, jembatan jurang,
+  air terjun, kabut pagi. Muatan baru: kol, kentang, teh, susu, pupuk. Jumlah 92 misi, 23 jenis muatan.
+- **Dua kendaraan**: truk sayur **Rusa Gunung** (bak lukisan, lampu hias) dan truk boks **Kuda Nil** (muatan tidak kena hujan dan tidak
+  bisa jatuh, pintu belakang membuka saat muat).
+- **Terpal** segitiga, ikat, atau kotak dengan pilihan warna dan motif untuk truk bak terbuka. **Goyang oleng** Mati/Sedang/Kuat: ayunan
+  tampilan saja, mengecil di dekat lalu lintas dan tempat ramai, tanpa hadiah.
+- **Variasi untuk semua kendaraan** (menu Modifikasi bergambar): 3 model ban, 5 model pelek, 4 bumper depan, lampu atap/kabut/samping dan
+  cahaya bawah (6 warna, 3 gaya nyala yang lembut), klakson truk besar dan 3 telolet karangan sendiri. Orang di sekitar melambai saat telolet.
+- **Terpal hujan**: saat hujan turun di perjalanan, sopir menepi, berhenti, lalu menutup bak dengan terpal (10 detik, batas waktu berhenti
+  dan ditambah 60 detik). Barang peka air yang dibiarkan basah hanya kehilangan bonus dan 10% bayaran. Boks dan truk berterpal sudah aman.
+- **Semua jalan lebih lebar** 20-30% di ketiga peta lama; papan, tiang, dan bangunan ikut mundur.
+- **Radio mobil** (dari 1.0.1 yang tidak dirilis): 10 lagu orisinal dan domain publik.
+- **Bonus rapi** (20%): barang utuh, tidak ada yang jatuh, dan tepat waktu. Batas waktunya longgar untuk truk penuh yang berjalan 25 km/jam;
+  tiba lebih cepat tidak menambah apa pun. Datang lewat waktu tetap dibayar penuh, hanya tanpa bonus (potongan 20% dihapus). Tiga syaratnya tampil saat barang diterima. Pejalan dan warga menepi dari kendaraan.
+- Kata-kata penerima barang memuji antaran rapi dan tepat waktu, bukan mengebut. Progres 1.0.0 terbaca utuh.
+- Tanpa APK baru. FPS di HP belum diukur.
+
 ## The Last Dragon 2 1.0.0 — game terpisah, tampilan realistis (29 Desember 2026)
 
 Game baru `the_last_dragon_2`, berdampingan dengan The Last Dragon pertama (`adventure`, tetap 2.0.0). Progres, folder simpanan, dan cadangan

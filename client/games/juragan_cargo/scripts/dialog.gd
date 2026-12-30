@@ -10,6 +10,13 @@ var _teks: Label
 var _nama: Label
 var _tempat: Label
 var _baris: HBoxContainer
+var _syarat: HBoxContainer
+var syarat: Array = []:            # [[teks, tercapai], ...] ditampilkan bersama balon terakhir
+	set(v):
+		syarat = v
+		if visible:
+			_isi_syarat()
+			_tata.call_deferred()
 var _panel: PanelContainer
 var _huruf := 0.0
 
@@ -37,6 +44,9 @@ func siapkan() -> void:
 	_teks.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_teks.custom_minimum_size = Vector2(0, 92)
 	v.add_child(_teks)
+	_syarat = HBoxContainer.new()
+	_syarat.add_theme_constant_override("separation", 34)
+	v.add_child(_syarat)
 	_baris = HBoxContainer.new()
 	_baris.alignment = BoxContainer.ALIGNMENT_END
 	_baris.add_theme_constant_override("separation", 16)
@@ -58,6 +68,7 @@ func buka(nama: String, tempat: String, balon: Array, pilihan: Array) -> void:
 	_balon = balon
 	_pilihan = pilihan
 	_i = 0
+	syarat = []
 	visible = true
 	_isi()
 
@@ -74,8 +85,29 @@ func _isi() -> void:
 		for i in range(_pilihan.size() - 1, -1, -1):
 			var p: Array = _pilihan[i]
 			_baris.add_child(_lebar(UI.tombol(p[0], _pilih.bind(p[1]), UI.HIJAU if i == 0 else UI.ABU), 230))
+	_isi_syarat()
 	_tata()
 	_tata.call_deferred()
+
+
+## Tiga syarat bonus dengan tanda: centang hijau bila tercapai, garis abu-abu bila belum.
+func _isi_syarat() -> void:
+	UI.bersihkan(_syarat)
+	_syarat.visible = not syarat.is_empty() and _i == _balon.size() - 1
+	if not _syarat.visible:
+		return
+	_syarat.add_child(UI.label("Bonus:", 24, UI.PUDAR))
+	for q: Array in syarat:
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 10)
+		var t := Control.new()
+		t.custom_minimum_size = Vector2(34, 34)
+		t.draw.connect(func() -> void:
+			t.draw_circle(Vector2(17, 17), 16, UI.HIJAU if q[1] else Color("5a6470"), true, -1.0, true)
+			t.draw_polyline(PackedVector2Array([Vector2(9, 18), Vector2(15, 24), Vector2(25, 11)]) if q[1] else PackedVector2Array([Vector2(10, 17), Vector2(24, 17)]), Color.WHITE, 4.0, true))
+		h.add_child(t)
+		h.add_child(UI.label(q[0], 24, Color.WHITE if q[1] else UI.PUDAR))
+		_syarat.add_child(h)
 
 
 func _lebar(b: Button, w: float) -> Button:

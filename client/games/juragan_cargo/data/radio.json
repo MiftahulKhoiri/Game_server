@@ -1,0 +1,66 @@
+{
+	"_ket": "Lagu radio, urut putar. cocok = peta yang memakai lagu itu sebagai pembuka (hujan dan menu punya lagu sendiri). Berkas: assets/musik/<id>.ogg, dibuat tools/musik.py.",
+	"menu": "pulang",
+	"lagu": [
+		{
+			"id": "berangkat",
+			"judul": "Berangkat Antar Barang",
+			"jenis": "orisinal",
+			"cocok": "gunung"
+		},
+		{
+			"id": "pagi",
+			"judul": "Pagi di Desa",
+			"jenis": "orisinal",
+			"cocok": "desa"
+		},
+		{
+			"id": "bintang",
+			"judul": "Kelip Bintang",
+			"jenis": "tradisional",
+			"cocok": ""
+		},
+		{
+			"id": "ombak",
+			"judul": "Ombak Menari",
+			"jenis": "orisinal",
+			"cocok": "pantai"
+		},
+		{
+			"id": "jakob",
+			"judul": "Kakak Jacques",
+			"jenis": "tradisional",
+			"cocok": ""
+		},
+		{
+			"id": "kota",
+			"judul": "Kota Ramai",
+			"jenis": "orisinal",
+			"cocok": "kota"
+		},
+		{
+			"id": "gembira",
+			"judul": "Nada Gembira",
+			"jenis": "tradisional",
+			"cocok": ""
+		},
+		{
+			"id": "hujan",
+			"judul": "Hujan Rintik",
+			"jenis": "orisinal",
+			"cocok": ""
+		},
+		{
+			"id": "dayung",
+			"judul": "Dayung Perahu",
+			"jenis": "tradisional",
+			"cocok": ""
+		},
+		{
+			"id": "pulang",
+			"judul": "Pulang ke Garasi",
+			"jenis": "orisinal",
+			"cocok": ""
+		}
+	]
+}

@@ -6,6 +6,7 @@ const NAMA := ["Luar", "Kabin", "Bebas"]
 var sasaran: RigidBody3D
 var data: Dictionary
 var mode := 0
+var ayun: Node3D                  # badan truk yang bergoyang: kamera kabin ikut mengayun
 var geser := Vector2.ZERO         # putaran dari usapan jari (radian)
 var _yaw := 0.0
 var _pos := Vector3.ZERO
@@ -55,6 +56,8 @@ func _process(dt: float) -> void:
 	_lepas += dt
 	var t := sasaran.get_global_transform_interpolated() if sasaran.is_physics_interpolated_and_enabled() else sasaran.global_transform
 	if mode == 1:
+		if ayun != null and is_instance_valid(ayun):
+			t = t * ayun.transform
 		if _lepas > 2.5:
 			geser = geser.lerp(Vector2.ZERO, 1.0 - exp(-dt * 3.0))
 		var m: Array = data.kamera.mata

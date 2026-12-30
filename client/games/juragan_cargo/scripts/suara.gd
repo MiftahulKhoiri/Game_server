@@ -10,6 +10,11 @@ var vol := 0.8
 var vol_mesin := 0.8
 var di_kabin := false
 var klakson := false
+var jenis_klakson := ""          # "" biasa, "truk", atau "telolet_1..3" (scripts/variasi.gd)
+var _telolet: AudioStreamPlayer
+var _jeda_telolet := 0.0         # lagu telolet tidak pernah bertumpuk
+
+signal telolet
 var latar := ""                 # suara khas peta: ombak (pantai) atau ramai (kota)
 var kuat_latar := 0.0
 var _p: Dictionary = {}
@@ -18,16 +23,18 @@ var _efek: Array[AudioStreamPlayer] = []
 
 func _ready() -> void:
 	add_to_group("jc_suara")
-	for n in ["mesin_rendah", "mesin_sedang", "mesin_tinggi", "ban_jalan", "ban_selip", "hujan", "angin", "siang", "malam", "klakson", "ombak", "ramai"]:
+	for n in ["mesin_rendah", "mesin_sedang", "mesin_tinggi", "ban_jalan", "ban_selip", "hujan", "angin", "siang", "malam", "klakson", "klakson_truk", "ombak", "ramai"]:
 		var a := AudioStreamPlayer.new()
 		var s: AudioStreamOggVorbis = load(J + n + ".ogg").duplicate()
 		s.loop = true
-		if n == "klakson":
+		if n.begins_with("klakson"):
 			s.loop_offset = 0.1
 		a.stream = s
 		a.volume_db = -80.0
 		add_child(a)
 		_p[n] = a
+	_telolet = AudioStreamPlayer.new()
+	add_child(_telolet)
 	for i in 4:
 		var a := AudioStreamPlayer.new()
 		add_child(a)
@@ -59,10 +66,27 @@ func _atur(n: String, v: float, nada := 1.0) -> void:
 		a.play()
 
 
-func _process(_dt: float) -> void:
+## Klakson sedang terdengar (radio mengecil selama itu).
+func berbunyi() -> bool:
+	return klakson or _telolet.playing
+
+
+## Satu ketukan = satu lagu penuh; ditahan = berulang dengan jeda.
+func _bunyi_telolet(dt: float) -> void:
+	_jeda_telolet = maxf(0.0, _jeda_telolet - dt)
+	if not klakson or not jenis_klakson.begins_with("telolet") or _telolet.playing or _jeda_telolet > 0.0:
+		return
+	_telolet.stream = load(J + jenis_klakson + ".ogg")
+	_telolet.volume_db = linear_to_db(clampf(0.8 * vol, 0.0001, 1.0))
+	_telolet.play()
+	_jeda_telolet = _telolet.stream.get_length() + 0.5
+	telolet.emit()
+
+
+func _process(dt: float) -> void:
 	var k := kendaraan
 	if k == null or not is_instance_valid(k) or k.data.is_empty():
-		for n in ["mesin_rendah", "mesin_sedang", "mesin_tinggi", "ban_jalan", "ban_selip", "klakson", "angin"]:
+		for n in ["mesin_rendah", "mesin_sedang", "mesin_tinggi", "ban_jalan", "ban_selip", "klakson", "klakson_truk", "angin"]:
 			_atur(n, 0.0)
 	else:
 		var hidup: bool = k.mesin_hidup and k.bensin > 0.0 and k.rpm > 200.0
@@ -77,7 +101,9 @@ func _process(_dt: float) -> void:
 		_atur("ban_jalan", clampf(v / 26.0, 0.0, 1.0) * 0.42 * kasar if k.di_tanah > 0 else 0.0, 0.7 + v / 40.0)
 		_atur("ban_selip", clampf((k.selip - 0.12) * 1.3, 0.0, 0.55) if k.di_tanah > 1 and v > 2.0 else 0.0, 0.9 if k.permukaan == "aspal" else 0.55)
 		_atur("angin", clampf((v - 12.0) / 30.0, 0.0, 0.4))
-		_atur("klakson", 0.75 if klakson else 0.0, 1.15 if k.data.id == "tupai" else (0.82 if k.data.id == "kerbau" else 1.0))
+		_bunyi_telolet(dt)
+		_atur("klakson_truk", 0.75 if klakson and jenis_klakson == "truk" else 0.0)
+		_atur("klakson", 0.75 if klakson and jenis_klakson == "" else 0.0, 1.15 if k.data.id == "tupai" else float({"kerbau": 0.82, "gajah": 0.74, "kudanil": 0.70, "rusa": 0.88}.get(k.data.id, 1.0)))
 	if suasana != null and is_instance_valid(suasana):
 		var h: float = suasana.hujan
 		_atur("hujan", h * (0.45 if di_kabin else 0.6))
@@ -95,5 +121,6 @@ func diam() -> void:
 	suasana = null
 	klakson = false
 	latar = ""
+	_telolet.stop()
 	for n in _p:
 		_p[n].stop()

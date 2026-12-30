@@ -252,8 +252,20 @@ PAPAN_KOTA = [
 ]
 
 
+PAPAN_GUNUNG = [
+    ("TERMINAL SAYUR PUNCAK SARI", "panen pagi - kirim pagi", (24, 104, 56), (255, 246, 200)), ("PASAR KABUT PAGI", "sayur - buah - bunga", (20, 92, 104), (255, 246, 210)),
+    ("KOPERASI SUSU LEMBAH HIJAU", "susu segar tiap hari", (236, 242, 246), (24, 92, 150)), ("TOKO BANGUNAN LERENG KOKOH", "semen - pasir - bata - kayu", (24, 62, 128), (255, 255, 255)),
+    ("KIOS TANI SUBUR MAKMUR", "bibit - pupuk - alat kebun", (62, 122, 36), (255, 240, 130)), ("GUDANG SEJUK CEMARA", "simpan sayur tetap segar", (70, 82, 96), (255, 214, 70)),
+    ("TOKO SAYUR BU LINA", "segar dari kebun", (28, 110, 52), (255, 255, 240)), ("KEBUN KOL PAK ENGKOS", "kol - selada - wortel", (54, 118, 44), (255, 255, 226)),
+    ("KEBUN KENTANG BU IMAS", "kentang gunung pilihan", (120, 78, 36), (255, 238, 196)), ("KEBUN TEH EMBUN PAGI", "petik pucuk muda", (26, 96, 62), (240, 255, 220)),
+    ("PABRIK TEH EMBUN PAGI", "teh hijau - teh hitam", (238, 240, 226), (30, 96, 56)), ("PETERNAKAN LEMBAH HIJAU", "sapi perah sehat", (150, 52, 36), (255, 250, 236)),
+    ("WARUNG NEGERI AWAN", "teh hangat - jagung bakar", (190, 140, 20), (40, 24, 10)), ("SAUNG MAKAN TEPI TEBING", "nasi liwet - sup hangat", (110, 58, 26), (255, 236, 190)),
+    ("GARASI JURAGAN CARGO", "cabang Pegunungan", (30, 34, 42), (255, 150, 40)), ("POM JURAGAN PEGUNUNGAN", "isi bensin di sini", (214, 92, 16), (255, 255, 255)),
+]
+
+
 def signs():
-    for n, d in (("papan_nama", PAPAN), ("papan_pantai", PAPAN_PANTAI), ("papan_kota", PAPAN_KOTA)):
+    for n, d in (("papan_nama", PAPAN), ("papan_pantai", PAPAN_PANTAI), ("papan_kota", PAPAN_KOTA), ("papan_gunung", PAPAN_GUNUNG)):
         atlas_papan(n, d)
     pelat()
 
@@ -306,6 +318,64 @@ RAMBU_KOTA = [
     ("JALAN LINGKAR", "gudang - pasar", -1), ("JALAN LINGKAR", "gudang - pasar", 1), ("SEKOLAH TUNAS KOTA", "belajar dengan gembira", 0), ("MASJID RAYA AN NUR", "Alun-alun Kota", 0),
     ("SELAMAT DATANG", "KOTA HARAPAN JAYA", 0), ("LAPANGAN KOTA", "ayo olahraga", 0), ("LAMPU LALU LINTAS", "siap berhenti", 2), ("AWAS ANAK", "kurangi kecepatan", 2),
 ]
+
+
+RAMBU_GUNUNG = [
+    ("KAMPUNG CEMARA", "sekolah - masjid - lapangan", -1), ("KAMPUNG CEMARA", "sekolah - masjid - lapangan", 1), ("KEBUN SAYUR", "Pak Engkos", -1), ("KEBUN SAYUR", "Pak Engkos", 1),
+    ("KEBUN TEH", "Embun Pagi", -1), ("KEBUN TEH", "Embun Pagi", 1), ("LEMBAH TERNAK", "sapi perah", -1), ("LEMBAH TERNAK", "sapi perah", 1),
+    ("BUKIT AWAN", "kebun kentang - vila", -1), ("BUKIT AWAN", "kebun kentang - vila", 1), ("SD NEGERI CEMARA", "belajar - bermain - berbagi", 0), ("MASJID AL HIKMAH", "Kampung Cemara", 0),
+    ("SELAMAT DATANG", "DATARAN TINGGI CEMARA", 0), ("LAPANGAN CEMARA", "ayo olahraga", 0), ("AWAS HEWAN", "kurangi kecepatan", 2), ("AWAS KABUT", "nyalakan lampu - pelan", 2),
+]
+
+
+def daun_teh():
+    """Permukaan perdu teh rapat dilihat dari atas/samping, bisa diulang."""
+    N = 1024
+    im = Image.new("RGB", (N, N), (22, 52, 22))
+    d = ImageDraw.Draw(im)
+    r = random.Random(31)
+    for i in range(9000):
+        t = i / 9000
+        x, y, a, l = r.uniform(0, N), r.uniform(0, N), r.uniform(0, 6.283), r.uniform(15, 27)
+        g = (.42 + .62 * t) * r.uniform(.82, 1.14)
+        c = (70, 124, 44) if r.random() < .80 else ((128, 172, 62) if t > .5 else (52, 98, 40))
+        c = tuple(int(min(255, v * g)) for v in c)
+        for dx in (-N, 0, N):
+            for dy in (-N, 0, N):
+                if -40 < x + dx < N + 40 and -40 < y + dy < N + 40:
+                    X, Y = x + dx, y + dy
+                    ux, uy = math.cos(a) * l, math.sin(a) * l
+                    vx, vy = -math.sin(a) * l * .34, math.cos(a) * l * .34
+                    d.polygon([(X - ux, Y - uy), (X - ux * .2 + vx, Y - uy * .2 + vy), (X + ux, Y + uy), (X - ux * .2 - vx, Y - uy * .2 - vy)], fill=c)
+                    d.line([(X - ux, Y - uy), (X + ux, Y + uy)], fill=tuple(int(min(255, v * 1.25)) for v in c), width=1)
+    return im
+
+
+def kebun_petak():
+    """Guludan sayur dilihat dari atas: 5 baris x 8 tanaman per 4 m, tanah gembur gelap di antaranya. Bisa diulang."""
+    N = 1024
+    y, x = np.mgrid[0:N, 0:N] / N
+    baris = np.abs((y * 5) % 1 - .5) * 2
+    n = np.asarray(Image.open(f"{RAW}/farm_soil_d.jpg").convert("RGB").resize((N, N), Image.LANCZOS)).astype(float)
+    n = n * (1.05 - .5 * np.clip((baris - .62) * 3, 0, 1))[..., None] * np.array([1.0, .86, .74])
+    im = Image.fromarray(n.clip(0, 255).astype("uint8"))
+    d = ImageDraw.Draw(im)
+    r = random.Random(8)
+    for b in range(5):
+        for k in range(8):
+            cx, cy = (k + .5) * 128 + r.uniform(-8, 8), (b + .5) * 204.8 + r.uniform(-7, 7)
+            R0 = r.uniform(62, 78)
+            for ring, (f, w) in enumerate(((1.0, (74, 124, 58)), (.80, (96, 150, 72)), (.58, (126, 178, 92)), (.36, (160, 204, 120)))):
+                m = 9 - ring
+                for q in range(m):
+                    a = q * 6.283 / m + ring * .5 + r.uniform(-.15, .15)
+                    g = r.uniform(.86, 1.12)
+                    x0, y0 = cx + math.cos(a) * R0 * f * .52, cy + math.sin(a) * R0 * f * .52
+                    rr = R0 * f * .50
+                    d.ellipse((x0 - rr, y0 - rr, x0 + rr, y0 + rr), fill=tuple(int(min(255, v * g)) for v in w), outline=tuple(int(v * .62) for v in w), width=2)
+                    d.line((cx, cy, cx + math.cos(a) * R0 * f * .95, cy + math.sin(a) * R0 * f * .95), fill=tuple(int(min(255, v * 1.22)) for v in w), width=3)
+            d.ellipse((cx - 13, cy - 13, cx + 13, cy + 13), fill=(196, 226, 150))
+    return im
 
 
 def rambu(daftar=None):
@@ -419,8 +489,9 @@ def keramik():
 def susun():
     """Semua tekstur bangunan (4x4 @1024) menjadi satu Texture2DArray (urutan = LAPIS di scripts/gabung.gd)."""
     L = ["polos", "plester", "bata", "beton", "genteng", "genteng_tua", "seng", "papan", "papan_tua", "kayu", "ubin", "tanah", "batu", "kulit_kayu", "kulit_kelapa", "papan_nama",
-         "papan_pantai", "rambu_pantai", "papan_kota", "rambu_kota", "paving", "kaca_gedung", "keramik", "samping"]
-    im = Image.new("RGB", (4096, 6144), "white")
+         "papan_pantai", "rambu_pantai", "papan_kota", "rambu_kota", "paving", "kaca_gedung", "keramik", "samping",
+         "papan_gunung", "rambu_gunung", "daun_teh", "kebun_petak"]
+    im = Image.new("RGB", (4096, 7168), "white")
     im.paste(rambu(), (0, 0))      # lapisan 0: atlas rambu
     for i, n in enumerate(L[1:], 1):
         if n in PBR:
@@ -434,6 +505,12 @@ def susun():
             q = rambu(RAMBU_PANTAI)
         elif n == "rambu_kota":
             q = rambu(RAMBU_KOTA)
+        elif n == "rambu_gunung":
+            q = rambu(RAMBU_GUNUNG)
+        elif n == "daun_teh":
+            q = daun_teh()
+        elif n == "kebun_petak":
+            q = kebun_petak()
         elif n == "kaca_gedung":
             q = kaca_gedung()
         elif n == "samping":
@@ -536,13 +613,24 @@ if sys.argv[3:] == ["jauh"]:      # setelah tools/bangun_pohon.gd: isi warna di 
         h.paste(bleed(q.crop((i * 256, 0, i * 256 + 256, 512))), (i * 256, 0))
     h.save(f"{OUT}/pohon_jauh.png")
     sys.exit()
+if sys.argv[3:4] == ["tambah_gunung"]:      # tambah baris ke-7 tanpa mengubah lapisan lama: argumen ke-4 = susun_d.jpg asal (24 lapisan)
+    a = Image.open(sys.argv[4]).convert("RGB").crop((0, 0, 4096, 6144))
+    h = Image.new("RGB", (4096, 7168))
+    h.paste(a, (0, 0))
+    atlas_papan("papan_gunung", PAPAN_GUNUNG)
+    for i, q in enumerate((Image.open(f"{OUT}/papan_gunung.png").convert("RGB"), rambu(RAMBU_GUNUNG), daun_teh(), kebun_petak())):
+        h.paste(q, (i * 1024, 6144))
+        q.resize((512, 512)).save(f"/tmp/lapis{i}.png")
+    os.remove(f"{OUT}/papan_gunung.png")
+    h.save(f"{OUT}/susun_d.jpg", quality=93)
+    sys.exit()
 pbr()
 noise_tex()
 signs()
 dash()
 susun()
 flora()
-PAKAI = {"pasir_d", "pasir_jalan_d", "paving_d", "aspal_d", "aspal_n", "batu_d", "beton_d", "beton_n", "beton_orm", "derau", "flora", "hutan_d", "panel", "pelat", "pohon_jauh", "rumput_d", "rumput_n", "susun_d", "tanah_d", "tanah_jalan_d", "tanah_jalan_n"}
+PAKAI = {"lukisan_bak", "pasir_d", "pasir_jalan_d", "paving_d", "aspal_d", "aspal_n", "batu_d", "beton_d", "beton_n", "beton_orm", "derau", "flora", "hutan_d", "panel", "pelat", "pohon_jauh", "rumput_d", "rumput_n", "susun_d", "tanah_d", "tanah_jalan_d", "tanah_jalan_n"}
 for f in os.listdir(OUT):      # BUANG: bahan antara yang sudah masuk susun_d / flora, supaya paket kecil
     if f.split(".")[0] not in PAKAI:
         os.remove(f"{OUT}/{f}")

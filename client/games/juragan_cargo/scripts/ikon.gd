@@ -95,6 +95,12 @@ static func gambar(k: CanvasItem, n: String, c: Vector2, u: float, w: Color, tek
 		"jeda":
 			k.draw_rect(Rect2(c + Vector2(-0.6, -0.75) * u, Vector2(0.42, 1.5) * u), w)
 			k.draw_rect(Rect2(c + Vector2(0.18, -0.75) * u, Vector2(0.42, 1.5) * u), w)
+		"radio":
+			_poli(k, c, u, [[-0.42, -0.72], [0.82, -0.95], [0.82, -0.55], [-0.42, -0.32]], w)
+			_garis(k, c, u, [[-0.34, -0.6], [-0.34, 0.55]], w, 0.17)
+			_garis(k, c, u, [[0.74, -0.8], [0.74, 0.35]], w, 0.17)
+			k.draw_circle(c + Vector2(-0.6, 0.58) * u, u * 0.33, w, true, -1.0, true)
+			k.draw_circle(c + Vector2(0.48, 0.38) * u, u * 0.33, w, true, -1.0, true)
 		"kembali":
 			_poli(k, c, u, [[-0.95, -0.05], [-0.2, -0.75], [-0.2, 0.65]], w)
 			k.draw_arc(c + Vector2(0.05, 0.25) * u, u * 0.62, -1.6, 1.3, 16, w, u * 0.24, true)

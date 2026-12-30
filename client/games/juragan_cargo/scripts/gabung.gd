@@ -4,7 +4,8 @@ extends RefCounted
 
 const Bahan := preload("res://games/juragan_cargo/scripts/bahan.gd")
 const LAPIS := ["polos", "plester", "bata", "beton", "genteng", "genteng_tua", "seng", "papan", "papan_tua", "kayu", "ubin", "tanah", "batu", "kulit_kayu", "kulit_kelapa", "papan_nama",
-	"papan_pantai", "rambu_pantai", "papan_kota", "rambu_kota", "paving", "kaca_gedung", "keramik", "samping"]
+	"papan_pantai", "rambu_pantai", "papan_kota", "rambu_kota", "paving", "kaca_gedung", "keramik", "samping",
+	"papan_gunung", "rambu_gunung", "daun_teh", "kebun_petak"]
 const LAMPU := ["lampu_depan", "lampu_sorot", "lampu_rem", "sein_kiri", "sein_kanan", "lampu_mundur"]
 const SKALA := {"papan_mobil": 0.9}
 
@@ -71,7 +72,7 @@ static func arti(nama: String, dinding := "") -> Array:
 		return [0, 1.0, Color("0b0f11"), 0.06, 0.3]
 	if lalu_lintas and b == "pelat":
 		return [0, 1.0, Color("e8e8e4"), 0.5, 0.0]
-	if b in ["cat", "kaca", "panel", "pelat"]:
+	if b in ["cat", "kaca", "panel", "pelat", "lukis"]:
 		return []
 	if b == "jendela_nyala":
 		return [0, 1.0, Color("26323a"), 2.0, 0.0]
@@ -182,7 +183,7 @@ static func ringkas(m: ArrayMesh, rasio: float) -> ArrayMesh:
 		var best: PackedInt32Array = a[Mesh.ARRAY_INDEX]
 		for l in im.get_surface_lod_count(0):
 			var ix := im.get_surface_lod_indices(0, l)
-			if ix.size() >= ingin * 0.7 and absf(ix.size() - ingin) < absf(best.size() - ingin):
+			if m.surface_get_name(s) != "lukis" and ix.size() >= ingin * 0.7 and absf(ix.size() - ingin) < absf(best.size() - ingin):
 				best = ix
 		# buang titik yang tidak dipakai lagi
 		var peta := {}

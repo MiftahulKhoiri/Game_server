@@ -56,7 +56,9 @@ static func alasan_tidak_bisa(m: Dictionary, k: Dictionary) -> String:
 
 
 ## Bayaran akhir. utuh + rusak + hilang = jumlah. Barang rusak dibayar separuh.
-static func bayaran(m: Dictionary, utuh: int, rusak: int, detik: float, basah: bool) -> Dictionary:
+## Bonus rapi: semua barang utuh, tidak ada yang pernah jatuh (juga bila sudah dimuat kembali), dan tiba dalam batas waktu.
+## Tiba jauh lebih cepat dari batas tidak menambah apa pun; terlambat hanya berarti tanpa bonus, bayaran pokok tetap penuh.
+static func bayaran(m: Dictionary, utuh: int, rusak: int, detik: float, basah: bool, jatuh := 0) -> Dictionary:
 	var a := json("misi")
 	var jml := int(m.jumlah)
 	var bagian := (utuh + rusak * 0.5) / float(jml)
@@ -65,12 +67,12 @@ static func bayaran(m: Dictionary, utuh: int, rusak: int, detik: float, basah: b
 	var kena_basah: bool = basah and bool(muatan(m.muatan).takut_hujan)
 	var bonus := 0.0
 	var potong := 0.0
-	if telat:
-		potong += pokok * float(a.potong_terlambat)
 	if kena_basah:
 		potong += pokok * float(a.potong_basah)
-	if utuh == jml and not telat and not kena_basah:
-		bonus = pokok * float(a.bonus_cepat)
+	jatuh = maxi(jatuh, jml - utuh - rusak)
+	var syarat := {"utuh": utuh == jml and not kena_basah, "tidak_jatuh": jatuh == 0, "tepat": not telat}
+	if syarat.utuh and syarat.tidak_jatuh and syarat.tepat:
+		bonus = pokok * float(a.bonus_rapi)
 	var st := "utuh"
 	if utuh < jml:
 		st = "kurang"
@@ -81,7 +83,12 @@ static func bayaran(m: Dictionary, utuh: int, rusak: int, detik: float, basah: b
 	elif bonus > 0.0:
 		st = "senang"
 	var total := int(roundf((pokok + bonus - potong) / 500.0)) * 500
-	return {"total": maxi(total, 0), "pokok": int(pokok), "bonus": int(bonus), "potong": int(potong), "keadaan": st, "hilang": jml - utuh}
+	return {"total": maxi(total, 0), "pokok": int(pokok), "bonus": int(bonus), "potong": int(potong), "keadaan": st, "hilang": jml - utuh, "syarat": syarat}
+
+
+## 390 -> "6:30"
+static func menit(detik: float) -> String:
+	return "%d:%02d" % [int(detik) / 60, int(detik) % 60]
 
 
 static func isi_teks(t: String, v: Dictionary) -> String:

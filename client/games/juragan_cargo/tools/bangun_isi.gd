@@ -8,7 +8,7 @@ const Bahan := preload("res://games/juragan_cargo/scripts/bahan.gd")
 const Gabung := preload("res://games/juragan_cargo/scripts/gabung.gd")
 const Tumbuh := preload("res://games/juragan_cargo/tools/tumbuhan.gd")
 const GLB := "res://games/juragan_cargo/tools/glb/"
-const JAUHAN := ["ruko_a", "ruko_b", "ruko_c", "ruko_d", "ruko_e", "rumah_a", "rumah_b", "rumah_d", "rumah_n", "rumah_p"]      # punya versi jauh <nama>_j
+const JAUHAN := ["ruko_a", "ruko_b", "ruko_c", "ruko_d", "ruko_e", "rumah_a", "rumah_b", "rumah_d", "rumah_n", "rumah_p", "rumah_gunung"]      # punya versi jauh <nama>_j
 const PETAK := {"rumah": 62.0, "rumahj": 62.0, "besar": 62.0, "kecil": 62.0, "dekat": 75.0, "rendah": 45.0, "jauh": 220.0}
 const RENDAH := ["padi", "padi_tua", "sayur", "rumput", "bunga"]
 
@@ -107,7 +107,9 @@ func _sel(kel: String, o: Vector3):
 ## Letakkan model ke petak. tabrak: "" tidak ada, "mesh" bentuk asli, "kotak" kotak pembatas.
 func taruh(nama: String, t: Transform3D, kel := "besar", tabrak := "mesh", dinding := "", ind: Node = null, papan := -1) -> void:
 	var m := mesh_glb(nama)
-	Gabung.papan_ganti = [p.spek.papan_bahan if papan < 100 else p.spek.rambu_bahan, papan % 100, p.spek.rambu_bahan] if p.spek.has("papan_bahan") else []
+	if kel == "kecil" and nama != "lampu_jalan" and p.dari_tepi(t.origin.x, t.origin.z) < (1.5 if nama == "umbul" else 0.9):
+		return      # benda halaman tidak boleh berdiri di badan jalan
+	Gabung.papan_ganti = [p.spek.papan_bahan if papan < 100 else ("papan_nama" if papan >= 200 else p.spek.rambu_bahan), papan % 100, p.spek.rambu_bahan] if p.spek.has("papan_bahan") else []
 	if kel == "besar" and nama in JAUHAN:
 		_sel("rumah", t.origin).tambah(m, t, dinding)
 		_sel("rumahj", t.origin).tambah(mesh_glb(nama + "_j"), t, dinding)
@@ -259,6 +261,12 @@ func _hiasan_tempat(q: Dictionary) -> void:
 
 ## Papan rambu (atlas kedua, scripts/gabung.gd lapisan 80) bertiang; muka menghadap -Z transform.
 func _papan(idx: int, t: Transform3D, w: float, h: float, tinggi: float) -> void:
+	for i in 16:      # lapak di tikungan: sudut depannya bisa menjorok ke jalan
+		var a: Vector3 = t * Vector3(-w * 0.5, 0, 0)
+		var b: Vector3 = t * Vector3(w * 0.5, 0, 0)
+		if minf(p.dari_tepi(a.x, a.z), p.dari_tepi(b.x, b.z)) > 0.35:
+			break
+		t.origin += t.basis.z * 0.5
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var u0 := (idx % 2) * 0.5 + 0.004
@@ -298,8 +306,14 @@ func _simpang() -> void:
 		var kanan := Vector3(-a.z, 0, a.x)
 		var sisi := 1.0 if (c.di(12.0) - c.di(0.0)).dot(kanan) > 0.0 else -1.0
 		for arah in [1.0, -1.0]:
-			var s: float = c.simpang - arah * 9.5
-			var o: Vector3 = p.jalur.di(s) + kanan * sisi * (p.jalur.lebar * 0.5 + 2.2)
+			var o := Vector3.ZERO
+			var mundur := 10.8
+			while mundur < 60.0:      # cabang yang miring: papan mundur sampai seluruhnya di luar kedua jalan
+				var s: float = c.simpang - arah * (mundur if mundur < 26.0 else mundur - 3.0)
+				o = p.jalur.di(s) + kanan * sisi * (p.jalur.lebar * 0.5 + 2.2) * (1.0 if mundur < 26.0 else -1.0)      # cabang sejajar: pindah ke seberang, jauh dari tempat truk berputar
+				if [-1.6, 0.0, 1.6].all(func(g: float) -> bool: return p.dari_tepi(o.x + kanan.x * g, o.z + kanan.z * g) > 0.4):
+					break
+				mundur += 1.0
 			o.y = p.h_di(o.x, o.z)
 			var ke_kanan: bool = sisi * arah > 0.0
 			_papan(int(p.spek.cabang[i].papan) + (1 if ke_kanan else 0), Transform3D(Basis.looking_at(-a * arah, Vector3.UP), o), 3.0, 0.75, 2.5)
@@ -352,15 +366,18 @@ func _tepi_jalan(ind: Node) -> void:
 		var kanan := Vector3(-a.z, 0, a.x)
 		var desa: bool = p.di_rentang(s, p.spek.get("lampu_t", [[0, 5.0], [16.6, 99]]))
 		if n % 9 == 0:       # tiang listrik kiri jalan
-			var pos: Vector3 = c - kanan * (j.lebar * 0.5 + 1.5)
+			var dekat_simpang: bool = p.cabang.any(func(q) -> bool: return absf(j.beda(s, q.simpang)) < 26.0)      # beri ruang truk panjang berputar
+			var pos: Vector3 = c - kanan * (j.lebar * 0.5 + (6.5 if dekat_simpang else 1.5))
+			if dekat_simpang and _di_muka(pos, 1.5):      # halaman tempat tetap kosong
+				pos = c - kanan * (j.lebar * 0.5 + 1.5)
 			pos.y = p.h_di(pos.x, pos.z) - 0.1
-			if p.di_rentang(s, p.spek.get("listrik_t", [[0, 5.6], [14.6, 99]])) and p.jarak_sungai(pos.x, pos.z) > 1.0 and not _mulut(s, 6.0):
+			if p.di_rentang(s, p.spek.get("listrik_t", [[0, 5.6], [14.6, 99]])) and p.jarak_sungai(pos.x, pos.z) > 1.0 and not _mulut(s, 8.0):
 				taruh("tiang_listrik", Transform3D(Basis.looking_at(a, Vector3.UP), pos), "besar", "")
 				_kotak_tiang(pos, 0.16)
 				kabel.append(pos)
 			else:
 				kabel.append(Vector3.INF)
-		if desa and n % 9 == 5 and not _mulut(s, 6.0):
+		if desa and n % 9 == 5 and not _mulut(s, 8.0):
 			var pos: Vector3 = c + kanan * (j.lebar * 0.5 + 1.5)
 			pos.y = p.h_di(pos.x, pos.z) - 0.05
 			if p.jarak_sungai(pos.x, pos.z) > 1.0:
@@ -371,9 +388,9 @@ func _tepi_jalan(ind: Node) -> void:
 			for sisi in [-1.0, 1.0]:
 				var luar: Vector3 = c + kanan * sisi * (j.lebar * 0.5 + 11.0)
 				var pos: Vector3 = c + kanan * sisi * (j.lebar * 0.5 + 1.5)
-				if _mulut(s, 9.0) or _di_muka(pos, 1.0):
+				if _mulut(s, 10.5) or _di_muka(pos, 1.0):
 					continue
-				if p.h_di(luar.x, luar.z) < c.y - 2.4:
+				if p.h_di(luar.x, luar.z) < c.y - float(p.spek.get("pagar_turun", 2.4)):
 					var k2: Vector3 = kanan * sisi
 					var naik: Vector3 = j.arah(s)
 					# sumbu X searah jalan, sisi gelombang (+Y Blender = -Z) menghadap jalan
@@ -457,13 +474,19 @@ func _balok(a: Vector3, b: Vector3, lebar: float, tinggi: float, naik: Vector3) 
 
 
 func _jembatan(ind: Node) -> void:
+	for q: Array in p.jembs:
+		_satu_jembatan(ind, q[0], q[1])
+
+
+func _satu_jembatan(ind: Node, sa: float, sb: float) -> void:
 	var j = p.jalur
 	_jst = SurfaceTool.new()
 	_jst.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_jtab = PackedVector3Array()
 	var w: float = j.lebar * 0.5 + 0.4
-	var s: float = p.jemb_a - 3.0
+	var s: float = sa - 3.0
 	var i := 0
-	while s < p.jemb_b + 3.0:
+	while s < sb + 3.0:
 		var a: Vector3 = j.di(s)
 		var b: Vector3 = j.di(s + 2.0)
 		var t: Vector3 = j.arah(s)
@@ -478,20 +501,25 @@ func _jembatan(ind: Node) -> void:
 			_balok(ka, kb, 0.10, 0.10, Vector3.UP * 1.02)
 			_balok(ka, kb, 0.07, 0.07, Vector3.UP * 0.66)
 			_balok(ka - t * 0.09, ka + t * 0.09, 0.18, 1.0, Vector3.UP * 0.6)
-			if i % 6 == 3:
+			if i % 6 == 3 and a.y - p.h_di(a.x, a.z) < 9.0:      # jurang dalam memakai lengkung baja, bukan tiang
 				var pl: Vector3 = a + kn * sisi * 0.6 * w
 				_balok(pl - t * 0.4, pl + t * 0.4, 0.8, 7.5, Vector3.DOWN * 4.3)
 		s += 2.0
 		i += 1
 	var m := _jst.commit()
 	m.surface_set_material(0, _nama("beton"))
-	_sel("besar", j.di((p.jemb_a + p.jemb_b) * 0.5)).tambah(m)
+	_sel("besar", j.di((sa + sb) * 0.5)).tambah(m)
 	p._tabrakan(_jtab, "beton", ind)
 
 
 # --- Tumbuhan ---------------------------------------------------------------------------------------
 
 func tanam(jenis: String, t: Transform3D, warna := Color.WHITE) -> void:
+	if jenis in ["pohon_a", "pohon_b", "pohon_c", "kelapa", "mangga", "bambu", "cemara", "pisang"] and p.dari_tepi(t.origin.x, t.origin.z) < 9.0:
+		for c in p.cabang:      # seberang simpang tajam dibiarkan lapang untuk truk panjang yang berputar
+			var o: Vector3 = p.jalur.di(c.simpang)
+			if Vector2(o.x - t.origin.x, o.z - t.origin.z).length() < 24.0:
+				return
 	_tanam.append([jenis, t, warna])
 
 
@@ -550,7 +578,7 @@ func _tumbuhan() -> void:
 			if tepi < 40.0 and y < 16.0:
 				k = rng.randf()
 				jn = "kelapa" if k < 0.34 else ("mangga" if k < 0.62 else ("bambu" if k < 0.76 else jn))
-			if (dj < 6.4 and jn != "kelapa") or _dekat(n, pos, 4.0):
+			if (dj < p.jalur.lebar * 0.5 + 2.7 and jn != "kelapa") or _dekat(n, pos, 4.0):
 				continue
 			tanam(jn, _acak(pos, 0.75, 1.25), _rona())
 		elif r < 0.25 + hutan * 0.6 and y < 22.0 and dj < 90.0 and rng.randf() < 0.30:
@@ -628,7 +656,7 @@ func _rumput() -> void:
 			for q in 13:
 				var sisi := 1.0 if q % 2 == 0 else -1.0
 				var pos: Vector3 = c + k * sisi * (j.lebar * 0.5 + 1.25 + pow(rng.randf(), 1.9) * 17.0) + a * rng.randf_range(-1, 1)
-				if p.di_teras(pos.x, pos.z) >= 0.0 or p.jarak_sungai(pos.x, pos.z) < 0.6 or p.dari_tepi(pos.x, pos.z) < 1.1 or _di_muka(pos, -1.6):
+				if p.di_teras(pos.x, pos.z) >= 0.0 or p.jarak_sungai(pos.x, pos.z) < 0.6 or p.dari_tepi(pos.x, pos.z) < 1.1 or p.jurang(pos.x, pos.z)[1] < 11.0 or _di_muka(pos, -1.6):
 					continue
 				pos.y = p.h_di(pos.x, pos.z) - 0.04
 				var w := _rona(0.14) * 1.12

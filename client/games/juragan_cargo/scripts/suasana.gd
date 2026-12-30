@@ -26,6 +26,7 @@ var basah := 0.0
 var malam := false
 var bahan_basah: Array[ShaderMaterial] = []
 var bahan_air: Array[ShaderMaterial] = []
+var bahan_terjun: ShaderMaterial        # air terjun peta gunung
 var matahari: DirectionalLight3D
 var env: Environment
 var langit: ShaderMaterial
@@ -99,8 +100,7 @@ func _process(dt: float) -> void:
 		if cuaca_acak:
 			_t_cuaca -= dt
 			if _t_cuaca <= 0.0:
-				hujan_tuju = 0.0 if hujan_tuju > 0.0 else (_rng.randf_range(0.55, 1.0) if _rng.randf() < 0.45 else 0.0)
-				_t_cuaca = _rng.randf_range(70, 130) if hujan_tuju > 0.0 else _rng.randf_range(140, 300)
+				_ganti_cuaca()
 	hujan = move_toward(hujan, hujan_tuju, dt / 9.0)
 	basah = move_toward(basah, 1.0 if hujan > 0.15 else 0.0, dt / (14.0 if hujan > 0.15 else 55.0))
 	_t += dt
@@ -113,6 +113,12 @@ func _process(dt: float) -> void:
 		if k != null:
 			tirai.global_transform = Transform3D(Basis.IDENTITY, k.global_position)
 		(tirai.material_override as ShaderMaterial).set_shader_parameter("kuat", hujan)
+
+
+## Cuaca acak: hujan atau cerah berganti. Setelah satu menit pertama peluang hujan 45%, lalu tiap 2 sampai 5 menit.
+func _ganti_cuaca() -> void:
+	hujan_tuju = 0.0 if hujan_tuju > 0.0 else (_rng.randf_range(0.55, 1.0) if _rng.randf() < 0.45 else 0.0)
+	_t_cuaca = _rng.randf_range(100, 170) if hujan_tuju > 0.0 else _rng.randf_range(120, 260)
 
 
 func atur_hujan(v: float, langsung := false) -> void:
@@ -168,7 +174,13 @@ func terapkan() -> void:
 	env.ambient_light_energy = c[7] * 2.05 * tm * lerpf(1.0, 0.95, h)
 	env.fog_light_color = (c[1] as Color).lerp(mendung, h)
 	env.fog_light_energy = 1.0
-	env.fog_density = lerpf(0.0011 * float(wajah.get("kabut", 1.0)), 0.0062, h) * jarak_kabut
+	var pagi := smoothstep(5.0, 6.2, jam) * (1.0 - smoothstep(7.2, 9.4, jam)) * float(wajah.get("kabut_pagi", 0.0))
+	env.fog_density = lerpf(0.0011 * float(wajah.get("kabut", 1.0)) * (1.0 + 3.4 * pagi), 0.0062, h) * jarak_kabut
+	if wajah.has("kabut_pagi"):      # lautan kabut di lembah, selalu di bawah kamera sehingga jalan tetap jelas
+		env.fog_height_density = 0.010 + 0.035 * pagi + 0.012 * h
+		_kabut_lembah()
+	if bahan_terjun != null:
+		bahan_terjun.set_shader_parameter("terang", lerpf(1.0, 0.30, mlm) * lerpf(1.0, 0.72, h))
 	for bm in bahan_basah:
 		bm.set_shader_parameter("basah", basah)
 	for bm in bahan_air:
@@ -176,6 +188,11 @@ func terapkan() -> void:
 	if m != malam:
 		malam = m
 		malam_berubah.emit(m)
+
+
+func _kabut_lembah() -> void:
+	var k := get_viewport().get_camera_3d() if is_inside_tree() else null
+	env.fog_height = minf(k.global_position.y - 11.0, 60.0) if k != null else 0.0
 
 
 func gelap() -> bool:

@@ -4,7 +4,7 @@
 	"papan_bahan": "papan_pantai",
 	"rambu_bahan": "rambu_pantai",
 	"batas": [-510, -362, 510, 250],
-	"lebar_jalan": 7.4,
+	"lebar_jalan": 9.4,
 	"tanah": "pasir_d",
 	"bahu": "pasir_jalan_d",
 	"rona": {"rona_rumput": [0.94, 0.95, 0.82], "rona_tanah": [0.66, 0.65, 0.61]},
@@ -22,7 +22,7 @@
 	},
 	"air": {"tinggi": 0.0, "lebar": 60, "telaga": [-128, -20, 52], "sungai": [[-128, -20, 60], [-134, 40, 54], [-138, 100, 66], [-146, 150, 90], [-150, 190, 120]]},
 	"jembatan": {"t": 19.32, "panjang": 104},
-	"lebar_cabang": 5.6,
+	"lebar_cabang": 7.4,
 	"cabang": [
 		{"id": "nelayan", "nama": "Kampung Nelayan", "t": 0.62, "papan": 0, "titik": [[7, 139, 3.4], [20, 154, 2.9], [52, 159, 2.8], [92, 157, 2.8], [136, 145, 2.8]]},
 		{"id": "pelabuhan", "nama": "Pelabuhan", "t": 3.42, "papan": 2, "titik": [[302, 48, 3.7], [326, 74, 3.2], [350, 86, 3.0], [372, 88, 3.0]]},

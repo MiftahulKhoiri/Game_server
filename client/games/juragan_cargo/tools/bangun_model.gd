@@ -6,17 +6,18 @@ extends SceneTree
 const J := "res://games/juragan_cargo/"
 const Gabung := preload("res://games/juragan_cargo/scripts/gabung.gd")
 const Bahan := preload("res://games/juragan_cargo/scripts/bahan.gd")
-const KEND := ["badak", "tupai", "kerbau", "banteng", "gajah"]
+const KEND := ["badak", "tupai", "kerbau", "banteng", "gajah", "kudanil", "rusa"]
 const LALU := ["hatch", "minibus", "truk", "sepedamotor"]
 
 
 func _initialize() -> void:
 	await process_frame
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(J + "assets/model"))
+	var pilih := OS.get_cmdline_user_args()      # nama model tertentu saja; kosong = semua
 	for f in DirAccess.get_files_at(ProjectSettings.globalize_path(J + "tools/glb")):
-		if not f.ends_with(".glb"):
-			continue
 		var nm := f.get_basename()
+		if not f.ends_with(".glb") or not pilih.is_empty() and pilih[0] != "x" and not nm in pilih:
+			continue
 		if nm in KEND or nm in LALU:
 			_kendaraan(nm)
 		elif nm.begins_with("hewan_"):

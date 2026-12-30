@@ -26,6 +26,7 @@ const UI := preload("res://games/juragan_cargo/scripts/ui.gd")
 
 var sp                              # simpanan
 var suara: Node
+var radio: Node                     # radio.gd milik main.gd (boleh kosong)
 var dunia: Node3D
 var k: RigidBody3D
 var tampilan: Node3D
@@ -51,6 +52,19 @@ var peta_besar: Control
 var keadaan := "bebas"
 var misi: Dictionary = {}
 var waktu := 0.0
+var tertutup := false               # terpal hujan terpasang di bak
+var waktu_tambah := 0.0             # kelonggaran batas waktu untuk menepi dan menutup muatan
+var kena_hujan := false             # hujan turun selama antaran ini
+var _ajak := 0                      # ajakan menutup terpal yang sudah diberikan
+var _lama_hujan := 0.0
+var _pasang := -1.0                 # detik animasi terpal hujan berjalan, -1 = tidak
+var _buka_terpal := false           # animasi membuka (bukan memasang)
+var _supir: Node3D
+var _panel_terpal: Control
+var _batang_terpal: ProgressBar
+var _sein_lalu := 0
+var _bunyi_terpal := 0.0
+var pernah_jatuh := 0              # barang yang sempat jatuh sejak berangkat, juga yang sudah dimuat kembali
 var basah_dtk := 0.0
 var dibayar := false                # bayar tepat sekali per misi
 var lampu := false
@@ -65,6 +79,7 @@ var _anim_lalu := -1
 var _jarak_lalu := 0.0
 var _habis := false
 var petunjuk: Control
+var _gelap := -1.0
 var _guling := 0.0                  # detik terbalik/miring parah
 var _macet := 0.0                   # detik gas ditekan tetapi tidak bergerak
 var _acak := RandomNumberGenerator.new()
@@ -88,11 +103,13 @@ func mulai(simpanan, id_peta: String, id_misi := "", snd: Node = null) -> void:
 	tampilan.hemat = int(sp.atur.grafis) == 0 or (int(sp.atur.grafis) < 0 and int(sp.atur.mutu_auto) <= 0)
 	tampilan.siapkan(d, Data.warna(sp.warna_di(d.id)))
 	tampilan.gaya(sp.gaya_di(d.id))
+	tampilan.terpal(sp.gaya_di(d.id))
 	muatan = Muatan.new()
 	k.add_child(muatan)
 	muatan.jatuh.connect(_ada_jatuh)
 	k.kena_benturan.connect(_benturan)
 	var t: Transform3D = dunia.awal()
+	t.origin += -t.basis.z * clampf(float(d.kamera.jauh) - 7.2, 0.0, 3.4)      # truk panjang lebih maju: kamera di belakangnya tidak di dalam garasi
 	k.taruh(t.origin, t.basis)
 	lalu = LaluLintas.new()
 	add_child(lalu)
@@ -122,6 +139,7 @@ func mulai(simpanan, id_peta: String, id_misi := "", snd: Node = null) -> void:
 	keramaian = Keramaian.new()
 	add_child(keramaian)
 	keramaian.siapkan(dunia, k, 0 if tampilan.hemat else 1)
+	keramaian.npc = warga.values()
 	hewan.bunyi.connect(func(j: String, p: Vector3) -> void:
 		if suara != null:
 			suara.sekali(j, clampf(9.0 / maxf(p.distance_to(k.global_position), 6.0), 0.05, 0.7), _acak.randf_range(0.9, 1.12)))
@@ -136,6 +154,7 @@ func mulai(simpanan, id_peta: String, id_misi := "", snd: Node = null) -> void:
 	kamera = Kamera.new()
 	add_child(kamera)
 	kamera.pasang(k, d)
+	kamera.ayun = tampilan.ayun
 	kamera.current = true
 	lapis = CanvasLayer.new()
 	add_child(lapis)
@@ -160,6 +179,8 @@ func mulai(simpanan, id_peta: String, id_misi := "", snd: Node = null) -> void:
 	if suara != null:
 		suara.kendaraan = k
 		suara.suasana = dunia.suasana
+		suara.jenis_klakson = str(sp.gaya_di(d.id).get("klakson", ""))
+		suara.telolet.connect(_telolet)
 		suara.latar = {"pantai": "ombak", "kota": "ramai"}.get(dunia.id, "")
 	if id_misi != "":
 		pilih_misi(id_misi)
@@ -178,6 +199,8 @@ func terapkan_atur() -> void:
 	dunia.grafis(mutu)
 	tampilan.cat.set_shader_parameter("bening", 0.0 if mutu == 0 else 1.0)
 	hud.tampil_fps = bool(a.fps)
+	tampilan.oleng = float(a.oleng)
+	hud.radio_nyala(bool(a.radio))
 	dunia.suasana.cuaca_acak = a.cuaca == "acak"
 	if a.cuaca == "cerah":
 		dunia.suasana.hujan_tuju = 0.0
@@ -224,6 +247,8 @@ func _pilih(a: Array) -> String:
 
 func _bicara(id: String, balon: Array, pilihan: Array) -> void:
 	terkunci = true
+	if radio != null:
+		radio.bicara = true
 	hud.aktif = false
 	hud.lepas_semua()
 	hud.visible = false
@@ -238,15 +263,26 @@ func _bicara(id: String, balon: Array, pilihan: Array) -> void:
 
 ## Kamera percakapan: orangnya di depan, bangunan tempatnya dan kendaraan terlihat di belakang.
 func _kamera_dialog(id: String, w: Node3D) -> void:
-	var q: Dictionary = dunia.tempat(id)
-	var a := Vector3(q.arah[0], 0, q.arah[1])                 # ke jalan
+	var td: Dictionary = dunia.tempat(id)
+	var a := Vector3(td.arah[0], 0, td.arah[1])                 # ke jalan
 	var o: Vector3 = w.global_position
 	var ke_pusat: Vector3 = a.cross(Vector3.UP)
 	if ke_pusat.dot(dunia.pos_tempat(id) - o) < 0.0:
 		ke_pusat = -ke_pusat
 	var tg := 1.15 if w.nama.begins_with("anak") else (1.27 if w.nama == "nenek" else 1.5)
-	var mata := o - ke_pusat * 1.75 + a * 0.95 + Vector3.UP * (tg + 0.08)
-	var pandang := o + ke_pusat * 2.6 - a * 0.75 + Vector3.UP * (tg - 0.95)
+	var mata := Vector3.ZERO
+	var pandang := Vector3.ZERO
+	for q in [[1.0, 1.75, 0.95], [-1.0, 1.75, 0.95], [1.0, 1.1, 1.7], [-1.0, 1.1, 1.7], [1.0, 0.2, 2.0], [1.0, 1.2, 0.7]]:      # sudut pertama yang tidak terhalang
+		var ke: Vector3 = ke_pusat * float(q[0])
+		mata = o - ke * float(q[1]) + a * float(q[2]) + Vector3.UP * (tg + 0.08)
+		pandang = o + ke * 2.6 - a * 0.75 + Vector3.UP * (tg - 0.95)
+		var arah: Vector3 = mata - (o + Vector3.UP * tg)
+		var bebas := true
+		for tinggi in [tg, tg - 0.45]:      # bak mobil parkir yang rendah juga menghalangi
+			var dari: Vector3 = o + Vector3.UP * tinggi
+			bebas = bebas and get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(dari, dari + arah * 1.35)).is_empty()
+		if bebas:
+			break
 	kamera.look_at_from_position(mata, pandang)
 	kamera.fov = 60.0
 	w.lihat = kamera
@@ -259,6 +295,8 @@ func _kamera_dialog(id: String, w: Node3D) -> void:
 
 func _tutup_bicara(id: String) -> void:
 	terkunci = false
+	if radio != null:
+		radio.bicara = false
 	hud.visible = true
 	hud.aktif = true
 	kamera.set_process(true)
@@ -297,18 +335,227 @@ func _terima() -> void:
 		petunjuk._tamat()
 	keadaan = "muat"
 	terkunci = true
-	muatan.isi(k, k.data.bak, misi.muatan, Data.muatan(misi.muatan), int(misi.jumlah))
+	muatan.isi(k, k.data.bak, misi.muatan, Data.muatan(misi.muatan), int(misi.jumlah), berterpal())
+	tampilan.terpal({})      # dibuka selama memuat
 	muatan.gerak = false
 	muatan.tampil(0)
 	_anim = 0.0
 	_anim_lalu = 0
 
 
+## Terpal terpasang di bak terbuka truk: muatan tertahan dan hampir tidak kena hujan.
+func berterpal() -> bool:
+	return k.data.kelas == "truk" and not k.data.bak.get("tertutup", false) and str(sp.gaya_di(sp.dipakai).get("terpal", "")) != ""
+
+
+## Muatan tidak kena hujan: boks, terpal modifikasi, atau terpal hujan yang sudah dipasang.
+func aman_hujan() -> bool:
+	return k.data.bak.get("tertutup", false) or berterpal() or tertutup
+
+
+const LAMA_PASANG := 10.0           # detik; sengaja agak lama supaya terasa
+const LAMA_BUKA := 6.0
+const BASAH_TENGGANG := 90.0        # detik kehujanan tanpa penutup sebelum barang peka air menjadi basah
+
+
+## Ajakan ramah saat hujan turun di perjalanan; batas waktu dilonggarkan sekali supaya tidak perlu terburu-buru.
+func _periksa_hujan(dt: float) -> void:
+	if keadaan != "ke_tujuan" or dunia.suasana.hujan < 0.2:
+		return
+	kena_hujan = true
+	_lama_hujan += dt
+	if aman_hujan():
+		if _ajak == 0:
+			_ajak = 9
+			hud.pesan("Hujan! Tenang, muatannya sudah tertutup rapat.", 4.0)
+		return
+	if _ajak == 0:
+		_ajak = 1
+		waktu_tambah += 60.0
+		if not sp.atur.hujan_info:      # petunjuk lengkap hanya sekali
+			sp.atur.hujan_info = true
+			simpan()
+			hud.pesan("Hujan! Menepi ke kiri dan berhenti dulu, lalu ketuk Tutup terpal. Santai saja, batas waktunya ditambah.", 9.0)
+		else:
+			hud.pesan("Hujan! Menepi dulu, tutup muatan dengan terpal.", 6.0)
+	elif _ajak == 1 and _lama_hujan > 40.0:
+		_ajak = 2
+		hud.pesan("Masih hujan, Juragan. Menepi sebentar dan tutup muatannya, ya." if Data.muatan(misi.muatan).takut_hujan else "Muatan ini tahan air, tetapi tetap lebih rapi bila ditutup terpal.", 5.0)
+
+
+func _aksi_terpal() -> String:
+	if keadaan != "ke_tujuan" or _pasang >= 0.0 or k.kmj() > 8.0 or k.data.bak.get("tertutup", false) or berterpal():
+		return ""
+	if not tertutup and dunia.suasana.hujan > 0.12:
+		return "Tutup terpal"
+	return "Buka terpal" if tertutup and dunia.suasana.hujan < 0.05 else ""
+
+
+## Boleh memasang hanya bila berhenti penuh di tepi kiri jalan atau di halaman, bukan di simpang.
+func _tempat_aman() -> String:
+	if k.kmj() > 0.8:
+		return "Berhenti dulu sampai benar-benar diam, ya."
+	var pj: Array = dunia.cari_jalan(k.global_position)
+	var j = dunia.jalan[pj[0]]
+	if j.jarak_ke(k.global_position, pj[1]) < j.lebar * 0.5 - 2.0:
+		return "Menepi sedikit lagi ke kiri supaya aman, ya."
+	return ""
+
+
+func mulai_terpal() -> bool:
+	var a := _aksi_terpal()
+	if a == "":
+		return false
+	var halangan := _tempat_aman()
+	if halangan != "":
+		hud.pesan(halangan, 3.0)
+		return false
+	_buka_terpal = a == "Buka terpal"
+	_pasang = 0.0
+	_bunyi_terpal = 0.0
+	terkunci = true
+	_sein_lalu = tampilan.sein
+	tampilan.sein = 2
+	hud.lepas_semua()
+	hud.aktif = false
+	hud.visible = false
+	if not _buka_terpal:
+		var slot := []
+		for q in muatan.barang:
+			if q.ada:
+				slot.append(q.slot)
+		tampilan.terpal_hujan(sp.gaya_di(sp.dipakai), slot, muatan._ukuran)
+		tampilan.majukan_terpal(0.0, 0.0)
+	_supir = Warga.new()
+	add_child(_supir)
+	_supir.siapkan("pemuda", 0.0)
+	_supir.position = _letak_supir(0.0)
+	kamera.set_process(false)
+	_panel_terpal = PanelContainer.new()
+	_panel_terpal.theme = UI.tema()
+	lapis.add_child(_panel_terpal)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	_panel_terpal.add_child(v)
+	v.add_child(UI.label("Membuka terpal..." if _buka_terpal else "Memasang terpal...", 32, Color("ffc04a"), true))
+	_batang_terpal = ProgressBar.new()
+	_batang_terpal.show_percentage = false
+	_batang_terpal.max_value = 1.0
+	_batang_terpal.step = 0.001
+	_batang_terpal.custom_minimum_size = Vector2(620, 26)
+	_batang_terpal.add_theme_stylebox_override("background", UI.kotak(Color(1, 1, 1, 0.16), 10, 0))
+	_batang_terpal.add_theme_stylebox_override("fill", UI.kotak(UI.ORANYE, 10, 0))
+	v.add_child(_batang_terpal)
+	v.add_child(UI.label("Batas waktu berhenti dulu. Santai saja.", 22, UI.PUDAR, true))
+	_panel_terpal.reset_size()
+	var u := _panel_terpal.get_viewport_rect().size
+	_panel_terpal.position = Vector2((u.x - _panel_terpal.size.x) * 0.5, u.y - _panel_terpal.size.y - 26.0)
+	return true
+
+
+## Sopir berjalan di sisi kiri truk (jauh dari lalu lintas): f 0 = pintu kabin, 1 = ujung belakang bak.
+func _letak_supir(f: float) -> Vector3:
+	var b: Dictionary = k.data.bak
+	var x: float = maxf(float(k.data.ukuran[0]) * 0.5, float(b.get("luar", float(b.lebar) * 0.5 + 0.09))) + 0.62
+	var p := k.to_global(Vector3(-x, 0.4, lerpf(float(b.depan) - 1.0, float(b.belakang) + 0.25, f)))
+	var r: Dictionary = get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3.UP * 1.5, p + Vector3.DOWN * 3.0, 1, [k.get_rid()]))
+	if not r.is_empty():
+		p.y = r.position.y
+	return p
+
+
+## Animasi terpal: sopir menarik kain dari depan ke belakang, lalu mengikat tali sambil kembali ke depan.
+func _animasi_terpal(dt: float) -> void:
+	_pasang += dt
+	var lama := LAMA_BUKA if _buka_terpal else LAMA_PASANG
+	var t := _pasang / lama
+	var f: float
+	if _buka_terpal:
+		var u := smoothstep(0.08, 0.92, t)
+		tampilan.majukan_terpal(1.0 - u, 0.0)
+		f = 1.0 - u
+	else:
+		var kain := smoothstep(0.10, 0.60, t)
+		var tali := smoothstep(0.64, 0.94, t)
+		tampilan.majukan_terpal(kain, tali)
+		f = kain if t < 0.62 else 1.0 - 0.85 * tali
+		_bunyi_terpal -= dt
+		if _bunyi_terpal <= 0.0 and t > 0.08 and t < 0.94:
+			_bunyi_terpal = 0.95 if t < 0.60 else 0.62
+			if suara != null:
+				suara.sekali(("kain_1" if _acak.randf() < 0.5 else "kain_2") if t < 0.60 else "tali", 0.8, _acak.randf_range(0.9, 1.1))
+	if _buka_terpal and _bunyi_terpal <= 0.0 and suara != null:
+		_bunyi_terpal = 0.95
+		suara.sekali("kain_2", 0.7, _acak.randf_range(0.85, 1.0))
+	elif _buka_terpal:
+		_bunyi_terpal -= dt
+	var p := _letak_supir(f)
+	var g := p - _supir.position
+	g.y = 0.0
+	_supir.laju = g.length() / maxf(dt, 0.001)
+	_supir.position = p
+	if _supir.laju > 0.15:
+		_supir.arah = atan2(-g.x, -g.z)
+	else:      # menghadap bak
+		var h := k.global_transform.basis.x
+		_supir.arah = atan2(-h.x, -h.z)
+		_supir.laju = 0.0
+	var pj: float = k.data.ukuran[2]
+	var pusat := k.to_global(Vector3(0, float(k.data.bak.lantai) + 0.35, 0.7))
+	var a := lerpf(0.30, 0.85, t)
+	var ke: Vector3 = k.global_transform.basis * Vector3(-cos(a) * (pj * 0.62 + 2.6), pj * 0.24 + 0.9, sin(a) * (pj * 0.62 + 2.6))
+	var r: Dictionary = get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(pusat + Vector3.UP * 0.8, pusat + ke, 1, [k.get_rid()]))
+	kamera.look_at_from_position(pusat + (ke if r.is_empty() else (r.position - pusat) * 0.9), pusat + Vector3.DOWN * 0.75)
+	kamera.fov = 56.0
+	if _batang_terpal != null:
+		_batang_terpal.value = t
+	if t >= 1.0:
+		_selesai_terpal()
+
+
+func _selesai_terpal() -> void:
+	_pasang = -1.0
+	tertutup = not _buka_terpal
+	if _buka_terpal:
+		tampilan.terpal({})
+	else:
+		tampilan.majukan_terpal(1.0, 1.0)
+	muatan._boks = tertutup or berterpal()
+	_supir.queue_free()
+	_supir = null
+	_panel_terpal.queue_free()
+	_panel_terpal = null
+	_batang_terpal = null
+	tampilan.sein = _sein_lalu
+	terkunci = false
+	hud.visible = true
+	hud.aktif = true
+	kamera.set_process(true)
+	kamera.kejut()
+	hud.pesan("Terpal terpasang rapi. Muatan aman dari hujan!" if tertutup else "Terpal dilipat lagi. Siap berangkat!", 4.0)
+	if suara != null and tertutup:
+		suara.sekali("berhasil", 0.6)
+
+
+func _tutup_terpal() -> void:
+	var slot := []
+	for q in muatan.barang:
+		slot.append(q.slot)
+	tampilan.terpal(sp.gaya_di(sp.dipakai), slot, muatan._ukuran if not slot.is_empty() else Vector3.ZERO)
+
+
 func _mulai_antar() -> void:
+	_tutup_terpal()
 	keadaan = "ke_tujuan"
 	terkunci = false
 	muatan.gerak = true
 	waktu = 0.0
+	pernah_jatuh = 0
+	tertutup = false
+	waktu_tambah = 0.0
+	kena_hujan = false
+	_ajak = 0
+	_lama_hujan = 0.0
 	basah_dtk = 0.0
 	hud.pesan("Antar ke %s. Hati-hati di jalan!" % dunia.tempat(misi.ke).nama, 4.0)
 	if suara != null:
@@ -316,7 +563,7 @@ func _mulai_antar() -> void:
 
 
 func hasil() -> Dictionary:
-	return Data.bayaran(misi, muatan.utuh(), muatan.rusak(), waktu, basah_dtk > 20.0)
+	return Data.bayaran(misi, muatan.utuh(), muatan.rusak(), waktu - waktu_tambah, basah_dtk > BASAH_TENGGANG, pernah_jatuh)
 
 
 func _tiba() -> void:
@@ -325,13 +572,16 @@ func _tiba() -> void:
 	v["hilang"] = h.hilang
 	var b := ["Nah, ini dia %s dari %s. Sebentar, saya periksa dulu ya..." % [v.barang, dunia.tempat(misi.dari).nama],
 		Data.isi_teks(_pilih(Data.json("dialog").tiba[dunia.tempat(misi.ke).jenis][h.keadaan]), v)]
+	if kena_hujan and aman_hujan() and h.keadaan in ["senang", "utuh", "terlambat"]:
+		b.append(_pilih(Data.json("dialog").kering["terpal" if not k.data.bak.get("tertutup", false) else "boks"]))
 	var r := "Utuh %d dari %d %s.  Bayaran %s" % [muatan.utuh(), misi.jumlah, v.satuan, Data.rupiah(h.total)]
 	if h.bonus > 0:
-		r += "  (bonus %s)" % Data.rupiah(h.bonus)
+		r += "  (bonus rapi dan tepat waktu %s)" % Data.rupiah(h.bonus)
 	elif h.potong > 0:
 		r += "  (potongan %s)" % Data.rupiah(h.potong)
 	b.append(r)
 	_bicara(misi.ke, b, [["Bongkar dan terima uang", _bongkar]])
+	dialog.syarat = [["Barang utuh", h.syarat.utuh], ["Tidak ada yang jatuh", h.syarat.tidak_jatuh], ["Tepat waktu", h.syarat.tepat]]
 
 
 func _bongkar() -> void:
@@ -339,6 +589,7 @@ func _bongkar() -> void:
 		return
 	_tutup_bicara(misi.ke)
 	keadaan = "bongkar"
+	tampilan.terpal({})
 	terkunci = true
 	muatan.gerak = false
 	_anim = 0.0
@@ -358,6 +609,7 @@ func _selesai() -> void:
 	h["misi"] = misi.id
 	muatan.kosongkan()
 	muatan.gerak = true
+	_tutup_terpal()
 	terkunci = false
 	keadaan = "bebas"
 	_tunda = misi.ke
@@ -372,12 +624,15 @@ func _selesai() -> void:
 func batal_misi() -> void:
 	if keadaan in ["ke_asal", "ke_tujuan"]:
 		muatan.kosongkan()
+		_tutup_terpal()
 		misi = {}
 		keadaan = "bebas"
 		hud.pesan("Pesanan dibatalkan.", 3.0)
 
 
 func _ada_jatuh(sisa: int) -> void:
+	if keadaan == "ke_tujuan":
+		pernah_jatuh += 1
 	hud.pesan("Barang jatuh! Sisa %d di bak. Berhenti di dekatnya untuk memuat kembali." % sisa, 4.0)
 	if suara != null:
 		suara.sekali("benturan", 0.7, 1.3)
@@ -518,6 +773,8 @@ func _ketuk(n: String) -> void:
 			tampilan.sein = 0 if tampilan.sein == 2 else 2
 		"jeda":
 			jeda.emit()
+		"radio":
+			_ketuk_radio()
 		"kembali":
 			ke_jalan()
 		"peta":
@@ -534,10 +791,30 @@ func _ketuk(n: String) -> void:
 		"aksi":
 			if _habis:
 				bantuan_bensin()
-			elif di_lapak("pom"):
+			elif _tunda != "pom" and di_lapak("pom"):
 				buka_pom()
-	if suara != null and n in ["kamera", "lampu", "jeda", "kembali", "peta"]:
+			else:
+				mulai_terpal()
+	if suara != null and n in ["kamera", "lampu", "radio", "jeda", "kembali", "peta"]:
 		suara.sekali("klik", 0.6)
+
+
+## Telolet: hanya sambutan hangat dari orang di sekitar, tanpa uang atau poin.
+func _telolet() -> void:
+	keramaian.sambut()
+
+
+## Tombol radio: nyalakan bila mati, selain itu lagu berikut. Judul tampil sebentar.
+func _ketuk_radio() -> void:
+	if radio == null:
+		return
+	if not sp.atur.radio:
+		sp.atur.radio = true
+		radio.atur(true, float(sp.atur.musik), sp.atur.radio_mode)
+		hud.radio_nyala(true)
+		hud.lagu(radio.judul())
+	else:
+		radio.berikut()
 
 
 func _unhandled_key_input(e: InputEvent) -> void:
@@ -583,6 +860,8 @@ func _kemudi(dt: float) -> void:
 		keramaian.klakson = 0.6
 	if suara != null:
 		suara.klakson = kl
+	if radio != null:
+		radio.klakson = kl or (suara != null and suara.berbunyi())
 
 
 func _physics_process(dt: float) -> void:
@@ -592,8 +871,10 @@ func _physics_process(dt: float) -> void:
 	k.hujan = dunia.suasana.basah
 	if keadaan == "ke_tujuan" and not terkunci:
 		waktu += dt
-		if dunia.suasana.hujan > 0.3:
+		if dunia.suasana.hujan > 0.3 and not aman_hujan():
 			basah_dtk += dt
+	if _pasang >= 0.0:
+		_animasi_terpal(dt)
 	if keadaan in ["muat", "bongkar"]:
 		_anim += dt
 		var n: int = misi.jumlah
@@ -628,6 +909,9 @@ func _periksa(dt: float) -> void:
 	if suara != null and suara.latar != "":      # ombak terdengar di dataran rendah dekat laut, pudar di bukit
 		suara.kuat_latar = 0.45 * clampf(1.0 - (k.global_position.y - 4.0) / 13.0, 0.0, 1.0) if suara.latar == "ombak" else (0.34 if not dunia.suasana.malam else 0.18)
 	_petunjuk()
+	_ukur_tenang()
+	if not terkunci:
+		_periksa_hujan(dt)
 	if terkunci:
 		return
 	_jaga_buntu(dt)
@@ -639,6 +923,8 @@ func _periksa(dt: float) -> void:
 		aksi = "Panggil bantuan"
 	elif _tunda != "pom" and k.kmj() < 6.0 and di_lapak("pom"):
 		aksi = "Isi bensin"
+	elif _aksi_terpal() != "":
+		aksi = _aksi_terpal()
 	hud.aksi(aksi)
 	hud.tombol_muat(not muatan.terlepas.is_empty() and k.kmj() < 4.0 and muatan.dekat() > 0)
 	if k.kmj() > 1.5 or k.gas > 0.05:
@@ -658,6 +944,19 @@ func _periksa(dt: float) -> void:
 				keadaan = "ke_asal"
 				_tawarkan()
 			break
+
+
+## Goyang oleng mengecil sendiri di dekat kendaraan lain, sekolah, pasar, masjid, dan lapangan: di sana kita menyetir tenang.
+func _ukur_tenang() -> void:
+	var dekat := false
+	var o := k.global_position
+	for m in lalu.mobil:
+		if m.badan.global_position.distance_to(o) < 22.0:
+			dekat = true
+	for t: Dictionary in dunia.info.umum.values() + dunia.info.tempat.values():
+		if t.jenis in ["sekolah", "pasar", "pasar_ikan", "pasar_induk", "masjid", "lapangan", "taman", "terminal_sayur"] and Vector2(t.pos[0] - o.x, t.pos[2] - o.z).length() < 55.0:
+			dekat = true
+	tampilan.tenang = move_toward(tampilan.tenang, 0.35 if dekat else 1.0, 0.12)
 
 
 ## Menerobos lampu merah: teguran ringan saja, tanpa denda.
@@ -692,6 +991,9 @@ func _process(dt: float) -> void:
 	if k == null:
 		return
 	tampilan.perbarui(k, dt)
+	muatan.transform = tampilan.ayun.transform
+	tampilan.buka_pintu = keadaan in ["muat", "bongkar"]
+	tampilan.pintu(dt)
 	tampilan.wiper(dunia.suasana.hujan > 0.08, dt)
 	var mengerem: bool = (k.rem > 0.05 and k.gigi >= 0) or (k.gas > 0.05 and k.gigi < 0) or k.rem_tangan
 	if tampilan.lampu(lampu, mengerem, k.gigi < 0, dt) and suara != null:
@@ -699,6 +1001,10 @@ func _process(dt: float) -> void:
 	if suara != null:
 		suara.di_kabin = kamera.mode == 1
 	lalu.malam = dunia.suasana.gelap()
+	var gl := 1.0 if dunia.suasana.gelap() else (0.5 if dunia.suasana.hujan > 0.4 else 0.0)
+	if gl != _gelap:
+		_gelap = gl
+		tampilan.redup(gl)
 	tampilan.cahaya_kabin.visible = kamera.mode == 1 and dunia.suasana.gelap()
 	hud.mundur = k.mundur
 	hud.sein = tampilan.sein
@@ -731,8 +1037,8 @@ func _petunjuk() -> void:
 		hud.info2 = "Ambil %d %s %s" % [misi.jumlah, Data.muatan(misi.muatan).satuan, Data.muatan(misi.muatan).isi]
 		hud.warna_info2 = UI.PUDAR
 	else:
-		var sisa := int(misi.waktu - waktu)
-		hud.info2 = "Muatan %d/%d   %s" % [muatan.di_bak(), misi.jumlah, "Sisa %d:%02d" % [sisa / 60, sisa % 60] if sisa >= 0 else "Terlambat"]
+		var sisa := floori(misi.waktu + waktu_tambah - waktu)
+		hud.info2 = "Muatan %d/%d   %s" % [muatan.di_bak(), misi.jumlah, "Batas %s" % Data.menit(sisa) if sisa >= 0 else "Lewat waktu"]
 		hud.warna_info2 = Color("ff8a70") if sisa < 0 or muatan.di_bak() < int(misi.jumlah) else Color("8fe09a")
 	var t: Dictionary = dunia.tempat(id)
 	pos_jalan = dunia.cari_jalan(k.global_position, pos_jalan)

@@ -51,6 +51,8 @@ func muat(id_peta: String) -> void:
 	suasana.wajah = info.get("wajah", {})
 	for l: Array in info.get("lampu", []):
 		lampu_jalan.append(Vector3(l[0], l[1], l[2]))
+	if _bahan.has("air_terjun"):
+		suasana.bahan_terjun = _bahan.air_terjun
 	suasana.malam_berubah.connect(_malam)
 	suasana.terapkan()
 	_malam(suasana.malam)

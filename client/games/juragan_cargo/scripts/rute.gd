@@ -137,6 +137,29 @@ func _tambah(j: int, a: float, b: float) -> void:
 	ruas.append([j, a, b, 1 if b >= a else -1])
 
 
+## Batas waktu santai rute ini (detik), dasar kolom "waktu" di misi.json: jalan utama 30 km/jam, cabang desa 20 km/jam,
+## jalan kota 25 km/jam, tiap lampu lalu lintas 20 detik, keluar dan parkir 45 detik, lalu dilonggarkan 40%.
+func waktu_santai(info: Dictionary) -> float:
+	var t := 45.0 + 20.0 * lampu_dilewati(info)
+	for r: Array in ruas:
+		t += absf(r[2] - r[1]) / (25.0 / 3.6 if not simpul.is_empty() else (30.0 / 3.6 if r[0] == 0 else 20.0 / 3.6))
+	return ceilf(t * 1.4 / 10.0) * 10.0
+
+
+func lampu_dilewati(info: Dictionary) -> int:
+	var n := 0
+	for l: Dictionary in info.get("lampu_lalin", []):
+		var kena := false
+		for r: Array in ruas:
+			for i in 2:
+				if int(l.j[i]) == int(r[0]):
+					for p in [-1, 0, 1]:
+						var s: float = float(l.s[i]) + p * jalan[r[0]].panjang
+						kena = kena or (s > minf(r[1], r[2]) - 1.0 and s < maxf(r[1], r[2]) + 1.0)
+		n += 1 if kena else 0
+	return n
+
+
 ## Titik di sepanjang rute, tiap `langkah` meter. geser = jarak ke kiri dari garis tengah.
 func titik(langkah := 4.0, geser := 0.0, maks := 1e9) -> PackedVector3Array:
 	var P := 10.0 if simpul.is_empty() else 12.0              # belokan simpang dibuat melengkung mulai 10 m sebelum sampai 10 m sesudahnya

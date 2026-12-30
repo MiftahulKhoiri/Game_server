@@ -16,7 +16,7 @@ void fragment() {
 	float ax = abs(u.x);
 	vec3 n = texture(derau, u * 0.06).rgb;
 	vec3 c = texture(aspal_d, u * 0.28).rgb * mix(0.82, 1.16, n.r);
-	float jejak = max(0.0, 1.0 - abs(abs(ax - 1.85) - 0.8) * 1.9);
+	float jejak = max(0.0, 1.0 - abs(abs(ax - setengah * 0.5) - 0.8) * 1.9);
 	c *= 1.0 - 0.13 * jejak;
 	float aa = fwidth(u.x);
 	float cat_l = (1.0 - smoothstep(0.065, 0.065 + aa, ax)) * step(fract(u.y / 8.0), 0.45) + 1.0 - smoothstep(0.05, 0.05 + aa, abs(ax - (setengah - 0.45)));

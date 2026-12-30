@@ -2,10 +2,12 @@ extends Node
 ## Juragan Cargo: pintu masuk game. Menyambungkan simpanan, layar menu, ruang pamer, dan sesi bermain,
 ## serta memenuhi kontrak launcher (docs/GAME_MODULE_GUIDE.md).
 
+const Data := preload("res://games/juragan_cargo/scripts/data.gd")
 const Simpanan := preload("res://games/juragan_cargo/scripts/simpanan.gd")
 const Layar := preload("res://games/juragan_cargo/scripts/layar.gd")
 const Pamer := preload("res://games/juragan_cargo/scripts/pamer.gd")
 const Suara := preload("res://games/juragan_cargo/scripts/suara.gd")
+const Radio := preload("res://games/juragan_cargo/scripts/radio.gd")
 const Permainan := preload("res://games/juragan_cargo/scripts/permainan.gd")
 const UI := preload("res://games/juragan_cargo/scripts/ui.gd")
 
@@ -13,6 +15,7 @@ var sp
 var layar: Control
 var pamer: Node3D
 var suara: Node
+var radio: Node
 var main_kini: Node3D
 var _lapis: CanvasLayer
 var _skala_lama := 1.0
@@ -37,6 +40,11 @@ func _ready() -> void:
 	var ada: bool = sp.muat()
 	suara = Suara.new()
 	add_child(suara)
+	radio = Radio.new()
+	add_child(radio)
+	radio.ganti.connect(func(j: String) -> void:
+		if main_kini != null and not layar.visible:
+			main_kini.hud.lagu(j))
 	pamer = Pamer.new()
 	add_child(pamer)
 	_lapis = CanvasLayer.new()
@@ -47,9 +55,11 @@ func _ready() -> void:
 	layar.siapkan(sp, pamer)
 	layar.minta.connect(_minta)
 	terapkan()
+	_lagu_menu()
 	layar.buka("menu")
 	if not ada and await sp.pulihkan():
 		terapkan()
+		_lagu_menu()
 		layar.buka("menu")
 
 
@@ -58,6 +68,7 @@ func _ready() -> void:
 func terapkan() -> void:
 	suara.vol = float(sp.atur.suara)
 	suara.vol_mesin = float(sp.atur.mesin)
+	radio.atur(bool(sp.atur.radio), float(sp.atur.musik), sp.atur.radio_mode)
 	var vp := get_viewport()
 	var m := mutu()
 	var target: float = [600.0, 720.0, 1080.0][m]
@@ -142,8 +153,36 @@ func _minta(apa: String, isi) -> void:
 			ke_menu()
 		"terapkan":
 			terapkan()
+		"radio":
+			pilih_lagu(isi)
 		"keluar_game":
 			keluar()
+
+
+## Menu memakai lagu pilihan pemain, atau lagu santai.
+func _lagu_menu() -> void:
+	radio.pelan = true
+	radio.bicara = false
+	radio.klakson = false
+	radio.putar(radio.pembuka("", false, sp.atur.radio_lagu if sp.atur.radio_lagu != "" else Data.json("radio").menu))
+
+
+func _lagu_jalan() -> void:
+	radio.pelan = false
+	radio.putar(radio.pembuka(main_kini.dunia.id, main_kini.dunia.suasana.hujan_tuju > 0.3, sp.atur.radio_lagu))
+
+
+## Dipilih di layar Radio; "" = otomatis sesuai peta dan cuaca.
+func pilih_lagu(id: String) -> void:
+	sp.atur.radio_lagu = id
+	sp.atur.radio = true
+	sp.simpan()
+	terapkan()
+	if main_kini == null:
+		_lagu_menu()
+	else:
+		_lagu_jalan()
+		radio.pelan = true           # masih di layar jeda
 
 
 func mulai(peta: String, misi: String) -> void:
@@ -164,7 +203,9 @@ func mulai(peta: String, misi: String) -> void:
 	main_kini = Permainan.new()
 	main_kini.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(main_kini)
+	main_kini.radio = radio
 	main_kini.mulai(sp, peta, misi, suara)
+	_lagu_jalan()
 	main_kini.jeda.connect(jeda)
 	_t_main = 0.0
 	_uji = 0
@@ -181,6 +222,8 @@ func jeda() -> void:
 	main_kini.simpan()
 	get_tree().paused = true
 	suara.kendaraan = null
+	radio.pelan = true
+	radio.klakson = false
 	layar.buka("jeda")
 
 
@@ -190,6 +233,7 @@ func lanjut() -> void:
 	if main_kini != null:
 		main_kini.hud.aktif = true
 		suara.kendaraan = main_kini.k
+		radio.pelan = false
 
 
 func ke_menu() -> void:
@@ -199,6 +243,7 @@ func ke_menu() -> void:
 		main_kini.simpan()
 		main_kini.queue_free()
 		main_kini = null
+	_lagu_menu()
 	layar.buka("menu")
 
 
@@ -222,6 +267,7 @@ func platform_before_exit() -> void:
 	else:
 		sp.simpan()
 	suara.diam()
+	radio.berhenti()
 	var vp := get_viewport()
 	vp.scaling_3d_scale = _skala_lama
 	vp.msaa_3d = _msaa_lama as Viewport.MSAA
@@ -244,8 +290,10 @@ func _notification(w: int) -> void:
 				sp.simpan()
 			if w == NOTIFICATION_APPLICATION_PAUSED:
 				AudioServer.set_bus_mute(0, true)
+				radio.tahan(true)
 		NOTIFICATION_APPLICATION_RESUMED:
 			AudioServer.set_bus_mute(0, false)
+			radio.tahan(false)
 
 
 func _kembali() -> void:

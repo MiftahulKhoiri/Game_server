@@ -50,11 +50,6 @@
    "harga": 40000
   },
   {
-   "id": "lampu_atap",
-   "nama": "Lampu atap",
-   "harga": 120000
-  },
-  {
    "id": "stiker_0",
    "nama": "Stiker Juragan Cargo",
    "teks": "JURAGAN CARGO",
@@ -94,7 +89,7 @@
   },
   {
    "id": "ban",
-   "nama": "Ban",
+   "nama": "Cengkeraman ban",
    "ket": "Cengkeraman naik 4% tiap tingkat.",
    "tambah": 0.04
   },
@@ -126,5 +121,242 @@
   40000,
   50000,
   75000
+ ],
+ "terpal": [
+  {
+   "id": "terpal_",
+   "jenis": "",
+   "nama": "Tanpa terpal",
+   "harga": 0
+  },
+  {
+   "id": "terpal_segitiga",
+   "jenis": "segitiga",
+   "nama": "Terpal segitiga",
+   "harga": 180000
+  },
+  {
+   "id": "terpal_ikat",
+   "jenis": "ikat",
+   "nama": "Terpal ikat",
+   "harga": 120000
+  },
+  {
+   "id": "terpal_kotak",
+   "jenis": "kotak",
+   "nama": "Terpal kotak",
+   "harga": 140000
+  }
+ ],
+ "terpal_warna": [
+  {
+   "nama": "Biru",
+   "hex": "1c5796"
+  },
+  {
+   "nama": "Oranye",
+   "hex": "d8641a"
+  },
+  {
+   "nama": "Hijau",
+   "hex": "2c6a3a"
+  },
+  {
+   "nama": "Hitam",
+   "hex": "26282c"
+  }
+ ],
+ "terpal_motif": [
+  "Polos",
+  "Garis",
+  "Pita",
+  "Wajik"
+ ],
+ "ban": [
+  {
+   "id": "ban_",
+   "jenis": "",
+   "nama": "Ban bawaan",
+   "harga": 0
+  },
+  {
+   "id": "ban_raya",
+   "jenis": "raya",
+   "nama": "Ban jalan raya",
+   "harga": 90000
+  },
+  {
+   "id": "ban_tanah",
+   "jenis": "tanah",
+   "nama": "Ban tahu",
+   "harga": 140000
+  },
+  {
+   "id": "ban_lebar",
+   "jenis": "lebar",
+   "nama": "Ban lebar",
+   "harga": 180000
+  }
+ ],
+ "pelek": [
+  {
+   "id": "pelek_",
+   "jenis": "",
+   "nama": "Pelek bawaan",
+   "harga": 0
+  },
+  {
+   "id": "pelek_bintang",
+   "jenis": "bintang",
+   "nama": "Pelek bintang",
+   "harga": 120000
+  },
+  {
+   "id": "pelek_bunga",
+   "jenis": "bunga",
+   "nama": "Pelek bunga",
+   "harga": 130000
+  },
+  {
+   "id": "pelek_jaring",
+   "jenis": "jaring",
+   "nama": "Pelek jaring emas",
+   "harga": 160000
+  },
+  {
+   "id": "pelek_krom",
+   "jenis": "krom",
+   "nama": "Tutup krom",
+   "harga": 110000
+  },
+  {
+   "id": "pelek_kipas",
+   "jenis": "kipas",
+   "nama": "Pelek kipas",
+   "harga": 140000
+  }
+ ],
+ "bumper": [
+  {
+   "id": "bumper_",
+   "jenis": "",
+   "nama": "Bumper bawaan",
+   "harga": 0
+  },
+  {
+   "id": "bumper_tanduk",
+   "jenis": "tanduk",
+   "nama": "Bumper tanduk besi",
+   "harga": 160000
+  },
+  {
+   "id": "bumper_krom",
+   "jenis": "krom",
+   "nama": "Bumper krom",
+   "harga": 140000
+  },
+  {
+   "id": "bumper_lampu",
+   "jenis": "lampu",
+   "nama": "Bumper lampu",
+   "harga": 190000
+  },
+  {
+   "id": "bumper_ceria",
+   "jenis": "ceria",
+   "nama": "Bumper ceria",
+   "harga": 120000
+  }
+ ],
+ "lampu": [
+  {
+   "id": "lampu_atap",
+   "nama": "Lampu atap",
+   "harga": 120000
+  },
+  {
+   "id": "lampu_kabut",
+   "nama": "Lampu kabut",
+   "harga": 90000
+  },
+  {
+   "id": "lampu_samping",
+   "nama": "Lampu samping",
+   "harga": 130000
+  },
+  {
+   "id": "lampu_bawah",
+   "nama": "Cahaya bawah",
+   "harga": 150000
+  }
+ ],
+ "lampu_warna": [
+  [
+   "kuning",
+   "Kuning",
+   "ffb52e"
+  ],
+  [
+   "hijau",
+   "Hijau",
+   "3fd06a"
+  ],
+  [
+   "biru",
+   "Biru",
+   "4aa8ff"
+  ],
+  [
+   "ungu",
+   "Ungu",
+   "b06cff"
+  ],
+  [
+   "putih",
+   "Putih",
+   "fff4dc"
+  ],
+  [
+   "pelangi",
+   "Pelangi",
+   "ff8a5a"
+  ]
+ ],
+ "lampu_gaya": [
+  "Tetap",
+  "Kedip pelan",
+  "Berjalan"
+ ],
+ "klakson": [
+  {
+   "id": "klakson_",
+   "jenis": "",
+   "nama": "Klakson biasa",
+   "harga": 0
+  },
+  {
+   "id": "klakson_truk",
+   "jenis": "truk",
+   "nama": "Klakson truk besar",
+   "harga": 80000
+  },
+  {
+   "id": "klakson_telolet_1",
+   "jenis": "telolet_1",
+   "nama": "Telolet Riang",
+   "harga": 150000
+  },
+  {
+   "id": "klakson_telolet_2",
+   "jenis": "telolet_2",
+   "nama": "Telolet Pelangi",
+   "harga": 170000
+  },
+  {
+   "id": "klakson_telolet_3",
+   "jenis": "telolet_3",
+   "nama": "Telolet Juragan",
+   "harga": 200000
+  }
  ]
 }

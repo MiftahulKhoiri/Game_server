@@ -18,7 +18,7 @@ var modif: Dictionary = {}         # id kendaraan -> {corak, warna2, stiker, ben
 var tingkat: Dictionary = {}       # id kendaraan -> {mesin, ban, bak} 0..3
 var kondisi: Dictionary = {}       # id kendaraan -> persen
 var hadiah := {"hari": "", "ke": 0}
-var atur := {"grafis": -1, "mutu_auto": -1, "skala_auto": 1.0, "fps": false, "petunjuk": false, "terang_malam": 1.0, "suara": 0.8, "mesin": 0.8, "kontrol": "setir", "transmisi": "otomatis", "cuaca": "acak", "lalu_lintas": true, "penunjuk": true, "peka": 1.0, "tuas": false}
+var atur := {"grafis": -1, "mutu_auto": -1, "skala_auto": 1.0, "fps": false, "petunjuk": false, "terang_malam": 1.0, "suara": 0.8, "mesin": 0.8, "radio": true, "musik": 0.4, "radio_mode": "urut", "radio_lagu": "", "kontrol": "setir", "transmisi": "otomatis", "cuaca": "acak", "lalu_lintas": true, "penunjuk": true, "peka": 1.0, "tuas": false, "oleng": 0.5, "oleng_info": false, "hujan_info": false}
 
 
 func _init(g: Node = null) -> void:
@@ -53,7 +53,7 @@ func dari_kamus(d: Dictionary) -> void:
 	hadiah = {"hari": str(h.get("hari", "")), "ke": int(h.get("ke", 0))}
 	var a: Dictionary = d.get("atur", {})
 	for k in atur:
-		if a.has(k) and typeof(a[k]) in [typeof(atur[k]), TYPE_FLOAT, TYPE_INT]:
+		if a.has(k) and (typeof(a[k]) == typeof(atur[k]) or (typeof(atur[k]) in [TYPE_FLOAT, TYPE_INT] and typeof(a[k]) in [TYPE_FLOAT, TYPE_INT])):
 			atur[k] = a[k] if typeof(atur[k]) != TYPE_INT else int(a[k])
 
 
@@ -120,11 +120,15 @@ func warna_di(id: String) -> String:
 # --- Modifikasi, servis, hadiah -------------------------------------------------------------------------------
 
 func gaya_di(id: String) -> Dictionary:
-	return (modif.get(id, {}) as Dictionary).duplicate(true)
+	var g := (modif.get(id, {}) as Dictionary).duplicate(true)
+	var d := Data.kendaraan(id)
+	if d.has("terpal") and not g.has("terpal"):      # terpal bawaan pabrik
+		g["terpal"] = d.terpal
+	return g
 
 
 func punya(id: String, barang: String) -> bool:
-	return barang in modif.get(id, {}).get("punya", [])
+	return barang in modif.get(id, {}).get("punya", []) or barang == "terpal_" + str(Data.kendaraan(id).get("terpal", "-"))
 
 
 ## Beli barang modifikasi untuk satu kendaraan. "" bila berhasil.

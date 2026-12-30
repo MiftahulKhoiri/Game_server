@@ -81,7 +81,7 @@ func _tumbuhan() -> void:
 				jn = "kelapa" if k < 0.66 else ("mangga" if k < 0.90 else "pisang")
 			elif k > 0.86:
 				jn = "kelapa"
-			if (dj < 6.4 and jn != "kelapa") or _dekat(n, pos, 4.2):
+			if (dj < p.jalur.lebar * 0.5 + 2.7 and jn != "kelapa") or _dekat(n, pos, 4.2):
 				continue
 			tanam(jn, _acak(pos, 0.75, 1.2), _rona())
 		elif r < 0.60 and dj < 120.0:
@@ -190,7 +190,7 @@ func _pantai(ind: Node) -> void:
 	while x < 178.0:
 		var g := _garis(x)
 		var o: Vector3 = g[0] - g[1] * rng.randf_range(6.0, 13.0)
-		if absf(x - 36.0) > 5.0 and absf(x - 112.0) > 5.0 and _bebas(o, 3.0):
+		if absf(x - 36.0) > 5.0 and absf(x - 112.0) > 5.0 and _bebas(o, 3.0) and p.dari_tepi(o.x, o.z) > 5.5:
 			o.y = p.h_di(o.x, o.z) - 0.02
 			taruh("perahu_a%d" % (i % 3), _hadap(o, g[1], rng.randf_range(-0.35, 0.35)), "besar", "kotak")
 		x += rng.randf_range(8.0, 15.0)

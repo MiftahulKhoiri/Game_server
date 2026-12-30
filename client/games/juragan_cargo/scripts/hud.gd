@@ -52,6 +52,8 @@ var tuas := false                      # tampilkan pemilih D/R
 var bersih := false                    # tombol disembunyikan (tetap bisa ditekan)
 var jam := 8.0
 var tampil_fps := false
+var _lagu := ""                        # judul lagu radio, tampil sebentar
+var _t_lagu := 0.0
 var _sv: SubViewport                   # lembar gambar tombol: dirender ulang hanya bila ada tombol berubah
 var _cap: Control
 var _lukis: Control                    # panel + tombol + setir (satu tekstur)
@@ -85,7 +87,7 @@ func siapkan(info_peta: Dictionary) -> void:
 	_lukis.material = pm
 	_lukis.draw.connect(_gambar_tombol)
 	_tulis.draw.connect(_gambar_teks)
-	for n in ["kiri", "kanan", "gas", "rem", "rem_tangan", "maju_mundur", "jeda", "kamera", "lampu", "klakson", "sein_kiri", "hazard", "sein_kanan", "sembunyi", "kembali", "muat", "naik", "turun"]:
+	for n in ["kiri", "kanan", "gas", "rem", "rem_tangan", "maju_mundur", "jeda", "radio", "kamera", "lampu", "klakson", "sein_kiri", "hazard", "sein_kanan", "sembunyi", "kembali", "muat", "naik", "turun"]:
 		var ik := Ikon.new()
 		ik.atur({"sein_kiri": "kiri", "sein_kanan": "kanan"}.get(n, n), Vector2(80, 80))
 		_sv.add_child(ik)
@@ -231,6 +233,24 @@ func pesan(t: String, detik := 3.0) -> void:
 	_t_pesan = detik
 
 
+## Judul lagu radio di bawah tombol jeda, tampil sebentar.
+func lagu(t: String, detik := 2.8) -> void:
+	_lagu = t
+	_t_lagu = detik
+
+
+func radio_nyala(v: bool) -> void:
+	_t.radio.warna = Color(1, 1, 1, 0.95 if v else 0.35)
+	_t.radio.queue_redraw()
+
+
+func _kotak_lagu() -> Rect2:
+	var w := get_theme_default_font().get_string_size(_lagu, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x + 32
+	var r := kotak_tombol("radio")
+	var y := r.end.y + 12 if r.end.y + 60 < size.y else r.position.y - 54
+	return Rect2(clampf(r.get_center().x - w * 0.5, _aman[0], size.x - _aman[2] - w), y, w, 42)
+
+
 func aksi(t: String) -> void:
 	_aksi.visible = t != ""
 	if _aksi.text != t:
@@ -273,6 +293,7 @@ func _process(dt: float) -> void:
 		_t_pesan -= dt
 		if _t_pesan <= 0.0:
 			_pesan.visible = false
+	_t_lagu = maxf(0.0, _t_lagu - dt)
 	if kontrol == "setir" and not "setir" in _jari.values():
 		_setir_put = move_toward(_setir_put, 0.0, dt * 6.5)
 		setir_sudut = clampf(_setir_put / 2.0, -1.0, 1.0)
@@ -425,6 +446,8 @@ func _gambar_tombol() -> void:
 	_panel(Rect2(jx, _aman[1], 96, 42))
 	if tujuan_teks != "":
 		_panel(_kotak_tujuan())
+	if _t_lagu > 0.0:
+		_panel(_kotak_lagu())
 	if kontrol == "setir" and not bersih:
 		var ls: float = (_cap.r_setir + 4.0) * 2.0
 		_lukis.draw_set_transform(_setir_c, setir_sudut * 2.0, Vector2.ONE * _setir_r / _cap.r_setir)
@@ -451,7 +474,7 @@ func _kotak_tujuan() -> Rect2:
 		lebar = maxf(lebar, ft.get_string_size(e[0], HORIZONTAL_ALIGNMENT_LEFT, -1, e[1]).x)
 	var uw := ft.get_string_size(Data.rupiah(uang), HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x + 32
 	var x0: float = _aman[0] + (212 if penunjuk else 0) + 106
-	var x1: float = size.x - _aman[2] - uw - 10
+	var x1: float = size.x - _aman[2] - maxf(uw, 172.0) - 10      # tidak menutupi jeda dan radio
 	var lw := minf(lebar + (92.0 if q[0] else 20.0) + 22, x1 - x0)
 	return Rect2(clampf(size.x * 0.5 - lw * 0.5, x0, x1 - lw), _aman[1], lw, 118)
 
@@ -480,6 +503,9 @@ func _gambar_teks() -> void:
 	k.draw_string(ft, Vector2(jx + 12, _aman[1] + 31), "%02d:%02d" % [int(jam), int(fmod(jam, 1.0) * 60.0)], HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color.WHITE)
 	if tampil_fps:
 		k.draw_string(ft, Vector2(jx + 8, _aman[1] + 66), "%d FPS" % Engine.get_frames_per_second(), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("9fe8a8"))
+	if _t_lagu > 0.0:
+		var rl := _kotak_lagu()
+		k.draw_string(ft, rl.position + Vector2(16, 30), _lagu, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color("ffe2a8"))
 	# petunjuk arah + tujuan di tengah atas
 	if tujuan_teks != "":
 		var r := _kotak_tujuan()

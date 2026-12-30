@@ -21,6 +21,8 @@ var warna := PackedColorArray()
 var noise := FastNoiseLite.new()
 var jemb_a := 0.0
 var jemb_b := 0.0
+var jembs: Array = []                  # semua jembatan jalan utama: [s awal, s akhir]
+var kebun: Array = []                  # kebun berteras (peta gunung): {o, U, V, lebar, langkah, jumlah, turun, atas, jenis}
 var _kasar: Array[Vector3] = []
 var _grid: Dictionary = {}
 var pesisir: Array[Vector3] = []       # garis pantai: x, z, lebar pasir (kosong = tanpa laut)
@@ -43,6 +45,7 @@ func _initialize() -> void:
 	_buat_cabang()
 	_buat_simpul()
 	_buat_pad()
+	_buat_kebun()
 	_buat_tinggi()
 	isi = load(D + "tools/%s.gd" % spek.get("isi", "bangun_isi")).new()
 	isi.rencana(self)
@@ -120,6 +123,9 @@ func _buat_jalur() -> void:
 		var sm := s_dari_t(spek.jembatan.t)
 		jemb_a = sm - spek.jembatan.panjang * 0.5
 		jemb_b = sm + spek.jembatan.panjang * 0.5
+		jembs = [[jemb_a, jemb_b]]
+		for q: Dictionary in spek.get("jembatan_lain", []):
+			jembs.append([s_dari_t(q.t) - q.panjang * 0.5, s_dari_t(q.t) + q.panjang * 0.5])
 	else:
 		jemb_a = -99.0
 		jemb_b = -99.0
@@ -330,7 +336,7 @@ func _coba_rumah(s: float, sisi: int, j: int) -> void:
 	var cat: Array = spek.get("warna_rumah", CAT)
 	var q := _pad({"id": "", "bangunan": rm[n * 5 % rm.size()], "warna": cat[n * 3 % cat.size()]}, s, sisi, spek.get("kavling_jalan", {}).get(str(j), spek.get("kavling", [15.5, 16])), j)
 	q.hias = true
-	if jarak_sungai(q.pos.x, q.pos.z) < 15.0 or di_teras(q.pos.x, q.pos.z + 6.0) >= 0.0 or not _pad_bebas(q):
+	if jurang(q.pos.x, q.pos.z)[1] < 26.0 or jarak_sungai(q.pos.x, q.pos.z) < 15.0 or di_teras(q.pos.x, q.pos.z + 6.0) >= 0.0 or not _pad_bebas(q):
 		return
 	for r: Array in spek.get("tanpa_rumah", []):      # sisi jalan yang dibiarkan terbuka (pandangan ke laut)
 		if j == 0 and sisi == int(r[0]) and di_rentang(s, [[r[1], r[2]]]):
@@ -480,6 +486,62 @@ func laut(x: float, z: float) -> Array:
 	return [sqrt(best) * sisi, lb]
 
 
+func di_jembatan(s: float, lebih := 1.0) -> bool:
+	return jembs.any(func(q: Array) -> bool: return s > q[0] - lebih and s < q[1] + lebih)
+
+
+## Jurang/sungai gunung: [dasar, tinggi tebing dari garis tengah sejauh d] pada titik; dasar < -900 bila jauh.
+func jurang(x: float, z: float) -> Array:
+	var a: Array = spek.get("jurang", [])
+	var p := Vector2(x, z)
+	var best := 1e9
+	var o := [-999.0, 1e9, 5.0]
+	for i in a.size() - 1:
+		var u := Vector2(a[i][0], a[i][1])
+		var w := Vector2(a[i + 1][0], a[i + 1][1])
+		var q := Geometry2D.get_closest_point_to_segment(p, u, w)
+		var d := p.distance_to(q)
+		if d < best:
+			best = d
+			var f := clampf(q.distance_to(u) / maxf(u.distance_to(w), 0.1), 0.0, 1.0)
+			o = [lerpf(a[i][2], a[i + 1][2], f), d, lerpf(a[i][3], a[i + 1][3], f)]
+	return o
+
+
+## Kebun berteras: letak lokal (u melintang, k indeks teras pecahan) pada kebun ke-i.
+func lokal_kebun(q: Dictionary, x: float, z: float) -> Vector2:
+	var r := Vector2(x - q.o.x, z - q.o.y)
+	var u := r.dot(q.U)
+	return Vector2(u, (r.dot(q.V) - lekuk_kebun(q, u)) / float(q.langkah))
+
+
+## Garis teras berkelok mengikuti lereng.
+func lekuk_kebun(q: Dictionary, u: float) -> float:
+	return 3.2 * sin(u * 0.055 + float(q.o.x)) + 1.4 * sin(u * 0.13 + float(q.o.y))
+
+
+## Kebun yang memuat titik, {} bila tidak ada. lebih = tambahan tepi (m).
+func di_kebun(x: float, z: float, lebih := 0.0) -> Dictionary:
+	for q in kebun:
+		var l := lokal_kebun(q, x, z)
+		if absf(l.x) < q.lebar * 0.5 + lebih and l.y > -lebih / q.langkah and l.y < q.jumlah + lebih / q.langkah:
+			return q
+	return {}
+
+
+func _buat_kebun() -> void:
+	for k: Dictionary in spek.get("kebun", []):
+		var a := deg_to_rad(float(k.arah))
+		var q := {"o": Vector2(k.di[0], k.di[1]), "V": Vector2(cos(a), sin(a)), "U": Vector2(-sin(a), cos(a)), "lebar": float(k.lebar), "langkah": float(k.langkah), "jumlah": int(k.jumlah), "jenis": k.jenis}
+		var b: Vector2 = q.o + q.V * q.jumlah * q.langkah
+		var ha := _tinggi_alami(q.o.x, q.o.y, minf(dekat_jalan(q.o.x, q.o.y, true)[0], 60.0))
+		var hb := _tinggi_alami(b.x, b.y, minf(dekat_jalan(b.x, b.y, true)[0], 60.0))
+		q["atas"] = ha + 0.3
+		q["turun"] = clampf((ha - hb) / q.jumlah, 0.45, 2.0)
+		kebun.append(q)
+		print("kebun %s: atas %.1f, turun %.2f m x %d" % [k.jenis, q.atas, q.turun, q.jumlah])
+
+
 func _teras_z(k: float, x: float) -> float:
 	var t: Dictionary = spek.teras
 	return t.z0 + k * t.langkah + 5.5 * sin(x * 0.045) + 3.0 * sin(x * 0.11 + 1.3)
@@ -489,6 +551,8 @@ func di_teras(x: float, z: float) -> float:   # indeks petak pecahan, atau -1
 	if spek.has("tambak"):
 		var tb: Dictionary = spek.tambak
 		return 1.0 if x > tb.x0 - 4.0 and x < tb.x0 + tb.nx * tb.ux + 4.0 and z > tb.z0 - 4.0 and z < tb.z0 + tb.nz * tb.uz + 4.0 else -1.0
+	if not kebun.is_empty():
+		return -1.0 if di_kebun(x, z, 1.5).is_empty() else 1.0
 	if not spek.has("teras"):
 		return -1.0
 	var t: Dictionary = spek.teras
@@ -567,6 +631,20 @@ func _buat_tinggi() -> void:
 				if dt < 16.0:
 					h = lerpf(float(tb.y) - 0.28, h, smoothstep(1.0, 16.0, dt))
 					tanah = maxf(tanah, 0.72 * (1.0 - smoothstep(0.0, 5.0, dt)))
+			# kebun berteras: tanah di bawah lembar teras, tepinya menyatu dengan lereng
+			for q in kebun:
+				var l := lokal_kebun(q, x, z)
+				var luar := Vector2(maxf(absf(l.x) - q.lebar * 0.5, 0.0), maxf(maxf(-l.y, l.y - q.jumlah), 0.0) * q.langkah).length()
+				if luar < 12.0:
+					var lev: float = q.atas - clampf(l.y, 0.0, q.jumlah) * q.turun
+					h = lerpf(lev - (1.1 + q.turun if luar < 0.01 and absf(l.x) < q.lebar * 0.5 - 4.0 and l.y > 0.8 and l.y < q.jumlah - 0.8 else 0.35), h, smoothstep(0.5, 12.0, luar))
+					tanah = maxf(tanah, 0.75 * (1.0 - smoothstep(0.0, 3.0, luar)))
+			if spek.has("jurang"):
+				var jr := jurang(x, z)
+				if jr[1] < 70.0:
+					var tebing: float = jr[0] + maxf(0.0, jr[1] - jr[2]) * (1.25 + 0.35 * noise.get_noise_2d(x * 4.0, z * 4.0)) - 1.7 * (1.0 - smoothstep(jr[2] * 0.75, jr[2] + 1.5, jr[1]))
+					h = minf(h, tebing)
+					tanah = maxf(tanah, 0.7 * (1.0 - smoothstep(jr[2], jr[2] + 2.5, jr[1])))
 			# lapak
 			for p in pads:
 				var dp := jarak_pad(p, x, z)
@@ -581,7 +659,7 @@ func _buat_tinggi() -> void:
 			# air
 			var da := jarak_sungai(x, z, false)
 			var air: float = spek.air.tinggi
-			var jemb: bool = dj[2] > jemb_a - 1.0 and dj[2] < jemb_b + 1.0 and dj[3] == 0
+			var jemb: bool = dj[3] == 0 and di_jembatan(dj[2])
 			if da < 30.0:      # tepi landai: pantai lumpur lalu rumput
 				var tepi := air + (da * 0.11 if da > 0.0 else maxf(da * 0.30, -1.9))
 				if not pesisir.is_empty():      # di mulut muara dasar laut tidak boleh terangkat
@@ -595,6 +673,8 @@ func _buat_tinggi() -> void:
 				var bh := jh - 0.30 if djk < hw + 0.6 else jh - 0.30 + 0.16 * smoothstep(hw + 0.6, hw + 3.0, djk)
 				h = lerpf(bh, h, smoothstep(hw + 3.2, hw + 17.0, djk))
 				tanah = maxf(tanah, 0.8 * (1.0 - smoothstep(hw + 1.0, hw + 3.4, djk)))
+			elif jemb and djk < hw + 3.0:      # tepi sungai di ujung jembatan tidak menembus lantai
+				h = minf(h, dj[1] - 0.45)
 			tinggi[iz * nx + ix] = h
 			warna[iz * nx + ix] = Color(tanah, 0, 0, 1)
 	# bobot batu/hutan dari lereng dan derau
@@ -647,7 +727,7 @@ func _buat_medan() -> void:
 	var induk := Node3D.new()
 	induk.name = "Medan"
 	tambah(induk)
-	var C := 40 if simpul.is_empty() else 80      # kota datar: kepingan lebih besar dan lebih jarang
+	var C := int(spek.get("keping_medan", 40)) if simpul.is_empty() else 80      # kota datar: kepingan lebih besar dan lebih jarang
 	var kali := 1 if simpul.is_empty() else 2
 	for cz in ceili((nz - 1) / float(C)):
 		for cx in ceili((nx - 1) / float(C)):
@@ -743,7 +823,7 @@ func _buat_jalan() -> void:
 	var w := jalur.lebar * 0.5
 	# penampang: [x, y]; sedikit melengkung (punggung jalan) + bahu
 	var pen := [[-w - 2.5, -0.42], [-w - 1.6, -0.10], [-w - 0.1, -0.03], [-w * 0.5, 0.03], [0.0, 0.05], [w * 0.5, 0.03], [w + 0.1, -0.03], [w + 1.6, -0.10], [w + 2.5, -0.42]]
-	const L := 60
+	var L := int(spek.get("keping_jalan", 60))
 	var i0 := 0
 	while i0 < n:
 		var jn := jalur.jenis[i0]
@@ -757,7 +837,7 @@ func _buat_jalan() -> void:
 			var c := jalur.di(s)
 			var t := jalur.arah(s)
 			var k := Vector3(-t.z, 0, t.x).normalized()
-			var jb := s > jemb_a - 1.0 and s < jemb_b + 1.0
+			var jb := di_jembatan(s)
 			for q in pen:
 				var px: float = clampf(q[0], -w - 0.4, w + 0.4) if jb else q[0]
 				var py: float = q[1] if not jb else maxf(q[1], -0.03)

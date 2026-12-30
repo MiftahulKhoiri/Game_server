@@ -57,11 +57,11 @@ raya = lengkung([(250, 150), (250, -150), (-250, -150), (-250, 150)], 36, True)
 raya = raya[raya.index(min(raya, key=lambda p: math.hypot(p[0] + 60, p[1] - 150))):] + raya[:raya.index(min(raya, key=lambda p: math.hypot(p[0] + 60, p[1] - 150)))]
 merdeka = lengkung([(90, 250), (90, -250), (-90, -250), (-90, 250)], 30, True)
 C = [
-    {"id": "merdeka", "nama": "Jalan Merdeka", "tutup": True, "lebar": 8.4, "titik": merdeka},
-    {"id": "tengah", "bundar_awal": True, "nama": "Jalan Tengah", "tembus": False, "lebar": 7.8, "titik": lengkung([(250, 0), (-356, 0), (-378, -110)], 24, False)},
-    {"id": "griya", "nama": "Jalan Griya Asri", "lebar": 7.0, "titik": lengkung([(0, 250), (0, 318), (120, 326)], 20, False)},
-    {"id": "kenanga", "nama": "Jalan Kenanga", "tembus": True, "lebar": 7.4, "titik": lengkung([(170, -150), (170, 0)], 20, False)},
-    {"id": "melati", "nama": "Jalan Melati", "tembus": True, "lebar": 7.4, "titik": lengkung([(-170, 150), (-170, 0)], 20, False)},
+    {"id": "merdeka", "nama": "Jalan Merdeka", "tutup": True, "lebar": 10.4, "titik": merdeka},
+    {"id": "tengah", "bundar_awal": True, "nama": "Jalan Tengah", "tembus": False, "lebar": 9.8, "titik": lengkung([(250, 0), (-356, 0), (-378, -110)], 24, False)},
+    {"id": "griya", "nama": "Jalan Griya Asri", "lebar": 8.8, "titik": lengkung([(0, 250), (0, 318), (120, 326)], 20, False)},
+    {"id": "kenanga", "nama": "Jalan Kenanga", "tembus": True, "lebar": 9.4, "titik": lengkung([(170, -150), (170, 0)], 20, False)},
+    {"id": "melati", "nama": "Jalan Melati", "tembus": True, "lebar": 9.4, "titik": lengkung([(-170, 150), (-170, 0)], 20, False)},
 ]
 for c in C:
     c["aspal"] = True
@@ -112,7 +112,7 @@ S = [      # simpang: x, z, jalan a, jalan b, lampu, bundaran
     [0, 250, 1, 3, 0, 0], [170, -150, 0, 4, 0, 0], [170, 0, 2, 4, 0, 0], [-170, 150, 0, 5, 0, 0], [-170, 0, 2, 5, 0, 0]]
 P = {
     "id": "kota", "isi": "isi_kota", "papan_bahan": "papan_kota", "rambu_bahan": "rambu_kota", "nama_utama": "Jalan Raya",
-    "batas": [-470, -372, 400, 400], "lebar_jalan": 8.4, "lebar_cabang": 7.4, "trotoar": 2.6,
+    "batas": [-470, -372, 400, 400], "lebar_jalan": 10.4, "lebar_cabang": 9.4, "trotoar": 2.6,
     "tanah": "paving_d", "rona": {"rona_rumput": [.92, .96, .90], "rona_tanah": [.95, .95, .95]}, "gelombang": 1.2, "bukit_tepi": .35, "gunung": .45,
     "wajah": {"atas": [1.05, .98, .95], "kaki": [1.05, 1.0, .95], "surya": [1.0, .98, .94], "kabut": 1.5, "malam": .80, "awan": .50},
     "titik": [[round(x, 2), round(z, 2), round(Y + layang(x, z), 2), "aspal"] for x, z in raya],
