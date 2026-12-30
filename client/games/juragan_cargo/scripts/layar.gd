@@ -19,6 +19,9 @@ var lihat := ""                      # kendaraan yang sedang dilihat
 var kelas := "pickup"
 var dari_jeda := false
 var asal_radio := "atur"              # layar yang membuka Radio
+var tab_atur := "tampilan"
+var _gulung := {}                    # letak geseran daftar pada layar yang sedang terbuka
+var _layar_lalu := ""
 var _isi: Control
 var _tanya: Control
 
@@ -34,7 +37,9 @@ func siapkan(simpanan, p: Node3D) -> void:
 
 
 func buka(nama: String) -> void:
-	kini = nama
+	if nama != _layar_lalu:
+		_gulung.clear()
+		_layar_lalu = nama
 	tutup()
 	kini = nama
 	visible = true
@@ -43,6 +48,25 @@ func buka(nama: String) -> void:
 	add_child(_isi)
 	UI.penuh(_isi)
 	call("_" + nama)
+	_siapkan_gulir()
+
+
+## Semua daftar bisa digeser dari mana saja, juga saat jari mulai di atas tombol. Tombol baru ditekan bila jari tidak menggeser.
+## Letak geseran diingat saat layar yang sama dibangun ulang (misalnya setelah memilih warna).
+func _siapkan_gulir() -> void:
+	for sc: ScrollContainer in find_children("*", "ScrollContainer", true, false):
+		sc.scroll_deadzone = 20
+		for c: Control in sc.find_children("*", "Control", true, false):
+			if c.mouse_filter == Control.MOUSE_FILTER_STOP:
+				c.mouse_filter = Control.MOUSE_FILTER_PASS
+		var bar: ScrollBar = sc.get_h_scroll_bar() if sc.vertical_scroll_mode == ScrollContainer.SCROLL_MODE_DISABLED else sc.get_v_scroll_bar()
+		var kunci := "%s/%s/%s" % [kini, tab_modif if kini == "modifikasi" else tab_atur, lihat]
+		var ingat: float = _gulung.get(kunci, 0.0)
+		if ingat > 0.0:
+			bar.changed.connect(func() -> void:
+				if _gulung.get(kunci, 0.0) == ingat and bar.value < ingat and bar.max_value - bar.page > 0.0:
+					bar.value = ingat)
+		bar.value_changed.connect(func(n: float) -> void: _gulung[kunci] = n)
 
 
 func tutup() -> void:
@@ -908,33 +932,66 @@ func _kartu_misi(d: Control, q: Dictionary, inf: Dictionary, salah: String) -> v
 
 # --- Pengaturan -------------------------------------------------------------------------------------------------
 
+const KELOMPOK := [["tampilan", "Tampilan", "set_tampilan"], ["kemudi", "Kemudi", "set_setir"], ["jalan", "Perjalanan", "set_jalan"], ["suara", "Suara", "set_suara_3"]]
+const NYALA := [["Nyala", true, "centang"], ["Mati", false, "set_tidak"]]
+
+
+## Pengaturan: empat kelompok di kiri, isinya di kanan. Setiap baris dan pilihan bergambar supaya mudah dipahami anak.
 func _atur() -> void:
 	if not dari_jeda:
 		pamer.sembunyi()
 	_latar(Color("141a21"))
 	var m := _kepala("Pengaturan", false)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 16)
+	m.add_child(h)
+	var kiri := VBoxContainer.new()
+	kiri.add_theme_constant_override("separation", 10)
+	h.add_child(kiri)
+	for q in KELOMPOK:
+		var b := _kartu(q[2], q[1], "", func() -> void:
+			tab_atur = q[0]
+			buka("atur"), UI.ORANYE if tab_atur == q[0] else UI.ABU, 116.0, "", 24)
+		b.custom_minimum_size.x = 196
+		b.size_flags_horizontal = Control.SIZE_FILL
+		b.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		kiri.add_child(b)
+	var v := _daftar_gulir(h)
+	match tab_atur:
+		"tampilan":
+			_pilihan(v, "Mutu gambar", "grafis", "set_gambar", [["Otomatis", -1, "set_otomatis"], ["Hemat", 0, "set_bintang_1"], ["Seimbang", 1, "set_bintang_2"], ["Tinggi", 2, "set_bintang_3"]])
+			_pilihan(v, "Terang malam", "terang_malam", "set_malam_2", [["Gelap", 0.65, "set_malam_1"], ["Sedang", 1.0, "set_malam_2"], ["Terang", 1.5, "set_malam_3"]])
+			_pilihan(v, "Goyang oleng truk", "oleng", "goyang_2", [OLENG[0] + ["goyang_0"], OLENG[1] + ["goyang_1"], OLENG[2] + ["goyang_2"]])
+			_pilihan(v, "Angka FPS", "fps", "set_fps", [["Tampil", true, "centang"], ["Sembunyi", false, "set_tidak"]])
+		"kemudi":
+			_pilihan(v, "Cara menyetir", "kontrol", "set_setir", [["Setir putar", "setir", "set_setir"], ["Panah", "tombol", "set_panah"], ["Miringkan HP", "miring", "set_miring"]])
+			_pilihan(v, "Kepekaan setir", "peka", "set_peka_2", [["Halus", 0.65, "set_peka_1"], ["Sedang", 1.0, "set_peka_2"], ["Cepat", 1.45, "set_peka_3"]])
+			_pilihan(v, "Cara mundur", "tuas", "set_mundur", [["Tahan rem", false, "rem"], ["Tuas D/R", true, "set_tuas"]])
+			_pilihan(v, "Pindah gigi", "transmisi", "set_gigi", [["Otomatis", "otomatis", "set_otomatis"], ["Manual", "manual", "set_gigi"]])
+			v.add_child(_berikon(UI.tombol("Atur letak dan ukuran tombol", func() -> void: buka("tombol"), UI.ABU, 84, 26), "set_letak", 76))
+		"jalan":
+			_pilihan(v, "Cuaca", "cuaca", "set_berubah", [["Berubah", "acak", "set_berubah"], ["Cerah", "cerah", "set_cerah"], ["Hujan", "hujan", "set_hujan"]])
+			_pilihan(v, "Kendaraan lain", "lalu_lintas", "set_ramai", [["Ada", true, "set_ramai"], ["Sepi", false, "set_sepi"]])
+			_pilihan(v, "Penunjuk arah", "penunjuk", "set_jalan", NYALA)
+		"suara":
+			_pilihan(v, "Semua suara", "suara", "set_suara_3", [["Mati", 0.0, "set_suara_0"], ["Pelan", 0.4, "set_suara_1"], ["Sedang", 0.8, "set_suara_2"], ["Keras", 1.0, "set_suara_3"]])
+			_pilihan(v, "Suara mesin", "mesin", "mesin", [["Pelan", 0.4, "set_suara_1"], ["Sedang", 0.8, "set_suara_2"], ["Keras", 1.0, "set_suara_3"]])
+			_pilihan(v, "Radio mobil", "radio", "set_radio", NYALA)
+			v.add_child(_berikon(UI.tombol("Pilih lagu dan volume musik", _buka_radio, UI.ABU, 84, 26), "set_musik", 76))
+
+
+## Wadah daftar yang bisa digeser naik-turun.
+func _daftar_gulir(induk: Control) -> VBoxContainer:
 	var sc := ScrollContainer.new()
+	sc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	m.add_child(sc)
+	induk.add_child(sc)
 	var v := VBoxContainer.new()
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	v.add_theme_constant_override("separation", 12)
+	v.add_theme_constant_override("separation", 10)
 	sc.add_child(v)
-	_pilihan(v, "Grafis", "grafis", [["Otomatis", -1], ["Hemat", 0], ["Seimbang", 1], ["Tinggi", 2]])
-	_pilihan(v, "Terang malam", "terang_malam", [["Gelap", 0.65], ["Sedang", 1.0], ["Terang", 1.5]])
-	_pilihan(v, "Tampilkan FPS", "fps", [["Tidak", false], ["Ya", true]])
-	_pilihan(v, "Kemudi", "kontrol", [["Setir putar", "setir"], ["Panah", "tombol"], ["Miring", "miring"]])
-	_pilihan(v, "Kepekaan setir", "peka", [["Halus", 0.65], ["Sedang", 1.0], ["Cepat", 1.45]])
-	v.add_child(UI.tombol("Atur letak dan ukuran tombol", func() -> void: buka("tombol"), UI.ABU, 78, 28))
-	_pilihan(v, "Cara mundur", "tuas", [["Tahan rem", false], ["Pemilih D/R", true]])
-	_pilihan(v, "Transmisi", "transmisi", [["Otomatis", "otomatis"], ["Manual", "manual"]])
-	_pilihan(v, "Penunjuk arah", "penunjuk", [["Nyala", true], ["Mati", false]])
-	_pilihan(v, "Goyang oleng truk", "oleng", OLENG)
-	_pilihan(v, "Cuaca", "cuaca", [["Berubah", "acak"], ["Cerah", "cerah"], ["Hujan", "hujan"]])
-	_pilihan(v, "Lalu lintas", "lalu_lintas", [["Ada", true], ["Sepi", false]])
-	_pilihan(v, "Suara", "suara", [["Mati", 0.0], ["Pelan", 0.4], ["Sedang", 0.8], ["Keras", 1.0]])
-	_pilihan(v, "Suara mesin", "mesin", [["Pelan", 0.4], ["Sedang", 0.8], ["Keras", 1.0]])
-	v.add_child(UI.tombol("Radio mobil: lagu dan volume musik", _buka_radio, UI.ABU, 78, 28))
+	return v
 
 
 func _buka_radio() -> void:
@@ -947,16 +1004,10 @@ func _radio() -> void:
 		pamer.sembunyi()
 	_latar(Color("141a21"))
 	var m := _kepala("Radio Mobil", false)
-	var sc := ScrollContainer.new()
-	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	m.add_child(sc)
-	var v := VBoxContainer.new()
-	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	v.add_theme_constant_override("separation", 12)
-	sc.add_child(v)
-	_pilihan(v, "Radio", "radio", [["Nyala", true], ["Mati", false]])
-	_pilihan(v, "Volume musik", "musik", [["Pelan", 0.4], ["Sedang", 0.7], ["Keras", 1.0]])
-	_pilihan(v, "Urutan lagu", "radio_mode", [["Berurutan", "urut"], ["Acak", "acak"], ["Ulang satu", "ulang"]])
+	var v := _daftar_gulir(m)
+	_pilihan(v, "Radio", "radio", "set_radio", NYALA)
+	_pilihan(v, "Volume musik", "musik", "set_musik", [["Pelan", 0.4, "set_suara_1"], ["Sedang", 0.7, "set_suara_2"], ["Keras", 1.0, "set_suara_3"]])
+	_pilihan(v, "Urutan lagu", "radio_mode", "set_urut", [["Berurutan", "urut", "set_urut"], ["Acak", "acak", "set_acak"], ["Ulang satu", "ulang", "set_ulang"]])
 	v.add_child(UI.label("Lagu pembuka", 28, Color("ffc04a")))
 	var g := GridContainer.new()
 	g.columns = 4
@@ -971,30 +1022,43 @@ func _radio() -> void:
 		g.add_child(t)
 
 
-func _pilihan(v: Control, nama: String, kunci: String, isi: Array) -> void:
+## Satu baris pengaturan: gambar, nama, lalu pilihannya [nama, nilai, gambar].
+func _pilihan(v: Control, nama: String, kunci: String, ikon: String, isi: Array) -> void:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", UI.kotak(Color("1d2530"), 20, 9))
+	v.add_child(p)
 	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 14)
-	v.add_child(h)
-	var l := UI.label(nama, 30)
-	l.custom_minimum_size.x = 290
+	h.add_theme_constant_override("separation", 10)
+	p.add_child(h)
+	h.add_child(gambar(ikon, 58.0))
+	var l := UI.label(nama, 26)
+	l.custom_minimum_size.x = 178
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	h.add_child(l)
+	var semua := []
 	for q in isi:
 		var on: bool = is_equal_approx(sp.atur[kunci], q[1]) if q[1] is float else sp.atur[kunci] == q[1]
-		var b := UI.tombol(q[0], func() -> void:
+		var b := _kartu(q[2], q[0], "", func() -> void:
 			sp.atur[kunci] = q[1]
 			sp.simpan()
 			minta.emit("terapkan", null)
+			for c: Array in semua:
+				_warnai(c[0], c[1] == q[0])
 			if kunci == "oleng":
 				_pilih_oleng(q[1])
-				_info_oleng()
-			for c in h.get_children():
-				if c is Button:
-					var w: Color = UI.ORANYE if c.text == q[0] else Color("303946")
-					c.add_theme_stylebox_override("normal", UI.kotak(w, 20, 14, 2, Color(1, 1, 1, 0.25)))
-					c.add_theme_stylebox_override("hover", UI.kotak(w, 20, 14, 2, Color(1, 1, 1, 0.25))), UI.ORANYE if on else Color("303946"), 78, 28)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				_info_oleng(), UI.ABU, 98.0, "", 22)
+		_warnai(b, on)
+		semua.append([b, q[0]])
 		h.add_child(b)
+
+
+func _warnai(b: Button, dipilih: bool) -> void:
+	var w: Color = UI.ORANYE if dipilih else Color("303946")
+	for n in ["normal", "hover"]:
+		b.add_theme_stylebox_override(n, UI.kotak(w, 18, 10, 2, Color(1, 1, 1, 0.25)))
+	b.set_meta("dipilih", dipilih)
 
 
 ## Atur tombol: geser tombol dengan jari, ubah ukurannya, lalu simpan (berlaku di HP ini saja).

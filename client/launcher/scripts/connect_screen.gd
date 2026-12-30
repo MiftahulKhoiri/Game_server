@@ -74,6 +74,7 @@ func _ready() -> void:
 	help.modulate = Layar.DIM
 	v.add_child(help)
 	preload("res://scripts/keyboard_scroll.gd").attach(sc, v)
+	preload("res://scripts/gulir.gd").pasang(sc)
 	resized.connect(_fit)
 	_fit()
 

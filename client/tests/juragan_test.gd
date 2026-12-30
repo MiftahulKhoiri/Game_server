@@ -20,7 +20,7 @@ const UJI := {
 	"kota": {"pusat": "pasar_induk", "cabang": [["swalayan", "kantor_paket"], ["pom", "elektronik"], ["mebel", "rumah_griya2"], ["rm_kota", "pabrik_minuman"], ["terminal_sayur", "gudang_kota"], ["pabrik_minuman", "pasar_induk"], ["gudang_kota", "proyek_ruko"]], "penuh": ["paket_2", "minuman_1", "sayur_k1", "perabot_1"]},
 	"gunung": {"pusat": "pasar", "cabang": [["pasar", "rumah_ijah"], ["pom", "kebun_kol"], ["saung", "kebun_teh"], ["warung_kabut", "peternakan"], ["gudang", "proyek_villa"], ["terminal", "kebun_teh"], ["peternakan", "koperasi"]], "penuh": ["kol_1", "teh_1", "susu_2", "pupuk_1"]},
 }
-const BAGIAN := ["data", "bayaran", "beli", "simpan", "rute", "lebar", "sentuh", "cabang", "fisika", "muatan", "misi", "waktu", "bonus", "pejalan", "migrasi", "terpal", "oleng", "variasi", "hujan", "klakson", "ikon", "bensin", "lalu", "hewan", "modif", "mutu", "awal", "misipeta", "awalpeta", "tegur", "gantipeta", "halus", "radio", "platform"]
+const BAGIAN := ["data", "bayaran", "beli", "simpan", "rute", "lebar", "sentuh", "cabang", "fisika", "muatan", "misi", "waktu", "bonus", "pejalan", "migrasi", "terpal", "oleng", "variasi", "hujan", "klakson", "ikon", "gulir", "bensin", "lalu", "hewan", "modif", "mutu", "awal", "misipeta", "awalpeta", "tegur", "gantipeta", "halus", "radio", "platform"]
 
 var _gagal := 0
 var _jumlah := 0
@@ -1563,6 +1563,115 @@ func _klakson() -> void:
 
 
 ## Semua pilihan di menu modifikasi, peningkatan, dan servis punya gambar yang benar-benar ada.
+func _geser_jari(dari: Vector2, ke: Vector2) -> void:
+	for i in 12:
+		var e: InputEventMouse
+		if i in [0, 11]:
+			e = InputEventMouseButton.new()
+			e.button_index = MOUSE_BUTTON_LEFT
+			e.pressed = i == 0
+			e.position = dari if i == 0 else ke
+		else:
+			e = InputEventMouseMotion.new()
+			e.button_mask = MOUSE_BUTTON_MASK_LEFT
+			e.position = dari.lerp(ke, i / 10.0)
+			e.relative = (ke - dari) / 10.0
+		e.global_position = e.position
+		root.push_input(e, true)
+		await process_frame
+
+
+## Daftar bisa digeser dengan jari di atas tombol tanpa menekannya, ketukan tetap memilih, letaknya diingat; pengaturan lengkap dan bergambar.
+func _gulir() -> void:
+	Input.emulate_touch_from_mouse = true
+	root.size = Vector2i(1280, 720)
+	var L = load(J + "scripts/layar.gd").new()
+	var pm = load(J + "scripts/pamer.gd").new()
+	root.add_child(pm)
+	var lapis := CanvasLayer.new()
+	root.add_child(lapis)
+	lapis.add_child(L)
+	var sp := Simpanan.new(null)
+	sp.milik = Data.json("kendaraan").kendaraan.map(func(q: Dictionary) -> String: return q.id)
+	sp.dipakai = "rusa"
+	L.siapkan(sp, pm)
+	await process_frame
+	L.lihat = "rusa"
+	sp.pasang("rusa", {"lampu_samping": true, "lampu_bawah": true})
+	L.tab_modif = "lampu"
+	L.buka("modifikasi")
+	for i in 4:
+		await process_frame
+	var sc: ScrollContainer = L.find_children("*", "ScrollContainer", true, false)[0]
+	var t: Button = sc.find_children("*", "Button", true, false)[2]
+	var c := t.get_global_rect().get_center()
+	await _geser_jari(c, c - Vector2(0, 170))
+	_cek(sc.scroll_vertical > 60 and L.coba.is_empty(), "modifikasi: menggeser di atas tombol menggulung daftar (%d) tanpa menekannya" % sc.scroll_vertical)
+	for i in 90:
+		await process_frame
+	var lama := sc.scroll_vertical
+	var warna: Button
+	for b: Button in sc.find_children("*", "Button", true, false):
+		if sc.get_global_rect().encloses(b.get_global_rect()):
+			warna = b
+	c = warna.get_global_rect().get_center()
+	await _geser_jari(c, c)
+	for i in 6:
+		await process_frame
+	var s2: ScrollContainer = L.find_children("*", "ScrollContainer", true, false)[0]
+	_cek(s2 != sc and absi(s2.scroll_vertical - lama) < 30, "ketukan memilih dan letak geseran tetap (%d -> %d)" % [lama, s2.scroll_vertical])
+	L.buka("pesanan")
+	for i in 4:
+		await process_frame
+	sc = L.find_children("*", "ScrollContainer", true, false)[0]
+	await _geser_jari(Vector2(700, 640), Vector2(300, 640))
+	_cek(sc.scroll_horizontal > 250, "pesanan: digeser menyamping dari mana saja (%d)" % sc.scroll_horizontal)
+	var kunci := {}
+	var tanpa := []
+	var sempit := []
+	for k: Array in L.KELOMPOK:
+		L.tab_atur = k[0]
+		L.buka("atur")
+		for i in 3:
+			await process_frame
+		sc = L.find_children("*", "ScrollContainer", true, false)[0]
+		if sc.get_v_scroll_bar().max_value - sc.get_v_scroll_bar().page > 1.0:
+			sempit.append(k[0])
+		for b: Button in L.find_children("*", "Button", true, false):
+			if b.text != "Kembali" and not ResourceLoader.exists(J + "assets/ikon/var/%s.png" % b.get_meta("ikon", "-")):
+				tanpa.append(b.text)
+			if b.has_meta("dipilih"):
+				b.pressed.emit()
+				if L._tanya != null:
+					L._tanya.queue_free()
+					L._tanya = null
+				await process_frame
+				for n in sp.atur:
+					kunci["%s=%s" % [n, sp.atur[n]]] = n
+				if not b.get_meta("dipilih"):
+					tanpa.append("tidak terpilih")
+	_cek(tanpa.is_empty(), "pengaturan: semua tombol bergambar dan bisa dipilih %s" % [tanpa])
+	_cek(sempit.is_empty(), "pengaturan: tiap kelompok muat tanpa digeser di 16:9 %s" % [sempit])
+	var ubah: int = kunci.values().filter(func(n: String) -> bool: return kunci.values().count(n) > 1 and not n.ends_with("_info")).size()
+	_cek(ubah == 38, "pengaturan: ke-38 pilihan tersimpan (%d)" % ubah)
+	L.buka("radio")
+	await process_frame
+	var yatim := []      # berkas .import tanpa gambar asal hilang dari paket
+	var antre := [ProjectSettings.globalize_path(J + "assets")]
+	while not antre.is_empty():
+		var dir: String = antre.pop_back()
+		for q in DirAccess.get_directories_at(dir):
+			antre.append(dir + "/" + q)
+		for f in DirAccess.get_files_at(dir):
+			if f.ends_with(".import") and not FileAccess.file_exists(dir + "/" + f.trim_suffix(".import")):
+				yatim.append(f)
+	_cek(yatim.is_empty(), "semua gambar yang diimpor punya berkas asal %s" % [yatim])
+	Input.emulate_touch_from_mouse = false
+	lapis.queue_free()
+	pm.queue_free()
+	await process_frame
+
+
 func _ikon() -> void:
 	var L = load(J + "scripts/layar.gd").new()
 	var pm = load(J + "scripts/pamer.gd").new()

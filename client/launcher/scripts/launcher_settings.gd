@@ -15,6 +15,7 @@ signal update_state(available: bool)
 
 const Version := preload("res://scripts/version.gd")
 const KeyboardScroll := preload("res://scripts/keyboard_scroll.gd")
+const Gulir := preload("res://scripts/gulir.gd")
 const Layar := preload("res://launcher/scripts/pengaturan/layar.gd")
 const SCREENS := {
 	"menu": preload("res://launcher/scripts/pengaturan/menu.gd"),
@@ -151,6 +152,7 @@ func _show() -> void:
 	screen.shell = self
 	_holder.add_child(screen)
 	_holder.move_child(screen, 0)
+	Gulir.pasang(_scroll)
 	_scroll.scroll_vertical = 0
 
 

@@ -170,4 +170,93 @@ g = G(); gigi(g, 120, 88, 66, 9, ABU, GELAP); g.simpan("atur")
 g = G()      # keluar: pintu dan panah
 g.k(40, 14, 136, 162, "#59626c", 5); g.p([(52, 26), (112, 40), (112, 168), (52, 150)], ORANYE); g.o(100, 104, 6, PUTIH)
 g.g([(134, 90), (190, 90)], PUTIH, 15); g.p([(182, 62), (224, 90), (182, 118)], PUTIH); g.simpan("keluar")
+# --- Pengaturan (set_*) ---
+def bintang(g, x, y, r, w=KUNING):
+    g.p([(x + math.cos(-math.pi / 2 + i * math.pi / 5) * (r if i % 2 == 0 else r * .42), y + math.sin(-math.pi / 2 + i * math.pi / 5) * (r if i % 2 == 0 else r * .42)) for i in range(10)], w)
+
+
+def setir(g, x, y, r, a=0.0, w=PUTIH):
+    g.o(x, y, r, (0, 0, 0, 0), w, max(3, int(r * .2)))
+    for q in (90, 205, -25):
+        b = math.radians(q + a); g.g([(x, y), (x + math.cos(b) * r * .86, y + math.sin(b) * r * .86)], w, r * .19)
+    g.o(x, y, r * .27, ORANYE)
+
+
+def panah(g, x, y, a, s, w=PUTIH):
+    c, n = math.cos(math.radians(a)), math.sin(math.radians(a))
+    g.p([(x + (u * c - v * n) * s, y + (u * n + v * c) * s) for u, v in ((44, 0), (4, -40), (4, -16), (-40, -16), (-40, 16), (4, 16), (4, 40))], w)
+
+
+def awan(g, x, y, s, w=PUTIH):
+    g.o(x - 30 * s, y, 22 * s, w); g.o(x, y - 16 * s, 31 * s, w); g.o(x + 32 * s, y, 24 * s, w); g.k(x - 32 * s, y - 2 * s, x + 34 * s, y + 23 * s, w, 14 * s)
+
+
+def surya(g, x, y, r):
+    for i in range(8):
+        b = math.pi * i / 4; g.g([(x + math.cos(b) * r * 1.35, y + math.sin(b) * r * 1.35), (x + math.cos(b) * r * 1.75, y + math.sin(b) * r * 1.75)], KUNING, r * .2)
+    g.o(x, y, r, KUNING)
+
+
+def mobil(g, x, y, s, w):
+    g.k(x - 48 * s, y - 8 * s, x + 48 * s, y + 22 * s, w, 8 * s); g.p([(x - 28 * s, y - 8 * s), (x - 16 * s, y - 32 * s), (x + 16 * s, y - 32 * s), (x + 32 * s, y - 8 * s)], w)
+    g.p([(x - 18 * s, y - 9 * s), (x - 10 * s, y - 25 * s), (x + 12 * s, y - 25 * s), (x + 20 * s, y - 9 * s)], "#cfe6f7")
+    for q in (-27, 27): g.o(x + q * s, y + 23 * s, 11 * s, "#17191c", ABU, max(1, int(3 * s)))
+
+
+g = G(); g.k(22, 34, 218, 142, "#59626c", 14); g.k(38, 44, 202, 132, BIRU, 4); g.o(172, 68, 13, KUNING); g.p([(38, 132), (90, 72), (134, 132)], HIJAU); g.p([(98, 132), (146, 88), (194, 132)], "#2c7a42"); g.simpan("set_tampilan")
+g = G(); g.k(34, 22, 206, 154, PUTIH, 10); g.k(46, 34, 194, 142, BIRU, 4); g.o(160, 62, 14, KUNING); g.p([(46, 142), (98, 68), (150, 142)], HIJAU); g.p([(112, 142), (152, 96), (194, 142)], "#2c7a42"); g.simpan("set_gambar")
+g = G(); g.lengkung(120, 88, 58, 200, 340, PUTIH, 14); g.lengkung(120, 88, 58, 20, 160, PUTIH, 14)
+g.p([(196, 66), (150, 66), (180, 100)], PUTIH); g.p([(44, 110), (90, 110), (60, 76)], PUTIH); g.o(120, 88, 15, KUNING); g.simpan("set_otomatis")
+for n in (1, 2, 3):
+    g = G(); [bintang(g, 120 + (i - (n - 1) / 2) * 68, 90, 38 if n > 1 else 46) for i in range(n)]; g.simpan(f"set_bintang_{n}")
+for n, (w, l) in enumerate((("#6f7d90", 0), ("#c9d3e0", 4), (KUNING, 8)), 1):
+    g = G(); g.o(120, 88, 50, w); g.d.ellipse([(142 - 44) * S, (72 - 44) * S, (142 + 44) * S, (72 + 44) * S], fill=(0, 0, 0, 0))
+    for i in range(l):
+        b = 2 * math.pi * i / l + .4; g.g([(120 + math.cos(b) * 66, 88 + math.sin(b) * 66), (120 + math.cos(b) * 80, 88 + math.sin(b) * 80)], w, 7)
+    g.simpan(f"set_malam_{n}")
+g = G(); g.lengkung(120, 122, 84, 180, 235, MERAH, 18); g.lengkung(120, 122, 84, 235, 295, KUNING, 18); g.lengkung(120, 122, 84, 295, 360, HIJAU, 18); g.g([(120, 122), (164, 76)], PUTIH, 10); g.o(120, 122, 15, PUTIH); g.simpan("set_fps")
+g = G(); g.o(120, 88, 74, "#8a3a30"); g.g([(92, 60), (148, 116)], PUTIH, 17); g.g([(148, 60), (92, 116)], PUTIH, 17); g.simpan("set_tidak")
+g = G(); setir(g, 120, 88, 72); g.simpan("set_setir")
+g = G(); panah(g, 66, 88, 180, 1.05); panah(g, 174, 88, 0, 1.05); g.simpan("set_panah")
+g = G()
+q = [(math.cos(math.radians(-16)), math.sin(math.radians(-16)))][0]
+f = lambda a, b: (120 + a * q[0] - b * q[1], 88 + a * q[1] + b * q[0])
+g.p([f(-72, -38), f(72, -38), f(72, 38), f(-72, 38)], ABU); g.p([f(-56, -29), f(56, -29), f(56, 29), f(-56, 29)], BIRU); g.o(*f(64, 0), 4, GELAP)
+g.lengkung(120, 88, 84, 40, 80, PUTIH, 8); g.lengkung(120, 88, 84, 220, 260, PUTIH, 8); g.simpan("set_miring")
+for n in (1, 2, 3):
+    g = G(); setir(g, 84, 88, 56, n * 12); [g.k(158 + i * 24, 122 - i * 32, 176 + i * 24, 146, HIJAU if i < n else "#4a5563", 4) for i in range(3)]; g.simpan(f"set_peka_{n}")
+g = G(); mobil(g, 158, 98, 1.25, MERAH); panah(g, 48, 92, 180, .85, KUNING); g.simpan("set_mundur")
+g = G(); g.k(74, 14, 166, 162, "#59626c", 16); g.k(110, 30, 130, 146, GELAP, 8)
+for y, h in ((50, "D"), (126, "R")):
+    if h == "D": g.g([(82, y - 13), (82, y + 13)], PUTIH, 5); g.lengkung(82, y, 15, -90, 90, PUTIH, 5)
+    else: g.g([(82, y + 13), (82, y - 13), (92, y - 13), (97, y - 6), (92, y), (82, y), (98, y + 13)], PUTIH, 5)
+g.g([(120, 50), (120, 92)], ABU, 9); g.o(120, 50, 21, ORANYE); g.simpan("set_tuas")
+g = G()
+for x in (66, 120, 174): g.g([(x, 38), (x, 138)], ABU, 11)
+g.g([(66, 88), (174, 88)], ABU, 11)
+for x, y in ((66, 38), (66, 138), (120, 38), (120, 138), (174, 138)): g.o(x, y, 12, PUTIH)
+g.o(174, 38, 24, ORANYE); g.simpan("set_gigi")
+g = G(); g.k(26, 30, 214, 146, "#59626c", 14); g.o(74, 100, 27, (0, 0, 0, 0), PUTIH, 7); g.k(160, 62, 190, 116, HIJAU, 6)
+for a, x, y in ((0, 150, 88), (180, 114, 88), (-90, 132, 70), (90, 132, 106)): panah(g, x, y, a, .26, KUNING)
+g.simpan("set_letak")
+g = G(); g.p([(30, 50), (92, 26), (150, 50), (210, 26), (210, 128), (150, 152), (92, 128), (30, 152)], HIJAU); g.p([(92, 26), (150, 50), (150, 152), (92, 128)], "#57b974")
+g.g([(48, 128), (92, 98), (128, 116), (150, 92)], PUTIH, 8); g.p([(138, 66), (190, 66), (164, 112)], MERAH); g.o(164, 54, 29, MERAH); g.o(164, 54, 11, PUTIH); g.simpan("set_jalan")
+g = G(); surya(g, 76, 62, 27); awan(g, 142, 84, .95); [g.g([(114 + i * 28, 122), (104 + i * 28, 150)], "#5db4ff", 8) for i in range(3)]; g.simpan("set_berubah")
+g = G(); surya(g, 120, 88, 42); g.simpan("set_cerah")
+g = G(); awan(g, 120, 66, 1.35, "#c2ccd6"); [g.g([(74 + i * 32, 112), (62 + i * 32, 152)], "#5db4ff", 9) for i in range(4)]; g.simpan("set_hujan")
+g = G(); g.k(8, 146, 232, 160, "#59626c", 3); mobil(g, 66, 62, .95, BIRU); mobil(g, 172, 62, .95, KUNING); mobil(g, 118, 118, 1.05, MERAH); g.simpan("set_ramai")
+g = G(); g.p([(92, 24), (148, 24), (214, 154), (26, 154)], "#59626c"); [g.p([(120 - a, y), (120 + a, y), (120 + a + 2, y + h), (120 - a - 2, y + h)], PUTIH) for a, y, h in ((2, 34, 16), (4, 66, 22), (7, 106, 32))]; g.simpan("set_sepi")
+for n in range(4):
+    g = G(); g.p([(28, 66), (60, 66), (104, 28), (104, 148), (60, 110), (28, 110)], PUTIH)
+    if n == 0: g.g([(138, 64), (188, 112)], MERAH, 14); g.g([(188, 64), (138, 112)], MERAH, 14)
+    for i in range(n): g.lengkung(104, 88, 38 + i * 29, -45, 45, KUNING, 11)
+    g.simpan(f"set_suara_{n}")
+g = G(); g.g([(80, 60), (164, 12)], ABU, 7); g.k(28, 56, 212, 154, ORANYE, 14); g.o(82, 106, 34, GELAP); g.o(82, 106, 20, "#59626c"); g.k(130, 74, 196, 100, "#ffe7b0", 4); g.o(146, 128, 11, PUTIH); g.o(182, 128, 11, PUTIH); g.simpan("set_radio")
+def nada(g, x, y, s, w=KUNING): g.o(x, y, 17 * s, w); g.o(x + 66 * s, y - 12 * s, 17 * s, w); g.g([(x + 14 * s, y), (x + 14 * s, y - 84 * s), (x + 80 * s, y - 98 * s), (x + 80 * s, y - 12 * s)], w, 10 * s); g.p([(x + 9 * s, y - 84 * s), (x + 85 * s, y - 100 * s), (x + 85 * s, y - 74 * s), (x + 9 * s, y - 58 * s)], w)
+g = G(); nada(g, 80, 138, 1.15); g.simpan("set_musik")
+g = G()
+for i in range(3): g.o(56, 44 + i * 44, 13, ORANYE); g.k(84, 36 + i * 44, 192, 52 + i * 44, PUTIH, 7)
+g.simpan("set_urut")
+g = G(); g.g([(34, 56), (78, 56), (150, 122), (190, 122)], PUTIH, 13); g.g([(34, 122), (78, 122), (150, 56), (190, 56)], ORANYE, 13); g.p([(184, 34), (220, 56), (184, 78)], ORANYE); g.p([(184, 100), (220, 122), (184, 144)], PUTIH); g.simpan("set_acak")
+g = G(); g.lengkung(120, 88, 62, -50, 250, PUTIH, 14); g.p([(82, 8), (124, 34), (82, 60)], PUTIH); g.g([(108, 74), (122, 62), (122, 116)], ORANYE, 12); g.simpan("set_ulang")
 print(len(os.listdir(OUT)), "ikon")

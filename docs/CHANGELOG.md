@@ -2,6 +2,15 @@
 
 Riwayat rilis sebelum v0.84.0 ada di pesan commit dan tag Git (`git log --oneline`).
 
+## Juragan Cargo 1.1.1 + APK 0.89.1 (belum dirilis)
+
+- **Semua daftar mudah digeser**: jari boleh mulai di atas tombol atau kartu, tombol tidak ikut tertekan. Batang geser lebih tebal dan letak
+  geseran diingat saat memilih. Berlaku juga di daftar game dan Pengaturan aplikasi (APK 0.89.1, `client/scripts/gulir.gd`).
+- **Pengaturan Juragan Cargo ditata ulang**: empat kelompok (Tampilan, Kemudi, Perjalanan, Suara), semua baris dan pilihan bergambar.
+- Ikon tab Bumper yang hilang di HP ada lagi (berkas asalnya tidak ikut tersimpan); tes baru memeriksa semua gambar punya berkas asal.
+- **Mutu gambar otomatis bisa naik lagi**: batas 30 FPS dari kualitas "Hemat" bersama membuatnya selalu tertahan di mutu terendah. Selama
+  Juragan Cargo terbuka batasnya 60 FPS, dikembalikan saat keluar.
+
 ## Juragan Cargo 1.1.0 (30 Desember 2026)
 
 - **Peta keempat: Pegunungan & Kebun Sayur** (3 km berkelok menanjak + 5 cabang, 25 misi): kebun berteras, kebun teh, jembatan jurang,

@@ -20,6 +20,7 @@ var main_kini: Node3D
 var _lapis: CanvasLayer
 var _skala_lama := 1.0
 var _msaa_lama := 0
+var _fps_lama := 0
 var _keluar := false
 var _skala_maks := 1.0
 var _lod_lama := 1.0
@@ -36,6 +37,9 @@ func _ready() -> void:
 	_skala_lama = vp.scaling_3d_scale
 	_msaa_lama = vp.msaa_3d
 	_lod_lama = vp.mesh_lod_threshold
+	_fps_lama = Engine.max_fps
+	if DisplayServer.get_name() != "headless":      # batas 30 FPS bersama (kualitas Hemat) membuat mutu otomatis tidak pernah naik
+		Engine.max_fps = 60
 	sp = Simpanan.new(get_node_or_null("/root/GameManager"))
 	var ada: bool = sp.muat()
 	suara = Suara.new()
@@ -272,6 +276,7 @@ func platform_before_exit() -> void:
 	vp.scaling_3d_scale = _skala_lama
 	vp.msaa_3d = _msaa_lama as Viewport.MSAA
 	vp.mesh_lod_threshold = _lod_lama
+	Engine.max_fps = _fps_lama
 	RenderingServer.directional_shadow_atlas_set_size(int(ProjectSettings.get_setting_with_override("rendering/lights_and_shadows/directional_shadow/size")), bool(ProjectSettings.get_setting_with_override("rendering/lights_and_shadows/directional_shadow/16_bits")))
 
 

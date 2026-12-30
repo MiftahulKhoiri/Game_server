@@ -37,6 +37,10 @@ static func tema() -> Theme:
 	t.set_color("font_disabled_color", "Button", Color(1, 1, 1, 0.35))
 	t.set_stylebox("panel", "PanelContainer", kotak(KABUR, 24, 22, 2))
 	t.set_color("font_color", "Label", Color.WHITE)
+	for n in ["VScrollBar", "HScrollBar"]:      # batang geser cukup tebal untuk jari
+		t.set_stylebox("scroll", n, kotak(Color(1, 1, 1, 0.08), 8, 8))
+		for k in [["grabber", 0.42], ["grabber_highlight", 0.55], ["grabber_pressed", 0.8]]:
+			t.set_stylebox(k[0], n, kotak(Color(1, 1, 1, k[1]), 8, 8))
 	_tema = t
 	return t
 

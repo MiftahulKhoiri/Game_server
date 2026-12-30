@@ -1014,6 +1014,22 @@ func _layout_problem(ls: Node, view: Vector2) -> String:
 	return ""
 
 
+## Kartu game: menggeser di atasnya tidak memilih, ketukan memilih (0.89.1).
+func _card_drag_tests(launcher: Node) -> void:
+	var ids: Array = launcher._cards.keys()
+	launcher._select(ids[0])
+	var card: Control = launcher._cards[ids[1]]
+	_check(card.mouse_filter == Control.MOUSE_FILTER_PASS, "geseran di atas kartu diteruskan ke daftar")
+	for geser in [60.0, 0.0]:
+		for tekan in [true, false]:
+			var e := InputEventMouseButton.new()
+			e.button_index = MOUSE_BUTTON_LEFT
+			e.pressed = tekan
+			e.global_position = Vector2(200, 300 - (0.0 if tekan else geser))
+			card.gui_input.emit(e)
+		_check(launcher._selected == (ids[0] if geser > 0.0 else ids[1]), "kartu %s" % ("digeser: pilihan tetap" if geser > 0.0 else "diketuk: terpilih"))
+
+
 func _phase_install() -> void:
 	print("== Launcher tanpa katalog / sebelum online")
 	var ids: Array = []
@@ -1040,6 +1056,7 @@ func _phase_install() -> void:
 	var launcher = current_scene
 	_check(launcher._cards.has("adventure") and launcher._cards.has("education_sd") and launcher._cards.has("education_smp"),
 		"launcher menampilkan The Last Dragon + game unduhan lain")
+	_card_drag_tests(launcher)
 	var sd_m: Dictionary = GM.game("education_sd").manifest
 	_check(str(sd_m.get("icon_sha256", "")).length() == 64, "manifest SD bertanda tangan memuat icon_sha256")
 	var icon_rect: TextureRect = null

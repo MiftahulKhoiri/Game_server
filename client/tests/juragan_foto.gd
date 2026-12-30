@@ -196,6 +196,11 @@ func _layar() -> void:
 				m.pamer._process(0.15)
 			await simpan("layar_" + n, 4)
 			continue
+		if n.begins_with("atur_"):      # tiap kelompok pengaturan
+			m.layar.tab_atur = n.substr(5)
+			m.layar.buka("atur")
+			await simpan("layar_" + n, 6)
+			continue
 		if n in ["terpal", "toko_rusa", "toko_kudanil"]:      # layar dengan truk baru
 			m.layar.lihat = "kudanil" if n == "toko_kudanil" else "rusa"
 			m.layar.kelas = "truk"

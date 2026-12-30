@@ -84,6 +84,7 @@ static func button(text: String, size := 30, color := CARD) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.focus_mode = Control.FOCUS_NONE
+	b.mouse_filter = Control.MOUSE_FILTER_PASS  # geseran daftar boleh dimulai di atas tombol
 	b.custom_minimum_size = Vector2(0, TINGGI)
 	b.add_theme_font_size_override("font_size", size)
 	b.add_theme_stylebox_override("normal", box(color))

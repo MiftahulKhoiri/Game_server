@@ -8,6 +8,7 @@ const GameRegistry := preload("res://core/game_registry.gd")
 const LauncherSettings := preload("res://launcher/scripts/launcher_settings.gd")
 const ConnectScreen := preload("res://launcher/scripts/connect_screen.gd")
 const ServerAddress := preload("res://scripts/server_address.gd")
+const Gulir := preload("res://scripts/gulir.gd")
 const State := GameRegistry.State
 
 const BG := Color("141a24")
@@ -185,6 +186,7 @@ func _build() -> void:
 		settings_btn.add_theme_stylebox_override(st, _box(CARD if st == "normal" else CARD_SEL, 14))
 	settings_btn.pressed.connect(func() -> void: open_settings())
 	list.add_child(settings_btn)
+	Gulir.pasang(scroll)
 
 	# Kanan: rincian game terpilih.
 	var detail := PanelContainer.new()
@@ -255,6 +257,7 @@ func _build() -> void:
 	d.add_child(_d_reason)
 	_d_desc = _label("", 20)
 	d.add_child(_d_desc)
+	Gulir.pasang(dscroll)
 
 	_msg = _label("", 18)
 	_msg.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -375,7 +378,7 @@ func _make_card(e: Dictionary) -> PanelContainer:
 	var card := PanelContainer.new()
 	card.custom_minimum_size = Vector2(0, 118)
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	card.mouse_filter = Control.MOUSE_FILTER_STOP
+	card.mouse_filter = Control.MOUSE_FILTER_PASS  # geseran daftar boleh dimulai di atas kartu
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -414,10 +417,13 @@ func _make_card(e: Dictionary) -> PanelContainer:
 		l.autowrap_mode = TextServer.AUTOWRAP_OFF
 		col.add_child(l)
 	var id := str(e.id)
+	var awal := [Vector2.INF]  # dipilih saat jari diangkat, kecuali jarinya menggeser daftar
 	card.gui_input.connect(func(ev: InputEvent) -> void:
-		if (ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT) \
-				or (ev is InputEventScreenTouch and ev.pressed):
-			_select(id))
+		if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT:
+			if ev.pressed:
+				awal[0] = ev.global_position
+			elif awal[0].distance_to(ev.global_position) < Gulir.JARAK:
+				_select(id))
 	return card
 
 
